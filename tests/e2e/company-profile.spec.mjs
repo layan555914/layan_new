@@ -335,7 +335,7 @@ test("public provider offers can be matched only by an exact normalized phone wh
       });
     }
     if (path === "/rest/v1/marketplace_listings") {
-      expect(url.searchParams.get("contact_phone")).toContain("ilike.");
+      expect(url.searchParams.get("contact_phone")).toContain("1*0*0*8*4*4*6*1*0*6");
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(approvedOffers) });
     }
     return route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
