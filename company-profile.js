@@ -50,7 +50,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
   const response=await fetch(base+"/rest/v1/"+path,{headers:{apikey:key,Authorization:"Bearer "+key}});
   const raw=await response.text();let data=null;
   try{data=raw?JSON.parse(raw):null;}catch(_){}
-  if(!response.ok)throw Error(data?.message||"تعذر تحميل بيانات الملف.");
+  if(!response.ok){const error=new Error(data?.message||"تعذر تحميل بيانات الملف.");error.code=data?.code||"";throw error;}
   return data;
  }
  function setMeta(name,content){
@@ -133,6 +133,12 @@ document.addEventListener("DOMContentLoaded",async()=>{
    }).join("");
    return '<section class="company-profile-section company-service-offers"><h2>عروض وإعلانات مقدم الخدمة</h2>'+(offers.length?'<div class="company-service-offers-grid">'+cards+'</div>':'<p>لا توجد عروض مرتبطة بهذا الملف حاليًا.</p>')+'</section>';
   }catch(error){
+   const message=String(error?.message||"");
+   const missingProviderLinksTable=error?.code==="PGRST205"||error?.code==="42P01"||(/marketplace_listing_provider_links/.test(message)&&/schema cache|does not exist|not find/i.test(message));
+   if(missingProviderLinksTable){
+    console.warn("Provider offer links are not available in this preview schema.");
+    return "";
+   }
    console.warn("Published service provider offers unavailable:",error);
    return '<section class="company-profile-section company-service-offers"><h2>عروض وإعلانات مقدم الخدمة</h2><p>تعذر تحميل العروض حاليًا. يمكنك تصفح <a href="./marketplace.html">سوق الخدمات</a>.</p></section>';
   }
@@ -154,6 +160,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
   );
   const profileSubject=isServiceProvider?"مقدم الخدمة":isRealEstateCompany?"الشركة":"الجهة";
   const profileRepresentative=isServiceProvider?"ممثل مقدم الخدمة":isRealEstateCompany?"ممثل الشركة":"ممثل الجهة";
+  const profileRepresentativePrompt=isServiceProvider?"هل تمثل مقدم الخدمة؟":isRealEstateCompany?"هل تمثل الشركة؟":"هل تمثل هذه الجهة؟";
   const managedSubject=isRealEstateCompany?"الشركة":"الجهة";
   const name=entity.name_ar||entity.name_en||"جهة عقارية";
   const type=categoryLabel(entity.entity_type,entity.service_category);
@@ -184,7 +191,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
   const address=String(entity.public_address||"").trim();
   const latitude=Number(entity.latitude),longitude=Number(entity.longitude);
   const hasVerifiedMapPoint=entity.location_public===true&&Boolean(entity.location_source_id)&&Boolean(entity.location_verified_at)&&entity.latitude!==null&&entity.latitude!==undefined&&entity.longitude!==null&&entity.longitude!==undefined&&Number.isFinite(latitude)&&Number.isFinite(longitude)&&latitude>=-90&&latitude<=90&&longitude>=-180&&longitude<=180;
-  const mapQuery=hasVerifiedMapPoint?String(latitude+","+longitude):(address?address+", محافظة أسيوط، مصر":"");
+  const mapQuery=hasVerifiedMapPoint?String(latitude+","+longitude):"";
   const mapUrl=mapQuery?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mapQuery):"";
   const mapEmbedUrl=mapQuery?"https://maps.google.com/maps?q="+encodeURIComponent(mapQuery)+"&output=embed":"";
   const mapNote="استكشف موقع النشاط على الخريطة.";
@@ -236,7 +243,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
   const coverageMarkup=coverage.length
    ?'<section class="company-profile-section company-coverage-section"><h2>نطاق تقديم الخدمات</h2><div class="company-coverage-list">'+coverage.map(area=>'<span>'+esc(area)+'</span>').join('')+'</div></section>'
    :"";
-  const claimPanelMarkup=entity.representative_verified_at?'<section class="company-claim-panel company-claim-panel--prominent company-profile-welcome"><div><h2>'+(isServiceProvider?'أهلاً بك لدى ':isRealEstateCompany?'أهلاً بك في شركة ':'أهلاً بك في ')+esc(name)+'</h2><p>يسعدنا وجودك. تعرّف على خدماتنا وأعمالنا ومشروعاتنا وطرق التواصل معنا.</p></div></section>':'<section class="company-claim-panel company-claim-panel--prominent"><div><span class="eyebrow">'+profileRepresentative+'؟</span><h2>ملف شركتك أو نشاطك؟ استلمه وأدِره مجانًا</h2><p>استلم ملف شركتك وأضف خدماتك ومشروعاتك وبيانات التواصل ليعرفك عملاء أسيوط.</p></div><button class="btn btn-gold" type="button" id="companyClaimOpen">استلم ملفك مجانًا</button></section>';
+  const claimPanelMarkup=entity.representative_verified_at?'<section class="company-claim-panel company-claim-panel--prominent company-profile-welcome"><div><h2>'+(isServiceProvider?'أهلاً بك لدى ':isRealEstateCompany?'أهلاً بك في شركة ':'أهلاً بك في ')+esc(name)+'</h2><p>يسعدنا وجودك. تعرّف على خدماتنا وأعمالنا ومشروعاتنا وطرق التواصل معنا.</p></div></section>':'<section class="company-claim-panel company-claim-panel--prominent"><div><span class="eyebrow">'+profileRepresentativePrompt+'</span><h2>'+(isServiceProvider?"استلم ملف نشاطك وأدِره مجانًا":isRealEstateCompany?"استلم ملف شركتك وأدِره مجانًا":"استلم ملفك وأدِره مجانًا")+'</h2><p>'+(isServiceProvider?"استلم ملف مقدم الخدمة وأضف خدماتك وأعمالك وبيانات التواصل ليعرفك عملاء أسيوط.":isRealEstateCompany?"استلم ملف شركتك وأضف خدماتك ومشروعاتك وبيانات التواصل ليعرفك عملاء أسيوط.":"استلم ملف الجهة وأضف خدماتها وبيانات التواصل ليعرفك عملاء أسيوط.")+'</p></div><button class="btn btn-gold" type="button" id="companyClaimOpen">استلم ملفك مجانًا</button></section>';
   root.innerHTML=
    '<section class="company-profile-hero company-directory-entity-hero"><div class="company-profile-logo company-directory-entity-monogram">'+(logo?'<img src="'+esc(logo)+'" alt="شعار '+esc(name)+'" loading="eager">':'<span class="company-logo-fallback"><strong>'+esc(name.trim().slice(0,1))+'</strong><small>شعار الشركة</small></span>')+'</div><div><span class="eyebrow">ملف تعريفي منشور في دليل أسيوط عقار</span>'+'<h1>'+esc(name)+'</h1><p>'+esc(description)+'</p><div class="company-card-meta"><span>'+esc(type)+'</span><span>محافظة أسيوط</span></div>'+serviceHighlightsMarkup+'<div class="company-contact-actions">'+contact.join("")+'</div></div></section>'+
    claimPanelMarkup+
