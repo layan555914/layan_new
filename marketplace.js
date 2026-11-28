@@ -29,7 +29,8 @@ const specs={
 };
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ENTITY_LOGO_ASSETS=Object.freeze({
- "8f9371fc-09a8-4f11-afad-d72a4c2d5edf":"./assets/brand/al-benaa-arabi-star.webp"
+ "8f9371fc-09a8-4f11-afad-d72a4c2d5edf":"./assets/brand/al-benaa-arabi-star.webp",
+ "13a62a92-0873-4edc-854a-5ce7ebd1de96":"./assets/brand/golden-ratio-logo.svg?v=1"
 });
 const OFFICIAL_ENTITY_LOGOS=Object.freeze({
  "primedev-eg.com":"https://www.primedev-eg.com/assets/img/logo-prime.png"
