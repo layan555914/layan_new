@@ -106,7 +106,7 @@ test("directory entity profile clearly labels missing logo and all mobile action
   await expect(page.locator(".company-logo-fallback")).toContainText("شعار الشركة");
   await expect(page.locator(".company-profile-logo img")).toHaveCount(0);
   await expect(page.locator(".company-contact-actions")).not.toContainText("الخط الساخن الرسمي");
-  await expect(page.locator(".company-contact-actions a")).toHaveCount(4);
+  await expect(page.locator(".company-contact-actions a")).toHaveCount(3);
   await expect(page.locator(".company-claim-panel--prominent")).toContainText("استلم ملفك مجانًا");
   await expect(page.locator(".company-claim-panel--prominent button")).toBeVisible();
   await expect(page.locator(".company-contact-details")).toContainText("بيانات التواصل ومقر مقدم الخدمة");
@@ -161,7 +161,8 @@ test("official company website supplies its verified logo and clearly labeled ge
   await expect(page.locator(".company-contact-details")).toContainText("+20 15898");
   await expect(page.locator(".company-contact-details")).toContainText("مكتب مبيعات أسيوط");
   await expect(page.locator(".company-contact-details")).toContainText("info@primedev-eg.com");
-  await expect(page.locator(".company-map-panel")).toContainText("استكشف موقع النشاط على الخريطة");
+  await expect(page.locator(".company-map-panel")).toHaveCount(0);
+  await expect(page.locator(".company-contact-actions a")).toHaveCount(3);
   await expect(page.locator(".company-claim-panel--prominent")).toContainText("استلم ملفك مجانًا");
 });
 
@@ -262,7 +263,7 @@ test("marketing and brokerage directory profiles are presented as companies", as
     await page.goto("/company.html?entity_id=" + profile.id);
     await expect(page.locator("#companyProfileRoot h1")).toHaveText(profile.name_ar);
     await expect(page.locator(".company-contact-details")).toContainText("بيانات التواصل ومقر الشركة");
-    await expect(page.locator(".company-claim-panel")).toContainText("ممثل الشركة؟");
+    await expect(page.locator(".company-claim-panel")).toContainText("هل تمثل الشركة؟");
     await expect(page.locator(".company-contact-details")).not.toContainText("مقدم الخدمة");
   }
 });
