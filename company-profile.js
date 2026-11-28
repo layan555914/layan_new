@@ -147,7 +147,8 @@ document.addEventListener("DOMContentLoaded",async()=>{
     const expectedPhone=normalizeProviderPhone(providerPhone);
     const phoneSuffix=expectedPhone.startsWith("0")?expectedPhone.slice(1):expectedPhone;
     if(phoneSuffix.length>=8){
-     const candidates=await api("marketplace_listings?select="+listingFields+"&status=eq.approved&contact_phone=ilike.*"+encodeURIComponent(phoneSuffix)+"*&order=created_at.desc&limit=30");
+     const phonePattern=phoneSuffix.split("").join("*");
+     const candidates=await api("marketplace_listings?select="+listingFields+"&status=eq.approved&contact_phone=ilike.*"+encodeURIComponent(phonePattern)+"*&order=created_at.desc&limit=30");
      offers=(Array.isArray(candidates)?candidates:[]).filter(item=>normalizeProviderPhone(item.contact_phone)===expectedPhone);
     }
    }
