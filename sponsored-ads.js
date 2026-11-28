@@ -8,6 +8,20 @@
     try { const u = new URL(String(value || "")); return ["https:", "http:"].includes(u.protocol) ? u.href : ""; } catch (_) { return ""; }
   };
   const initial = name => (String(name || "").trim().match(/[\p{L}\p{N}]/u) || ["★"])[0].toUpperCase();
+  const normalizedProfileName = value => String(value || "").normalize("NFKC").toLocaleLowerCase("ar")
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+    .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه")
+    .replace(/[^\p{L}\p{N}]/gu, "");
+  function directoryProfileUrl(sponsor, entities) {
+    const name = normalizedProfileName(sponsor?.name);
+    if (!name || !Array.isArray(entities)) return "";
+    const matches = entities.filter(entity =>
+      [entity?.name_ar, entity?.name_en].some(value => normalizedProfileName(value) === name) &&
+      /^[0-9a-f-]{36}$/i.test(String(entity?.id || ""))
+    );
+    const unique = [...new Map(matches.map(entity => [String(entity.id), entity])).values()];
+    return unique.length === 1 ? "./company.html?entity_id=" + encodeURIComponent(unique[0].id) : "";
+  }
   const splitPhoneNumbers = value => {
     const parts = String(value || "").split(/[\/،,;|\r\n]+/);
     const numbers = parts.map(part => {
@@ -63,7 +77,7 @@
     if (/^\.\/assets\/[\w./?=-]+$/.test(v)) return v;
     return httpUrl(v);
   }
-  function officialCard(s, index) {
+  function officialCard(s, index, profileUrl) {
     const link = httpUrl(s.link_url);
     const logo = logoSrc(s.logo_url);
     const label = s.link_label || "زيارة صفحة الراعي";
@@ -71,6 +85,12 @@
     const logoBox = link
       ? '<a class="osx-logo" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(label) + '">' + logoHtml + '</a>'
       : '<div class="osx-logo">' + logoHtml + '</div>';
+    const actions = (link || profileUrl)
+      ? '<div class="osx-cta">' +
+        (link ? '<a class="osx-link" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + ' <span aria-hidden="true">↗</span></a>' : "") +
+        (profileUrl ? '<a class="osx-link osx-profile-link" href="' + esc(profileUrl) + '">عرض ملف النشاط على أسيوط عقار <span aria-hidden="true">↗</span></a>' : "") +
+        '<small>شكرًا لدعمكم مسيرة أسيوط عقار</small></div>'
+      : "";
     return '<article class="osx-card os-premium" data-sponsor-id="' + esc(s.id) + '">' +
       logoBox +
       '<div class="osx-copy">' +
@@ -79,7 +99,7 @@
         (s.tagline ? '<p>' + esc(s.tagline) + '</p>' : "") +
         (s.subline ? '<span class="osx-sub">' + esc(s.subline) + '</span>' : "") +
       '</div>' +
-      (link ? '<div class="osx-cta"><a class="osx-link" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + ' <span aria-hidden="true">↗</span></a><small>شكرًا لدعمكم مسيرة أسيوط عقار</small></div>' : "") +
+      actions +
     '</article>';
   }
   const sectionHead = '<header class="osx-head"><span class="osx-eyebrow">بدعم ورعاية</span></header>';
@@ -102,11 +122,22 @@
       if (!r.ok) return; // table not deployed yet: keep the static sponsor already in the page
       const rows = await r.json();
       if (!Array.isArray(rows)) return;
+      let directoryEntities = [];
+      try {
+        const profilesResponse = await fetch(base + "/rest/v1/directory_entities?select=id,name_ar,name_en&public_visible=eq.true&verification_status=eq.published&limit=500", {
+          headers: { apikey: key, Authorization: "Bearer " + key }
+        });
+        if (profilesResponse.ok) {
+          const profiles = await profilesResponse.json();
+          if (Array.isArray(profiles)) directoryEntities = profiles;
+        }
+      } catch (_) { /* sponsor cards remain available if the directory lookup is unavailable */ }
       const officials = rows.filter(s => s.tier !== "partner");
       const partners = rows.filter(s => s.tier === "partner");
       if (!officials.length && !partners.length) { section.hidden = true; return; }
       section.hidden = false;
-      section.innerHTML = (officials.length ? sectionHead : "") + officials.map(officialCard).join("") +
+      section.innerHTML = (officials.length ? sectionHead : "") +
+        officials.map((s, index) => officialCard(s, index, directoryProfileUrl(s, directoryEntities))).join("") +
         (partners.length ? '<div class="os-partners"><p class="os-partners-title"><span>شركاء النجاح</span></p><div class="os-partners-row">' + partners.map(partnerChip).join("") + '</div></div>' : "");
       section.classList.add("is-live", "osx-section");
     } catch (_) { /* keep static fallback */ }

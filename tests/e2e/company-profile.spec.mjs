@@ -106,7 +106,7 @@ test("directory entity profile clearly labels missing logo and all mobile action
   await expect(page.locator(".company-logo-fallback")).toContainText("شعار الشركة");
   await expect(page.locator(".company-profile-logo img")).toHaveCount(0);
   await expect(page.locator(".company-contact-actions")).not.toContainText("الخط الساخن الرسمي");
-  await expect(page.locator(".company-contact-actions a")).toHaveCount(4);
+  await expect(page.locator(".company-contact-actions a")).toHaveCount(3);
   await expect(page.locator(".company-claim-panel--prominent")).toContainText("استلم ملفك مجانًا");
   await expect(page.locator(".company-claim-panel--prominent button")).toBeVisible();
   await expect(page.locator(".company-contact-details")).toContainText("بيانات التواصل ومقر مقدم الخدمة");
@@ -138,6 +138,11 @@ test("official company website supplies its verified logo and clearly labeled ge
     public_email: "info@primedev-eg.com",
     public_address: "مكتب مبيعات أسيوط: مول الوطنية، الدور الأرضي",
     public_whatsapp: null,
+    latitude: 27.18096,
+    longitude: 31.18368,
+    location_public: false,
+    location_source_id: null,
+    location_verified_at: null,
     public_logo_url: null,
     public_services: [],
     public_gallery_urls: [],
@@ -161,7 +166,8 @@ test("official company website supplies its verified logo and clearly labeled ge
   await expect(page.locator(".company-contact-details")).toContainText("+20 15898");
   await expect(page.locator(".company-contact-details")).toContainText("مكتب مبيعات أسيوط");
   await expect(page.locator(".company-contact-details")).toContainText("info@primedev-eg.com");
-  await expect(page.locator(".company-map-panel")).toContainText("استكشف موقع النشاط على الخريطة");
+  await expect(page.locator(".company-map-panel")).toHaveCount(0);
+  await expect(page.locator(".company-contact-actions a")).toHaveCount(3);
   await expect(page.locator(".company-claim-panel--prominent")).toContainText("استلم ملفك مجانًا");
 });
 
@@ -262,7 +268,110 @@ test("marketing and brokerage directory profiles are presented as companies", as
     await page.goto("/company.html?entity_id=" + profile.id);
     await expect(page.locator("#companyProfileRoot h1")).toHaveText(profile.name_ar);
     await expect(page.locator(".company-contact-details")).toContainText("بيانات التواصل ومقر الشركة");
-    await expect(page.locator(".company-claim-panel")).toContainText("ممثل الشركة؟");
+    await expect(page.locator(".company-claim-panel")).toContainText("هل تمثل الشركة؟");
     await expect(page.locator(".company-contact-details")).not.toContainText("مقدم الخدمة");
   }
+});
+
+
+test("public provider offers can be matched only by an exact normalized phone when profile links are unavailable", async ({ page }) => {
+  const goldenEntity = {
+    ...publicDirectoryEntity,
+    id: "13a62a92-0873-4edc-854a-5ce7ebd1de96",
+    name_ar: "جولدن ريشيو",
+    entity_type: "consultant",
+    service_category: "engineering_design",
+    public_phone: "01008446106",
+    public_address: "منطقة سيد، داخل مصنع خشبة للثلج، أسيوط",
+    public_services: ["استشارات هندسية", "تصميم هندسي"],
+    latitude: null,
+    longitude: null,
+    location_public: false,
+    location_source_id: null,
+    location_verified_at: null
+  };
+  const approvedOffers = [
+    {
+      id: "f1111111-1111-4111-8111-111111111111",
+      title: "جولدن ريشيو",
+      description: "إعلان الخدمات الهندسية المعتمد.",
+      category: "الاستشارات والخدمات العقارية",
+      city: "أسيوط",
+      area: "منطقة سيد",
+      price: null,
+      price_period: null,
+      created_at: "2026-11-07T10:02:04Z",
+      contact_phone: "+20 10 08446106"
+    },
+    {
+      id: "f2222222-2222-4222-8222-222222222222",
+      title: "عرض برقم غير مطابق",
+      description: "يجب عدم إظهاره.",
+      category: "اختبار",
+      city: "أسيوط",
+      area: null,
+      price: null,
+      price_period: null,
+      created_at: "2026-11-08T10:02:04Z",
+      contact_phone: "+20 10 084461060"
+    }
+  ];
+
+  await page.route(SUPABASE + "/rest/v1/**", async route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const path = url.pathname;
+    if (path === "/rest/v1/directory_entities") {
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([goldenEntity]) });
+    }
+    if (path === "/rest/v1/directory_entity_sources") {
+      return route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
+    }
+    if (path === "/rest/v1/marketplace_listing_provider_links") {
+      return route.fulfill({
+        status: 404,
+        contentType: "application/json",
+        body: JSON.stringify({ code: "PGRST205", message: "Could not find the table marketplace_listing_provider_links in the schema cache" })
+      });
+    }
+    if (path === "/rest/v1/marketplace_listings") {
+      expect(url.searchParams.get("contact_phone")).toContain("1*0*0*8*4*4*6*1*0*6");
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(approvedOffers) });
+    }
+    return route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
+  });
+
+  await page.goto("/company.html?entity_id=" + goldenEntity.id);
+  const offers = page.locator(".company-service-offers");
+  await expect(offers).toContainText("عروض وإعلانات مقدم الخدمة");
+  await expect(offers).toContainText("جولدن ريشيو");
+  await expect(offers).not.toContainText("عرض برقم غير مطابق");
+  await expect(offers.locator(".company-service-offer-card")).toHaveCount(1);
+  await expect(page.locator(".company-map-panel")).toHaveCount(0);
+});
+
+test("public company map appears only when coordinates have a public source and verification timestamp", async ({ page }) => {
+  const verifiedEntity = {
+    ...publicDirectoryEntity,
+    id: "d6666666-6666-4666-8666-666666666666",
+    name_ar: "مكتب موقع موثّق",
+    latitude: 27.18096,
+    longitude: 31.18368,
+    location_public: true,
+    location_precision: "building",
+    location_source_id: "d7777777-7777-4777-8777-777777777777",
+    location_verified_at: "2026-11-20T10:00:00Z"
+  };
+
+  await page.route(SUPABASE + "/rest/v1/directory_entities**", async route => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([verifiedEntity]) });
+  });
+  await page.route(SUPABASE + "/rest/v1/directory_entity_sources**", async route => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
+  });
+
+  await page.goto("/company.html?entity_id=" + verifiedEntity.id);
+  await expect(page.locator(".company-map-panel")).toContainText("استكشف موقع النشاط على الخريطة");
+  await expect(page.locator(".company-map-panel iframe")).toHaveAttribute("src", /27\.18096%2C31\.18368/);
+  await expect(page.locator(".company-contact-actions a")).toContainText(["اتصال بالجهة", "واتساب", "الموقع الإلكتروني ↗", "بحث العنوان على الخريطة ↗"]);
 });

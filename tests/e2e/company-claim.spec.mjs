@@ -148,7 +148,7 @@ test("anonymous visitors can open the claim form but cannot submit a company cla
 
   await page.goto("/company.html?entity_id=" + ENTITY_ID);
   await expect(page.locator("#companyProfileRoot h1")).toHaveText(ENTITY.name_ar);
-  await expect(page.locator(".company-claim-panel")).toContainText("ممثل الشركة؟");
+  await expect(page.locator(".company-claim-panel")).toContainText("هل تمثل الشركة؟");
   await page.locator("#companyClaimOpen").click();
   await expect(page.locator(".company-claim-dialog-head .eyebrow")).toHaveText("طلب استلام ملف الشركة");
   await expect(page.locator("#companyClaimTitle")).toHaveText("بيانات ممثل الشركة");
@@ -203,7 +203,7 @@ test("a service provider representative can submit a claim for a published provi
   const state = await mockCompanyClaimBackend(page, { entity: serviceEntity });
 
   await page.goto("/company.html?entity_id=" + serviceEntity.id);
-  await expect(page.locator("#companyProfileRoot")).toContainText("ممثل مقدم الخدمة؟");
+  await expect(page.locator("#companyProfileRoot")).toContainText("هل تمثل مقدم الخدمة؟");
   await page.locator("#companyClaimOpen").click();
   await expect(page.locator("#companyClaimTitle")).toContainText("ممثل مقدم الخدمة");
 
@@ -264,7 +264,7 @@ test("marketing company representatives can request ownership from inside the co
 
   await page.goto("/company.html?entity_id=" + marketingEntity.id);
   await expect(page.locator("#companyProfileRoot h1")).toHaveText(marketingEntity.name_ar);
-  await expect(page.locator(".company-claim-panel")).toContainText("ممثل الشركة؟");
+  await expect(page.locator(".company-claim-panel")).toContainText("هل تمثل الشركة؟");
   await page.locator("#companyClaimOpen").click();
   await expect(page.locator(".company-claim-dialog-head .eyebrow")).toHaveText("طلب استلام ملف الشركة");
   await expect(page.locator("#companyClaimTitle")).toHaveText("بيانات ممثل الشركة");
