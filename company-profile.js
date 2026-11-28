@@ -121,11 +121,37 @@ document.addEventListener("DOMContentLoaded",async()=>{
    return "";
   }
  }
- async function publicServiceOffersMarkup(directoryEntityId){
+ async function publicServiceOffersMarkup(directoryEntityId,providerPhone){
   try{
-   const links=await api("marketplace_listing_provider_links?select=listing_id&directory_entity_id=eq."+encodeURIComponent(directoryEntityId));
+   let links=[];
+   try{
+    links=await api("marketplace_listing_provider_links?select=listing_id&directory_entity_id=eq."+encodeURIComponent(directoryEntityId));
+   }catch(error){
+    const message=String(error?.message||"");
+    const missingProviderLinksTable=error?.code==="PGRST205"||error?.code==="42P01"||(/marketplace_listing_provider_links/.test(message)&&/schema cache|does not exist|not find/i.test(message));
+    if(!missingProviderLinksTable)throw error;
+    console.warn("Provider offer link table is not available; using exact public phone matching.");
+   }
    const ids=(Array.isArray(links)?links:[]).map(row=>row.listing_id).filter(Boolean);
-   const offers=ids.length?await api("marketplace_listings?select=id,title,description,category,city,area,price,price_period,created_at&status=eq.approved&id=in.("+ids.join(",")+")&order=created_at.desc&limit=30"):[];
+   const listingFields="id,title,description,category,city,area,price,price_period,created_at,contact_phone";
+   let offers=[];
+   if(ids.length){
+    offers=await api("marketplace_listings?select="+listingFields+"&status=eq.approved&id=in.("+ids.join(",")+")&order=created_at.desc&limit=30");
+   }else{
+    const normalizeProviderPhone=value=>{
+     let normalized=digits(value);
+     if(normalized.startsWith("0020"))normalized="0"+normalized.slice(4);
+     else if(normalized.startsWith("20"))normalized="0"+normalized.slice(2);
+     return normalized;
+    };
+    const expectedPhone=normalizeProviderPhone(providerPhone);
+    const phoneSuffix=expectedPhone.startsWith("0")?expectedPhone.slice(1):expectedPhone;
+    if(phoneSuffix.length>=8){
+     const candidates=await api("marketplace_listings?select="+listingFields+"&status=eq.approved&contact_phone=ilike.*"+encodeURIComponent(phoneSuffix)+"*&order=created_at.desc&limit=30");
+     offers=(Array.isArray(candidates)?candidates:[]).filter(item=>normalizeProviderPhone(item.contact_phone)===expectedPhone);
+    }
+   }
+   offers=Array.isArray(offers)?offers:[];
    const cards=offers.map(item=>{
     const price=item.price!==null&&item.price!==undefined?Number(item.price).toLocaleString("ar-EG")+" ج.م"+(item.price_period?" "+esc(item.price_period):""):"السعر عند التواصل";
     const place=[item.city,item.area].filter(Boolean).join("، ")||"أسيوط";
@@ -133,12 +159,6 @@ document.addEventListener("DOMContentLoaded",async()=>{
    }).join("");
    return '<section class="company-profile-section company-service-offers"><h2>عروض وإعلانات مقدم الخدمة</h2>'+(offers.length?'<div class="company-service-offers-grid">'+cards+'</div>':'<p>لا توجد عروض مرتبطة بهذا الملف حاليًا.</p>')+'</section>';
   }catch(error){
-   const message=String(error?.message||"");
-   const missingProviderLinksTable=error?.code==="PGRST205"||error?.code==="42P01"||(/marketplace_listing_provider_links/.test(message)&&/schema cache|does not exist|not find/i.test(message));
-   if(missingProviderLinksTable){
-    console.warn("Provider offer links are not available in this preview schema.");
-    return "";
-   }
    console.warn("Published service provider offers unavailable:",error);
    return '<section class="company-profile-section company-service-offers"><h2>عروض وإعلانات مقدم الخدمة</h2><p>تعذر تحميل العروض حاليًا. يمكنك تصفح <a href="./marketplace.html">سوق الخدمات</a>.</p></section>';
   }
@@ -210,7 +230,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
    }
   }catch(error){console.warn("Public source references unavailable:",error);}
   const projectSectionMarkup=await publicProjectsMarkup(entity.id);
-  const serviceOffersMarkup=isServiceProvider?await publicServiceOffersMarkup(entity.id):"";
+  const serviceOffersMarkup=isServiceProvider?await publicServiceOffersMarkup(entity.id,entity.public_phone):"";
   document.title=name+" | ملف "+profileSubject+" – أسيوط عقار";
   const canonical=new URL("./company.html",location.href);
   canonical.searchParams.set("entity_id",entity.id);
