@@ -9,9 +9,9 @@
   };
   const initial = name => (String(name || "").trim().match(/[\p{L}\p{N}]/u) || ["★"])[0].toUpperCase();
   const normalizedProfileName = value => String(value || "").normalize("NFKC").toLocaleLowerCase("ar")
-    .replace(/[\\u064B-\\u065F\\u0670\\u0640]/g, "")
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
     .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه")
-    .replace(/[^\\p{L}\\p{N}]/gu, "");
+    .replace(/[^\p{L}\p{N}]/gu, "");
   function directoryProfileUrl(sponsor, entities) {
     const name = normalizedProfileName(sponsor?.name);
     if (!name || !Array.isArray(entities)) return "";
