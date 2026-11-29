@@ -302,22 +302,3 @@ grant execute on function public.layan_admin_list_guest_buyer_offers(integer) to
 revoke all on function public.layan_admin_review_guest_buyer_offer(uuid,text,text) from public, anon;
 grant execute on function public.layan_admin_review_guest_buyer_offer(uuid,text,text) to authenticated;
 
-     or p_limit < 1 or p_limit > 30
-     or p_window_minutes < 1 or p_window_minutes > 1440 then
-    raise exception 'Invalid guest rate-limit request' using errcode='42501';
-  end if;
-  perform pg_advisory_xact_lock(hashtextextended(p_kind || ':' || p_fingerprint_hash, 0));
-  delete from private.guest_submission_rate_events
-   where created_at < now() - interval '2 days';
-  select count(*) into v_count
-    from private.guest_submission_rate_events
-   where submission_kind=p_kind and fingerprint_hash=p_fingerprint_hash
-     and created_at >= now() - make_interval(mins => p_window_minutes);
-  if v_count >= p_limit then return false; end if;
-  insert into private.guest_submission_rate_events(submission_kind,fingerprint_hash)
-  values(p_kind,p_fingerprint_hash);
-  return true;
-end
-$function$;
-
--- Keep the existing guest intake boundary and add only the explicit publication consent flag.
