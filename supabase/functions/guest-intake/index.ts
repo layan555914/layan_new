@@ -283,7 +283,7 @@ Deno.serve(async (req: Request) => {
         ]);
         return { ...row, image_urls: images.filter(Boolean), document_urls: documents.filter(Boolean) };
       }));
-      return json({ role, properties: propertyRows, buyers: buyers.data || [] }, 200, origin);
+      return json({ role, properties: propertyRows, buyers: buyers.data || [], buyerPublicationCandidates: buyerPublicationCandidates.data || [], buyerOffers: buyerOffers.data || [] }, 200, origin);
     }
 
     if (action === "admin-review-property") {
@@ -364,6 +364,42 @@ Deno.serve(async (req: Request) => {
         ? await service.storage.from(BUCKET).remove(paths)
         : { error: null };
       return json({ status: "rejected", temporary_file_cleanup_pending: Boolean(cleanupError) }, 200, origin);
+    }
+
+    if (action === "submit-buyer-offer") {
+      const requestId = String(input?.request_id || "");
+      const offerId = String(input?.id || input?.submission_id || "");
+      const payload = input?.payload;
+      if (!uuidPattern.test(requestId) || !uuidPattern.test(offerId)
+          || cleanString(input.honeypot, 200) !== ""
+          || !payload || typeof payload !== "object" || Array.isArray(payload)
+          || cleanString(payload.contact_name, 120).length < 2
+          || !phonePattern.test(cleanString(payload.contact_phone, 20))
+          || cleanString(payload.title, 180).length < 3
+          || String(payload.details || "").length > 1000
+          || String(payload.price || "").length > 80) return json({ error: "راجع بيانات التواصل ووصف العقار قبل الإرسال." }, 400, origin);
+      const { data: allowed, error: limitError } = await service.rpc("layan_guest_take_rate_slot", { p_kind: "buyer_offer", p_fingerprint_hash: fp, p_limit: 5, p_window_minutes: 60 });
+      if (limitError || allowed !== true) return json({ error: "تم تجاوز عدد العروض المسموح به مؤقتًا. حاول لاحقًا." }, 429, origin);
+      const { data, error } = await service.rpc("layan_guest_submit_buyer_offer", { p_id: offerId, p_request_id: requestId, p_payload: payload, p_fingerprint_hash: fp });
+      if (error) return json({ error: error.message || "تعذر استقبال العرض." }, 400, origin);
+      return json({ id: data, status: "pending" }, 201, origin);
+    }
+
+    if (action === "admin-publish-buyer") {
+      const { userClient } = await adminContext(req, supabaseUrl, publicKey);
+      if (!uuidPattern.test(id) || !["publish", "close"].includes(String(input.decision))) return json({ error: "قرار نشر الطلب غير صالح." }, 400, origin);
+      const rpcName = input.decision === "publish" ? "layan_admin_publish_guest_buyer_request" : "layan_admin_unpublish_guest_buyer_request";
+      const { error } = await userClient.rpc(rpcName, { p_id: id, p_note: cleanString(input.note, 300) || null });
+      if (error) return json({ error: error.message || "تعذر تحديث ظهور الطلب." }, 400, origin);
+      return json({ status: input.decision === "publish" ? "published" : "closed" }, 200, origin);
+    }
+
+    if (action === "admin-review-buyer-offer") {
+      const { userClient } = await adminContext(req, supabaseUrl, publicKey);
+      if (!uuidPattern.test(id) || !["contacted", "accepted", "rejected", "closed"].includes(String(input.decision))) return json({ error: "قرار مراجعة العرض غير صالح." }, 400, origin);
+      const { error } = await userClient.rpc("layan_admin_review_guest_buyer_offer", { p_id: id, p_status: input.decision, p_note: cleanString(input.note, 300) || null });
+      if (error) return json({ error: error.message || "تعذر تحديث حالة العرض." }, 400, origin);
+      return json({ status: input.decision }, 200, origin);
     }
 
     if (action === "admin-review-buyer") {
