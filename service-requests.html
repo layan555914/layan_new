@@ -36,6 +36,17 @@
     .service-stage-note{border:1px dashed #b87942;border-radius:12px;padding:13px 15px;color:#72502f;background:#fffaf3}
     .service-request-status{min-height:24px;color:#76552e}.service-consent{display:flex;align-items:flex-start;gap:10px;margin:14px 0;font-weight:600}.service-consent input{width:20px;min-width:20px;min-height:20px;margin-top:3px}.service-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
     @media(max-width:700px){.service-steps,.service-types{grid-template-columns:1fr}.service-form-grid{grid-template-columns:1fr}.service-form-grid .wide{grid-column:auto}}
+    /* Isolate this page from legacy unscoped main/layout rules in the shared CSS bundle. */
+    body.page-service-requests{display:block!important;min-height:100vh;color:#30251e;background:#fbf7f1}
+    body.page-service-requests>header.topbar{display:flex!important}
+    body.page-service-requests>main.service-request-wrap{display:block!important;position:relative;width:min(1080px,calc(100% - 28px));min-height:0;height:auto;max-width:1080px;margin:28px auto 64px;padding:0;background:transparent;border:0;border-radius:0;overflow:visible;flex:none;gap:0}
+    body.page-service-requests>main.service-request-wrap>section{display:block!important;position:relative;visibility:visible!important;opacity:1!important;width:100%;max-width:none;min-height:0;height:auto;margin-block:22px;padding:initial;flex:none;overflow:visible}
+    body.page-service-requests .service-hero{padding:clamp(22px,5vw,48px);background:linear-gradient(115deg,#fffaf2,#f0dfc8);border:1px solid #e6d2b7;border-radius:22px}
+    body.page-service-requests .service-form-card{padding:clamp(16px,3vw,28px);background:#fff;border:1px solid #e6d9c9;border-radius:18px}
+    body.page-service-requests .service-steps,body.page-service-requests .service-types{display:grid!important}
+    body.page-service-requests .service-form-grid{display:grid!important}
+    body.page-service-requests>footer.site-footer{display:block!important;visibility:visible!important;opacity:1!important}
+    @media(max-width:700px){body.page-service-requests>main.service-request-wrap{width:calc(100% - 24px);margin:16px auto 48px}body.page-service-requests .service-steps,body.page-service-requests .service-types,body.page-service-requests .service-form-grid{grid-template-columns:1fr}}
   </style>
 </head>
 <body class="page-service-requests">
