@@ -130,7 +130,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const d = new FormData(form);
     const purpose=String(d.get("request_purpose")||"شراء").trim();
     const details=String(d.get("notes")||"").trim().replace(/^الغرض من العقار: (?:شراء|إيجار|تمليك بالتقسيط|تنازل)\n?/,"");
-    return {property_type:String(d.get("property_type")||"أي نوع"), city:String(d.get("city")||"").trim(), area:String(d.get("area")||"").trim(), max_total_price:Number(d.get("max_total_price")||0), max_upfront:Number(d.get("max_upfront")||0), max_monthly_installment:Number(d.get("max_monthly_installment")||0), min_bedrooms:Number(d.get("min_bedrooms")||0), notes:"الغرض من العقار: "+purpose+(details?"\n"+details:""), public_listing_consent:d.get("public_listing_consent")==="on", notifications_enabled:d.get("notifications_enabled")==="on", all_notifications_enabled:d.get("all_notifications_enabled")==="on"};
+    return {property_type:String(d.get("property_type")||"أي نوع"), city:String(d.get("city")||"").trim(), area:String(d.get("area")||"").trim(), max_total_price:Number(d.get("max_total_price")||0), max_upfront:Number(d.get("max_upfront")||0), max_monthly_installment:Number(d.get("max_monthly_installment")||0), min_bedrooms:Number(d.get("min_bedrooms")||0), notes:"الغرض من العقار: "+purpose+(details?"\n"+details:""), notifications_enabled:d.get("notifications_enabled")==="on", all_notifications_enabled:d.get("all_notifications_enabled")==="on"};
   };
   const normalizeLocation = value => String(value||"").trim().toLocaleLowerCase().replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/^مدينه\s+/,"").replace(/[\u064B-\u065F\u0670]/g,"").replace(/[ـ]/g,"").replace(/\s+/g," ");
   function matches(o,p) {
@@ -240,7 +240,7 @@ document.addEventListener("DOMContentLoaded", () => {
         status.textContent="اكتب اسمك ورقم موبايل صحيحًا حتى تتمكن الإدارة من متابعة طلبك.";
         return;
       }
-      const guestPayload={...values(),contact_name:contactName,contact_phone:contactPhone};
+      const guestPayload={...values(),public_listing_consent:form.elements.namedItem("public_listing_consent")?.checked===true,contact_name:contactName,contact_phone:contactPhone};
       status.textContent="جارٍ إرسال طلبك إلى إدارة أسيوط عقار...";
       try {
         if(!guestBuyerSubmissionId) guestBuyerSubmissionId=crypto.randomUUID();
