@@ -20,6 +20,29 @@ BEGIN
     RAISE EXCEPTION 'Expected 59 clean-install migrations after adding the public buyer-request board; found %', v_count;
   END IF;
 
+  IF to_regclass('private.guest_buyer_publications') IS NULL
+     OR to_regclass('private.guest_buyer_offers') IS NULL THEN
+    RAISE EXCEPTION 'Public buyer-request board private tables are missing';
+  END IF;
+
+  IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid='private.guest_buyer_publications'::regclass)
+     OR NOT (SELECT relrowsecurity FROM pg_class WHERE oid='private.guest_buyer_offers'::regclass)
+     OR has_table_privilege('anon','private.guest_buyer_publications','SELECT')
+     OR has_table_privilege('authenticated','private.guest_buyer_publications','SELECT')
+     OR has_table_privilege('anon','private.guest_buyer_offers','SELECT')
+     OR has_table_privilege('authenticated','private.guest_buyer_offers','SELECT') THEN
+    RAISE EXCEPTION 'Buyer-request publication and offer records must remain private and RLS-protected';
+  END IF;
+
+  IF NOT has_function_privilege('anon','public.layan_guest_list_public_buyer_requests(integer)','EXECUTE')
+     OR has_function_privilege('anon','public.layan_admin_list_guest_buyer_publication_candidates(integer)','EXECUTE')
+     OR has_function_privilege('anon','public.layan_admin_list_guest_buyer_offers(integer)','EXECUTE')
+     OR has_function_privilege('anon','public.layan_guest_submit_buyer_offer(uuid,uuid,jsonb,text)','EXECUTE')
+     OR has_function_privilege('authenticated','public.layan_guest_submit_buyer_offer(uuid,uuid,jsonb,text)','EXECUTE')
+     OR NOT has_function_privilege('service_role','public.layan_guest_submit_buyer_offer(uuid,uuid,jsonb,text)','EXECUTE') THEN
+    RAISE EXCEPTION 'Buyer-request public, admin and service-role RPC permissions are incorrect';
+  END IF;
+
   IF to_regclass('public.directory_entities') IS NULL
      OR to_regclass('public.directory_projects') IS NULL
      OR to_regclass('public.platform_sponsors') IS NULL
