@@ -211,6 +211,7 @@ begin
      or length(coalesce(p_payload->>'title',''))>180
      or length(coalesce(p_payload->>'details',''))>1000
      or length(coalesce(p_payload->>'price',''))>80
+     or coalesce((p_payload->>'referral_terms_accepted')::boolean,false) is not true
      or p_fingerprint_hash !~ '^[0-9a-f]{64}$' then
     raise exception 'بيانات العرض غير مكتملة أو غير صالحة' using errcode='22023';
   end if;
