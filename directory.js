@@ -220,11 +220,14 @@ function card(title,desc,tag,detail,url,refs,record,recordType){
  const projectProfileLink=recordType==="projects"&&recordKey
   ?'<a class="project-profile-link" href="./project.html?id='+encodeURIComponent(recordKey)+'">عرض ملف المشروع ↗</a>':"";
  const tagMarkup=tag?'<span class="directory-tag">'+esc(tag)+'</span>':"";
+ const publicDescription=recordType==="entities"
+  ?("أهلًا وسهلًا بـ"+title+" في دليل أسيوط عقار. يسعدنا وجودها ضمن دليلنا التعريفي، ونتمنى لها دوام التوفيق والنجاح.")
+  :desc;
  const entityBrand=recordType==="entities"&&recordObj?entityBrandMarkup(title,recordObj.public_logo_url,recordObj):"";
  const heading=entityBrand
   ?'<div class="aq-entity-card-head directory-card-head">'+entityBrand+'<div class="aq-entity-card-head__content"><div class="directory-card-meta">'+tagMarkup+'</div><h3>'+esc(title)+'</h3></div></div>'
   :'<div class="directory-card-meta">'+tagMarkup+'</div><h3>'+esc(title)+'</h3>';
- return '<article class="directory-card"'+(recordKey?' id="directory-record-'+esc(encodeURIComponent(recordKey))+'" data-share-url="'+esc(shareUrl)+'"':"")+'>'+heading+(desc?'<p>'+esc(desc)+'</p>':"")+(detail?'<small>'+esc(detail)+'</small>':"")+companyProfileLink+projectProfileLink+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">زيارة الموقع الرسمي ↗</a>':"")+(recordObj?verifiedLocationHtml(recordObj):"")+'</article>';
+ return '<article class="directory-card"'+(recordKey?' id="directory-record-'+esc(encodeURIComponent(recordKey))+'" data-share-url="'+esc(shareUrl)+'"':"")+'>'+heading+(publicDescription?'<p>'+esc(publicDescription)+'</p>':"")+(detail?'<small>'+esc(detail)+'</small>':"")+companyProfileLink+projectProfileLink+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">زيارة الموقع الرسمي ↗</a>':"")+(recordObj?verifiedLocationHtml(recordObj):"")+'</article>';
 }
 function setFilterAvailability(){
  $("#directoryTypeFilter").disabled=state.view!=="entities";
