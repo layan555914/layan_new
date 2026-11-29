@@ -59,7 +59,7 @@ document.addEventListener("DOMContentLoaded", () => {
       customer_name: String(values.get("contact_name") || "").trim(),
       customer_phone: String(values.get("contact_phone") || "").trim(),
       contact_preference: String(values.get("contact_preference") || "phone"),
-      contact_consent: values.get("contact_consent") === "on"
+      contact_consent: true
     };
     submit.disabled = true;
     status.textContent = "جارٍ إرسال طلبك بشكل آمن...";
