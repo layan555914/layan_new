@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
   async function submitOffer(requestId,form){
     const fd=new FormData(form);
     const payload={contact_name:String(fd.get("contact_name")||"").trim(),contact_phone:String(fd.get("contact_phone")||"").trim(),title:String(fd.get("title")||"").trim(),price:String(fd.get("price")||"").trim(),details:String(fd.get("details")||"").trim(),referral_terms_accepted:fd.get("referral_terms_accepted")==="on"};
-    if(payload.contact_name.length<2||!/^[0-9+() -]{7,20}$/.test(payload.contact_phone)||payload.title.length<3||!payload.referral_terms_accepted){throw new Error("راجع الاسم ورقم الهاتف ووصف العقار.");}
+    if(payload.contact_name.length<2||!/^[0-9+() -]{7,20}$/.test(payload.contact_phone)||payload.title.length<3||!payload.referral_terms_accepted){throw new Error("راجع الاسم ورقم الهاتف ووصف العقار، ووافق على شروط الإحالة.");}
     const id=crypto.randomUUID();
     const r=await fetch(api+"/functions/v1/guest-intake",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({action:"submit-buyer-offer",id,request_id:requestId,payload,honeypot:String(fd.get("website")||"")}),redirect:"error"});
     const t=await r.text();let d;try{d=t?JSON.parse(t):null}catch{d=null}
