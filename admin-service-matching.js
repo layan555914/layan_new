@@ -1,0 +1,83 @@
+(() => {
+  "use strict";
+  const root=document.getElementById("adminServiceMatching");
+  if(!root)return;
+  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const date=v=>v?new Date(v).toLocaleString("ar-EG-u-nu-latn",{dateStyle:"medium",timeStyle:"short"}):"—";
+  let rows=[],busy=false,loaded=false,active=null;
+  const statusEl=root.querySelector("[data-asm-status]");
+  const list=root.querySelector("[data-asm-list]");
+  const editor=root.querySelector("[data-asm-editor]");
+  const status=m=>{if(statusEl)statusEl.textContent=m;};
+  const rpc=(name,body={})=>{
+    if(!window.AsyutAdmin?.request)throw new Error("جلسة الإدارة غير جاهزة. سجّل الدخول مرة أخرى.");
+    return window.AsyutAdmin.request("/rest/v1/rpc/"+name,{method:"POST",body:JSON.stringify(body)});
+  };
+  function render(){
+    list.innerHTML=rows.map(r=>'<article class="asm-card" data-asm-row="'+esc(r.id)+'">'
+      +'<div class="asm-card-head"><div><span class="asm-kicker">'+esc(date(r.created_at))+' · '+esc(r.category)+'</span><h3>'+esc(r.service_type)+'</h3></div><span class="asm-state">'+esc(r.status)+'</span></div>'
+      +'<p><b>المكان:</b> '+esc(r.city)+(r.area?' · '+esc(r.area):'')+' <b>المساحة:</b> '+esc(r.details?.area_m2||"غير محددة")+'</p>'
+      +'<p><b>العميل:</b> '+esc(r.customer_name)+' · <a href="tel:'+esc(r.customer_phone)+'" dir="ltr">'+esc(r.customer_phone)+'</a> · التواصل: '+esc(r.contact_preference)+'</p>'
+      +'<p><b>المواصفات:</b> '+esc(r.details?.specifications||r.details?.notes||"—")+'</p>'
+      +'<p><b>الميزانية:</b> '+esc(r.details?.budget||"لم يحدد")+' · <b>عدد العروض:</b> '+esc(r.offer_count)+'</p>'
+      +'<div class="asm-actions"><button type="button" class="btn btn-gold" data-asm-open="'+esc(r.id)+'">مقارنة العروض / إضافة عرض</button>'
+      +'<select data-asm-status-select="'+esc(r.id)+'" aria-label="تحديث حالة الطلب"><option value="new">جديد</option><option value="reviewing">قيد المراجعة</option><option value="collecting_offers">نجمع عروضًا</option><option value="offers_ready">العروض جاهزة</option><option value="introduced">تمت الموافقة على التعارف</option><option value="closed">مغلق</option><option value="rejected">مرفوض</option></select></div></article>').join("")||'<p class="admin-empty">لا توجد طلبات حتى الآن.</p>';
+    rows.forEach(r=>{const s=list.querySelector('[data-asm-status-select="'+CSS.escape(r.id)+'"]');if(s)s.value=r.status;});
+  }
+  async function load(force=false){
+    if(busy||(!force&&loaded))return;
+    busy=true;status("جارٍ تحميل طلبات الخدمات...");
+    try{rows=await rpc("layan_admin_list_service_matching_requests",{p_status:null,p_limit:200})||[];render();loaded=true;status("تم تحميل "+rows.length+" طلب.");}
+    catch(e){status(e.message||"تعذر تحميل الطلبات. تأكد من تطبيق تحديث قاعدة البيانات بعد اعتماده.");}
+    finally{busy=false;}
+  }
+  async function openRequest(id){
+    active=rows.find(r=>r.id===id);if(!active)return;
+    editor.hidden=false;editor.innerHTML='<h3>عروض الطلب: '+esc(active.service_type)+'</h3><p class="asm-muted">معلومات التواصل مع مقدم الخدمة والاتفاقات الداخلية لا تُعرض للعميل تلقائيًا.</p><div data-asm-offers>جارٍ تحميل العروض...</div>'
+      +'<form data-asm-offer-form class="asm-offer-form"><h4>إضافة عرض للمقارنة</h4>'
+      +'<label>اسم الشركة / مقدم الخدمة<input name="provider" required maxlength="180"></label>'
+      +'<label>التخصص<input name="provider_category" required maxlength="100"></label>'
+      +'<label>عنوان العرض<input name="title" required maxlength="180"></label>'
+      +'<div class="asm-grid"><label>أقل تكلفة (اختياري)<input name="price_min" type="number" min="0" step="0.01"></label><label>أعلى تكلفة (اختياري)<input name="price_max" type="number" min="0" step="0.01"></label></div>'
+      +'<label>ملاحظات السعر<input name="price_note" maxlength="500"></label><label>المدة المتوقعة<input name="duration" maxlength="120"></label>'
+      +'<label>نطاق الأعمال والتفاصيل<textarea name="scope" required maxlength="3000"></textarea></label>'
+      +'<label>شروط الإحالة / العمولة المتفق عليها (إن وجدت)<textarea name="terms" maxlength="1000" placeholder="لا تضع نسبة إلا بعد الاتفاق عليها مع الجهة."></textarea></label>'
+      +'<label>بيانات تواصل مقدم الخدمة — داخل الإدارة فقط<input name="private_contact" maxlength="500"></label>'
+      +'<button class="btn btn-gold" type="submit">حفظ العرض</button></form>';
+    try{
+      const offers=await rpc("layan_admin_list_service_matching_offers",{p_request_id:id});
+      const target=editor.querySelector("[data-asm-offers]");
+      target.innerHTML=(offers||[]).map(o=>'<article class="asm-offer"><b>'+esc(o.provider_name)+' — '+esc(o.offer_title)+'</b><p>'+esc(o.price_min??"—")+' إلى '+esc(o.price_max??"—")+' · '+esc(o.price_note||"")+'</p><p>'+esc(o.scope_details)+'</p><p>المدة: '+esc(o.estimated_duration||"—")+' · الحالة: '+esc(o.status)+'</p><p>شروط الإحالة: '+esc(o.referral_terms||"لم تحدد")+'</p><small>تواصل داخلي: '+esc(o.provider_contact_private||"—")+'</small></article>').join("")||'<p class="admin-empty">لا توجد عروض مضافة حتى الآن.</p>';
+    }catch(e){editor.querySelector("[data-asm-offers]").textContent=e.message||"تعذر تحميل العروض.";}
+    editor.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  root.addEventListener("click",async e=>{
+    const b=e.target.closest("[data-asm-open]");if(!b||busy)return;
+    await openRequest(b.dataset.asmOpen);
+  });
+  root.addEventListener("change",async e=>{
+    const s=e.target.closest("[data-asm-status-select]");if(!s||busy)return;
+    busy=true;s.disabled=true;
+    try{await rpc("layan_admin_update_service_matching_status",{p_request_id:s.dataset.asmStatusSelect,p_status:s.value,p_admin_notes:null});status("تم تحديث حالة الطلب.");loaded=false;await load(true);}
+    catch(err){status(err.message||"تعذر تحديث الحالة.");}
+    finally{busy=false;s.disabled=false;}
+  });
+  root.addEventListener("submit",async e=>{
+    const form=e.target.closest("[data-asm-offer-form]");if(!form||busy)return;
+    e.preventDefault();busy=true;const b=form.querySelector('button[type="submit"]');b.disabled=true;
+    const v=Object.fromEntries(new FormData(form).entries());
+    try{
+      await rpc("layan_admin_add_service_matching_offer",{
+        p_request_id:active.id,p_provider_name:v.provider,p_provider_category:v.provider_category,
+        p_offer_title:v.title,p_price_min:v.price_min===""?null:Number(v.price_min),
+        p_price_max:v.price_max===""?null:Number(v.price_max),p_price_note:v.price_note||null,
+        p_estimated_duration:v.duration||null,p_scope_details:v.scope,
+        p_referral_terms:v.terms||null,p_provider_contact_private:v.private_contact||null
+      });
+      status("تم حفظ العرض داخل الإدارة فقط.");loaded=false;await load(true);await openRequest(active.id);
+    }catch(err){status(err.message||"تعذر حفظ العرض.");}
+    finally{busy=false;b.disabled=false;}
+  });
+  root.querySelector("[data-asm-refresh]")?.addEventListener("click",()=>{loaded=false;load(true);});
+  window.addEventListener("asyut:admin-view",e=>{if(e.detail?.name==="service-matching")load();});
+})();
