@@ -4,7 +4,7 @@
   if(!root)return;
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const date=v=>v?new Date(v).toLocaleString("ar-EG-u-nu-latn",{dateStyle:"medium",timeStyle:"short"}):"—";
-  const whatsappNumber=v=>{let n=String(v??"").replace(/\\D/g,"");if(n.startsWith("00"))n=n.slice(2);if(n.startsWith("0"))n="20"+n.slice(1);else if(n.startsWith("1")&&n.length===10)n="20"+n;return n;};
+  const whatsappNumber=v=>{let n=String(v??"").replace(/\D/g,"");if(n.startsWith("00"))n=n.slice(2);if(n.startsWith("0"))n="20"+n.slice(1);else if(n.startsWith("1")&&n.length===10)n="20"+n;return n;};
   let rows=[],busy=false,loaded=false,active=null;
   const statusEl=root.querySelector("[data-asm-status]");
   const list=root.querySelector("[data-asm-list]");
