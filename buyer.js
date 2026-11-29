@@ -22,7 +22,10 @@ document.addEventListener("DOMContentLoaded", () => {
             <small>بيانات التواصل تُرسل لإدارة أسيوط عقار لمتابعة طلبك، ولا تُنشر على الموقع.</small>
           </div>
           <label>إيه نوع العقار اللي بتدور عليه؟
-            <select name="property_type" required><option value="أي نوع">أي نوع</option><option value="شقة">شقة</option><option value="منزل">منزل / بيت</option><option value="فيلا">فيلا</option><option value="محل">محل تجاري</option><option value="مكتب إداري">مكتب إداري</option><option value="عيادة طبية">عيادة طبية</option><option value="مخزن">مخزن</option><option value="معرض">معرض</option><option value="أرض">أي أرض</option><option value="أرض مطروحة للبناء">أرض مطروحة للبناء</option><option value="أرض تنازل">أرض تنازل</option></select>
+            <select name="property_type" required><option value="أي نوع">أي نوع / أخرى</option><option value="شقة">شقة</option><option value="منزل">منزل / بيت</option><option value="فيلا">فيلا</option><option value="أرض مباني">قطعة أرض مباني</option><option value="أرض زراعية">أرض زراعية</option><option value="مزرعة">مزرعة</option><option value="محل">محل تجاري</option><option value="مكتب إداري">مكتب إداري</option><option value="عيادة طبية">عيادة طبية</option><option value="مخزن">مخزن</option><option value="معرض">معرض تجاري</option><option value="عمارة سكنية">عمارة سكنية كاملة</option><option value="عقار استثماري">عقار استثماري</option><option value="جراج">جراج / مكان انتظار سيارات</option><option value="مشروع عقاري">مشروع عقاري</option></select>
+          </label>
+          <label>الغرض من العقار
+            <select name="request_purpose" required><option value="شراء">شراء</option><option value="إيجار">إيجار</option><option value="تمليك بالتقسيط">تمليك بالتقسيط</option><option value="تنازل">تنازل</option></select>
           </label>
           <label>المدينة / المركز
             <select name="city">
@@ -125,15 +128,26 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   const values = () => {
     const d = new FormData(form);
-    return {property_type:String(d.get("property_type")||"أي نوع"), city:String(d.get("city")||"").trim(), area:String(d.get("area")||"").trim(), max_total_price:Number(d.get("max_total_price")||0), max_upfront:Number(d.get("max_upfront")||0), max_monthly_installment:Number(d.get("max_monthly_installment")||0), min_bedrooms:Number(d.get("min_bedrooms")||0), notes:String(d.get("notes")||"").trim(), notifications_enabled:d.get("notifications_enabled")==="on", all_notifications_enabled:d.get("all_notifications_enabled")==="on"};
+    const purpose=String(d.get("request_purpose")||"شراء").trim();
+    const details=String(d.get("notes")||"").trim().replace(/^الغرض من العقار: (?:شراء|إيجار|تمليك بالتقسيط|تنازل)\n?/,"");
+    return {property_type:String(d.get("property_type")||"أي نوع"), city:String(d.get("city")||"").trim(), area:String(d.get("area")||"").trim(), max_total_price:Number(d.get("max_total_price")||0), max_upfront:Number(d.get("max_upfront")||0), max_monthly_installment:Number(d.get("max_monthly_installment")||0), min_bedrooms:Number(d.get("min_bedrooms")||0), notes:"الغرض من العقار: "+purpose+(details?"\n"+details:""), notifications_enabled:d.get("notifications_enabled")==="on", all_notifications_enabled:d.get("all_notifications_enabled")==="on"};
   };
   const normalizeLocation = value => String(value||"").trim().toLocaleLowerCase().replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/^مدينه\s+/,"").replace(/[\u064B-\u065F\u0670]/g,"").replace(/[ـ]/g,"").replace(/\s+/g," ");
   function matches(o,p) {
     const offerType = String(o.property_type || "").trim();
     const requestedType = String(p.property_type || "أي نوع").trim();
-    const typeMatches = requestedType === "أي نوع" ||
-      (requestedType === "أرض" ? offerType.includes("أرض") : offerType === requestedType);
+    const landRequest = ["أرض","أرض مباني","أرض زراعية","مزرعة"].includes(requestedType);
+    const broadRequest = ["أي نوع","عقار استثماري"].includes(requestedType);
+    const typeMatches = broadRequest || (landRequest ? (offerType.includes("أرض") || offerType.includes("مزرعة")) : offerType === requestedType);
     if (!typeMatches) return false;
+    const purposeMatch = String(p.notes||"").match(/(?:^|\\n)الغرض من العقار: (شراء|إيجار|تمليك بالتقسيط|تنازل)(?:\\n|$)/);
+    if (purposeMatch && o.listing_purpose) {
+      const wantedPurpose=purposeMatch[1];
+      if (wantedPurpose==="إيجار" && o.listing_purpose!=="إيجار") return false;
+      if (wantedPurpose==="تنازل" && o.listing_purpose!=="تنازل") return false;
+      if ((wantedPurpose==="شراء" || wantedPurpose==="تمليك بالتقسيط") && o.listing_purpose!=="بيع") return false;
+      if (wantedPurpose==="تمليك بالتقسيط" && Number(o.monthly_installment||0)<=0) return false;
+    }
     if (p.city && normalizeLocation(o.city)!==normalizeLocation(p.city)) return false;
     if (p.area && !normalizeLocation(o.area).includes(normalizeLocation(p.area))) return false;
     if (p.max_total_price>0 && (o.price_on_request || Number(o.total_price||0)>p.max_total_price)) return false;
@@ -169,7 +183,7 @@ document.addEventListener("DOMContentLoaded", () => {
     catch(error){alertCount.textContent="تعذر تحميل التنبيهات: "+(error.message||"");}
   }
   async function loadOffers() {
-    const rows = await request("/rest/v1/property_offers?select=id,title,governorate,city,area,latitude,longitude,property_type,total_price,price_on_request,paid_amount,assignment_fee,monthly_installment,bedrooms,status,created_at&status=eq.available&order=created_at.desc", {
+    const rows = await request("/rest/v1/property_offers?select=id,title,governorate,city,area,latitude,longitude,property_type,listing_purpose,total_price,price_on_request,paid_amount,assignment_fee,monthly_installment,bedrooms,status,created_at&status=eq.available&order=created_at.desc", {
       headers: { Authorization: "Bearer " + (config?.SUPABASE_PUBLISHABLE_KEY || "") }
     });
     const hints=document.getElementById("buyerAreaHints");
