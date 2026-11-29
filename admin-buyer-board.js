@@ -36,7 +36,7 @@
     const decision=b.dataset.boardAction||b.dataset.offerAction;
     if(!confirm(decision==="publish"?"اعتماد نشر ملخص الطلب بعد التحقق من موافقة صاحبه؟":decision==="close"?"إخفاء الطلب من الصفحة العامة؟":decision==="contacted"?"تأكيد التواصل مع مقدم العرض؟":"رفض العرض؟"))return;
     busy=true;b.disabled=true;status("جارٍ تنفيذ الإجراء...");
-    try{await call(action,{id:b.dataset.id,decision});status("تم حفظ التغيير.");await load();}
+    try{await call(action,{id:b.dataset.id,decision});status("تم حفظ التغيير.");busy=false;await load();}
     catch(e){status(e.message||"تعذر تنفيذ الإجراء.");b.disabled=false;}
     finally{busy=false;}
   });
