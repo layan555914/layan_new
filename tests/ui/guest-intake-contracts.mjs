@@ -73,7 +73,7 @@ assert.ok(adminHtml.includes('id="adminGuestIntake"') && admin.includes('call("a
 assert.ok(boardMigration.includes("public_listing_consent boolean not null default false") &&
   boardMigration.includes("private.guest_buyer_publications") &&
   boardMigration.includes("private.guest_buyer_offers") &&
-  boardMigration.includes("ENABLE ROW LEVEL SECURITY") &&
+  boardMigration.includes("enable row level security") &&
   boardMigration.includes("layan_guest_list_public_buyer_requests"),
   "The buyer board must require explicit consent and store publication/offer data in private RLS-protected tables.");
 const publicListFn = boardMigration.slice(
@@ -87,9 +87,9 @@ assert.ok(publicListFn.includes("property_type") && publicListFn.includes("reque
 assert.ok(buyer.includes('name="public_listing_consent"') &&
   buyer.includes('public_listing_consent:form.elements.namedItem("public_listing_consent")?.checked===true'),
   "Guest buyer requests must send the owner's explicit public-listing consent.");
-assert.ok(buyerBoard.includes('rpc("layan_guest_list_public_buyer_requests"') &&
-  buyerBoard.includes('action:"submit-buyer-offer"') &&
-  buyerBoard.includes("referral_terms_accepted"),
+assert.ok(buyerBoardClient.includes('rpc("layan_guest_list_public_buyer_requests"') &&
+  buyerBoardClient.includes('action:"submit-buyer-offer"') &&
+  buyerBoardClient.includes("referral_terms_accepted"),
   "The public board must list safe summaries and submit offers with explicit referral acknowledgement.");
 assert.ok(edge.includes('action === "submit-buyer-offer"') &&
   edge.includes('action === "admin-publish-buyer"') &&
