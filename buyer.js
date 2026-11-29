@@ -140,7 +140,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const broadRequest = ["أي نوع","عقار استثماري"].includes(requestedType);
     const typeMatches = broadRequest || (landRequest ? (offerType.includes("أرض") || offerType.includes("مزرعة")) : offerType === requestedType);
     if (!typeMatches) return false;
-    const purposeMatch = String(p.notes||"").match(/(?:^|\\n)الغرض من العقار: (شراء|إيجار|تمليك بالتقسيط|تنازل)(?:\\n|$)/);
+    const purposeMatch = String(p.notes||"").match(/(?:^|\n)الغرض من العقار: (شراء|إيجار|تمليك بالتقسيط|تنازل)(?:\n|$)/);
     if (purposeMatch && o.listing_purpose) {
       const wantedPurpose=purposeMatch[1];
       if (wantedPurpose==="إيجار" && o.listing_purpose!=="إيجار") return false;
@@ -224,7 +224,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const rows=await request("/rest/v1/buyer_preferences?select=property_type,city,area,max_total_price,max_upfront,max_monthly_installment,min_bedrooms,notes,notifications_enabled,all_notifications_enabled&owner_id=eq."+encodeURIComponent(s.user.id)+"&limit=1");
       if (!Array.isArray(rows)||!rows.length) return;
       saved=rows[0];
-      for (const [k,v] of Object.entries(saved)) { const el=form.elements.namedItem(k); if (el) { if (el.type==="checkbox") el.checked=Boolean(v); else el.value=v ?? ""; } }
+      const savedPurpose=String(saved.notes||"").match(/^الغرض من العقار: (شراء|إيجار|تمليك بالتقسيط|تنازل)(?:\n|$)/);
+      if(savedPurpose && form.elements.namedItem("request_purpose")) form.elements.namedItem("request_purpose").value=savedPurpose[1];
+      for (const [k,v] of Object.entries(saved)) { const el=form.elements.namedItem(k); if (el) { if (el.type==="checkbox") el.checked=Boolean(v); else if(k==="notes") el.value=String(v??"").replace(/^الغرض من العقار: (?:شراء|إيجار|تمليك بالتقسيط|تنازل)\n?/,""); else el.value=v ?? ""; } }
       await refreshMatches(false);
     } catch(e) { status.textContent="تعذر تحميل طلبك المحفوظ: "+e.message; }
   }
