@@ -253,6 +253,37 @@ GRANT EXECUTE ON FUNCTION public.layan_admin_list_service_matching_requests(text
 GRANT EXECUTE ON FUNCTION public.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.layan_admin_update_service_matching_status(uuid,text,text) TO authenticated;
 
+CREATE OR REPLACE FUNCTION private.layan_admin_list_service_matching_offers(p_request_id uuid)
+RETURNS TABLE (
+  id uuid,provider_name text,provider_category text,offer_title text,
+  price_min numeric,price_max numeric,price_note text,estimated_duration text,
+  scope_details text,referral_terms text,provider_contact_private text,status text,created_at timestamptz
+)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=''
+AS $function$
+BEGIN
+  IF auth.uid() IS NULL OR NOT private.layan_is_admin() THEN
+    RAISE EXCEPTION 'عروض الطلبات متاحة لفريق الإدارة فقط' USING ERRCODE='42501';
+  END IF;
+  RETURN QUERY SELECT o.id,o.provider_name,o.provider_category,o.offer_title,o.price_min,o.price_max,
+    o.price_note,o.estimated_duration,o.scope_details,o.referral_terms,o.provider_contact_private,o.status,o.created_at
+  FROM private.service_matching_offers o WHERE o.request_id=p_request_id ORDER BY o.created_at DESC;
+END
+$function$;
+REVOKE ALL ON FUNCTION private.layan_admin_list_service_matching_offers(uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION private.layan_admin_list_service_matching_offers(uuid) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.layan_admin_list_service_matching_offers(p_request_id uuid)
+RETURNS TABLE (
+  id uuid,provider_name text,provider_category text,offer_title text,
+  price_min numeric,price_max numeric,price_note text,estimated_duration text,
+  scope_details text,referral_terms text,provider_contact_private text,status text,created_at timestamptz
+)
+LANGUAGE sql STABLE SECURITY INVOKER SET search_path=''
+AS $function$ SELECT * FROM private.layan_admin_list_service_matching_offers(p_request_id); $function$;
+REVOKE ALL ON FUNCTION public.layan_admin_list_service_matching_offers(uuid) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.layan_admin_list_service_matching_offers(uuid) TO authenticated;
+
 -- No customer/provider/public SELECT policy is created. Contact details and all offers stay private.
 
      OR p_limit < 1 OR p_limit > 30
