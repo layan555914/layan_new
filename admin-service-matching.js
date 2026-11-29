@@ -4,6 +4,7 @@
   if(!root)return;
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const date=v=>v?new Date(v).toLocaleString("ar-EG-u-nu-latn",{dateStyle:"medium",timeStyle:"short"}):"—";
+  const whatsappNumber=v=>{let n=String(v??"").replace(/\\D/g,"");if(n.startsWith("00"))n=n.slice(2);if(n.startsWith("0"))n="20"+n.slice(1);else if(n.startsWith("1")&&n.length===10)n="20"+n;return n;};
   let rows=[],busy=false,loaded=false,active=null;
   const statusEl=root.querySelector("[data-asm-status]");
   const list=root.querySelector("[data-asm-list]");
@@ -18,10 +19,11 @@
       +'<div class="asm-card-head"><div><span class="asm-kicker">'+esc(date(r.created_at))+' · '+esc(r.category)+'</span><h3>'+esc(r.service_type)+'</h3></div><span class="asm-state">'+esc(r.status)+'</span></div>'
       +'<p><b>المكان:</b> '+esc(r.city)+(r.area?' · '+esc(r.area):'')+' <b>المساحة:</b> '+esc(r.details?.area_m2||"غير محددة")+'</p>'
       +'<p><b>العميل:</b> '+esc(r.customer_name)+' · <a href="tel:'+esc(r.customer_phone)+'" dir="ltr">'+esc(r.customer_phone)+'</a> · التواصل: '+esc(r.contact_preference)+'</p>'
+      +'<div class="asm-actions"><a class="btn btn-gold" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc(whatsappNumber(r.customer_phone))+'?text='+encodeURIComponent("أهلاً "+r.customer_name+"، معك فريق أسيوط عقار بخصوص طلبك: "+r.service_type+". بنتابع معاك لتجهيز عروض مناسبة.")+'">مراسلة العميل واتساب</a></div>'
       +'<p><b>المواصفات:</b> '+esc(r.details?.specifications||r.details?.notes||"—")+'</p>'
       +'<p><b>الميزانية:</b> '+esc(r.details?.budget||"لم يحدد")+' · <b>عدد العروض:</b> '+esc(r.offer_count)+'</p>'
       +'<div class="asm-actions"><button type="button" class="btn btn-gold" data-asm-open="'+esc(r.id)+'">مقارنة العروض / إضافة عرض</button>'
-      +'<select data-asm-status-select="'+esc(r.id)+'" aria-label="تحديث حالة الطلب"><option value="new">جديد</option><option value="reviewing">قيد المراجعة</option><option value="collecting_offers">نجمع عروضًا</option><option value="offers_ready">العروض جاهزة</option><option value="introduced">تمت الموافقة على التعارف</option><option value="closed">مغلق</option><option value="rejected">مرفوض</option></select></div></article>').join("")||'<p class="admin-empty">لا توجد طلبات حتى الآن.</p>';
+      +'<select data-asm-status-select="'+esc(r.id)+'" aria-label="تحديث حالة الطلب"><option value="new">جديد</option><option value="reviewing">قيد المراجعة</option><option value="collecting_offers">نجمع عروضًا</option><option value="offers_ready">العروض جاهزة</option><option value="introduced">تم التنسيق مع العميل</option><option value="closed">مغلق</option><option value="rejected">مرفوض</option></select></div></article>').join("")||'<p class="admin-empty">لا توجد طلبات حتى الآن.</p>';
     rows.forEach(r=>{const s=list.querySelector('[data-asm-status-select="'+CSS.escape(r.id)+'"]');if(s)s.value=r.status;});
   }
   async function load(force=false){
