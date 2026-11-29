@@ -62,6 +62,7 @@
     <nav class="adm-steps">
       <button type="button" data-view="crm"><i>5</i><span class="adm-short">المعلنين</span><span><b>المعلنين والمتابعة</b><small>الشركات والرعاة والعملاء التجاريون</small></span></button>
       <button type="button" data-view="guest-intake"><i>6</i><span class="adm-short">طلبات الزوار</span><span><b>طلبات الزوار بدون حساب</b><small>إعلانات العقارات وطلبات الباحثين</small></span></button>
+      <button type="button" data-view="service-matching"><i>7</i><span class="adm-short">طلبات الخدمات</span><span><b>طلبات خدمة أو شركة</b><small>الطلبات الخاصة وعروض الأسعار</small></span></button>
       <button type="button" data-view="customers" data-admin-tab="users"><i>7</i><span class="adm-short">العملاء</span><span><b>العملاء والحسابات</b><small>ملف كل عميل وتحركاته</small></span></button>
       <button type="button" data-view="activity" data-admin-tab="activity"><i>8</i><span class="adm-short">الزوار</span><span><b>الزوار والتواصل</b><small>المحافظات والمراكز والاتصالات</small></span></button>
       <button type="button" data-view="team" data-admin-tab="admins"><i>9</i><span class="adm-short">الفريق</span><span><b>فريق الإدارة</b><small>من يدخل لوحة الإدارة</small></span></button>
@@ -201,6 +202,16 @@
       </section>
     </section>
 
+    <section class="adm-view" data-view-panel="service-matching" hidden>
+      <header class="adm-view-head"><span class="adm-kicker">مطابقة العملاء مع مقدمي الخدمات</span><h1>طلبات خدمة أو شركة</h1><p>بيانات العميل والعروض داخل لوحة الإدارة فقط. لا تُرسل بيانات التواصل إلى الشركات قبل موافقة العميل.</p></header>
+      <section class="adm-card asm-workspace" id="adminServiceMatching">
+        <div class="asm-toolbar"><div><h2 class="adm-card-title">طلبات العملاء</h2><p class="adm-card-lead">راجع المواصفات، اجمع عروضًا، وقارن التكلفة قبل عرضها على العميل.</p></div><button type="button" class="btn btn-outline-dark" data-asm-refresh>تحديث الطلبات</button></div>
+        <p class="asm-status" data-asm-status role="status" aria-live="polite">افتح القسم لتحميل الطلبات.</p>
+        <div class="asm-list" data-asm-list><p class="admin-empty">لم يتم التحميل بعد.</p></div>
+        <div class="asm-editor" data-asm-editor hidden></div>
+      </section>
+    </section>
+
     <section class="adm-view" data-view-panel="customers" hidden>
       <header class="adm-view-head"><span class="adm-kicker">الخطوة 6</span><h1>العملاء والحسابات</h1><p>كل الحسابات المسجلة ببيانات التسجيل. افتح «ملف العميل» لرؤية تحركاته واتصالاته، أو نزّلها Excel.</p></header>
       <section class="adm-card"><div class="admin-tabpanel" data-admin-panel="users"></div></section>
@@ -220,7 +231,7 @@
   </div>
 </div>
 </main>
-<script src="./config.js?v=20261105-7"></script><script src="./admin-approval.js?v=20261123-owner-approval-allowlist-3"></script><script src="./gubabase.js?v=20261123-guest-intake-1"></script><script src="./admin.js?v=20261119-rental-review-1"></script><script src="./admin-console.js?v=20261110-3"></script><script src="./admin-layout.js?v=20261121-crm-view-1"></script><script src="./admin-edits.js?v=20261108-1"></script><script src="./admin-logos.js?v=20261110-2"></script><script src="./admin-sponsors.js?v=20261128-company-directory-placement-1"></script><script src="./admin-ad-manager.js?v=20261127-featured-controls-1"></script><script src="./admin-crm.js?v=20261121-1"></script><script src="./admin-guest-intake.js?v=20261123-2"></script>
+<script src="./config.js?v=20261105-7"></script><script src="./admin-approval.js?v=20261123-owner-approval-allowlist-3"></script><script src="./gubabase.js?v=20261123-guest-intake-1"></script><script src="./admin.js?v=20261119-rental-review-1"></script><script src="./admin-console.js?v=20261110-3"></script><script src="./admin-layout.js?v=20261121-crm-view-1"></script><script src="./admin-edits.js?v=20261108-1"></script><script src="./admin-logos.js?v=20261110-2"></script><script src="./admin-sponsors.js?v=20261128-company-directory-placement-1"></script><script src="./admin-ad-manager.js?v=20261127-featured-controls-1"></script><script src="./admin-crm.js?v=20261121-1"></script><script src="./admin-guest-intake.js?v=20261123-2"></script><script src="./admin-service-matching.js?v=20261129-1"></script>
 <footer class="site-credit-footer"><div class="site-credit" dir="ltr" lang="en">Copyright © 2026 AQAR ASYUT All Rights Reserved <span aria-hidden="true">|</span> Developed by A-G : <a href="mailto:Cair0@hotmail.com">Cair0@hotmail.com</a></div></footer>
 
 </body></html>
