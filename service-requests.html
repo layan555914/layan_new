@@ -34,7 +34,7 @@
     .service-form-grid .wide{grid-column:1/-1}
     .service-private-note{background:#f8f1e8;border-right:4px solid #b87942;padding:13px 15px;border-radius:10px;margin:18px 0;color:#59483a}
     .service-stage-note{border:1px dashed #b87942;border-radius:12px;padding:13px 15px;color:#72502f;background:#fffaf3}
-    .service-request-status{min-height:24px;color:#76552e}.service-consent{display:flex;align-items:flex-start;gap:10px;margin:14px 0;font-weight:600}.service-consent input{width:20px;min-width:20px;min-height:20px;margin-top:3px}.service-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+    .service-request-status{min-height:24px;color:#76552e}.service-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
     @media(max-width:700px){.service-steps,.service-types{grid-template-columns:1fr}.service-form-grid{grid-template-columns:1fr}.service-form-grid .wide{grid-column:auto}}
     /* Isolate this page from legacy unscoped main/layout rules in the shared CSS bundle. */
     body.page-service-requests{display:block!important;min-height:100vh;color:#30251e;background:#fbf7f1}
@@ -113,9 +113,8 @@
           </label>
         </div>
         <div class="service-private-note"><strong>خصوصيتك محفوظة:</strong> اسمك ورقمك وميزانيتك وتفاصيلك الخاصة لا تظهر للشركات أو للزوار. نشارك وصف الاحتياج فقط مع الجهات المناسبة، ونتواصل معك بالعروض أولًا. لن نشارك بيانات التواصل مع أي جهة إلا بعد موافقتك المنفصلة.</div>
-        <label class="service-consent"><input type="checkbox" name="contact_consent" required> أوافق على تواصل إدارة أسيوط عقار معي بخصوص هذا الطلب وتجهيز عروض مناسبة. ولا أوافق بذلك على مشاركة رقم هاتفي مع الشركات.</label>
         <label class="service-honeypot" aria-hidden="true">اترك هذا الحقل فارغًا<input name="website" tabindex="-1" autocomplete="off"></label>
-        <div class="service-stage-note">بعد الإرسال، يراجع فريق أسيوط عقار طلبك ويجمع عروضًا مناسبة. لا يتم كشف بياناتك لمقدمي الخدمة دون موافقتك.</div>
+        <div class="service-stage-note">بإرسال الطلب، تتواصل معك إدارة أسيوط عقار على الرقم الذي أدخلته لمتابعة طلبك وتجهيز العروض. لا نكشف رقمك أو بياناتك للشركات دون موافقتك المنفصلة.</div>
         <p class="service-request-status" id="serviceRequestStatus" role="status" aria-live="polite"></p>
         <button class="btn btn-gold" type="submit">إرسال الطلب</button>
       </form>
