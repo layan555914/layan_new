@@ -23,7 +23,7 @@
       +'<p><b>المواصفات:</b> '+esc(r.details?.specifications||r.details?.notes||"—")+'</p>'
       +'<p><b>الميزانية:</b> '+esc(r.details?.budget||"لم يحدد")+' · <b>عدد العروض:</b> '+esc(r.offer_count)+'</p>'
       +'<div class="asm-actions"><button type="button" class="btn btn-gold" data-asm-open="'+esc(r.id)+'">مقارنة العروض / إضافة عرض</button>'
-      +'<select data-asm-status-select="'+esc(r.id)+'" aria-label="تحديث حالة الطلب"><option value="new">جديد</option><option value="reviewing">قيد المراجعة</option><option value="collecting_offers">نجمع عروضًا</option><option value="offers_ready">العروض جاهزة</option><option value="introduced">تم التنسيق مع العميل</option><option value="closed">مغلق</option><option value="rejected">مرفوض</option></select></div></article>').join("")||'<p class="admin-empty">لا توجد طلبات حتى الآن.</p>';
+      +'<select data-asm-status-select="'+esc(r.id)+'" aria-label="تحديث حالة الطلب"><option value="new">جديد</option><option value="reviewing">قيد المراجعة</option><option value="collecting_offers">نجمع عروضًا</option><option value="offers_ready">العروض جاهزة</option><option value="introduced">تم التواصل مع العميل</option><option value="closed">مغلق</option><option value="rejected">مرفوض</option></select></div></article>').join("")||'<p class="admin-empty">لا توجد طلبات حتى الآن.</p>';
     rows.forEach(r=>{const s=list.querySelector('[data-asm-status-select="'+CSS.escape(r.id)+'"]');if(s)s.value=r.status;});
   }
   async function load(force=false){
