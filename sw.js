@@ -1,9 +1,9 @@
-const CACHE_NAME = "asyut-aqar-shell-v198-buyer-requests-20261129";
+const CACHE_NAME = "asyut-aqar-shell-v199-public-buyer-board-20261129";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./offers.html",
-  "./requests.html",
+  "./requests.html",\n  "./buyer-requests.html",
   "./property.html",
   "./property.css",
   "./property.js",
