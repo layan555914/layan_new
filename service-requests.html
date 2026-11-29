@@ -98,13 +98,15 @@
             <input name="contact_phone" type="tel" inputmode="tel" maxlength="20" required autocomplete="tel" placeholder="رقم للتواصل">
           </label>
           <label class="wide">أفضل طريقة للتواصل
-            <select name="contact_preference"><option value="مكالمة هاتفية">مكالمة هاتفية</option><option value="واتساب">واتساب</option><option value="رسالة">رسالة</option></select>
+            <select name="contact_preference" required><option value="phone">مكالمة هاتفية</option><option value="whatsapp">واتساب</option><option value="either">أي طريقة مناسبة</option></select>
           </label>
         </div>
-        <div class="service-private-note"><strong>خصوصيتك محفوظة:</strong> اسمك ورقمك وميزانيتك وتفاصيلك الخاصة لا تظهر للشركات أو للزوار. نشارك وصف الاحتياج فقط مع الجهات المناسبة، ونتواصل معك بالعروض أولًا. لا يتم تحويل بيانات التواصل لأي جهة إلا بعد موافقتك.</div>
-        <div class="service-stage-note">دي معاينة المرحلة الأولى لتجهيز نموذج الطلب. استقبال الطلبات الفعلي لن يُفعّل قبل ربطه الآمن بلوحة الإدارة ونظام عروض الأسعار.</div>
+        <div class="service-private-note"><strong>خصوصيتك محفوظة:</strong> اسمك ورقمك وميزانيتك وتفاصيلك الخاصة لا تظهر للشركات أو للزوار. نشارك وصف الاحتياج فقط مع الجهات المناسبة، ونتواصل معك بالعروض أولًا. لن نشارك بيانات التواصل مع أي جهة إلا بعد موافقتك المنفصلة.</div>
+        <label class="service-consent"><input type="checkbox" name="contact_consent" required> أوافق على تواصل إدارة أسيوط عقار معي بخصوص هذا الطلب وتجهيز عروض مناسبة. ولا أوافق بذلك على مشاركة رقم هاتفي مع الشركات.</label>
+        <label class="service-honeypot" aria-hidden="true">اترك هذا الحقل فارغًا<input name="website" tabindex="-1" autocomplete="off"></label>
+        <div class="service-stage-note">بعد الإرسال، يراجع فريق أسيوط عقار طلبك ويجمع عروضًا مناسبة. لا يتم كشف بياناتك لمقدمي الخدمة دون موافقتك.</div>
         <p class="service-request-status" id="serviceRequestStatus" role="status" aria-live="polite"></p>
-        <button class="btn btn-gold" type="button" disabled>إرسال الطلب — سيتم التفعيل بعد ربط الإدارة</button>
+        <button class="btn btn-gold" type="submit">إرسال الطلب</button>
       </form>
     </section>
   </main>
