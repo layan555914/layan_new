@@ -263,11 +263,13 @@ Deno.serve(async (req: Request) => {
 
     if (action === "admin-list") {
       const { userClient, role } = await adminContext(req, supabaseUrl, publicKey);
-      const [properties, buyers] = await Promise.all([
+      const [properties, buyers, buyerPublicationCandidates, buyerOffers] = await Promise.all([
         userClient.rpc("layan_admin_list_guest_property_submissions", { p_limit: 100 }),
         userClient.rpc("layan_admin_list_guest_buyer_requests", { p_limit: 100 }),
+        userClient.rpc("layan_admin_list_guest_buyer_publication_candidates", { p_limit: 100 }),
+        userClient.rpc("layan_admin_list_guest_buyer_offers", { p_limit: 100 }),
       ]);
-      if (properties.error || buyers.error) return json({ error: "تعذر تحميل طلبات الزوار." }, 500, origin);
+      if (properties.error || buyers.error || buyerPublicationCandidates.error || buyerOffers.error) return json({ error: "تعذر تحميل طلبات الزوار." }, 500, origin);
       const propertyRows = await Promise.all((properties.data || []).map(async (row: Record<string, unknown>) => {
         const imagePaths = Array.isArray(row.image_paths) ? row.image_paths as string[] : [];
         const documentPaths = Array.isArray(row.document_paths) ? row.document_paths as string[] : [];
