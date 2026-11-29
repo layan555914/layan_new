@@ -106,7 +106,8 @@ assert.ok(adminBoard.includes('call("admin-list")') &&
 assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requests.html') &&
   index.includes('buyer-requests.html') &&
   sw.includes('"./buyer-requests.html"') &&
-  sw.includes('"./buyer-requests.js?v=20261129-board-1"'),
+  sw.includes('"./buyer-requests.js?v=20261129-board-1"') &&
+  sw.includes('"./admin-buyer-board.js?v=20261129-board-1"'),
   "The public buyer board must be linked from navigation/forms and included in the PWA shell.");
 assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261123-2"),
   "The Edge Function and admin moderation PWA assets must be configured.");
