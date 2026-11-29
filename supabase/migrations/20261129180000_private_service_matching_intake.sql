@@ -205,6 +205,54 @@ $function$;
 REVOKE ALL ON FUNCTION private.layan_admin_update_service_matching_status(uuid,text,text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION private.layan_admin_update_service_matching_status(uuid,text,text) TO authenticated;
 
+-- Match the platform's existing public invoker-facade pattern for authenticated admin RPCs.
+GRANT USAGE ON SCHEMA private TO authenticated;
+REVOKE ALL ON FUNCTION private.layan_admin_list_service_matching_requests(text,integer) FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION private.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text) FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION private.layan_admin_update_service_matching_status(uuid,text,text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION private.layan_admin_list_service_matching_requests(text,integer) TO authenticated;
+GRANT EXECUTE ON FUNCTION private.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text) TO authenticated;
+GRANT EXECUTE ON FUNCTION private.layan_admin_update_service_matching_status(uuid,text,text) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.layan_admin_list_service_matching_requests(p_status text DEFAULT NULL,p_limit integer DEFAULT 100)
+RETURNS TABLE (
+  id uuid,category text,service_type text,city text,area text,details jsonb,
+  customer_name text,customer_phone text,contact_preference text,status text,
+  admin_notes text,created_at timestamptz,offer_count bigint
+)
+LANGUAGE sql STABLE SECURITY INVOKER SET search_path=''
+AS $function$
+  SELECT * FROM private.layan_admin_list_service_matching_requests(p_status,p_limit);
+$function$;
+
+CREATE OR REPLACE FUNCTION public.layan_admin_add_service_matching_offer(
+  p_request_id uuid,p_provider_name text,p_provider_category text,p_offer_title text,
+  p_price_min numeric,p_price_max numeric,p_price_note text,p_estimated_duration text,
+  p_scope_details text,p_referral_terms text DEFAULT NULL,p_provider_contact_private text DEFAULT NULL
+) RETURNS uuid
+LANGUAGE sql SECURITY INVOKER SET search_path=''
+AS $function$
+  SELECT private.layan_admin_add_service_matching_offer(
+    p_request_id,p_provider_name,p_provider_category,p_offer_title,p_price_min,p_price_max,
+    p_price_note,p_estimated_duration,p_scope_details,p_referral_terms,p_provider_contact_private
+  );
+$function$;
+
+CREATE OR REPLACE FUNCTION public.layan_admin_update_service_matching_status(
+  p_request_id uuid,p_status text,p_admin_notes text DEFAULT NULL
+) RETURNS boolean
+LANGUAGE sql SECURITY INVOKER SET search_path=''
+AS $function$
+  SELECT private.layan_admin_update_service_matching_status(p_request_id,p_status,p_admin_notes);
+$function$;
+
+REVOKE ALL ON FUNCTION public.layan_admin_list_service_matching_requests(text,integer) FROM PUBLIC,anon;
+REVOKE ALL ON FUNCTION public.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text) FROM PUBLIC,anon;
+REVOKE ALL ON FUNCTION public.layan_admin_update_service_matching_status(uuid,text,text) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.layan_admin_list_service_matching_requests(text,integer) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.layan_admin_update_service_matching_status(uuid,text,text) TO authenticated;
+
 -- No customer/provider/public SELECT policy is created. Contact details and all offers stay private.
 
      OR p_limit < 1 OR p_limit > 30
