@@ -1,8 +1,9 @@
-const CACHE_NAME = "asyut-aqar-shell-v197-company-featured-ads-20261128";
+const CACHE_NAME = "asyut-aqar-shell-v198-buyer-requests-20261129";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./offers.html",
+  "./requests.html",
   "./property.html",
   "./property.css",
   "./property.js",
@@ -70,7 +71,7 @@ const APP_SHELL = [
   "./gubabase.js?v=20261123-guest-intake-2",
   "./app.js?v=20261123-guest-property-3",
   "./map.js",
-  "./buyer.js?v=20261123-guest-buyer-2",
+  "./buyer.js?v=20261129-request-types-purpose-1",
   "./sponsor.js",
   "./home-how.js",
   "./ai.js",
