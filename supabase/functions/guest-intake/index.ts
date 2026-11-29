@@ -379,7 +379,7 @@ Deno.serve(async (req: Request) => {
           || !phonePattern.test(cleanString(payload.contact_phone, 20))
           || cleanString(payload.title, 180).length < 3
           || String(payload.details || "").length > 1000
-          || String(payload.price || "").length > 80) return json({ error: "راجع بيانات التواصل ووصف العقار قبل الإرسال." }, 400, origin);
+          || String(payload.price || "").length > 80 || payload.referral_terms_accepted !== true) return json({ error: "راجع بيانات التواصل ووصف العقار والموافقة على شروط الإحالة." }, 400, origin);
       const { data: allowed, error: limitError } = await service.rpc("layan_guest_take_rate_slot", { p_kind: "buyer_offer", p_fingerprint_hash: fp, p_limit: 5, p_window_minutes: 60 });
       if (limitError || allowed !== true) return json({ error: "تم تجاوز عدد العروض المسموح به مؤقتًا. حاول لاحقًا." }, 429, origin);
       const { data, error } = await service.rpc("layan_guest_submit_buyer_offer", { p_id: offerId, p_request_id: requestId, p_payload: payload, p_fingerprint_hash: fp });
