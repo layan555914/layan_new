@@ -47,5 +47,11 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/golden-ratio",
+      "destination": "/company.html?entity_id=13a62a92-0873-4edc-854a-5ce7ebd1de96"
+    }
   ]
 }
