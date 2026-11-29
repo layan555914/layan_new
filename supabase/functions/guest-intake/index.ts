@@ -69,7 +69,7 @@ function validBuyerPayload(p: Record<string, unknown>) {
     && cleanString(p.property_type, 80).length >= 2
     && cleanString(p.city, 100).length <= 100
     && cleanString(p.area, 100).length <= 100
-    && String(p.notes || "").length <= 500
+    && String(p.notes || "").length <= 500\n    && (p.public_listing_consent === undefined || typeof p.public_listing_consent === "boolean")
     && ["max_total_price","max_upfront","max_monthly_installment","min_bedrooms"].every(key => nonNegative(p,key,1000000000));
 }
 function allowedPath(path: string, id: string, kind: "images" | "documents") {
