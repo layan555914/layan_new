@@ -69,10 +69,10 @@ assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-gu
   "The Edge Function and admin moderation PWA assets must be configured.");
 assert.ok(offers.includes("gubabase.js?v=20261123-guest-intake-2") &&
   offers.includes("app.js?v=20261123-guest-property-3") &&
-  index.includes("buyer.js?v=20261129-request-types-purpose-1") &&
+  index.includes("buyer.js?v=20261129-public-consent-1") &&
   sw.includes("./gubabase.js?v=20261123-guest-intake-2") &&
   sw.includes("./app.js?v=20261123-guest-property-3") &&
-  sw.includes("./buyer.js?v=20261129-request-types-purpose-1"),
+  sw.includes("./buyer.js?v=20261129-public-consent-1"),
   "Guest submission helpers and forms must use matching versioned PWA assets.");
 
 console.log("PASS: guest property/buyer intake, private storage, rate limiting, owner moderation, OTP-preserving client routing and admin PWA contracts.");
