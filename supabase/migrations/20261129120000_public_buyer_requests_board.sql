@@ -54,7 +54,26 @@ declare v_count integer;
 begin
   if auth.role() is distinct from 'service_role'
      or p_kind not in ('property','buyer','upload','buyer_offer')
-     or p_fingerprint_hash !~ '^[0-9a-f]{64}
+     or length(coalesce(p_fingerprint_hash,'')) <> 64
+     or p_fingerprint_hash ~ '[^0-9a-f]'
+     or p_limit < 1 or p_limit > 30
+     or p_window_minutes < 1 or p_window_minutes > 1440 then
+    raise exception 'Invalid guest rate-limit request' using errcode='42501';
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended(p_kind || ':' || p_fingerprint_hash, 0));
+  delete from private.guest_submission_rate_events
+   where created_at < now() - interval '2 days';
+  select count(*) into v_count
+    from private.guest_submission_rate_events
+   where submission_kind=p_kind and fingerprint_hash=p_fingerprint_hash
+     and created_at >= now() - make_interval(mins => p_window_minutes);
+  if v_count >= p_limit then return false; end if;
+  insert into private.guest_submission_rate_events(submission_kind,fingerprint_hash)
+  values(p_kind,p_fingerprint_hash);
+  return true;
+end
+$function$;
+
 create or replace function public.layan_guest_submit_buyer(p_id uuid, p_payload jsonb, p_fingerprint_hash text)
 returns uuid
 language plpgsql
