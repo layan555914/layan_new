@@ -3,15 +3,20 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL("../../" + path, import.meta.url), "utf8");
-const [migration, edge, client, app, buyer, offers, index, admin, adminHtml, config, sw] = await Promise.all([
+const [migration, boardMigration, edge, client, app, buyer, offers, index, requests, buyerBoard, buyerBoardClient, admin, adminBoard, adminHtml, config, sw] = await Promise.all([
   read("supabase/migrations/20261123130000_secure_guest_intake.sql"),
+  read("supabase/migrations/20261129120000_public_buyer_requests_board.sql"),
   read("supabase/functions/guest-intake/index.ts"),
   read("gubabase.js"),
   read("app.js"),
   read("buyer.js"),
   read("offers.html"),
   read("index.html"),
+  read("requests.html"),
+  read("buyer-requests.html"),
+  read("buyer-requests.js"),
   read("admin-guest-intake.js"),
+  read("admin-buyer-board.js"),
   read("admin.html"),
   read("supabase/config.toml"),
   read("sw.js"),
@@ -65,6 +70,44 @@ assert.ok(offers.includes('name="website"') && buyer.includes('name="website"'),
   "Both public intake forms must include a honeypot field.");
 assert.ok(adminHtml.includes('id="adminGuestIntake"') && admin.includes('call("admin-list")'),
   "The admin dashboard must expose a working guest moderation workspace.");
+assert.ok(boardMigration.includes("public_listing_consent boolean not null default false") &&
+  boardMigration.includes("private.guest_buyer_publications") &&
+  boardMigration.includes("private.guest_buyer_offers") &&
+  boardMigration.includes("ENABLE ROW LEVEL SECURITY") &&
+  boardMigration.includes("layan_guest_list_public_buyer_requests"),
+  "The buyer board must require explicit consent and store publication/offer data in private RLS-protected tables.");
+const publicListFn = boardMigration.slice(
+  boardMigration.indexOf("create or replace function public.layan_guest_list_public_buyer_requests"),
+  boardMigration.indexOf("create or replace function public.layan_admin_list_guest_buyer_publication_candidates")
+);
+assert.ok(publicListFn.includes("property_type") && publicListFn.includes("request_purpose") &&
+  !publicListFn.includes("contact_name") && !publicListFn.includes("contact_phone") &&
+  !publicListFn.includes("max_total_price") && !publicListFn.includes("notes"),
+  "The public buyer board RPC must return anonymous summaries only.");
+assert.ok(buyer.includes('name="public_listing_consent"') &&
+  buyer.includes('public_listing_consent:form.elements.namedItem("public_listing_consent")?.checked===true'),
+  "Guest buyer requests must send the owner's explicit public-listing consent.");
+assert.ok(buyerBoard.includes('rpc("layan_guest_list_public_buyer_requests"') &&
+  buyerBoard.includes('action:"submit-buyer-offer"') &&
+  buyerBoard.includes("referral_terms_accepted"),
+  "The public board must list safe summaries and submit offers with explicit referral acknowledgement.");
+assert.ok(edge.includes('action === "submit-buyer-offer"') &&
+  edge.includes('action === "admin-publish-buyer"') &&
+  edge.includes('action === "admin-review-buyer-offer"') &&
+  edge.includes("layan_admin_list_guest_buyer_publication_candidates") &&
+  edge.includes("layan_admin_list_guest_buyer_offers") &&
+  edge.includes("referral_terms_accepted"),
+  "The guest intake Edge Function must enforce offer validation and expose admin-only moderation actions.");
+assert.ok(adminBoard.includes('call("admin-list")') &&
+  adminBoard.includes('"admin-publish-buyer"') &&
+  adminBoard.includes('"admin-review-buyer-offer"') &&
+  adminHtml.includes('admin-buyer-board.js'),
+  "The admin dashboard must load publication and offer moderation controls.");
+assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requests.html') &&
+  index.includes('buyer-requests.html') &&
+  sw.includes('"./buyer-requests.html"') &&
+  sw.includes('"./buyer-requests.js?v=20261129-board-1"'),
+  "The public buyer board must be linked from navigation/forms and included in the PWA shell.");
 assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261123-2"),
   "The Edge Function and admin moderation PWA assets must be configured.");
 assert.ok(offers.includes("gubabase.js?v=20261123-guest-intake-2") &&
