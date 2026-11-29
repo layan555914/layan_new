@@ -84,6 +84,32 @@ as $function$
    limit greatest(1,least(coalesce(p_limit,50),100));
 $function$;
 
+
+create or replace function public.layan_admin_list_guest_buyer_publication_candidates(p_limit integer default 100)
+returns table(
+  id uuid, payload jsonb, public_listing_consent boolean,
+  publication_status text, created_at timestamptz, review_note text
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $function$
+begin
+  if auth.uid() is null or not private.layan_is_admin() then
+    raise exception 'هذا الإجراء متاح لإدارة أسيوط عقار فقط' using errcode='42501';
+  end if;
+  return query
+  select r.id,r.payload,r.public_listing_consent,
+         coalesce(p.status,'not_submitted'),r.created_at,p.review_note
+    from private.guest_buyer_requests r
+    left join private.guest_buyer_publications p on p.request_id=r.id
+   where r.public_listing_consent is true
+   order by r.created_at desc
+   limit greatest(1,least(coalesce(p_limit,100),200));
+end
+$function$;
+
 create or replace function public.layan_admin_publish_guest_buyer_request(p_id uuid, p_note text default null)
 returns boolean
 language plpgsql
@@ -107,7 +133,7 @@ begin
     'published',
     jsonb_build_object(
       'property_type',coalesce(nullif(r.payload->>'property_type',''),'أي نوع'),
-      'request_purpose',coalesce(nullif(r.payload->>'request_purpose',''),'شراء'),
+      'request_purpose',coalesce(substring(coalesce(r.payload->>'notes','') from 'الغرض من العقار: (شراء|إيجار|تمليك بالتقسيط|تنازل)'), 'شراء'),
       'city',nullif(left(coalesce(r.payload->>'city',''),100),''),
       'area',nullif(left(coalesce(r.payload->>'area',''),100),'')
     ),
@@ -221,7 +247,7 @@ $function$;
 
 revoke all on function public.layan_guest_list_public_buyer_requests(integer) from public;
 grant execute on function public.layan_guest_list_public_buyer_requests(integer) to anon, authenticated;
-revoke all on function public.layan_admin_publish_guest_buyer_request(uuid,text) from public, anon;
+revoke all on function public.layan_admin_list_guest_buyer_publication_candidates(integer) from public, anon;\ngrant execute on function public.layan_admin_list_guest_buyer_publication_candidates(integer) to authenticated;\nrevoke all on function public.layan_admin_publish_guest_buyer_request(uuid,text) from public, anon;
 grant execute on function public.layan_admin_publish_guest_buyer_request(uuid,text) to authenticated;
 revoke all on function public.layan_admin_unpublish_guest_buyer_request(uuid,text) from public, anon;
 grant execute on function public.layan_admin_unpublish_guest_buyer_request(uuid,text) to authenticated;
