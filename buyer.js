@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
               <input name="contact_phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" pattern="[0-9+\\s()-]{7,20}" placeholder="مثال: 01012345678" required>
             </label>
             <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
-            <small>بيانات التواصل تُرسل لإدارة أسيوط عقار لمتابعة طلبك، ولا تُنشر على الموقع.</small>
+            <small>بيانات التواصل تُرسل لإدارة أسيوط عقار فقط، ولا تُنشر على الموقع.</small>\n            <label class="buyer-public-consent"><input name="public_listing_consent" type="checkbox"> أوافق على عرض ملخص احتياجي للعقار في صفحة «طلبات العملاء» بعد مراجعة الإدارة، دون اسمي أو رقم هاتفي أو ميزانيتي.</label>
           </div>
           <label>إيه نوع العقار اللي بتدور عليه؟
             <select name="property_type" required><option value="أي نوع">أي نوع / أخرى</option><option value="شقة">شقة</option><option value="منزل">منزل / بيت</option><option value="فيلا">فيلا</option><option value="أرض مباني">قطعة أرض مباني</option><option value="أرض زراعية">أرض زراعية</option><option value="مزرعة">مزرعة</option><option value="محل">محل تجاري</option><option value="مكتب إداري">مكتب إداري</option><option value="عيادة طبية">عيادة طبية</option><option value="مخزن">مخزن</option><option value="معرض">معرض تجاري</option><option value="عمارة سكنية">عمارة سكنية كاملة</option><option value="عقار استثماري">عقار استثماري</option><option value="جراج">جراج / مكان انتظار سيارات</option><option value="مشروع عقاري">مشروع عقاري</option></select>
