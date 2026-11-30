@@ -12,7 +12,8 @@ test("customer can explore the private service request flow without submitting r
   await expect(page.locator("#serviceRequestStatus")).toContainText("معاينة للصفحة فقط");
   await expect(page.locator("#serviceRequestForm")).toHaveAttribute("data-intake-enabled", "false");
   await expect(page.locator("#serviceRequestForm button[type='submit']")).toBeDisabled();
-  await expect(page.locator("#serviceRequestForm input[type='checkbox']")).toHaveCount(0);
+  await expect(page.locator("#serviceRequestForm input[name='public_board_consent']")).toHaveCount(1);
+  await expect(page.locator("#serviceRequestForm input[name='public_board_consent']")).not.toBeChecked();
 
   // The service categories and project-only fields change with the selected request type.
   await page.locator('[data-kind="developer"]').click();
