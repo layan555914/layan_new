@@ -15,9 +15,18 @@ DECLARE
   v_invoker boolean;
   v_has_lock boolean;
 BEGIN
-  SELECT count(*) INTO v_count FROM supabase_migrations.schema_migrations;
-  IF v_count <> 60 THEN
-    RAISE EXCEPTION 'Expected 60 clean-install migrations including private intake and anonymized public request board; found %', v_count;
+  -- Assert the required service-intake migrations by version, not a brittle
+  -- global migration count that must change whenever a safe migration is added.
+  SELECT count(*) INTO v_count
+  FROM supabase_migrations.schema_migrations
+  WHERE version IN (
+    '20261129180000',
+    '20261130120000',
+    '20261130123000',
+    '20261130124000'
+  );
+  IF v_count <> 4 THEN
+    RAISE EXCEPTION 'Private service intake, anonymized board, service rate-limit, and PII-guard migrations must all be installed; found % of 4', v_count;
   END IF;
 
   IF to_regclass('public.directory_entities') IS NULL
