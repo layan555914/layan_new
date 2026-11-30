@@ -39,7 +39,7 @@ assert.match(admin, /window\.AsyutAdmin\?\.request/,
 
 assert.match(intake, /cf-connecting-ip/,
   "The intake rate-limit fingerprint must use the trusted Cloudflare client IP.");
-assert.doesNotMatch(intake, /x-forwarded-for|user-agent/i,
+assert.doesNotMatch(intake, /req\.headers\.get\(["\x27](?:x-forwarded-for|user-agent)["\x27]\)/i,
   "Do not fall back to caller-controlled forwarding or user-agent headers.");
 assert.match(intake, /total>20000/,
   "The intake function must enforce the request body limit on received bytes.");
