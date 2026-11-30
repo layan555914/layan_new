@@ -82,7 +82,7 @@
     <section class="service-form-card" aria-labelledby="serviceFormTitle">
       <span class="eyebrow">تفاصيل طلبك</span>
       <h2 id="serviceFormTitle">اكتب المواصفات المطلوبة</h2>
-      <form id="serviceRequestForm">
+      <form id="serviceRequestForm" data-intake-enabled="false">
         <input type="hidden" id="serviceKind" name="request_type" value="finishing">
         <div class="service-form-grid">
           <label>نوع الخدمة أو التخصص
@@ -116,7 +116,7 @@
         <label class="service-honeypot" aria-hidden="true">اترك هذا الحقل فارغًا<input name="website" tabindex="-1" autocomplete="off"></label>
         <div class="service-stage-note">بإرسال الطلب، تتواصل معك إدارة أسيوط عقار على الرقم الذي أدخلته لمتابعة طلبك وتجهيز العروض. لا نكشف رقمك أو بياناتك للشركات دون موافقتك المنفصلة.</div>
         <p class="service-request-status" id="serviceRequestStatus" role="status" aria-live="polite"></p>
-        <button class="btn btn-gold" type="submit">إرسال الطلب</button>
+        <button class="btn btn-gold" type="submit" disabled>إرسال الطلب</button>
       </form>
     </section>
   </main>
