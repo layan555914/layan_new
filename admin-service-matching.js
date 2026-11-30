@@ -5,7 +5,7 @@
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const date=v=>v?new Date(v).toLocaleString("ar-EG-u-nu-latn",{dateStyle:"medium",timeStyle:"short"}):"—";
   const whatsappNumber=v=>{let n=String(v??"").replace(/\D/g,"");if(n.startsWith("00"))n=n.slice(2);if(n.startsWith("0"))n="20"+n.slice(1);else if(n.startsWith("1")&&n.length===10)n="20"+n;return n;};
-  let rows=[],busy=false,loaded=false,active=null;
+  let rows=[],busy=false,loaded=false,active=null,providers=null;
   const statusEl=root.querySelector("[data-asm-status]");
   const list=root.querySelector("[data-asm-list]");
   const editor=root.querySelector("[data-asm-editor]");
@@ -14,6 +14,32 @@
     if(!window.AsyutAdmin?.request)throw new Error("جلسة الإدارة غير جاهزة. سجّل الدخول مرة أخرى.");
     return window.AsyutAdmin.request("/rest/v1/rpc/"+name,{method:"POST",body:JSON.stringify(body)});
   };
+  const serviceLabels={
+    contracting_construction:"مقاولات وبناء",
+    real_estate_marketing:"تسويق عقاري",
+    real_estate_brokerage:"وساطة عقارية",
+    building_materials:"مواد البناء والتشطيب",
+    finishing_decoration:"تشطيب وديكور",
+    furniture_furnishings:"أثاث وفرش",
+    engineering_design:"هندسة وتصميم",
+    maintenance_property_management:"صيانة وإدارة عقارات",
+    real_estate_consultancy:"استشارات عقارية",
+    real_estate_development:"تطوير عقاري",
+    real_estate_sales:"مبيعات عقارية",
+    other_real_estate_services:"خدمات عقارية أخرى"
+  };
+  const providerCategory=p=>serviceLabels[p?.service_category]||p?.service_category||({
+    developer:"تطوير عقاري",contractor:"مقاولات وبناء",consultant:"استشارات وهندسة",
+    marketing:"تسويق عقاري",brokerage:"وساطة عقارية",sales_office:"مبيعات عقارية"
+  }[p?.entity_type]||p?.entity_type||"");
+  async function loadProviders(){
+    if(Array.isArray(providers))return providers;
+    try{
+      const result=await window.AsyutAdmin.request("directory_entities?select=id,name_ar,entity_type,service_category,verification_status,public_visible&order=name_ar.asc&limit=500");
+      providers=Array.isArray(result)?result:[];
+    }catch(e){providers=[];status("تعذر تحميل ملفات الجهات من الدليل؛ يمكنك إدخال جهة يدويًا.");}
+    return providers;
+  }
   function render(){
     list.innerHTML=rows.map(r=>'<article class="asm-card" data-asm-row="'+esc(r.id)+'">'
       +'<div class="asm-card-head"><div><span class="asm-kicker">'+esc(date(r.created_at))+' · '+esc(r.category)+'</span><h3>'+esc(r.service_type)+'</h3></div><span class="asm-state">'+esc(r.status)+'</span></div>'
@@ -37,6 +63,7 @@
     active=rows.find(r=>r.id===id);if(!active)return;
     editor.hidden=false;editor.innerHTML='<h3>عروض الطلب: '+esc(active.service_type)+'</h3><p class="asm-muted">معلومات التواصل مع مقدم الخدمة والاتفاقات الداخلية لا تُعرض للعميل تلقائيًا.</p><div data-asm-offers>جارٍ تحميل العروض...</div>'
       +'<form data-asm-offer-form class="asm-offer-form"><h4>إضافة عرض للمقارنة</h4>'
+      +'<label class="wide">اختيار ملف موجود في الدليل (اختياري)<select name="provider_entity_id"><option value="">جهة خارج الدليل — إدخال يدوي</option></select><small class="asm-muted">اختيار ملف موجود يربط العرض بملف الشركة بدل إنشاء اسم مكرر.</small></label>'
       +'<label>اسم الشركة / مقدم الخدمة<input name="provider" required maxlength="180"></label>'
       +'<label>التخصص<input name="provider_category" required maxlength="100"></label>'
       +'<label>عنوان العرض<input name="title" required maxlength="180"></label>'
@@ -47,9 +74,32 @@
       +'<label>بيانات تواصل مقدم الخدمة — داخل الإدارة فقط<input name="private_contact" maxlength="500"></label>'
       +'<button class="btn btn-gold" type="submit">حفظ العرض</button></form>';
     try{
+      const providerRows=await loadProviders();
+      const providerSelect=editor.querySelector('[name="provider_entity_id"]');
+      if(providerSelect){
+        providerSelect.innerHTML='<option value="">جهة خارج الدليل — إدخال يدوي</option>'+providerRows.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name_ar)+' — '+esc(providerCategory(p))+(p.public_visible&&p.verification_status==="published"?" · منشور":" · غير منشور")+'</option>').join("");
+        if(!providerRows.length)providerSelect.insertAdjacentHTML("beforeend",'<option value="" disabled>لا توجد ملفات جهات متاحة حاليًا</option>');
+        providerSelect.addEventListener("change",()=>{
+          const selected=providerRows.find(p=>p.id===providerSelect.value);
+          const name=editor.querySelector('[name="provider"]');
+          const category=editor.querySelector('[name="provider_category"]');
+          if(selected){
+            name.value=selected.name_ar||"";
+            name.readOnly=true;
+            const label=providerCategory(selected);
+            category.value=label;
+            category.readOnly=Boolean(label);
+          }else{
+            name.value="";
+            name.readOnly=false;
+            category.value="";
+            category.readOnly=false;
+          }
+        });
+      }
       const offers=await rpc("layan_admin_list_service_matching_offers",{p_request_id:id});
       const target=editor.querySelector("[data-asm-offers]");
-      target.innerHTML=(offers||[]).map(o=>'<article class="asm-offer"><b>'+esc(o.provider_name)+' — '+esc(o.offer_title)+'</b><p>'+esc(o.price_min??"—")+' إلى '+esc(o.price_max??"—")+' · '+esc(o.price_note||"")+'</p><p>'+esc(o.scope_details)+'</p><p>المدة: '+esc(o.estimated_duration||"—")+' · الحالة: '+esc(o.status)+'</p><p>شروط الإحالة: '+esc(o.referral_terms||"لم تحدد")+'</p><small>تواصل داخلي: '+esc(o.provider_contact_private||"—")+'</small></article>').join("")||'<p class="admin-empty">لا توجد عروض مضافة حتى الآن.</p>';
+      target.innerHTML=(offers||[]).map(o=>'<article class="asm-offer"><b>'+esc(o.provider_name)+' — '+esc(o.offer_title)+'</b>'+(o.provider_entity_id?'<p class="asm-muted">مرتبط بملف موجود في الدليل</p>':'')+'<p>'+esc(o.price_min??"—")+' إلى '+esc(o.price_max??"—")+' · '+esc(o.price_note||"")+'</p><p>'+esc(o.scope_details)+'</p><p>المدة: '+esc(o.estimated_duration||"—")+' · الحالة: '+esc(o.status)+'</p><p>شروط الإحالة: '+esc(o.referral_terms||"لم تحدد")+'</p><small>تواصل داخلي: '+esc(o.provider_contact_private||"—")+'</small></article>').join("")||'<p class="admin-empty">لا توجد عروض مضافة حتى الآن.</p>';
     }catch(e){editor.querySelector("[data-asm-offers]").textContent=e.message||"تعذر تحميل العروض.";}
     editor.scrollIntoView({behavior:"smooth",block:"start"});
   }
@@ -74,7 +124,8 @@
         p_offer_title:v.title,p_price_min:v.price_min===""?null:Number(v.price_min),
         p_price_max:v.price_max===""?null:Number(v.price_max),p_price_note:v.price_note||null,
         p_estimated_duration:v.duration||null,p_scope_details:v.scope,
-        p_referral_terms:v.terms||null,p_provider_contact_private:v.private_contact||null
+        p_referral_terms:v.terms||null,p_provider_contact_private:v.private_contact||null,
+        p_provider_entity_id:v.provider_entity_id||null
       });
       status("تم حفظ العرض داخل الإدارة فقط.");loaded=false;busy=false;await load(true);await openRequest(active.id);
     }catch(err){status(err.message||"تعذر حفظ العرض.");}
