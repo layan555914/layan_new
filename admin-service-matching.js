@@ -61,7 +61,7 @@
   }
   async function openRequest(id){
     active=rows.find(r=>r.id===id);if(!active)return;
-    editor.hidden=false;editor.innerHTML='<h3>عروض الطلب: '+esc(active.service_type)+'</h3><p class="asm-muted">معلومات التواصل مع مقدم الخدمة والاتفاقات الداخلية لا تُعرض للعميل تلقائيًا.</p><div data-asm-offers>جارٍ تحميل العروض...</div>'
+    editor.hidden=false;editor.innerHTML='<h3>عروض الطلب: '+esc(active.service_type)+'</h3><p class="asm-muted">معلومات التواصل مع مقدم الخدمة والاتفاقات الداخلية لا تُعرض للعميل تلقائيًا.</p><section class="asm-public-box"><h4>النشر في قسم طلبات العملاء</h4><p data-asm-consent class="asm-muted">جارٍ التحقق من موافقة العميل...</p><label>ملخص عام بعد إزالة أي بيانات شخصية<textarea data-asm-public-summary maxlength="280" placeholder="مثال: عميل يبحث عن شركة لتشطيب شقة في مدينة أسيوط، ويرغب في مقارنة عروض الأسعار والخامات."></textarea></label><div class="asm-actions"><button type="button" class="btn btn-gold" data-asm-publish>نشر الملخص بعد المراجعة</button><button type="button" class="btn btn-outline" data-asm-unpublish>إخفاء الملخص</button></div><small class="asm-muted">لا تكتب اسم العميل أو هاتفه أو بريده أو ميزانيته أو عنوانه التفصيلي. النشر يتطلب موافقة العميل.</small></section><div data-asm-offers>جارٍ تحميل العروض...</div>'
       +'<form data-asm-offer-form class="asm-offer-form"><h4>إضافة عرض للمقارنة</h4>'
       +'<label class="wide">اختيار ملف موجود في الدليل (اختياري)<select name="provider_entity_id"><option value="">جهة خارج الدليل — إدخال يدوي</option></select><small class="asm-muted">اختيار ملف موجود يربط العرض بملف الشركة بدل إنشاء اسم مكرر.</small></label>'
       +'<label>اسم الشركة / مقدم الخدمة<input name="provider" required maxlength="180"></label>'
@@ -97,6 +97,9 @@
           }
         });
       }
+      const consent=await rpc("layan_admin_service_request_public_consent",{p_request_id:id});
+      editor.querySelector("[data-asm-consent]").textContent=consent===true?"العميل وافق على نشر ملخص مجهول الهوية.":"العميل لم يوافق على النشر؛ لا يمكن نشر الطلب.";
+      editor.querySelector("[data-asm-publish]").disabled=consent!==true;
       const offers=await rpc("layan_admin_list_service_matching_offers",{p_request_id:id});
       const target=editor.querySelector("[data-asm-offers]");
       const offerRows=Array.isArray(offers)?offers:[];
@@ -113,6 +116,18 @@
     editor.scrollIntoView({behavior:"smooth",block:"start"});
   }
   root.addEventListener("click",async e=>{
+    const publish=e.target.closest("[data-asm-publish]");
+    const unpublish=e.target.closest("[data-asm-unpublish]");
+    if((publish||unpublish)&&active&&!busy){
+      busy=true;const btn=publish||unpublish;btn.disabled=true;
+      try{
+        const summary=editor.querySelector("[data-asm-public-summary]").value.trim();
+        await rpc("layan_admin_set_service_request_public",{p_request_id:active.id,p_public_summary:summary,p_publish:Boolean(publish)});
+        status(publish?"تم نشر الملخص المجهول في لوحة الطلبات.":"تم إخفاء الملخص من لوحة الطلبات.");
+      }catch(err){status(err.message||"تعذر تحديث النشر.");}
+      finally{busy=false;btn.disabled=false;}
+      return;
+    }
     const b=e.target.closest("[data-asm-open]");if(!b||busy)return;
     await openRequest(b.dataset.asmOpen);
   });
