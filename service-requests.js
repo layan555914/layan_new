@@ -35,6 +35,14 @@ document.addEventListener("DOMContentLoaded", () => {
   types.forEach(b => b.addEventListener("click", () => choose(b.dataset.kind)));
   choose("finishing");
 
+  if (form.dataset.intakeEnabled !== "true") {
+    submit.disabled = true;
+    submit.title = "استقبال الطلبات سيفعّل بعد تجهيز الخدمة الخلفية.";
+    status.textContent = "هذه معاينة للصفحة فقط؛ استقبال الطلبات غير مفعّل حاليًا. لا تدخل بيانات عميل حقيقية.";
+    form.addEventListener("submit", event => event.preventDefault());
+    return;
+  }
+
   form.addEventListener("submit", async event => {
     event.preventDefault();
     if (submit.disabled) return;
