@@ -84,7 +84,7 @@ BEGIN
   v_type := btrim(COALESCE(p_payload->>'service_type',''));
   v_city := btrim(COALESCE(p_payload->>'city',''));
   v_name := btrim(COALESCE(p_payload->>'customer_name',''));
-  v_phone := regexp_replace(COALESCE(p_payload->>'customer_phone',''), '\\s','','g');
+  v_phone := regexp_replace(COALESCE(p_payload->>'customer_phone',''), '\s','','g');
   v_details := COALESCE(p_payload->'details','{}'::jsonb);
   v_public_consent := COALESCE((p_payload->>'public_board_consent')::boolean,false);
   IF v_category NOT IN ('finishing','service','developer','company')
