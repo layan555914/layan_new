@@ -109,3 +109,19 @@ END
 $function$;
 REVOKE ALL ON FUNCTION public.layan_service_matching_submit(uuid,jsonb,text) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.layan_service_matching_submit(uuid,jsonb,text) TO service_role;
+
+CREATE OR REPLACE FUNCTION public.layan_admin_service_request_public_consent(p_request_id uuid)
+RETURNS boolean
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+AS $function$
+DECLARE v_consent boolean;
+BEGIN
+  IF auth.uid() IS NULL OR NOT private.layan_is_admin() THEN
+    RAISE EXCEPTION 'الاطلاع على موافقات النشر متاح لفريق الإدارة فقط' USING ERRCODE='42501';
+  END IF;
+  SELECT public_board_consent INTO v_consent FROM private.service_matching_requests WHERE id=p_request_id;
+  RETURN COALESCE(v_consent,false);
+END
+$function$;
+REVOKE ALL ON FUNCTION public.layan_admin_service_request_public_consent(uuid) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.layan_admin_service_request_public_consent(uuid) TO authenticated;
