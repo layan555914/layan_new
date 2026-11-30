@@ -45,7 +45,7 @@
       +'<div class="asm-card-head"><div><span class="asm-kicker">'+esc(date(r.created_at))+' · '+esc(r.category)+'</span><h3>'+esc(r.service_type)+'</h3></div><span class="asm-state">'+esc(r.status)+'</span></div>'
       +'<p><b>المكان:</b> '+esc(r.city)+(r.area?' · '+esc(r.area):'')+' <b>المساحة:</b> '+esc(r.details?.area_m2||"غير محددة")+'</p>'
       +'<p><b>العميل:</b> '+esc(r.customer_name)+' · <a href="tel:'+esc(r.customer_phone)+'" dir="ltr">'+esc(r.customer_phone)+'</a> · التواصل: '+esc(r.contact_preference)+'</p>'
-      +'<div class="asm-actions"><a class="btn btn-gold" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc(whatsappNumber(r.customer_phone))+'?text='+encodeURIComponent("أهلاً "+r.customer_name+"، معك فريق أسيوط عقار بخصوص طلبك: "+r.service_type+". بنتابع معاك لتجهيز عروض مناسبة.")+'">مراسلة العميل واتساب</a></div>'
+      +(r.contact_preference==="phone"?'<div class="asm-actions"><a class="btn btn-gold" href="tel:'+esc(r.customer_phone)+'">الاتصال بالعميل</a></div>':'<div class="asm-actions"><a class="btn btn-gold" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc(whatsappNumber(r.customer_phone))+'?text='+encodeURIComponent("أهلاً "+r.customer_name+"، معك فريق أسيوط عقار بخصوص طلبك: "+r.service_type+". بنتابع معاك لتجهيز عروض مناسبة.")+'">مراسلة العميل واتساب</a></div>')
       +'<p><b>المواصفات:</b> '+esc(r.details?.specifications||r.details?.notes||"—")+'</p>'
       +'<p><b>الميزانية:</b> '+esc(r.details?.budget||"لم يحدد")+' · <b>عدد العروض:</b> '+esc(r.offer_count)+'</p>'
       +'<div class="asm-actions"><button type="button" class="btn btn-gold" data-asm-open="'+esc(r.id)+'">مقارنة العروض / إضافة عرض</button>'
@@ -99,7 +99,15 @@
       }
       const offers=await rpc("layan_admin_list_service_matching_offers",{p_request_id:id});
       const target=editor.querySelector("[data-asm-offers]");
-      target.innerHTML=(offers||[]).map(o=>'<article class="asm-offer"><b>'+esc(o.provider_name)+' — '+esc(o.offer_title)+'</b>'+(o.provider_entity_id?'<p class="asm-muted">مرتبط بملف موجود في الدليل</p>':'')+'<p>'+esc(o.price_min??"—")+' إلى '+esc(o.price_max??"—")+' · '+esc(o.price_note||"")+'</p><p>'+esc(o.scope_details)+'</p><p>المدة: '+esc(o.estimated_duration||"—")+' · الحالة: '+esc(o.status)+'</p><p>شروط الإحالة: '+esc(o.referral_terms||"لم تحدد")+'</p><small>تواصل داخلي: '+esc(o.provider_contact_private||"—")+'</small></article>').join("")||'<p class="admin-empty">لا توجد عروض مضافة حتى الآن.</p>';
+      const offerRows=Array.isArray(offers)?offers:[];
+      const offerSummary=offerRows.slice(0,8).map((o,i)=>{
+        const price=o.price_min==null&&o.price_max==null?"السعر حسب التفاصيل":o.price_min==null?("حتى "+o.price_max):o.price_max==null?("يبدأ من "+o.price_min):("من "+o.price_min+" إلى "+o.price_max);
+        return (i+1)+") "+o.provider_name+" — "+o.offer_title+"\\nالسعر: "+price+(o.price_note?" ("+String(o.price_note).slice(0,100)+")":"")+"\\nالتفاصيل: "+String(o.scope_details||"").slice(0,240)+(o.estimated_duration?"\\nالمدة: "+o.estimated_duration:"");
+      }).join("\\n\\n");
+      const customerMessage="أهلاً "+active.customer_name+"، دي ملخص العروض اللي جهزناها لطلبك في أسيوط عقار ("+active.service_type+"):\\n\\n"+offerSummary+"\\n\\nراجع العروض وقول لنا أنهي عرض مناسب لك. بيانات التواصل مع مقدمي الخدمة مش هتتشارك إلا بعد موافقتك.";
+      const canWhatsApp=active.contact_preference!=="phone";
+      const shareAction=offerRows.length&&canWhatsApp?'<div class="asm-actions"><a class="btn btn-gold" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc(whatsappNumber(active.customer_phone))+'?text='+encodeURIComponent(customerMessage)+'">إرسال ملخص '+offerRows.length+' عروض للعميل عبر واتساب</a></div><small class="asm-muted">الرسالة لا تتضمن أرقام مقدمي الخدمة أو شروط الإحالة الداخلية.</small>':offerRows.length?'<p class="asm-muted">العميل يفضل المكالمة الهاتفية؛ تواصل معه هاتفيًا لعرض الخيارات.</p>':'';
+      target.innerHTML=shareAction+offerRows.map(o=>'<article class="asm-offer"><b>'+esc(o.provider_name)+' — '+esc(o.offer_title)+'</b>'+(o.provider_entity_id?'<p class="asm-muted">مرتبط بملف موجود في الدليل</p>':'')+'<p>'+esc(o.price_min??"—")+' إلى '+esc(o.price_max??"—")+' · '+esc(o.price_note||"")+'</p><p>'+esc(o.scope_details)+'</p><p>المدة: '+esc(o.estimated_duration||"—")+' · الحالة: '+esc(o.status)+'</p><p>شروط الإحالة: '+esc(o.referral_terms||"لم تحدد")+'</p><small>تواصل داخلي: '+esc(o.provider_contact_private||"—")+'</small></article>').join("")||'<p class="admin-empty">لا توجد عروض مضافة حتى الآن.</p>';
     }catch(e){editor.querySelector("[data-asm-offers]").textContent=e.message||"تعذر تحميل العروض.";}
     editor.scrollIntoView({behavior:"smooth",block:"start"});
   }
