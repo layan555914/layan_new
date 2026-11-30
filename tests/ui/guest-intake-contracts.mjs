@@ -84,6 +84,10 @@ assert.ok(publicListFn.includes("property_type") && publicListFn.includes("reque
   !publicListFn.includes("contact_name") && !publicListFn.includes("contact_phone") &&
   !publicListFn.includes("max_total_price") && !publicListFn.includes("notes"),
   "The public buyer board RPC must return anonymous summaries only.");
+assert.ok(autoPublishMigration.includes("layan_admin_list_guest_buyer_requests_with_publication") &&
+  edge.includes("layan_admin_list_guest_buyer_requests_with_publication") &&
+  adminBoard.includes("row.publication_status===\\"published\\""),
+  "The admin board must receive publication status through an admin-only RPC and only offer hiding for published requests.");
 assert.ok(autoPublishMigration.includes("insert into private.guest_buyer_requests") &&
   autoPublishMigration.includes("insert into private.guest_buyer_publications") &&
   autoPublishMigration.includes("status") && autoPublishMigration.includes("'published'") &&
