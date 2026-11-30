@@ -8,6 +8,9 @@ const adminPage = read("admin.html");
 const admin = read("admin-service-matching.js");
 const intake = read("supabase/functions/service-matching-intake/index.ts");
 const migration = read("supabase/migrations/20261129180000_private_service_matching_intake.sql");
+const boardMigration = read("supabase/migrations/20261130120000_anonymized_service_request_board.sql");
+const boardPage = read("service-requests-board.html");
+const boardScript = read("service-requests-board.js");
 const assertions = read("tests/db/current-state-schema.assertions.sql");
 const marketplace = read("marketplace.html");
 const sitemap = read("sitemap.xml");
@@ -37,9 +40,23 @@ assert.match(page, /الطلب خاص وليس إعلانًا عامًا، ول�
   "Customers must be told that service requests are private and are not public listings.");
 assert.match(page, /لن نشارك بيانات التواصل مع أي جهة إلا بعد موافقتك المنفصلة/,
   "The page must explain that direct customer contact is not shared without separate approval.");
-assert.doesNotMatch(page, /type="checkbox"/,
-  "Do not add a separate opt-in checkbox for the platform's follow-up contact.");
+assert.match(page, /name="public_board_consent"/,
+  "Public-board publication must be a separate, optional consent from private follow-up contact.");
+assert.match(form, /public_board_consent: values\.get\("public_board_consent"\) === "true"/,
+  "The optional public-board consent must be passed explicitly to the private intake.");
+assert.match(intake, /public_board_consent:p\.public_board_consent===true/,
+  "The intake edge function must persist only an explicit public-board opt-in.");
 
+assert.match(boardMigration, /public_board_consent boolean NOT NULL DEFAULT false/,
+  "Public board consent must default to private unless the customer opts in.");
+assert.match(boardMigration, /public\.layan_public_service_request_board/,
+  "The public board must use a restricted RPC that returns only sanitized fields.");
+assert.match(boardMigration, /private\.layan_is_admin\(\)/,
+  "Only admins may publish or hide a customer summary.");
+assert.match(boardPage, /service-requests-board\.js/,
+  "The public board page must load its dedicated script.");
+assert.match(boardScript, /public_summary/,
+  "The public board must render only the admin-written sanitized summary.");
 assert.match(sitemap, /<loc>https:\/\/www\.asyutq\.com\/service-requests\.html<\/loc>/,
   "The public service request page must be discoverable in the sitemap.");
 assert.match(marketplace, /href="\.\/service-requests\.html"[^>]*>اطلب خدمة أو شركة/,
