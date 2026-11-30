@@ -72,3 +72,32 @@ $function$;
 
 revoke all on function public.layan_guest_submit_buyer(uuid,jsonb,text) from public, anon, authenticated;
 grant execute on function public.layan_guest_submit_buyer(uuid,jsonb,text) to service_role;
+
+
+create or replace function public.layan_admin_list_guest_buyer_requests_with_publication(p_limit integer default 100)
+returns table(
+  id uuid, payload jsonb, contact_name text, contact_phone text,
+  status text, created_at timestamptz, review_note text, publication_status text
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $function$
+begin
+  if auth.uid() is null or not private.layan_is_admin() then
+    raise exception 'هذا الإجراء متاح لإدارة أسيوط عقار فقط' using errcode='42501';
+  end if;
+  return query
+  select r.id,r.payload,r.contact_name,r.contact_phone,r.status,r.created_at,r.review_note,
+         coalesce(p.status,'not_published')
+    from private.guest_buyer_requests r
+    left join private.guest_buyer_publications p on p.request_id=r.id
+   where r.status='pending'
+   order by r.created_at desc
+   limit greatest(1,least(coalesce(p_limit,100),200));
+end
+$function$;
+
+revoke all on function public.layan_admin_list_guest_buyer_requests_with_publication(integer) from public, anon;
+grant execute on function public.layan_admin_list_guest_buyer_requests_with_publication(integer) to authenticated;
