@@ -1,0 +1,58 @@
+import { test, expect } from "@playwright/test";
+
+test("customer can explore the private service request flow without submitting real data in preview", async ({ page }) => {
+  const intakeRequests = [];
+  page.on("request", request => {
+    if (request.url().includes("/functions/v1/service-matching-intake")) intakeRequests.push(request.url());
+  });
+
+  await page.goto("/service-requests.html");
+  await expect(page.locator(".service-hero h1")).toContainText("محتاج خدمة أو شركة");
+  await expect(page.locator("#serviceRequestForm")).toBeVisible();
+  await expect(page.locator("#serviceRequestStatus")).toContainText("معاينة للصفحة فقط");
+  await expect(page.locator("#serviceRequestForm")).toHaveAttribute("data-intake-enabled", "false");
+  await expect(page.locator("#serviceRequestForm button[type='submit']")).toBeDisabled();
+  await expect(page.locator("#serviceRequestForm input[type='checkbox']")).toHaveCount(0);
+
+  // The service categories and project-only fields change with the selected request type.
+  await page.locator('[data-kind="developer"]').click();
+  await expect(page.locator("#serviceKind")).toHaveValue("developer");
+  await expect(page.locator("#serviceCategory option")).toContainText(["مطور مشروع سكني", "مطور مشروع تجاري"]);
+  await expect(page.locator("#projectSizeLabel")).toBeVisible();
+
+  await page.locator('[data-kind="company"]').click();
+  await expect(page.locator("#serviceKind")).toHaveValue("company");
+  await expect(page.locator("#serviceCategory option")).toContainText(["شركة تشطيبات", "شركة عقارية"]);
+  await expect(page.locator("#projectSizeLabel")).toBeHidden();
+
+  await page.locator('[data-kind="finishing"]').click();
+  await expect(page.locator("#serviceKind")).toHaveValue("finishing");
+  await expect(page.locator("#serviceCategory option")).toContainText(["تشطيب شقة", "سباكة", "نقاشة ودهانات"]);
+  await expect(page.locator("#projectSizeLabel")).toBeVisible();
+
+  // WhatsApp is the preferred follow-up option; phone and either remain available.
+  await expect(page.locator('[name="contact_preference"]')).toHaveValue("whatsapp");
+  await expect(page.locator('[name="contact_preference"] option')).toContainText(["مكالمة هاتفية", "أي طريقة مناسبة"]);
+
+  // Even a programmatic submit event must not reach the backend from this preview.
+  await page.locator("#serviceRequestForm").evaluate(form => {
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  });
+  expect(intakeRequests).toHaveLength(0);
+
+  const dimensions = await page.evaluate(() => ({
+    clientWidth: document.documentElement.clientWidth,
+    scrollWidth: document.documentElement.scrollWidth
+  }));
+  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth + 1);
+});
+
+test("marketplace provides a direct route to request a service or company", async ({ page }) => {
+  await page.goto("/marketplace.html");
+  const link = page.getByRole("link", { name: "اطلب خدمة أو شركة" });
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute("href", "./service-requests.html");
+  await link.click();
+  await expect(page).toHaveURL(/\/service-requests\.html$/);
+  await expect(page.locator("#serviceRequestForm button[type='submit']")).toBeDisabled();
+});
