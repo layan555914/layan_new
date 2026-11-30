@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FAF8F4">
+  <meta name="description" content="اطلب خدمة تشطيب أو شركة أو مطور عقاري في أسيوط، واكتب مواصفاتك لتجهيز عروض مناسبة.">
+  <link rel="canonical" href="https://www.asyutq.com/service-requests.html">
+  <title>اطلب خدمة أو شركة | أسيوط عقار</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/build/home.min.css?v=e374ddb52f456a89">
+  <link rel="stylesheet" href="./assets/theme/mobile-app.css?v=20261111-1">
+  <link rel="stylesheet" href="./assets/theme/visual-polish.css?v=20261118-brand-identity-1">
+  <link rel="icon" href="./icon.svg?v=20261105-2" type="image/svg+xml">
+  <style>
+    .service-request-wrap{width:min(1080px,calc(100% - 28px));margin:28px auto 64px}
+    .service-hero{background:linear-gradient(115deg,#fffaf2,#f0dfc8);border:1px solid #e6d2b7;border-radius:22px;padding:clamp(22px,5vw,48px);margin:22px auto}
+    .service-hero h1{font-size:clamp(26px,4vw,42px);margin:8px 0}.service-hero h1 span{color:#9b572f}
+    .service-hero p{max-width:760px;color:#655448}
+    .service-steps,.service-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}
+    .service-step,.service-type{background:#fff;border:1px solid #e7d9c8;border-radius:16px;padding:16px}
+    .service-step b,.service-type b{display:block;margin-bottom:5px}.service-step small,.service-type small{color:#76695d}
+    .service-type{cursor:pointer;text-align:right;color:#33261f;font:inherit;transition:.15s}
+    .service-type[aria-pressed=true]{border:2px solid #a65e32;background:#fff8ef;box-shadow:0 5px 18px #7b4b2514}
+    .service-type .symbol{font-size:26px;display:block;margin-bottom:5px}
+    .service-form-card{background:#fff;border:1px solid #e6d9c9;border-radius:18px;padding:clamp(16px,3vw,28px);margin-top:20px}
+    .service-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .service-form-grid label{display:flex;flex-direction:column;gap:6px;font-weight:600}
+    .service-form-grid input,.service-form-grid select,.service-form-grid textarea{width:100%;border:1px solid #d9cbbb;border-radius:10px;padding:12px;background:#fff;color:#30251e;min-height:46px}
+    .service-form-grid textarea{min-height:110px;resize:vertical}
+    .service-form-grid .wide{grid-column:1/-1}
+    .service-public-consent{display:flex;align-items:flex-start;gap:9px;margin:16px 0;padding:13px;border:1px solid #d9c5aa;border-radius:10px;background:#fffaf3;font-weight:600}.service-public-consent input{width:18px;height:18px;flex:0 0 auto;margin-top:3px}.service-board-link{margin-top:16px}.service-board-link a{color:#8b4f2d;font-weight:800}.service-private-note{background:#f8f1e8;border-right:4px solid #b87942;padding:13px 15px;border-radius:10px;margin:18px 0;color:#59483a}
+    .service-stage-note{border:1px dashed #b87942;border-radius:12px;padding:13px 15px;color:#72502f;background:#fffaf3}
+    .service-request-status{min-height:24px;color:#76552e}.service-honeypot{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+    @media(max-width:700px){.service-steps,.service-types{grid-template-columns:1fr}.service-form-grid{grid-template-columns:1fr}.service-form-grid .wide{grid-column:auto}}
+    /* Keep the shared desktop navigation from forcing this page into a single overflowing row. */
+    @media (min-width:1181px){
+      body.page-service-requests>header.topbar{
+        flex-wrap:wrap!important;
+        justify-content:space-between!important;
+        gap:0 18px!important;
+      }
+      body.page-service-requests>header.topbar .brand{
+        flex:0 0 auto!important;
+      }
+      body.page-service-requests>header.topbar .top-actions{
+        flex:0 1 auto!important;
+        flex-wrap:wrap!important;
+        min-width:0!important;
+        max-width:100%;
+        margin-inline-start:auto!important;
+      }
+      body.page-service-requests>header.topbar nav{
+        flex:1 0 100%!important;
+        order:5!important;
+        min-width:0!important;
+        margin:8px 0 0!important;
+        padding:8px 0 10px!important;
+        border-top:1px solid #e9d8c5;
+        flex-wrap:wrap!important;
+        justify-content:center!important;
+        gap:4px 8px!important;
+      }
+      body.page-service-requests>header.topbar nav a{
+        white-space:normal!important;
+      }
+    }
+
+    /* Isolate this page from legacy unscoped main/layout rules in the shared CSS bundle. */
+    body.page-service-requests{display:block!important;min-height:100vh;color:#30251e;background:#fbf7f1}
+    body.page-service-requests>header.topbar{display:flex!important}
+    body.page-service-requests>main.service-request-wrap{display:block!important;position:relative;width:min(1080px,calc(100% - 28px));min-height:0;height:auto;max-width:1080px;margin:28px auto 64px;padding:0;background:transparent;border:0;border-radius:0;overflow:visible;flex:none;gap:0}
+    body.page-service-requests>main.service-request-wrap>section{display:block!important;position:relative;visibility:visible!important;opacity:1!important;width:100%;max-width:none;min-height:0;height:auto;margin-block:22px;padding:initial;flex:none;overflow:visible}
+    body.page-service-requests .service-hero{padding:clamp(22px,5vw,48px);background:linear-gradient(115deg,#fffaf2,#f0dfc8);border:1px solid #e6d2b7;border-radius:22px}
+    body.page-service-requests .service-form-card{padding:clamp(16px,3vw,28px);background:#fff;border:1px solid #e6d9c9;border-radius:18px}
+    body.page-service-requests .service-steps,body.page-service-requests .service-types{display:grid!important}
+    body.page-service-requests .service-form-grid{display:grid!important}
+    body.page-service-requests>footer.site-footer{display:block!important;visibility:visible!important;opacity:1!important}
+    @media(max-width:700px){body.page-service-requests>main.service-request-wrap{width:calc(100% - 24px);margin:16px auto 48px}body.page-service-requests .service-steps,body.page-service-requests .service-types,body.page-service-requests .service-form-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body class="page-service-requests">
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="أسيوط عقار - الرئيسية"><img src="./icon.svg?v=20261105-2" alt="شعار أسيوط عقار" class="brand-logo"><span><strong>ASYUT AQAR</strong><small>أسيوط عقار</small></span></a>
+    <nav aria-label="القائمة الرئيسية">
+      <a href="./">الرئيسية</a><a href="./offers.html">العقارات</a><a href="./requests.html">اطلب عقارك</a>
+      <a href="./marketplace.html">سوق الخدمات</a><a href="./companies.html">الشركات</a><a href="./directory.html">الدليل العقاري</a>
+    </nav>
+    <div class="top-actions"><button class="btn btn-outline" id="loginBtn" type="button">تسجيل الدخول</button><a class="btn btn-gold" href="./requests.html">اطلب عقارك</a></div>
+  </header>
+  <main class="service-request-wrap">
+    <section class="service-hero">
+      <span class="eyebrow">خدمة جديدة من أسيوط عقار</span>
+      <h1>محتاج خدمة أو شركة؟ <span>خلّينا نقرّب لك الاختيارات</span></h1>
+      <p>اكتب احتياجك ومواصفاتك، وإدارة أسيوط عقار تجهّز لك عروضًا مناسبة من الشركات ومقدمي الخدمات. تقدر تعرف التكلفة المبدئية وتقارن قبل ترتيب أي مقابلة.</p>
+      <div class="service-steps">
+        <div class="service-step"><b>١. اشرح احتياجك</b><small>حدد الخدمة والمكان والمواصفات.</small></div>
+        <div class="service-step"><b>٢. نجمع عروضًا مناسبة</b><small>نتواصل مع الشركات دون كشف بياناتك.</small></div>
+        <div class="service-step"><b>٣. قارن واختار</b><small>نعرض عليك السعر والتفاصيل أولًا.</small></div>
+      </div>
+    <p class="service-board-link"><a href="./service-requests-board.html">تصفح طلبات العملاء المنشورة بدون بيانات شخصية ←</a></p>
+    </section>
+
+    <section aria-labelledby="serviceTypeTitle">
+      <div class="section-heading"><div><span class="eyebrow">ابدأ من هنا</span><h2 id="serviceTypeTitle">إيه اللي بتدور عليه؟</h2><p>اختار نوع الطلب علشان نظهر لك التفاصيل المناسبة.</p></div></div>
+      <div class="service-types" role="group" aria-label="نوع الطلب">
+        <button class="service-type" type="button" data-kind="finishing" aria-pressed="true"><span class="symbol" aria-hidden="true">🛠️</span><b>تشطيب أو خدمة</b><small>تشطيب، ديكور، مقاولات، كهرباء، سباكة وصيانة.</small></button>
+        <button class="service-type" type="button" data-kind="developer" aria-pressed="false"><span class="symbol" aria-hidden="true">🏢</span><b>مطور عقاري</b><small>مشروع سكني أو تجاري أو استثماري.</small></button>
+        <button class="service-type" type="button" data-kind="company" aria-pressed="false"><span class="symbol" aria-hidden="true">🏗️</span><b>شركة متخصصة</b><small>شركة عقارية أو هندسية أو مقاولات أو تخصص آخر.</small></button>
+      </div>
+    </section>
+
+    <section class="service-form-card" aria-labelledby="serviceFormTitle">
+      <span class="eyebrow">تفاصيل طلبك</span>
+      <h2 id="serviceFormTitle">اكتب المواصفات المطلوبة</h2>
+      <form id="serviceRequestForm" data-intake-enabled="false">
+        <input type="hidden" id="serviceKind" name="request_type" value="finishing">
+        <div class="service-form-grid">
+          <label>نوع الخدمة أو التخصص
+            <select name="service_category" id="serviceCategory" required>
+              <option value="تشطيب شقة">تشطيب شقة</option><option value="تشطيب فيلا">تشطيب فيلا</option><option value="ديكور وتصميم داخلي">ديكور وتصميم داخلي</option><option value="مقاولات وبناء">مقاولات وبناء</option><option value="كهرباء">كهرباء</option><option value="سباكة">سباكة</option><option value="نقاشة ودهانات">نقاشة ودهانات</option><option value="ألوميتال ونجارة">ألوميتال ونجارة</option><option value="صيانة">صيانة</option><option value="خدمات ومواد بناء أخرى">خدمات ومواد بناء أخرى</option>
+            </select>
+          </label>
+          <label>المدينة أو المركز
+            <select name="city" required><option value="">اختر المكان</option><option>مدينة أسيوط</option><option>أسيوط الجديدة</option><option>ديروط</option><option>القوصية</option><option>منفلوط</option><option>أبنوب</option><option>الفتح</option><option>ساحل سليم</option><option>البداري</option><option>أبو تيج</option><option>صدفا</option><option>الغنايم</option><option>أخرى بمحافظة أسيوط</option></select>
+          </label>
+          <label id="projectSizeLabel">المساحة بالمتر (تقريبية)
+            <input name="area_m2" type="number" min="1" max="100000" placeholder="مثال: 120">
+          </label>
+          <label id="budgetLabel">الميزانية المتوقعة (اختياري)
+            <input name="budget" type="text" maxlength="80" placeholder="مثال: محتاج أعرف متوسط التكلفة">
+          </label>
+          <label class="wide" id="specsLabel">المواصفات والتفاصيل اللي محتاجها
+            <textarea name="specifications" maxlength="3000" required placeholder="اكتب مستوى التشطيب، الخامات، عدد الغرف، الأعمال المطلوبة وأي تفاصيل تساعدنا نطلب عرض سعر دقيق..."></textarea>
+          </label>
+          <label>الاسم
+            <input name="contact_name" maxlength="120" required autocomplete="name" placeholder="اسم للتواصل">
+          </label>
+          <label>رقم الموبايل
+            <input name="contact_phone" type="tel" inputmode="tel" maxlength="20" required autocomplete="tel" placeholder="رقم للتواصل">
+          </label>
+          <label class="wide">أفضل طريقة للتواصل
+            <select name="contact_preference" required><option value="whatsapp">واتساب (مفضل)</option><option value="phone">مكالمة هاتفية</option><option value="either">أي طريقة مناسبة</option></select>
+          </label>
+        </div>
+        <label class="service-public-consent"><input type="checkbox" name="public_board_consent" value="true"> أوافق على نشر ملخص عام ومجهول الهوية عن احتياجي في قسم «طلبات العملاء». لن يظهر اسمي أو رقم هاتفي أو ميزانيتي أو أي تفاصيل شخصية، ويمكنني ترك هذا الاختيار دون التأثير على إرسال الطلب.</label>
+        <div class="service-private-note"><strong>خصوصيتك محفوظة:</strong> اسمك ورقمك وميزانيتك وتفاصيلك الخاصة لا تظهر للشركات أو للزوار. نشارك وصف الاحتياج فقط مع الجهات المناسبة، ونتواصل معك بالعروض أولًا. لن نشارك بيانات التواصل مع أي جهة إلا بعد موافقتك المنفصلة.</div>
+        <label class="service-honeypot" aria-hidden="true">اترك هذا الحقل فارغًا<input name="website" tabindex="-1" autocomplete="off"></label>
+        <div class="service-stage-note">الطلب خاص وليس إعلانًا عامًا، ولا يظهر للزوار. يصل إلى إدارة أسيوط عقار فقط لمراجعة احتياجك وتجهيز عروض مناسبة. بإرسال الطلب، تتواصل معك الإدارة على الرقم الذي أدخلته. لا نكشف رقمك أو بياناتك للشركات دون موافقتك المنفصلة.</div>
+        <p class="service-request-status" id="serviceRequestStatus" role="status" aria-live="polite"></p>
+        <button class="btn btn-gold" type="submit" disabled>إرسال الطلب</button>
+      </form>
+    </section>
+  </main>
+  <footer class="site-footer"><p>أسيوط عقار — كل اللي بتدور عليه في مكان واحد.</p><a href="./">الرئيسية</a></footer>
+  <script src="./config.js?v=20261105-7"></script>
+  <script src="./admin-entry.js?v=admin-auth-refresh-20261101-1"></script>
+  <script src="./service-requests.js?v=20261129-private-intake-2"></script>
+  <script src="./app-shell.js?v=20261117-persistent-auth-session-1" defer></script>
+  <script src="./site-nav.js?v=20261117-persistent-auth-session-1" defer></script>
+</body>
+</html>

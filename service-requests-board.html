@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FAF8F4">
+<meta name="description" content="طلبات واحتياجات العملاء في أسيوط — ملخصات عامة بعد المراجعة وبموافقة أصحابها.">
+<link rel="canonical" href="https://www.asyutq.com/service-requests-board.html">
+<title>طلبات العملاء | أسيوط عقار</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/build/home.min.css?v=e374ddb52f456a89">
+<link rel="stylesheet" href="./assets/theme/mobile-app.css?v=20261111-1">
+<style>
+body{background:#fbf7f1;color:#30251e}.board-wrap{width:min(1080px,calc(100% - 28px));margin:28px auto 60px}
+.board-hero{padding:clamp(22px,5vw,42px);border-radius:20px;background:linear-gradient(115deg,#fffaf2,#f0dfc8);border:1px solid #e6d2b7}
+.board-hero h1{margin:8px 0;font-size:clamp(26px,4vw,38px)}.board-hero p{color:#655448;max-width:760px}
+.board-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+.board-card{background:#fff;border:1px solid #e7d9c8;border-radius:16px;padding:18px;min-width:0}
+.board-card h2{font-size:19px;margin:6px 0;color:#704329}.board-card p{color:#64564b;line-height:1.9}
+.board-meta{display:flex;gap:8px;flex-wrap:wrap;color:#8b5a36;font-size:12px;font-weight:700}
+.board-state{display:inline-block;background:#f7eee3;color:#714b2b;padding:4px 9px;border-radius:20px}
+.board-empty{margin-top:18px;padding:24px;text-align:center;border:1px dashed #cdb79e;border-radius:14px;color:#756454;background:#fff}
+.board-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.board-actions a{display:inline-flex;padding:10px 16px;border-radius:10px;background:#a96736;color:white;text-decoration:none;font-weight:700}
+@media(max-width:700px){.board-grid{grid-template-columns:1fr}.board-wrap{width:calc(100% - 24px);margin:16px auto 40px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+<a class="brand" href="./" aria-label="أسيوط عقار - الرئيسية"><img src="./icon.svg?v=20261105-2" alt="شعار أسيوط عقار" class="brand-logo"><span><strong>ASYUT AQAR</strong><small>أسيوط عقار</small></span></a>
+<nav aria-label="القائمة الرئيسية"><a href="./">الرئيسية</a><a href="./marketplace.html">سوق الخدمات</a><a href="./companies.html">الشركات</a></nav>
+<div class="top-actions"><a class="btn btn-gold" href="./service-requests.html">اطلب خدمة أو شركة</a></div>
+</header>
+<main class="board-wrap">
+<section class="board-hero"><span class="eyebrow">احتياجات حقيقية من المجتمع</span><h1>طلبات العملاء</h1>
+<p>هنا بنعرض ملخصات مختصرة لاحتياجات العملاء بعد مراجعتها وموافقة أصحابها. بيانات التواصل والتفاصيل الشخصية لا تُنشر.</p>
+<div class="board-actions"><a href="./service-requests.html">أضف طلبك بسرية</a><a href="./marketplace.html">استكشف سوق الخدمات</a></div>
+</section>
+<section aria-label="الطلبات المنشورة"><div id="serviceRequestBoard" class="board-grid" aria-live="polite"></div>
+<p id="boardStatus" class="board-empty" role="status">جارٍ تحميل الطلبات المنشورة...</p></section>
+</main>
+<footer class="site-footer"><p>أسيوط عقار — كل اللي بتدور عليه في مكان واحد.</p><a href="./">الرئيسية</a></footer>
+<script src="./config.js?v=20261105-7"></script><script src="./service-requests-board.js?v=20261130-1"></script>
+</body></html>

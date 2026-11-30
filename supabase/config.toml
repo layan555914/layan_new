@@ -23,3 +23,6 @@ verify_jwt = false
 verify_jwt = false
 [functions.admin-media]
 verify_jwt = false
+
+[functions.service-matching-intake]
+verify_jwt = false
