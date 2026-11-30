@@ -32,7 +32,7 @@
     .service-form-grid input,.service-form-grid select,.service-form-grid textarea{width:100%;border:1px solid #d9cbbb;border-radius:10px;padding:12px;background:#fff;color:#30251e;min-height:46px}
     .service-form-grid textarea{min-height:110px;resize:vertical}
     .service-form-grid .wide{grid-column:1/-1}
-    .service-private-note{background:#f8f1e8;border-right:4px solid #b87942;padding:13px 15px;border-radius:10px;margin:18px 0;color:#59483a}
+    .service-public-consent{display:flex;align-items:flex-start;gap:9px;margin:16px 0;padding:13px;border:1px solid #d9c5aa;border-radius:10px;background:#fffaf3;font-weight:600}.service-public-consent input{width:18px;height:18px;flex:0 0 auto;margin-top:3px}.service-board-link{margin-top:16px}.service-board-link a{color:#8b4f2d;font-weight:800}.service-private-note{background:#f8f1e8;border-right:4px solid #b87942;padding:13px 15px;border-radius:10px;margin:18px 0;color:#59483a}
     .service-stage-note{border:1px dashed #b87942;border-radius:12px;padding:13px 15px;color:#72502f;background:#fffaf3}
     .service-request-status{min-height:24px;color:#76552e}.service-honeypot{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
     @media(max-width:700px){.service-steps,.service-types{grid-template-columns:1fr}.service-form-grid{grid-template-columns:1fr}.service-form-grid .wide{grid-column:auto}}
@@ -101,6 +101,7 @@
         <div class="service-step"><b>٢. نجمع عروضًا مناسبة</b><small>نتواصل مع الشركات دون كشف بياناتك.</small></div>
         <div class="service-step"><b>٣. قارن واختار</b><small>نعرض عليك السعر والتفاصيل أولًا.</small></div>
       </div>
+    <p class="service-board-link"><a href="./service-requests-board.html">تصفح طلبات العملاء المنشورة بدون بيانات شخصية ←</a></p>
     </section>
 
     <section aria-labelledby="serviceTypeTitle">
@@ -145,6 +146,7 @@
             <select name="contact_preference" required><option value="whatsapp">واتساب (مفضل)</option><option value="phone">مكالمة هاتفية</option><option value="either">أي طريقة مناسبة</option></select>
           </label>
         </div>
+        <label class="service-public-consent"><input type="checkbox" name="public_board_consent" value="true"> أوافق على نشر ملخص عام ومجهول الهوية عن احتياجي في قسم «طلبات العملاء». لن يظهر اسمي أو رقم هاتفي أو ميزانيتي أو أي تفاصيل شخصية، ويمكنني ترك هذا الاختيار دون التأثير على إرسال الطلب.</label>
         <div class="service-private-note"><strong>خصوصيتك محفوظة:</strong> اسمك ورقمك وميزانيتك وتفاصيلك الخاصة لا تظهر للشركات أو للزوار. نشارك وصف الاحتياج فقط مع الجهات المناسبة، ونتواصل معك بالعروض أولًا. لن نشارك بيانات التواصل مع أي جهة إلا بعد موافقتك المنفصلة.</div>
         <label class="service-honeypot" aria-hidden="true">اترك هذا الحقل فارغًا<input name="website" tabindex="-1" autocomplete="off"></label>
         <div class="service-stage-note">الطلب خاص وليس إعلانًا عامًا، ولا يظهر للزوار. يصل إلى إدارة أسيوط عقار فقط لمراجعة احتياجك وتجهيز عروض مناسبة. بإرسال الطلب، تتواصل معك الإدارة على الرقم الذي أدخلته. لا نكشف رقمك أو بياناتك للشركات دون موافقتك المنفصلة.</div>
