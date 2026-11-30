@@ -19,8 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
               <input name="contact_phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" pattern="[0-9+\\s()-]{7,20}" placeholder="مثال: 01012345678" required>
             </label>
             <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
-            <small>بيانات التواصل تُرسل لإدارة أسيوط عقار فقط، ولا تُنشر على الموقع.</small>
-            <label class="buyer-public-consent"><input name="public_listing_consent" type="checkbox"> أوافق على عرض ملخص احتياجي للعقار في صفحة «طلبات العملاء» بعد مراجعة الإدارة، دون اسمي أو رقم هاتفي أو ميزانيتي.</label>
+            <small>اسمك ورقمك وميزانيتك وتفاصيلك الخاصة تظهر لإدارة أسيوط عقار فقط. الذي يظهر للزوار هو ملخص احتياجك العقاري دون بيانات تواصل.</small>
           </div>
           <label>إيه نوع العقار اللي بتدور عليه؟
             <select name="property_type" required><option value="أي نوع">أي نوع / أخرى</option><option value="شقة">شقة</option><option value="منزل">منزل / بيت</option><option value="فيلا">فيلا</option><option value="أرض مباني">قطعة أرض مباني</option><option value="أرض زراعية">أرض زراعية</option><option value="مزرعة">مزرعة</option><option value="محل">محل تجاري</option><option value="مكتب إداري">مكتب إداري</option><option value="عيادة طبية">عيادة طبية</option><option value="مخزن">مخزن</option><option value="معرض">معرض تجاري</option><option value="عمارة سكنية">عمارة سكنية كاملة</option><option value="عقار استثماري">عقار استثماري</option><option value="جراج">جراج / مكان انتظار سيارات</option><option value="مشروع عقاري">مشروع عقاري</option></select>
@@ -241,14 +240,14 @@ document.addEventListener("DOMContentLoaded", () => {
         status.textContent="اكتب اسمك ورقم موبايل صحيحًا حتى تتمكن الإدارة من متابعة طلبك.";
         return;
       }
-      const guestPayload={...values(),public_listing_consent:form.elements.namedItem("public_listing_consent")?.checked===true,contact_name:contactName,contact_phone:contactPhone};
+      const guestPayload={...values(),contact_name:contactName,contact_phone:contactPhone};
       status.textContent="جارٍ إرسال طلبك إلى إدارة أسيوط عقار...";
       try {
         if(!guestBuyerSubmissionId) guestBuyerSubmissionId=crypto.randomUUID();
         const result=await authService()?.submitGuestBuyer?.(guestPayload,honeypot,guestBuyerSubmissionId);
         if(!result?.id) throw new Error("تعذر تأكيد استلام طلبك.");
         guestBuyerSubmissionId=null;
-        status.textContent="استلمنا طلبك بنجاح. هيتواصل معاك فريق أسيوط عقار على رقم الموبايل لمتابعة احتياجك. لا تحتاج إلى إنشاء حساب.";
+        status.textContent="تم استلام طلبك ونشر ملخص احتياجك تلقائيًا دون اسمك أو رقمك أو ميزانيتك. هيتواصل معاك فريق أسيوط عقار على رقم الموبايل. لا تحتاج إلى إنشاء حساب.";
         form.elements.namedItem("contact_name").value="";
         form.elements.namedItem("contact_phone").value="";
       } catch(error) { status.textContent="تعذر إرسال طلبك: "+(error.message||"حاول مرة أخرى."); }
