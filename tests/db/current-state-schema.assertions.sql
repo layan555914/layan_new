@@ -396,6 +396,20 @@ BEGIN
   v_allowed := public.layan_guest_take_rate_slot('property',repeat('b',64),2,60);
   IF v_allowed IS DISTINCT FROM false THEN RAISE EXCEPTION 'Guest rate limit did not reject the third request'; END IF;
 
+  v_allowed := public.layan_guest_take_rate_slot('buyer_offer',repeat('e',64),1,60);
+  IF v_allowed IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'Buyer-offer rate slot should be available to the trusted intake service';
+  END IF;
+  v_allowed := public.layan_guest_take_rate_slot('buyer_offer',repeat('e',64),1,60);
+  IF v_allowed IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'Buyer-offer rate limit did not reject the next request';
+  END IF;
+
+  v_allowed := public.layan_guest_take_rate_slot('service',repeat('f',64),1,60);
+  IF v_allowed IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'Existing service rate-limit kind must remain supported';
+  END IF;
+
   PERFORM public.layan_guest_submit_property(v_property_id,
     jsonb_build_object(
       'title','Guest intake SQL fixture','listing_purpose','بيع','property_type','شقة',
