@@ -91,7 +91,8 @@ Deno.serve(async (req: Request) => {
     const payload={
       category, service_type:serviceType, city, area:clean(p.area,100),
       details, customer_name:name, customer_phone:phone,
-      contact_preference:preference, contact_consent:true
+      contact_preference:preference, contact_consent:true,
+      public_board_consent:p.public_board_consent===true
     };
     const {data,error}=await admin.rpc("layan_service_matching_submit",{
       p_id:id,p_payload:payload,p_fingerprint_hash:fp
