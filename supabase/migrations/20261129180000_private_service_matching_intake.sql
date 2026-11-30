@@ -298,10 +298,10 @@ AS $function$
 $function$;
 
 REVOKE ALL ON FUNCTION public.layan_admin_list_service_matching_requests(text,integer) FROM PUBLIC,anon;
-REVOKE ALL ON FUNCTION public.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text) FROM PUBLIC,anon;
+REVOKE ALL ON FUNCTION public.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text,uuid) FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION public.layan_admin_update_service_matching_status(uuid,text,text) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.layan_admin_list_service_matching_requests(text,integer) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text,uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.layan_admin_update_service_matching_status(uuid,text,text) TO authenticated;
 
 CREATE OR REPLACE FUNCTION private.layan_admin_list_service_matching_offers(p_request_id uuid)
@@ -330,7 +330,8 @@ CREATE OR REPLACE FUNCTION public.layan_admin_list_service_matching_offers(p_req
 RETURNS TABLE (
   id uuid,provider_name text,provider_category text,offer_title text,
   price_min numeric,price_max numeric,price_note text,estimated_duration text,
-  scope_details text,referral_terms text,provider_contact_private text,status text,created_at timestamptz
+  scope_details text,referral_terms text,provider_contact_private text,status text,created_at timestamptz,
+  provider_entity_id uuid
 )
 LANGUAGE sql STABLE SECURITY INVOKER SET search_path=''
 AS $function$ SELECT * FROM private.layan_admin_list_service_matching_offers(p_request_id); $function$;
