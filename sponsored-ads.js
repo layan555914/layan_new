@@ -132,8 +132,14 @@
           if (Array.isArray(profiles)) directoryEntities = profiles;
         }
       } catch (_) { /* sponsor cards remain available if the directory lookup is unavailable */ }
-      const officials = rows.filter(s => s.tier !== "partner");
-      const partners = rows.filter(s => s.tier === "partner");
+      // Pages may opt into a specific sponsor list. With no list, preserve the
+      // homepage behavior and show all active sponsors/partners as before.
+      const configuredIds = String(section.dataset.sponsorIds || "").split(",").map(id => id.trim()).filter(Boolean);
+      const visibleRows = configuredIds.length
+        ? rows.filter(s => configuredIds.includes(String(s.id)))
+        : rows;
+      const officials = visibleRows.filter(s => s.tier !== "partner");
+      const partners = visibleRows.filter(s => s.tier === "partner");
       if (!officials.length && !partners.length) { section.hidden = true; return; }
       section.hidden = false;
       section.innerHTML = (officials.length ? sectionHead : "") +
