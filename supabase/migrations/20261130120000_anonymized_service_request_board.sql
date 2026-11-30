@@ -63,3 +63,49 @@ END
 $function$;
 REVOKE ALL ON FUNCTION public.layan_admin_set_service_request_public(uuid,text,boolean) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.layan_admin_set_service_request_public(uuid,text,boolean) TO authenticated;
+
+-- Preserve the existing private intake contract while storing the customer's optional board consent.
+CREATE OR REPLACE FUNCTION public.layan_service_matching_submit(
+  p_id uuid, p_payload jsonb, p_fingerprint_hash text
+) RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $function$
+DECLARE
+  v_category text; v_type text; v_city text; v_name text; v_phone text;
+  v_details jsonb; v_public_consent boolean;
+BEGIN
+  IF auth.role() IS DISTINCT FROM 'service_role' THEN
+    RAISE EXCEPTION 'Service requests must pass through the private intake service' USING ERRCODE='42501';
+  END IF;
+  IF jsonb_typeof(p_payload) <> 'object' OR p_fingerprint_hash !~ '^[0-9a-f]{64}$' THEN
+    RAISE EXCEPTION 'بيانات الطلب غير صالحة' USING ERRCODE='22023';
+  END IF;
+  v_category := p_payload->>'category';
+  v_type := btrim(COALESCE(p_payload->>'service_type',''));
+  v_city := btrim(COALESCE(p_payload->>'city',''));
+  v_name := btrim(COALESCE(p_payload->>'customer_name',''));
+  v_phone := regexp_replace(COALESCE(p_payload->>'customer_phone',''), '\\s','','g');
+  v_details := COALESCE(p_payload->'details','{}'::jsonb);
+  v_public_consent := COALESCE((p_payload->>'public_board_consent')::boolean,false);
+  IF v_category NOT IN ('finishing','service','developer','company')
+     OR char_length(v_type) NOT BETWEEN 2 AND 120
+     OR char_length(v_city) NOT BETWEEN 2 AND 100
+     OR char_length(v_name) NOT BETWEEN 2 AND 120
+     OR v_phone !~ '^[0-9+() -]{7,20}$'
+     OR p_payload->>'contact_preference' NOT IN ('phone','whatsapp','either')
+     OR p_payload->>'contact_consent' IS DISTINCT FROM 'true'
+     OR jsonb_typeof(v_details) <> 'object' OR octet_length(v_details::text) > 12000 THEN
+    RAISE EXCEPTION 'يرجى مراجعة بيانات الطلب والموافقة على التواصل' USING ERRCODE='22023';
+  END IF;
+  INSERT INTO private.service_matching_requests(
+    id,category,service_type,city,area,details,customer_name,customer_phone,
+    contact_preference,contact_consent,fingerprint_hash,public_board_consent
+  ) VALUES (
+    p_id,v_category,v_type,v_city,NULLIF(left(btrim(COALESCE(p_payload->>'area','')),100),''),
+    v_details,v_name,v_phone,p_payload->>'contact_preference',true,p_fingerprint_hash,v_public_consent
+  );
+  RETURN p_id;
+END
+$function$;
+REVOKE ALL ON FUNCTION public.layan_service_matching_submit(uuid,jsonb,text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.layan_service_matching_submit(uuid,jsonb,text) TO service_role;
