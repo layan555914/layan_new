@@ -35,7 +35,7 @@
   async function loadProviders(){
     if(Array.isArray(providers))return providers;
     try{
-      const result=await window.AsyutAdmin.request("directory_entities?select=id,name_ar,entity_type,service_category,verification_status,public_visible&order=name_ar.asc&limit=500");
+      const result=await window.AsyutAdmin.request("/rest/v1/directory_entities?select=id,name_ar,entity_type,service_category,verification_status,public_visible&order=name_ar.asc&limit=500");
       providers=Array.isArray(result)?result:[];
     }catch(e){providers=[];status("تعذر تحميل ملفات الجهات من الدليل؛ يمكنك إدخال جهة يدويًا.");}
     return providers;
