@@ -129,11 +129,12 @@ test("admin can compare private service offers and prepare a customer-safe Whats
   const summaryLink = page.locator("#adminServiceMatching [data-asm-offers] a[href^='https://wa.me/']");
   await expect(summaryLink).toBeVisible();
   const href = await summaryLink.getAttribute("href");
-  expect(decodeURIComponent(href)).toContain("420000");
-  expect(decodeURIComponent(href)).toContain("Golden Ratio");
-  expect(href).not.toContain("PRIVATE-PROVIDER-CONTACT");
-  expect(href).not.toContain("شرط إحالة داخلي");
-  expect(href).not.toContain("referral_terms");
+  const customerMessage = new URL(href).searchParams.get("text") || "";
+  expect(customerMessage).toContain("420000");
+  expect(customerMessage).toContain("Golden Ratio");
+  expect(customerMessage).not.toContain("PRIVATE-PROVIDER-CONTACT");
+  expect(customerMessage).not.toContain("شرط إحالة داخلي");
+  expect(customerMessage).not.toContain("referral_terms");
 
   await providerSelect.selectOption(ENTITY_ID);
   await expect(page.locator('#adminServiceMatching [name="provider"]')).toHaveValue("Golden Ratio");
