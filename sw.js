@@ -1,9 +1,10 @@
-const CACHE_NAME = "asyut-aqar-shell-v198-buyer-requests-20261129";
+const CACHE_NAME = "asyut-aqar-shell-v199-public-buyer-board-20261129";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./offers.html",
   "./requests.html",
+  "./buyer-requests.html",
   "./property.html",
   "./property.css",
   "./property.js",
@@ -11,6 +12,7 @@ const APP_SHELL = [
   "./admin-crm.css?v=20261121-1",
   "./admin-crm.js?v=20261121-1",
   "./admin-guest-intake.js?v=20261123-2",
+  "./admin-buyer-board.js?v=20261129-board-1",
   "./admin-guest-intake.css?v=20261123-2",
   "./admin.js?v=20261114-service-claims-2",
   "./admin-layout.js?v=20261121-crm-view-1",
@@ -71,7 +73,8 @@ const APP_SHELL = [
   "./gubabase.js?v=20261123-guest-intake-2",
   "./app.js?v=20261123-guest-property-3",
   "./map.js",
-  "./buyer.js?v=20261129-request-types-purpose-1",
+  "./buyer.js?v=20261130-auto-publish-1",
+  "./buyer-requests.js?v=20261129-board-1",
   "./sponsor.js",
   "./home-how.js",
   "./ai.js",
