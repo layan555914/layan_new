@@ -18,6 +18,10 @@ assert.match(page, /type="submit" disabled/,
   "The preview form submit button must remain disabled.");
 assert.match(form, /form\.dataset\.intakeEnabled !== "true"/,
   "The form must fail closed unless explicitly enabled.");
+assert.match(page, /\.service-honeypot\{[^}]*clip-path:inset\(50%\)/,
+  "The preview honeypot must be visually hidden without adding off-screen page width.");
+assert.doesNotMatch(page, /\.service-honeypot\{[^}]*left:-10000px/,
+  "Do not hide the honeypot with a large negative offset that creates desktop horizontal scrolling.");
 assert.match(form, /event\.preventDefault\(\)/,
   "The preview form must block actual submissions.");
 assert.match(page, /<option value="whatsapp">واتساب \(مفضل\)<\/option>/,
