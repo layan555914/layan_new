@@ -3,15 +3,21 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL("../../" + path, import.meta.url), "utf8");
-const [migration, edge, client, app, buyer, offers, index, admin, adminHtml, config, sw] = await Promise.all([
+const [migration, boardMigration, autoPublishMigration, edge, client, app, buyer, offers, index, requests, buyerBoard, buyerBoardClient, admin, adminBoard, adminHtml, config, sw] = await Promise.all([
   read("supabase/migrations/20261123130000_secure_guest_intake.sql"),
+  read("supabase/migrations/20261129120000_public_buyer_requests_board.sql"),
+  read("supabase/migrations/20261130100000_auto_publish_private_buyer_requests.sql"),
   read("supabase/functions/guest-intake/index.ts"),
   read("gubabase.js"),
   read("app.js"),
   read("buyer.js"),
   read("offers.html"),
   read("index.html"),
+  read("requests.html"),
+  read("buyer-requests.html"),
+  read("buyer-requests.js"),
   read("admin-guest-intake.js"),
+  read("admin-buyer-board.js"),
   read("admin.html"),
   read("supabase/config.toml"),
   read("sw.js"),
@@ -65,15 +71,68 @@ assert.ok(offers.includes('name="website"') && buyer.includes('name="website"'),
   "Both public intake forms must include a honeypot field.");
 assert.ok(adminHtml.includes('id="adminGuestIntake"') && admin.includes('call("admin-list")'),
   "The admin dashboard must expose a working guest moderation workspace.");
+assert.ok(boardMigration.includes("private.guest_buyer_publications") &&
+  boardMigration.includes("private.guest_buyer_offers") &&
+  boardMigration.includes("enable row level security") &&
+  boardMigration.includes("layan_guest_list_public_buyer_requests"),
+  "Buyer publications and offers must remain in private RLS-protected tables.");
+const publicListFn = boardMigration.slice(
+  boardMigration.indexOf("create or replace function public.layan_guest_list_public_buyer_requests"),
+  boardMigration.indexOf("create or replace function public.layan_admin_list_guest_buyer_publication_candidates")
+);
+assert.ok(publicListFn.includes("property_type") && publicListFn.includes("request_purpose") &&
+  !publicListFn.includes("contact_name") && !publicListFn.includes("contact_phone") &&
+  !publicListFn.includes("max_total_price") && !publicListFn.includes("notes"),
+  "The public buyer board RPC must return anonymous summaries only.");
+assert.ok(autoPublishMigration.includes("layan_admin_list_guest_buyer_requests_with_publication") &&
+  edge.includes("layan_admin_list_guest_buyer_requests_with_publication") &&
+  adminBoard.includes('row.publication_status===\"published\"'),
+  "The admin board must receive publication status through an admin-only RPC and only offer hiding for published requests.");
+assert.ok(autoPublishMigration.includes("insert into private.guest_buyer_requests") &&
+  autoPublishMigration.includes("insert into private.guest_buyer_publications") &&
+  autoPublishMigration.includes("status") && autoPublishMigration.includes("'published'") &&
+  autoPublishMigration.includes("get diagnostics v_inserted = row_count"),
+  "A newly accepted guest request must create its private record and public summary atomically, without backfilling old requests.");
+assert.ok(!buyer.includes('name="public_listing_consent"') &&
+  !buyer.includes("public_listing_consent:") &&
+  buyer.includes("تم استلام طلبك ونشر ملخص احتياجك تلقائيًا"),
+  "Guest submission must not require a separate publication consent and must confirm automatic anonymous publication.");
+assert.ok(adminBoard.includes("data.buyers") &&
+  adminBoard.includes("row.contact_name") && adminBoard.includes("row.contact_phone") &&
+  adminBoard.includes("إخفاء الطلب من الصفحة العامة") &&
+  !adminBoard.includes("اعتماد نشر الملخص"),
+  "Only the admin workspace may display buyer contact details, and admins retain a hide action instead of a publish gate.");
+assert.ok(buyerBoardClient.includes('rpc("layan_guest_list_public_buyer_requests"') &&
+  buyerBoardClient.includes('action:"submit-buyer-offer"') &&
+  buyerBoardClient.includes("referral_terms_accepted"),
+  "The public board must list safe summaries and submit offers with explicit referral acknowledgement.");
+assert.ok(edge.includes('action === "submit-buyer-offer"') &&
+  edge.includes('action === "admin-publish-buyer"') &&
+  edge.includes('action === "admin-review-buyer-offer"') &&
+  edge.includes("layan_admin_list_guest_buyer_publication_candidates") &&
+  edge.includes("layan_admin_list_guest_buyer_offers") &&
+  edge.includes("referral_terms_accepted"),
+  "The guest intake Edge Function must enforce offer validation and expose admin-only moderation actions.");
+assert.ok(adminBoard.includes('call("admin-list")') &&
+  adminBoard.includes('"admin-publish-buyer"') &&
+  adminBoard.includes('"admin-review-buyer-offer"') &&
+  adminHtml.includes('admin-buyer-board.js'),
+  "The admin dashboard must load publication and offer moderation controls.");
+assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requests.html') &&
+  index.includes('buyer-requests.html') &&
+  sw.includes('"./buyer-requests.html"') &&
+  sw.includes('"./buyer-requests.js?v=20261129-board-1"') &&
+  sw.includes('"./admin-buyer-board.js?v=20261129-board-1"'),
+  "The public buyer board must be linked from navigation/forms and included in the PWA shell.");
 assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261123-2"),
   "The Edge Function and admin moderation PWA assets must be configured.");
 assert.ok(offers.includes("gubabase.js?v=20261123-guest-intake-2") &&
   offers.includes("app.js?v=20261123-guest-property-3") &&
-  index.includes("buyer.js?v=20261129-request-types-purpose-1") &&
+  index.includes("buyer.js?v=20261130-auto-publish-1") &&
   sw.includes("./gubabase.js?v=20261123-guest-intake-2") &&
   sw.includes("./app.js?v=20261123-guest-property-3") &&
-  sw.includes("./buyer.js?v=20261129-request-types-purpose-1"),
+  sw.includes("./buyer.js?v=20261130-auto-publish-1"),
   "Guest submission helpers and forms must use matching versioned PWA assets.");
 
-console.log("PASS: guest property/buyer intake, private storage, rate limiting, owner moderation, OTP-preserving client routing and admin PWA contracts.");
+console.log("PASS: guest property/buyer intake, private contact data, automatic anonymous publication, rate limiting, OTP-preserving client routing and admin PWA contracts.");
 // Keep the paginated cleanup and nullable storage metadata contract covered by CI.
