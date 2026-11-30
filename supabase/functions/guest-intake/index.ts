@@ -266,7 +266,7 @@ Deno.serve(async (req: Request) => {
       const { userClient, role } = await adminContext(req, supabaseUrl, publicKey);
       const [properties, buyers, buyerPublicationCandidates, buyerOffers] = await Promise.all([
         userClient.rpc("layan_admin_list_guest_property_submissions", { p_limit: 100 }),
-        userClient.rpc("layan_admin_list_guest_buyer_requests", { p_limit: 100 }),
+        userClient.rpc("layan_admin_list_guest_buyer_requests_with_publication", { p_limit: 100 }),
         userClient.rpc("layan_admin_list_guest_buyer_publication_candidates", { p_limit: 100 }),
         userClient.rpc("layan_admin_list_guest_buyer_offers", { p_limit: 100 }),
       ]);
