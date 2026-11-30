@@ -17,22 +17,27 @@ test("customer can explore the private service request flow without submitting r
   // The service categories and project-only fields change with the selected request type.
   await page.locator('[data-kind="developer"]').click();
   await expect(page.locator("#serviceKind")).toHaveValue("developer");
-  await expect(page.locator("#serviceCategory option")).toContainText(["مطور مشروع سكني", "مطور مشروع تجاري"]);
+  await expect(page.locator("#serviceCategory")).toContainText("مطور مشروع سكني");
+  await expect(page.locator("#serviceCategory")).toContainText("مطور مشروع تجاري");
   await expect(page.locator("#projectSizeLabel")).toBeVisible();
 
   await page.locator('[data-kind="company"]').click();
   await expect(page.locator("#serviceKind")).toHaveValue("company");
-  await expect(page.locator("#serviceCategory option")).toContainText(["شركة تشطيبات", "شركة عقارية"]);
+  await expect(page.locator("#serviceCategory")).toContainText("شركة تشطيبات");
+  await expect(page.locator("#serviceCategory")).toContainText("شركة عقارية");
   await expect(page.locator("#projectSizeLabel")).toBeHidden();
 
   await page.locator('[data-kind="finishing"]').click();
   await expect(page.locator("#serviceKind")).toHaveValue("finishing");
-  await expect(page.locator("#serviceCategory option")).toContainText(["تشطيب شقة", "سباكة", "نقاشة ودهانات"]);
+  await expect(page.locator("#serviceCategory")).toContainText("تشطيب شقة");
+  await expect(page.locator("#serviceCategory")).toContainText("سباكة");
+  await expect(page.locator("#serviceCategory")).toContainText("نقاشة ودهانات");
   await expect(page.locator("#projectSizeLabel")).toBeVisible();
 
   // WhatsApp is the preferred follow-up option; phone and either remain available.
   await expect(page.locator('[name="contact_preference"]')).toHaveValue("whatsapp");
-  await expect(page.locator('[name="contact_preference"] option')).toContainText(["مكالمة هاتفية", "أي طريقة مناسبة"]);
+  await expect(page.locator('[name="contact_preference"] option[value="phone"]')).toContainText("مكالمة هاتفية");
+  await expect(page.locator('[name="contact_preference"] option[value="either"]')).toContainText("أي طريقة مناسبة");
 
   // Even a programmatic submit event must not reach the backend from this preview.
   await page.locator("#serviceRequestForm").evaluate(form => {
