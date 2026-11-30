@@ -5,8 +5,8 @@ import { readFile } from "node:fs/promises";
 const read = path => readFile(new URL("../../" + path, import.meta.url), "utf8");
 const [migration, boardMigration, autoPublishMigration, edge, client, app, buyer, offers, index, requests, buyerBoard, buyerBoardClient, admin, adminBoard, adminHtml, config, sw] = await Promise.all([
   read("supabase/migrations/20261123130000_secure_guest_intake.sql"),
-  read("supabase/migrations/20261129120000_public_buyer_requests_board.sql"),
-  read("supabase/migrations/20261130100000_auto_publish_private_buyer_requests.sql"),
+  read("supabase/migrations/20261129205655_public_buyer_requests_board.sql"),
+  read("supabase/migrations/20261130130000_auto_publish_private_buyer_requests.sql"),
   read("supabase/functions/guest-intake/index.ts"),
   read("gubabase.js"),
   read("app.js"),
