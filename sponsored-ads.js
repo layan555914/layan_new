@@ -103,6 +103,25 @@
     '</article>';
   }
   const sectionHead = '<header class="osx-head"><span class="osx-eyebrow">بدعم ورعاية</span></header>';
+  const GOLDEN_RATIO_ID = "7c232239-b717-4fc1-bb27-381578a7f77a";
+  const GOLDEN_RATIO_FALLBACK = {
+    id: GOLDEN_RATIO_ID,
+    name: "Golden Ratio",
+    tier: "official",
+    kicker: "الراعي الرسمي لمنصة أسيوط عقار",
+    tagline: "شركة مصرية تقدم حلولًا هندسية متكاملة.",
+    subline: "Integrated Engineering Solutions · Eng. Ahmed Khashaba",
+    logo_url: "./assets/brand/golden-ratio-logo.svg?v=1",
+    link_url: "https://www.facebook.com/goldenratioegy",
+    link_label: "زيارة صفحة الشركة على فيسبوك"
+  };
+  function renderConfiguredFallback(section, configuredIds) {
+    if (!configuredIds.includes(GOLDEN_RATIO_ID)) return false;
+    section.innerHTML = sectionHead + officialCard(GOLDEN_RATIO_FALLBACK, 0, "");
+    section.hidden = false;
+    section.classList.add("is-live", "osx-section");
+    return true;
+  }
   function partnerChip(s) {
     const link = httpUrl(s.link_url);
     const logo = logoSrc(s.logo_url);
@@ -119,7 +138,7 @@
       const r = await fetch(base + "/rest/v1/platform_sponsors?select=id,name,tier,kicker,tagline,subline,logo_url,link_url,link_label,sort_order&order=sort_order.asc,created_at.asc", {
         headers: { apikey: key, Authorization: "Bearer " + key }
       });
-      if (!r.ok) return; // table not deployed yet: keep the static sponsor already in the page
+      if (!r.ok) { renderConfiguredFallback(section, String(section.dataset.sponsorIds || "").split(",").map(id => id.trim()).filter(Boolean)); return; }
       const rows = await r.json();
       if (!Array.isArray(rows)) return;
       let directoryEntities = [];
@@ -140,13 +159,13 @@
         : rows;
       const officials = visibleRows.filter(s => s.tier !== "partner");
       const partners = visibleRows.filter(s => s.tier === "partner");
-      if (!officials.length && !partners.length) { section.hidden = true; return; }
+      if (!officials.length && !partners.length) {\n        if (!renderConfiguredFallback(section, configuredIds)) section.hidden = true;\n        return;\n      }
       section.hidden = false;
       section.innerHTML = (officials.length ? sectionHead : "") +
         officials.map((s, index) => officialCard(s, index, directoryProfileUrl(s, directoryEntities))).join("") +
         (partners.length ? '<div class="os-partners"><p class="os-partners-title"><span>شركاء النجاح</span></p><div class="os-partners-row">' + partners.map(partnerChip).join("") + '</div></div>' : "");
       section.classList.add("is-live", "osx-section");
-    } catch (_) { /* keep static fallback */ }
+    } catch (_) { renderConfiguredFallback(section, String(section.dataset.sponsorIds || "").split(",").map(id => id.trim()).filter(Boolean)); }
   }
 
   function sortForPlacement(rows, placementKey) {
