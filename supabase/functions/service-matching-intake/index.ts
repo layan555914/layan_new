@@ -20,8 +20,8 @@ async function fingerprint(req: Request, secret: string) {
   // Supabase-hosted Edge Functions are served through Cloudflare. Do not trust
   // caller-controlled X-Forwarded-For values for an abuse-control identity.
   const ip=clean(req.headers.get("cf-connecting-ip"),64);
-  const ua=clean(req.headers.get("user-agent"),180);
-  const source=ip ? "ip:"+ip : "no-trusted-ip:"+ua;
+  if(!ip) return "";
+  const source="ip:"+ip;
   const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
   const sig=await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(source));
   return [...new Uint8Array(sig)].map(x=>x.toString(16).padStart(2,"0")).join("");
@@ -82,6 +82,7 @@ Deno.serve(async (req: Request) => {
     }
     const admin=createClient(supabaseUrl,serviceRole,{auth:{persistSession:false,autoRefreshToken:false}});
     const fp=await fingerprint(req,serviceRole);
+    if(!fp) return json({error:"تعذر التحقق من مصدر الطلب بشكل آمن. حاول مرة أخرى لاحقًا."},503,origin);
     const {data:allowed,error:rateError}=await admin.rpc("layan_guest_take_rate_slot",{
       p_kind:"service",p_fingerprint_hash:fp,p_limit:5,p_window_minutes:60
     });
