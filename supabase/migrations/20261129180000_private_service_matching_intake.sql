@@ -65,6 +65,7 @@ ALTER TABLE private.service_matching_requests ENABLE ROW LEVEL SECURITY;
 CREATE TABLE IF NOT EXISTS private.service_matching_offers (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   request_id uuid NOT NULL REFERENCES private.service_matching_requests(id) ON DELETE CASCADE,
+  provider_entity_id uuid REFERENCES public.directory_entities(id) ON DELETE SET NULL,
   provider_name text NOT NULL CHECK (char_length(btrim(provider_name)) BETWEEN 2 AND 180),
   provider_category text NOT NULL CHECK (char_length(btrim(provider_category)) BETWEEN 2 AND 100),
   offer_title text NOT NULL CHECK (char_length(btrim(offer_title)) BETWEEN 2 AND 180),
@@ -82,6 +83,8 @@ CREATE TABLE IF NOT EXISTS private.service_matching_offers (
 );
 CREATE INDEX IF NOT EXISTS service_matching_offers_request_idx
   ON private.service_matching_offers(request_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS service_matching_offers_provider_entity_idx
+  ON private.service_matching_offers(provider_entity_id) WHERE provider_entity_id IS NOT NULL;
 REVOKE ALL ON private.service_matching_offers FROM PUBLIC, anon, authenticated, service_role;
 ALTER TABLE private.service_matching_offers ENABLE ROW LEVEL SECURITY;
 
@@ -172,11 +175,17 @@ CREATE OR REPLACE FUNCTION private.layan_admin_add_service_matching_offer(
   p_request_id uuid, p_provider_name text, p_provider_category text,
   p_offer_title text, p_price_min numeric, p_price_max numeric,
   p_price_note text, p_estimated_duration text, p_scope_details text,
-  p_referral_terms text DEFAULT NULL, p_provider_contact_private text DEFAULT NULL
+  p_referral_terms text DEFAULT NULL, p_provider_contact_private text DEFAULT NULL,
+  p_provider_entity_id uuid DEFAULT NULL
 ) RETURNS uuid
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
 AS $function$
-DECLARE v_id uuid;
+DECLARE
+  v_id uuid;
+  v_provider_name text := left(btrim(COALESCE(p_provider_name,'')),180);
+  v_provider_category text := left(btrim(COALESCE(p_provider_category,'')),100);
+  v_directory_name text;
+  v_directory_category text;
 BEGIN
   IF auth.uid() IS NULL OR NOT private.layan_is_admin() THEN
     RAISE EXCEPTION 'إضافة العروض متاحة لفريق الإدارة فقط' USING ERRCODE='42501';
@@ -184,11 +193,33 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM private.service_matching_requests WHERE id=p_request_id AND status NOT IN ('closed','rejected')) THEN
     RAISE EXCEPTION 'الطلب غير متاح لإضافة عرض' USING ERRCODE='22023';
   END IF;
+  IF p_provider_entity_id IS NOT NULL THEN
+    SELECT e.name_ar::text, COALESCE(e.service_category::text,e.entity_type::text)
+      INTO v_directory_name,v_directory_category
+      FROM public.directory_entities e
+     WHERE e.id=p_provider_entity_id;
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'ملف الجهة المختار غير موجود في الدليل' USING ERRCODE='22023';
+    END IF;
+    v_provider_name := left(btrim(v_directory_name),180);
+    IF v_provider_category = '' THEN
+      v_provider_category := left(btrim(COALESCE(v_directory_category,'')),100);
+    END IF;
+  END IF;
+  IF char_length(v_provider_name) NOT BETWEEN 2 AND 180
+     OR char_length(v_provider_category) NOT BETWEEN 2 AND 100
+     OR char_length(btrim(COALESCE(p_offer_title,''))) NOT BETWEEN 2 AND 180
+     OR char_length(btrim(COALESCE(p_scope_details,''))) NOT BETWEEN 2 AND 3000
+     OR (p_price_min IS NOT NULL AND p_price_min < 0)
+     OR (p_price_max IS NOT NULL AND p_price_max < 0)
+     OR (p_price_min IS NOT NULL AND p_price_max IS NOT NULL AND p_price_max < p_price_min) THEN
+    RAISE EXCEPTION 'بيانات العرض غير صالحة' USING ERRCODE='22023';
+  END IF;
   INSERT INTO private.service_matching_offers(
-    request_id,provider_name,provider_category,offer_title,price_min,price_max,
+    request_id,provider_entity_id,provider_name,provider_category,offer_title,price_min,price_max,
     price_note,estimated_duration,scope_details,referral_terms,provider_contact_private,created_by
   ) VALUES (
-    p_request_id,left(btrim(p_provider_name),180),left(btrim(p_provider_category),100),
+    p_request_id,p_provider_entity_id,v_provider_name,v_provider_category,
     left(btrim(p_offer_title),180),p_price_min,p_price_max,left(p_price_note,500),
     left(p_estimated_duration,120),left(btrim(p_scope_details),3000),
     left(p_referral_terms,1000),left(p_provider_contact_private,500),auth.uid()
@@ -197,8 +228,8 @@ BEGIN
   RETURN v_id;
 END
 $function$;
-REVOKE ALL ON FUNCTION private.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION private.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text) TO authenticated;
+REVOKE ALL ON FUNCTION private.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text,uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text,uuid) TO authenticated;
 
 CREATE OR REPLACE FUNCTION private.layan_admin_update_service_matching_status(
   p_request_id uuid, p_status text, p_admin_notes text DEFAULT NULL
@@ -227,10 +258,10 @@ GRANT EXECUTE ON FUNCTION private.layan_admin_update_service_matching_status(uui
 -- Match the platform's existing public invoker-facade pattern for authenticated admin RPCs.
 GRANT USAGE ON SCHEMA private TO authenticated;
 REVOKE ALL ON FUNCTION private.layan_admin_list_service_matching_requests(text,integer) FROM PUBLIC,anon,authenticated;
-REVOKE ALL ON FUNCTION private.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text) FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION private.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text,uuid) FROM PUBLIC,anon,authenticated;
 REVOKE ALL ON FUNCTION private.layan_admin_update_service_matching_status(uuid,text,text) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION private.layan_admin_list_service_matching_requests(text,integer) TO authenticated;
-GRANT EXECUTE ON FUNCTION private.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text) TO authenticated;
+GRANT EXECUTE ON FUNCTION private.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text,uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION private.layan_admin_update_service_matching_status(uuid,text,text) TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.layan_admin_list_service_matching_requests(p_status text DEFAULT NULL,p_limit integer DEFAULT 100)
@@ -247,13 +278,14 @@ $function$;
 CREATE OR REPLACE FUNCTION public.layan_admin_add_service_matching_offer(
   p_request_id uuid,p_provider_name text,p_provider_category text,p_offer_title text,
   p_price_min numeric,p_price_max numeric,p_price_note text,p_estimated_duration text,
-  p_scope_details text,p_referral_terms text DEFAULT NULL,p_provider_contact_private text DEFAULT NULL
+  p_scope_details text,p_referral_terms text DEFAULT NULL,p_provider_contact_private text DEFAULT NULL,
+  p_provider_entity_id uuid DEFAULT NULL
 ) RETURNS uuid
 LANGUAGE sql SECURITY INVOKER SET search_path=''
 AS $function$
   SELECT private.layan_admin_add_service_matching_offer(
     p_request_id,p_provider_name,p_provider_category,p_offer_title,p_price_min,p_price_max,
-    p_price_note,p_estimated_duration,p_scope_details,p_referral_terms,p_provider_contact_private
+    p_price_note,p_estimated_duration,p_scope_details,p_referral_terms,p_provider_contact_private,p_provider_entity_id
   );
 $function$;
 
@@ -276,7 +308,8 @@ CREATE OR REPLACE FUNCTION private.layan_admin_list_service_matching_offers(p_re
 RETURNS TABLE (
   id uuid,provider_name text,provider_category text,offer_title text,
   price_min numeric,price_max numeric,price_note text,estimated_duration text,
-  scope_details text,referral_terms text,provider_contact_private text,status text,created_at timestamptz
+  scope_details text,referral_terms text,provider_contact_private text,status text,created_at timestamptz,
+  provider_entity_id uuid
 )
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=''
 AS $function$
@@ -285,7 +318,8 @@ BEGIN
     RAISE EXCEPTION 'عروض الطلبات متاحة لفريق الإدارة فقط' USING ERRCODE='42501';
   END IF;
   RETURN QUERY SELECT o.id,o.provider_name,o.provider_category,o.offer_title,o.price_min,o.price_max,
-    o.price_note,o.estimated_duration,o.scope_details,o.referral_terms,o.provider_contact_private,o.status,o.created_at
+    o.price_note,o.estimated_duration,o.scope_details,o.referral_terms,o.provider_contact_private,o.status,o.created_at,
+    o.provider_entity_id
   FROM private.service_matching_offers o WHERE o.request_id=p_request_id ORDER BY o.created_at DESC;
 END
 $function$;
