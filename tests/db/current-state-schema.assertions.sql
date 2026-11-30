@@ -573,4 +573,63 @@ END;
 $directory_media_assertions$;
 
 
+DO $service_matching_private_assertions$
+DECLARE
+  v_definition text;
+BEGIN
+  IF to_regclass('private.service_matching_requests') IS NULL
+     OR to_regclass('private.service_matching_offers') IS NULL THEN
+    RAISE EXCEPTION 'Private service-matching request and offer tables are missing';
+  END IF;
+
+  IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid='private.service_matching_requests'::regclass)
+     OR NOT (SELECT relrowsecurity FROM pg_class WHERE oid='private.service_matching_offers'::regclass) THEN
+    RAISE EXCEPTION 'Service-matching customer data and offers must both have RLS enabled';
+  END IF;
+
+  IF has_table_privilege('anon','private.service_matching_requests','SELECT')
+     OR has_table_privilege('authenticated','private.service_matching_requests','SELECT')
+     OR has_table_privilege('service_role','private.service_matching_requests','SELECT')
+     OR has_table_privilege('anon','private.service_matching_offers','SELECT')
+     OR has_table_privilege('authenticated','private.service_matching_offers','SELECT')
+     OR has_table_privilege('service_role','private.service_matching_offers','SELECT') THEN
+    RAISE EXCEPTION 'Service-matching private tables must not be directly readable through API roles';
+  END IF;
+
+  IF has_function_privilege('anon','public.layan_service_matching_submit(uuid,jsonb,text)','EXECUTE')
+     OR has_function_privilege('authenticated','public.layan_service_matching_submit(uuid,jsonb,text)','EXECUTE')
+     OR NOT has_function_privilege('service_role','public.layan_service_matching_submit(uuid,jsonb,text)','EXECUTE') THEN
+    RAISE EXCEPTION 'Service-matching intake RPC must be callable only by the trusted service role';
+  END IF;
+
+  IF has_function_privilege('anon','public.layan_admin_list_service_matching_requests(text,integer)','EXECUTE')
+     OR has_function_privilege('anon','public.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text)','EXECUTE')
+     OR has_function_privilege('anon','public.layan_admin_update_service_matching_status(uuid,text,text)','EXECUTE')
+     OR has_function_privilege('anon','public.layan_admin_list_service_matching_offers(uuid)','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.layan_admin_list_service_matching_requests(text,integer)','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text)','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.layan_admin_update_service_matching_status(uuid,text,text)','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.layan_admin_list_service_matching_offers(uuid)','EXECUTE') THEN
+    RAISE EXCEPTION 'Service-matching admin RPC grants are incomplete or exposed to anonymous callers';
+  END IF;
+
+  SELECT pg_get_functiondef('private.layan_admin_list_service_matching_requests(text,integer)'::regprocedure) INTO v_definition;
+  IF v_definition NOT ILIKE '%private.layan_is_admin%' THEN
+    RAISE EXCEPTION 'Service-matching request listing is missing its server-side admin authorization check';
+  END IF;
+  SELECT pg_get_functiondef('private.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text)'::regprocedure) INTO v_definition;
+  IF v_definition NOT ILIKE '%private.layan_is_admin%' THEN
+    RAISE EXCEPTION 'Service-matching offer creation is missing its server-side admin authorization check';
+  END IF;
+  SELECT pg_get_functiondef('private.layan_admin_update_service_matching_status(uuid,text,text)'::regprocedure) INTO v_definition;
+  IF v_definition NOT ILIKE '%private.layan_is_admin%' THEN
+    RAISE EXCEPTION 'Service-matching status update is missing its server-side admin authorization check';
+  END IF;
+  SELECT pg_get_functiondef('private.layan_admin_list_service_matching_offers(uuid)'::regprocedure) INTO v_definition;
+  IF v_definition NOT ILIKE '%private.layan_is_admin%' THEN
+    RAISE EXCEPTION 'Service-matching offer listing is missing its server-side admin authorization check';
+  END IF;
+END;
+$service_matching_private_assertions$;
+
 ROLLBACK;
