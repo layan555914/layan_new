@@ -159,7 +159,10 @@
         : rows;
       const officials = visibleRows.filter(s => s.tier !== "partner");
       const partners = visibleRows.filter(s => s.tier === "partner");
-      if (!officials.length && !partners.length) {\n        if (!renderConfiguredFallback(section, configuredIds)) section.hidden = true;\n        return;\n      }
+      if (!officials.length && !partners.length) {
+        if (!renderConfiguredFallback(section, configuredIds)) section.hidden = true;
+        return;
+      }
       section.hidden = false;
       section.innerHTML = (officials.length ? sectionHead : "") +
         officials.map((s, index) => officialCard(s, index, directoryProfileUrl(s, directoryEntities))).join("") +
