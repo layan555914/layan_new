@@ -99,6 +99,12 @@ else:
         lines.insert(db_index + 1, "major_version = 17")
     else:
         lines[major_index] = "major_version = 17"
+    db_end = next((i for i in range(db_index + 1, len(lines)) if re.match(r"^\s*\[.+\]\s*$", lines[i])), len(lines))
+    port_index = next((i for i in range(db_index + 1, db_end) if re.match(r"^\s*#?\s*port\s*=", lines[i])), None)
+    if port_index is None:
+        lines.insert(db_index + 1, "port = 54332")
+    else:
+        lines[port_index] = "port = 54332"
 
 path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 PY
