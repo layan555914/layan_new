@@ -582,6 +582,21 @@ BEGIN
     RAISE EXCEPTION 'Private service-matching request and offer tables are missing';
   END IF;
 
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_constraint c
+    JOIN pg_attribute src ON src.attrelid=c.conrelid AND src.attnum=ANY(c.conkey)
+    JOIN pg_attribute dst ON dst.attrelid=c.confrelid AND dst.attnum=ANY(c.confkey)
+    WHERE c.contype='f'
+      AND c.conrelid='private.service_matching_offers'::regclass
+      AND c.confrelid='public.directory_entities'::regclass
+      AND src.attname='provider_entity_id'
+      AND dst.attname='id'
+      AND c.confdeltype='n'
+  ) THEN
+    RAISE EXCEPTION 'Service-matching offers must reuse existing directory profiles and preserve the snapshot when a profile is removed';
+  END IF;
+
   IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid='private.service_matching_requests'::regclass)
      OR NOT (SELECT relrowsecurity FROM pg_class WHERE oid='private.service_matching_offers'::regclass) THEN
     RAISE EXCEPTION 'Service-matching customer data and offers must both have RLS enabled';
@@ -603,11 +618,11 @@ BEGIN
   END IF;
 
   IF has_function_privilege('anon','public.layan_admin_list_service_matching_requests(text,integer)','EXECUTE')
-     OR has_function_privilege('anon','public.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text)','EXECUTE')
+     OR has_function_privilege('anon','public.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text,uuid)','EXECUTE')
      OR has_function_privilege('anon','public.layan_admin_update_service_matching_status(uuid,text,text)','EXECUTE')
      OR has_function_privilege('anon','public.layan_admin_list_service_matching_offers(uuid)','EXECUTE')
      OR NOT has_function_privilege('authenticated','public.layan_admin_list_service_matching_requests(text,integer)','EXECUTE')
-     OR NOT has_function_privilege('authenticated','public.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text)','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text,uuid)','EXECUTE')
      OR NOT has_function_privilege('authenticated','public.layan_admin_update_service_matching_status(uuid,text,text)','EXECUTE')
      OR NOT has_function_privilege('authenticated','public.layan_admin_list_service_matching_offers(uuid)','EXECUTE') THEN
     RAISE EXCEPTION 'Service-matching admin RPC grants are incomplete or exposed to anonymous callers';
@@ -617,7 +632,7 @@ BEGIN
   IF v_definition NOT ILIKE '%private.layan_is_admin%' THEN
     RAISE EXCEPTION 'Service-matching request listing is missing its server-side admin authorization check';
   END IF;
-  SELECT pg_get_functiondef('private.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text)'::regprocedure) INTO v_definition;
+  SELECT pg_get_functiondef('private.layan_admin_add_service_matching_offer(uuid,text,text,text,numeric,numeric,text,text,text,text,text,uuid)'::regprocedure) INTO v_definition;
   IF v_definition NOT ILIKE '%private.layan_is_admin%' THEN
     RAISE EXCEPTION 'Service-matching offer creation is missing its server-side admin authorization check';
   END IF;
