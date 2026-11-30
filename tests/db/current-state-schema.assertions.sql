@@ -656,4 +656,60 @@ BEGIN
 END;
 $service_matching_private_assertions$;
 
+
+DO $buyer_publication_auto_publish_assertions$
+DECLARE
+  v_request_id uuid := gen_random_uuid();
+  v_publication_count integer;
+  v_payload jsonb;
+BEGIN
+  IF to_regclass('private.guest_buyer_publications') IS NULL
+     OR to_regclass('private.guest_buyer_offers') IS NULL THEN
+    RAISE EXCEPTION 'Buyer publication and offer tables are missing';
+  END IF;
+  IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid='private.guest_buyer_publications'::regclass)
+     OR NOT (SELECT relrowsecurity FROM pg_class WHERE oid='private.guest_buyer_offers'::regclass)
+     OR has_table_privilege('anon','private.guest_buyer_publications','SELECT')
+     OR has_table_privilege('authenticated','private.guest_buyer_publications','SELECT')
+     OR has_table_privilege('anon','private.guest_buyer_offers','SELECT')
+     OR has_table_privilege('authenticated','private.guest_buyer_offers','SELECT') THEN
+    RAISE EXCEPTION 'Buyer publication and offer records must remain private and RLS-protected';
+  END IF;
+  IF to_regprocedure('public.layan_admin_list_guest_buyer_requests_with_publication(integer)') IS NULL
+     OR NOT has_function_privilege('anon','public.layan_guest_list_public_buyer_requests(integer)','EXECUTE')
+     OR has_function_privilege('anon','public.layan_admin_list_guest_buyer_requests_with_publication(integer)','EXECUTE')
+     OR has_function_privilege('authenticated','public.layan_guest_submit_buyer(uuid,jsonb,text)','EXECUTE') THEN
+    RAISE EXCEPTION 'Buyer public listing and admin-only request RPC permissions are incorrect';
+  END IF;
+
+  PERFORM set_config('request.jwt.claim.role','service_role',true);
+  PERFORM set_config('request.jwt.claims','{"role":"service_role"}',true);
+  PERFORM public.layan_guest_submit_buyer(v_request_id,
+    jsonb_build_object('contact_name','باحث اختبار النشر','contact_phone','01012345678',
+      'property_type','أرض مباني','city','مدينة أسيوط','area','الهضبة',
+      'notes','طلب اختبار النشر التلقائي','owner_id',gen_random_uuid()),
+    repeat('e',64));
+
+  SELECT count(*) INTO v_publication_count
+  FROM private.guest_buyer_publications
+  WHERE request_id=v_request_id AND status='published';
+  SELECT public_payload INTO v_payload
+  FROM private.guest_buyer_publications
+  WHERE request_id=v_request_id AND status='published'
+  LIMIT 1;
+  IF v_publication_count <> 1
+     OR v_payload->>'property_type' <> 'أرض مباني'
+     OR v_payload->>'city' <> 'مدينة أسيوط'
+     OR v_payload ? 'contact_name'
+     OR v_payload ? 'contact_phone'
+     OR v_payload ? 'notes'
+     OR v_payload ? 'max_total_price' THEN
+    RAISE EXCEPTION 'A new buyer request must publish one safe summary without contact or private details';
+  END IF;
+
+  DELETE FROM private.guest_buyer_publications WHERE request_id=v_request_id;
+  DELETE FROM private.guest_buyer_requests WHERE id=v_request_id;
+END;
+$buyer_publication_auto_publish_assertions$;
+
 ROLLBACK;
