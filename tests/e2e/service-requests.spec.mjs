@@ -49,7 +49,8 @@ test("customer can explore the private service request flow without submitting r
     clientWidth: document.documentElement.clientWidth,
     scrollWidth: document.documentElement.scrollWidth
   }));
-  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth + 1);
+  const overflow = await page.evaluate(() => [...document.querySelectorAll("body *")].map(el => ({tag:el.tagName, id:el.id, className:typeof el.className === "string" ? el.className : "", left:Math.round(el.getBoundingClientRect().left), right:Math.round(el.getBoundingClientRect().right), width:Math.round(el.getBoundingClientRect().width)})).filter(el => el.left < -1 || el.right > document.documentElement.clientWidth + 1).sort((a,b)=>b.right-a.right).slice(0,20));
+  expect(dimensions.scrollWidth, JSON.stringify(overflow)).toBeLessThanOrEqual(dimensions.clientWidth + 1);
 });
 
 test("marketplace provides a direct route to request a service or company", async ({ page }) => {
