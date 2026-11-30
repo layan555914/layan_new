@@ -19,6 +19,15 @@ assert.match(form, /form\.dataset\.intakeEnabled !== "true"/,
   "The form must fail closed unless explicitly enabled.");
 assert.match(form, /event\.preventDefault\(\)/,
   "The preview form must block actual submissions.");
+assert.match(page, /<option value="whatsapp">واتساب \(مفضل\)<\/option>/,
+  "WhatsApp should be the default follow-up method, while phone remains selectable.");
+assert.match(admin, /إرسال أول 8 من|إرسال ملخص/,
+  "Admins should be able to prepare a WhatsApp message with saved offers.");
+const shareBlock = admin.slice(admin.indexOf("const offerSummary="), admin.indexOf("const canWhatsApp="));
+assert.doesNotMatch(shareBlock, /provider_contact_private|referral_terms/,
+  "Customer-facing WhatsApp summaries must not expose private provider contacts or referral terms.");
+assert.match(admin, /r\.contact_preference==="phone"/,
+  "The admin contact action must respect customers who prefer a phone call.");
 assert.match(page, /لن نشارك بيانات التواصل مع أي جهة إلا بعد موافقتك المنفصلة/,
   "The page must explain that direct customer contact is not shared without separate approval.");
 assert.doesNotMatch(page, /type="checkbox"/,
