@@ -17,9 +17,11 @@ function secretKey() {
   catch { return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || ""; }
 }
 async function fingerprint(req: Request, secret: string) {
-  const ip=req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "";
+  // Supabase-hosted Edge Functions are served through Cloudflare. Do not trust
+  // caller-controlled X-Forwarded-For values for an abuse-control identity.
+  const ip=clean(req.headers.get("cf-connecting-ip"),64);
   const ua=clean(req.headers.get("user-agent"),180);
-  const source=ip || "no-ip:"+ua;
+  const source=ip ? "ip:"+ip : "no-trusted-ip:"+ua;
   const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
   const sig=await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(source));
   return [...new Uint8Array(sig)].map(x=>x.toString(16).padStart(2,"0")).join("");
@@ -33,15 +35,36 @@ Deno.serve(async (req: Request) => {
   }
   if(req.method!=="POST") return json({error:"Method not allowed"},405,origin);
   if(origin && !allowedOrigins.has(origin)) return json({error:"Origin not allowed"},403,origin);
-  const length=Number(req.headers.get("content-length") || 0);
-  if(length>20000) return json({error:"حجم الطلب أكبر من المسموح."},413,origin);
+  const lengthHeader=req.headers.get("content-length");
+  const declaredLength=lengthHeader===null ? null : Number(lengthHeader);
+  if(declaredLength!==null && (!Number.isFinite(declaredLength) || declaredLength<0 || declaredLength>20000))
+    return json({error:"حجم الطلب أكبر من المسموح."},413,origin);
 
   const supabaseUrl=Deno.env.get("SUPABASE_URL") || "";
   const publishableKey=String(req.headers.get("apikey") || "");
   const serviceRole=secretKey();
   if(!supabaseUrl || !publishableKey || !serviceRole) return json({error:"تعذر التحقق من إعدادات الاتصال."},503,origin);
   try {
-    const body=await req.json();
+    // Enforce the limit on bytes actually received; Content-Length is optional
+    // and cannot be the sole guard against oversized/chunked request bodies.
+    const reader=req.body?.getReader();
+    if(!reader) return json({error:"محتوى الطلب غير صالح."},400,origin);
+    const chunks: Uint8Array[]=[];
+    let total=0;
+    while(true) {
+      const {done,value}=await reader.read();
+      if(done) break;
+      total+=value.byteLength;
+      if(total>20000) {
+        await reader.cancel().catch(()=>undefined);
+        return json({error:"حجم الطلب أكبر من المسموح."},413,origin);
+      }
+      chunks.push(value);
+    }
+    const bytes=new Uint8Array(total);
+    let offset=0;
+    for(const chunk of chunks) { bytes.set(chunk,offset); offset+=chunk.byteLength; }
+    const body=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
     if(clean(body?.website,200)!=="") return json({error:"تعذر التحقق من الطلب."},400,origin);
     const p=body?.request || {};
     const category=clean(p.category,30);
