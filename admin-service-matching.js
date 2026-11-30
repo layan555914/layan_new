@@ -60,7 +60,7 @@
   root.addEventListener("change",async e=>{
     const s=e.target.closest("[data-asm-status-select]");if(!s||busy)return;
     busy=true;s.disabled=true;
-    try{await rpc("layan_admin_update_service_matching_status",{p_request_id:s.dataset.asmStatusSelect,p_status:s.value,p_admin_notes:null});status("تم تحديث حالة الطلب.");loaded=false;await load(true);}
+    try{await rpc("layan_admin_update_service_matching_status",{p_request_id:s.dataset.asmStatusSelect,p_status:s.value,p_admin_notes:null});status("تم تحديث حالة الطلب.");loaded=false;busy=false;await load(true);}
     catch(err){status(err.message||"تعذر تحديث الحالة.");}
     finally{busy=false;s.disabled=false;}
   });
@@ -76,7 +76,7 @@
         p_estimated_duration:v.duration||null,p_scope_details:v.scope,
         p_referral_terms:v.terms||null,p_provider_contact_private:v.private_contact||null
       });
-      status("تم حفظ العرض داخل الإدارة فقط.");loaded=false;await load(true);await openRequest(active.id);
+      status("تم حفظ العرض داخل الإدارة فقط.");loaded=false;busy=false;await load(true);await openRequest(active.id);
     }catch(err){status(err.message||"تعذر حفظ العرض.");}
     finally{busy=false;b.disabled=false;}
   });
