@@ -10,6 +10,7 @@ const intake = read("supabase/functions/service-matching-intake/index.ts");
 const migration = read("supabase/migrations/20261129180000_private_service_matching_intake.sql");
 const assertions = read("tests/db/current-state-schema.assertions.sql");
 const marketplace = read("marketplace.html");
+const sitemap = read("sitemap.xml");
 
 assert.match(page, /<form[^>]+id="serviceRequestForm"[^>]+data-intake-enabled="false"/,
   "Customer intake must remain disabled until its backend is deployed and approved.");
@@ -33,6 +34,8 @@ assert.match(page, /لن نشارك بيانات التواصل مع أي جهة
 assert.doesNotMatch(page, /type="checkbox"/,
   "Do not add a separate opt-in checkbox for the platform's follow-up contact.");
 
+assert.match(sitemap, /<loc>https:\/\/www\.asyutq\.com\/service-requests\.html<\/loc>/,
+  "The public service request page must be discoverable in the sitemap.");
 assert.match(marketplace, /href="\.\/service-requests\.html"[^>]*>اطلب خدمة أو شركة/,
   "The service request page must be reachable from the marketplace hero.");
 assert.match(adminPage, /data-view="service-matching"/,
