@@ -53,6 +53,11 @@ test("customer can explore the private service request flow without submitting r
 });
 
 test("marketplace provides a direct route to request a service or company", async ({ page }) => {
+  await page.route("https://wisnmlbefdrkcbbqvdlg.supabase.co/**", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: "[]"
+  }));
   await page.goto("/marketplace.html");
   const link = page.getByRole("link", { name: "اطلب خدمة أو شركة" });
   await expect(link).toBeVisible();
