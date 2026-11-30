@@ -73,7 +73,7 @@ const APP_SHELL = [
   "./gubabase.js?v=20261123-guest-intake-2",
   "./app.js?v=20261123-guest-property-3",
   "./map.js",
-  "./buyer.js?v=20261129-public-consent-1",
+  "./buyer.js?v=20261130-auto-publish-1",
   "./buyer-requests.js?v=20261129-board-1",
   "./sponsor.js",
   "./home-how.js",
