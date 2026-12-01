@@ -169,21 +169,25 @@ const adminFixtures = () => ({
 
 async function mockDirectoryAdmin(page, { isAdmin = true } = {}) {
   const db = adminFixtures();
-  await page.route(SUPABASE + "/auth/v1/**", async route => {
-    const url = new URL(route.request().url());
-    if (url.pathname.endsWith("/token")) {
-      await route.fulfill({
-        status:200,contentType:"application/json",
-        body:JSON.stringify({
-          access_token:"admin-test-token",refresh_token:"admin-test-refresh",
-          token_type:"bearer",expires_in:3600,
-          user:{id:"admin-user-1",email:"admin@example.test"}
-        })
-      });
-      return;
-    }
-    await route.fulfill({status:200,contentType:"application/json",body:"{}"});
-  });
+  const session = {
+    access_token:"admin-test-token",
+    refresh_token:"admin-test-refresh",
+    token_type:"bearer",
+    expires_at:Math.floor(Date.now()/1000)+3600,
+    user:{id:"admin-user-1",email:"admin@example.test"}
+  };
+  await page.route("**/config.js*", route => route.fulfill({
+    status:200,contentType:"application/javascript",
+    body:'window.LAYAN_CONFIG = { SUPABASE_URL: "' + SUPABASE + '", SUPABASE_PUBLISHABLE_KEY: "test-publishable-key" };'
+  }));
+  await page.route("**/gubabase.js*", route => route.fulfill({
+    status:200,contentType:"application/javascript",
+    body:'const testAdminSession = ' + JSON.stringify(session) + '; window.LAYAN_SUPABASE = {' +
+      'getSession: () => testAdminSession,' +
+      'requireAuthenticated: async () => testAdminSession,' +
+      'signOut: async () => {}' +
+    '};'
+  }));
 
   await page.route(SUPABASE + "/rest/v1/**", async route => {
     const request = route.request();
@@ -199,6 +203,29 @@ async function mockDirectoryAdmin(page, { isAdmin = true } = {}) {
       return;
     }
     const body = request.postDataJSON() || {};
+    if (method === "POST" && table === "directory_entities") {
+      const row = {id:"entity-admin-created",verification_status:"draft",public_visible:false,...body};
+      db.directory_entities.push(row);
+      await route.fulfill({status:201,contentType:"application/json",body:JSON.stringify([row])});
+      return;
+    }
+    if (method === "POST" && table === "directory_projects") {
+      const row = {id:"project-admin-created",verification_status:"draft",public_visible:false,...body};
+      db.directory_projects.push(row);
+      await route.fulfill({status:201,contentType:"application/json",body:JSON.stringify([row])});
+      return;
+    }
+    if (method === "POST" && table === "directory_project_entities") {
+      db.directory_project_entities.push(body);
+      await route.fulfill({status:201,contentType:"application/json",body:JSON.stringify([body])});
+      return;
+    }
+    if (method === "POST" && table === "directory_media_assets") {
+      const row = {id:"media-admin-created",...body};
+      db.directory_media_assets.push(row);
+      await route.fulfill({status:201,contentType:"application/json",body:JSON.stringify([row])});
+      return;
+    }
     if (method === "POST" && table === "directory_sources") {
       const row = {id:"source-admin-1",accessed_at:"2026-11-03T08:00:00Z",...body};
       db.directory_sources.push(row);
@@ -255,21 +282,17 @@ test("company directory general map and outbound Google Maps link remain visible
 test("directory admin blocks an authenticated account without the admin role", async ({page}) => {
   await mockDirectoryAdmin(page,{isAdmin:false});
   await page.goto("/directory-admin.html");
-  await page.locator("#dirAdminEmail").fill("member@example.test");
-  await page.locator("#dirAdminPassword").fill("not-a-real-password");
-  await page.locator("#dirAdminLogin button[type=submit]").click();
   await expect(page.locator("#dirAdminLoginPanel")).toBeVisible();
   await expect(page.locator("#dirAdminPanel")).toBeHidden();
-  await expect(page.locator("#dirAdminStatus")).toContainText("غير مخوّل");
+  await expect(page.locator("#dirAdminEntityCreateForm, #dirAdminProjectCreateForm, #dirAdminUploadForm")).toHaveCount(0);
+  await expect(page.locator("#dirAdminStatus")).toContainText("يلزم تسجيل الدخول بحساب مسؤول قاعدة البيانات.");
 });
 
 test("directory admin reviews, sources, publication and audit history", async ({page}) => {
   const db = await mockDirectoryAdmin(page,{isAdmin:true});
   await page.goto("/directory-admin.html");
-  await page.locator("#dirAdminEmail").fill("admin@example.test");
-  await page.locator("#dirAdminPassword").fill("admin-test-password");
-  await page.locator("#dirAdminLogin button[type=submit]").click();
   await expect(page.locator("#dirAdminPanel")).toBeVisible();
+  await expect(page.locator("#dirAdminStatus")).toContainText("تم التحقق من صلاحية مسؤول قاعدة البيانات.");
   await expect(page.locator("#dirAdminRecords [data-kind=entities]")).toHaveCount(1);
   await expect(page.locator("#dirAdminRecords")).toContainText("شركة أسيوط التجريبية");
 
@@ -319,6 +342,65 @@ test("directory admin reviews, sources, publication and audit history", async ({
   await page.locator("[data-view=history]").click();
   await expect(page.locator(".dir-admin-log")).toHaveCount(3);
   await expect(page.locator("#dirAdminRecords")).toContainText("اعتماد ونشر سجل");
+});
+
+test("only an authenticated admin can create company files, projects and upload approved media", async ({ page }) => {
+  const db = await mockDirectoryAdmin(page, { isAdmin: true });
+  await page.route(SUPABASE + "/storage/v1/object/asyut-directory-media/**", route =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ Key: "uploaded" }) })
+  );
+  await page.route(SUPABASE + "/storage/v1/object/sign/asyut-directory-media/**", route =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ signedURL: "https://signed.example.test/media.png" }) })
+  );
+
+  await page.goto("/directory-admin.html");
+  await expect(page.locator("#dirAdminPanel")).toBeVisible();
+  await expect(page.locator("#dirAdminEntityCreateForm")).toBeVisible();
+  await expect(page.locator("#dirAdminProjectCreateForm")).toBeVisible();
+  await expect(page.locator("#dirAdminUploadForm")).toBeVisible();
+
+  const entityForm = page.locator("#dirAdminEntityCreateForm");
+  await entityForm.locator("[name=name_ar]").fill("مؤسسة اختبار جديدة");
+  await entityForm.locator("[name=entity_type]").selectOption("other");
+  await entityForm.locator("[name=service_category]").selectOption("building_materials");
+  await entityForm.locator("[name=public_phone]").fill("01012345678");
+  await entityForm.locator("button[type=submit]").click();
+  await expect(page.locator("#dirAdminCreateStatus")).toContainText("تم إنشاء الملف كمسودة غير منشورة");
+  expect(db.directory_entities.find(row => row.id === "entity-admin-created")).toMatchObject({
+    name_ar: "مؤسسة اختبار جديدة", verification_status: "draft", public_visible: false
+  });
+
+  const projectForm = page.locator("#dirAdminProjectCreateForm");
+  await projectForm.locator("[name=name_ar]").fill("مشروع اختبار جديد");
+  await projectForm.locator("[name=entity_id]").selectOption("entity-admin-created");
+  await projectForm.locator("[name=relation_type]").selectOption("developer");
+  await projectForm.locator("[name=area_id]").selectOption("area-admin-1");
+  await projectForm.locator("button[type=submit]").click();
+  await expect(page.locator("#dirAdminCreateStatus")).toContainText("تم إنشاء المشروع وربطه بالشركة كمسودة غير منشورة");
+  expect(db.directory_projects.find(row => row.id === "project-admin-created")).toMatchObject({
+    name_ar: "مشروع اختبار جديد", verification_status: "draft", public_visible: false
+  });
+  expect(db.directory_project_entities).toContainEqual({
+    project_id: "project-admin-created", entity_id: "entity-admin-created", relation_type: "developer"
+  });
+
+  const upload = page.locator("#dirAdminUploadForm");
+  await upload.locator("#dirAdminUploadEntity").selectOption("entity-admin-created");
+  await upload.locator("#dirAdminUploadKind").selectOption("entity_gallery");
+  await upload.locator("#dirAdminUploadFiles").setInputFiles({
+    name: "company-work.png", mimeType: "image/png",
+    buffer: Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
+  });
+  await upload.locator("button[type=submit]").click();
+  await expect(page.locator("#dirAdminUploadStatus")).toContainText("تم رفع واعتماد 1 صورة");
+  expect(db.directory_media_assets).toHaveLength(1);
+  expect(db.directory_media_assets[0]).toMatchObject({
+    directory_entity_id: "entity-admin-created",
+    media_kind: "entity_gallery",
+    bucket_id: "asyut-directory-media",
+    status: "approved",
+    reviewed_by: "admin-user-1"
+  });
 });
 
 test("directory admin page has no horizontal overflow on a phone viewport", async ({page}) => {
