@@ -17,13 +17,77 @@ create policy company_profiles_admin_update
   using (private.layan_is_owner())
   with check (private.layan_is_owner());
 
--- Admin editor reads only the profile id from the base table for a scoped PATCH.
--- Public profile fields remain available through company_profiles_public.
-grant select (id) on public.company_profiles to authenticated;
-grant update (
-  company_name, category, description, services, city, logo_url, address,
-  phone, whatsapp, website, gallery_urls, projects
-) on public.company_profiles to authenticated;
+-- Company profile changes use a narrowly scoped administrator RPC, not direct table writes.
+create or replace function private.layan_admin_update_company_profile(p_id uuid, p_payload jsonb)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_id uuid;
+begin
+  if not private.layan_is_admin() then
+    raise exception 'هذه العملية متاحة لإدارة أسيوط عقار فقط.' using errcode = '42501';
+  end if;
+  if p_id is null or jsonb_typeof(p_payload) is distinct from 'object' then
+    raise exception 'بيانات تحديث ملف الشركة غير صحيحة.' using errcode = '22023';
+  end if;
+  if p_payload ? 'website' and nullif(btrim(p_payload->>'website'), '') is not null
+     and not public.layan_is_http_url(p_payload->>'website') then
+    raise exception 'رابط الموقع الإلكتروني غير صالح.' using errcode = '22023';
+  end if;
+  if p_payload ? 'logo_url' and nullif(btrim(p_payload->>'logo_url'), '') is not null
+     and not public.layan_is_http_url(p_payload->>'logo_url') then
+    raise exception 'رابط الشعار غير صالح.' using errcode = '22023';
+  end if;
+  if jsonb_typeof(p_payload->'gallery_urls') = 'array' and exists (
+    select 1 from jsonb_array_elements_text(p_payload->'gallery_urls') as item(url)
+    where not public.layan_is_http_url(item.url)
+  ) then
+    raise exception 'أحد روابط صور الأعمال غير صالح.' using errcode = '22023';
+  end if;
+
+  update public.company_profiles as cp
+  set company_name = coalesce(nullif(btrim(p_payload->>'company_name'), ''), cp.company_name),
+      category = coalesce(nullif(btrim(p_payload->>'category'), ''), cp.category),
+      description = coalesce(nullif(btrim(p_payload->>'description'), ''), cp.description),
+      services = case when jsonb_typeof(p_payload->'services') = 'array'
+        then array(select jsonb_array_elements_text(p_payload->'services')) else cp.services end,
+      city = coalesce(nullif(btrim(p_payload->>'city'), ''), cp.city),
+      address = case when p_payload ? 'address' then nullif(btrim(p_payload->>'address'), '') else cp.address end,
+      phone = coalesce(nullif(btrim(p_payload->>'phone'), ''), cp.phone),
+      whatsapp = case when p_payload ? 'whatsapp' then nullif(btrim(p_payload->>'whatsapp'), '') else cp.whatsapp end,
+      website = case when p_payload ? 'website' then nullif(btrim(p_payload->>'website'), '') else cp.website end,
+      logo_url = case when p_payload ? 'logo_url' then nullif(btrim(p_payload->>'logo_url'), '') else cp.logo_url end,
+      gallery_urls = case when jsonb_typeof(p_payload->'gallery_urls') = 'array'
+        then array(select jsonb_array_elements_text(p_payload->'gallery_urls')) else cp.gallery_urls end,
+      projects = case when jsonb_typeof(p_payload->'projects') = 'array'
+        then p_payload->'projects' else cp.projects end,
+      updated_at = now()
+  where cp.id = p_id and cp.status = 'active'
+  returning cp.id into v_id;
+
+  if v_id is null then
+    raise exception 'ملف الشركة غير موجود أو غير منشور.' using errcode = 'P0002';
+  end if;
+  return v_id;
+end;
+$function$;
+
+revoke all on function private.layan_admin_update_company_profile(uuid, jsonb) from public, anon, authenticated;
+
+create or replace function public.layan_admin_update_company_profile(p_id uuid, p_payload jsonb)
+returns uuid
+language sql
+security definer
+set search_path = ''
+as $function$
+  select private.layan_admin_update_company_profile(p_id, p_payload);
+$function$;
+
+revoke all on function public.layan_admin_update_company_profile(uuid, jsonb) from public, anon;
+grant execute on function public.layan_admin_update_company_profile(uuid, jsonb) to authenticated;
 
 -- Stop new public claim requests; historical requests remain intact for admin reference.
 revoke all on function public.company_claim_admin_review(uuid, text, text, text, text) from public, anon, authenticated;
