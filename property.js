@@ -312,18 +312,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     root.querySelector("#mobileShareFallback")?.addEventListener("click", share);
 
     function share() {
-      const data = {title: title + " | أسيوط عقار", text: shareText, url: shareHref};
-      if (navigator.share) {
-        navigator.share(data).catch(error => { if (error?.name !== "AbortError") copyShare(); });
-      } else copyShare();
-    }
-    async function copyShare() {
-      try {
-        await navigator.clipboard.writeText(shareText + "\n" + shareHref);
-        showToast("تم نسخ رابط الإعلان للمشاركة.");
-      } catch (_) {
-        window.prompt("انسخ رابط الإعلان:", shareHref);
+      if (typeof window.AsyutFacebookShare === "function") {
+        window.AsyutFacebookShare(shareText, shareHref);
+        return;
       }
+      const target = new URL("https://www.facebook.com/sharer/sharer.php");
+      target.searchParams.set("u", shareHref);
+      target.searchParams.set("quote", shareText + " عبر منصة أسيوط عقار");
+      window.open(target.href, "_blank", "noopener,noreferrer");
     }
     function showToast(message) {
       const toast = document.getElementById("propertyToast");
