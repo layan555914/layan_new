@@ -96,21 +96,23 @@ document.addEventListener("DOMContentLoaded", () => {
   const guestContactFields = $("buyerGuestContactFields");
   function updateGuestContactFields() {
     const isGuest = !auth();
-    if (loginNote) loginNote.hidden = !isGuest;
-    if (guestContactFields) {
-      guestContactFields.hidden = !isGuest;
-      guestContactFields.querySelectorAll("input[name='contact_name'], input[name='contact_phone']").forEach(el => { el.required = isGuest; });
+    if (loginNote) {
+      loginNote.hidden = false;
+      loginNote.textContent = isGuest
+        ? "تقدر ترسل طلب البحث كزائر دون إنشاء حساب. بيانات التواصل تظهر لإدارة أسيوط عقار فقط."
+        : "اكتب بيانات التواصل لاستلام طلبك. اسمك ورقمك لا يظهران للزوار.";
     }
-    if (loginNote) loginNote.textContent = isGuest
-      ? "تقدر ترسل طلب البحث كزائر دون إنشاء حساب. سجّل الدخول فقط لو عايز تحفظ اختياراتك وتفعّل التنبيهات."
-      : "طلبك واختيارات التنبيه محفوظة داخل حسابك.";
+    if (guestContactFields) {
+      guestContactFields.hidden = false;
+      guestContactFields.querySelectorAll("input[name='contact_name'], input[name='contact_phone']").forEach(el => { el.required = true; });
+    }
     const notificationChoices=form?.querySelector(".buyer-notify-choice");
     if(notificationChoices) notificationChoices.hidden=isGuest;
     const pushSubscribe=$( "buyerPushSubscribe" ); if(pushSubscribe)pushSubscribe.hidden=isGuest;
     const pushUnsubscribe=$( "buyerPushUnsubscribe" ); if(pushUnsubscribe&&isGuest)pushUnsubscribe.hidden=true;
     const pushHelp=form?.querySelector(".buyer-push-help"); if(pushHelp)pushHelp.hidden=isGuest;
     const submitButton = form?.querySelector('button[type="submit"]');
-    if (submitButton) submitButton.textContent = isGuest ? "أرسل طلب البحث كزائر" : "احفظ طلبي وابحث عن المناسب";
+    if (submitButton) submitButton.textContent = "أرسل طلب البحث";
   }
   async function requireSession() {
     const service=authService();
@@ -232,37 +234,35 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   form.addEventListener("submit",async e=>{
     e.preventDefault();
-    if (!auth()) {
-      const contactName=String(form.elements.namedItem("contact_name")?.value||"").trim();
-      const contactPhone=String(form.elements.namedItem("contact_phone")?.value||"").trim();
-      const honeypot=String(form.elements.namedItem("website")?.value||"");
-      if(contactName.length<2 || !/^[0-9+() -]{7,20}$/.test(contactPhone)) {
-        status.textContent="اكتب اسمك ورقم موبايل صحيحًا حتى تتمكن الإدارة من متابعة طلبك.";
-        return;
-      }
-      const guestPayload={...values(),contact_name:contactName,contact_phone:contactPhone};
-      status.textContent="جارٍ إرسال طلبك إلى إدارة أسيوط عقار...";
-      try {
-        if(!guestBuyerSubmissionId) guestBuyerSubmissionId=crypto.randomUUID();
-        const result=await authService()?.submitGuestBuyer?.(guestPayload,honeypot,guestBuyerSubmissionId);
-        if(!result?.id) throw new Error("تعذر تأكيد استلام طلبك.");
-        guestBuyerSubmissionId=null;
-        status.textContent="تم استلام طلبك ونشر ملخص احتياجك تلقائيًا دون اسمك أو رقمك أو ميزانيتك. هيتواصل معاك فريق أسيوط عقار على رقم الموبايل. لا تحتاج إلى إنشاء حساب.";
-        form.elements.namedItem("contact_name").value="";
-        form.elements.namedItem("contact_phone").value="";
-      } catch(error) { status.textContent="تعذر إرسال طلبك: "+(error.message||"حاول مرة أخرى."); }
+    const contactName=String(form.elements.namedItem("contact_name")?.value||"").trim();
+    const contactPhone=String(form.elements.namedItem("contact_phone")?.value||"").trim();
+    const honeypot=String(form.elements.namedItem("website")?.value||"");
+    if(contactName.length<2 || !/^[0-9+() -]{7,20}$/.test(contactPhone)) {
+      status.textContent="اكتب اسمك ورقم موبايل صحيحًا حتى تتمكن الإدارة من متابعة طلبك.";
       return;
     }
-    saved=values();
-    baselineReady=false;
-    knownMatches=new Set();
-    status.textContent="جارٍ حفظ طلبك والبحث عن العروض...";
+    const buyerPayload={...values(),contact_name:contactName,contact_phone:contactPhone};
+    status.textContent="جارٍ إرسال طلبك إلى إدارة أسيوط عقار...";
     try {
-      const s=await requireSession();
-      await request("/rest/v1/buyer_preferences?on_conflict=owner_id",{method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=representation"},body:JSON.stringify({...saved,owner_id:s.user.id,updated_at:new Date().toISOString()})});
-      await refreshMatches(false);
-      status.textContent="تم حفظ اختيارات التنبيه. ستصلك الإعلانات العامة أو العروض المطابقة حسب الخيارات التي فعلتها.";
-    } catch(e) { status.textContent="تعذر حفظ الطلب: "+e.message; }
+      if(!guestBuyerSubmissionId) guestBuyerSubmissionId=crypto.randomUUID();
+      const result=await authService()?.submitGuestBuyer?.(buyerPayload,honeypot,guestBuyerSubmissionId);
+      if(!result?.id) throw new Error("تعذر تأكيد استلام طلبك.");
+      guestBuyerSubmissionId=null;
+      let preferenceSaved=true;
+      if(auth()) {
+        try {
+          const s=await requireSession();
+          const preference=values();
+          await request("/rest/v1/buyer_preferences?on_conflict=owner_id",{method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=representation"},body:JSON.stringify({...preference,owner_id:s.user.id,updated_at:new Date().toISOString()})});
+        } catch(error) {
+          preferenceSaved=false;
+          console.warn("تم استلام طلب البحث لكن تعذر تحديث تفضيلات التنبيه:",error);
+        }
+      }
+      status.textContent="تم استلام طلبك ونشر ملخص احتياجك تلقائيًا دون اسمك أو رقمك أو ميزانيتك. بيانات التواصل والتفاصيل الخاصة متاحة لإدارة أسيوط عقار فقط. هيتواصل معاك فريق المنصة على رقم الموبايل." + (preferenceSaved?"":" تم استلام الطلب، لكن تعذر تحديث تفضيلات التنبيه في حسابك.");
+      form.elements.namedItem("contact_name").value="";
+      form.elements.namedItem("contact_phone").value="";
+    } catch(error) { status.textContent="تعذر إرسال طلبك: "+(error.message||"حاول مرة أخرى."); }
   });
   window.addEventListener("layan-auth-callback", updateGuestContactFields);
   updateGuestContactFields();
