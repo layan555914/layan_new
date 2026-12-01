@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const status = document.getElementById("mediaAdminStatus");
   const globalStatus = document.getElementById("mediaAdminGlobalStatus");
   const loadMoreButton = document.getElementById("mediaAdminLoadMore");
+  const uploadPanel = document.getElementById("mediaAdminUploadPanel");
   const uploadForm = document.getElementById("mediaAdminUploadForm");
   const uploadStatus = document.getElementById("mediaAdminUploadStatus");
   const entitySelect = document.getElementById("mediaAdminEntity");
@@ -259,7 +260,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   window.addEventListener("asyut-directory-admin-ready", async () => {
     try {
-      if(uploadForm)uploadForm.hidden=false;
+      if(uploadPanel)uploadPanel.hidden=false;
       await loadUploadTargets();
       await load();
       globalStatus.textContent = "تم التحقق من صلاحية الإدارة. رفع الصور وإدارتها متاحان من هذه اللوحة فقط.";
@@ -271,7 +272,7 @@ document.addEventListener("DOMContentLoaded", () => {
     rows = [];
     pendingOffset = 0;
     grid.innerHTML = "";
-    if(uploadForm)uploadForm.hidden=true;
+    if(uploadPanel)uploadPanel.hidden=true;
     status.textContent = "تظهر القائمة بعد التحقق من صلاحية مسؤول الدليل.";
   });
 });
