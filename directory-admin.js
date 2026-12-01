@@ -44,6 +44,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const searchInput = $("#dirAdminSearch");
   const statusFilter = $("#dirAdminStatusFilter");
   const areaFilter = $("#dirAdminAreaFilter");
+  const entityCreateForm = $("#dirAdminEntityCreateForm");
+  const projectCreateForm = $("#dirAdminProjectCreateForm");
+  const projectEntitySelect = $("#dirAdminProjectEntity");
+  const projectAreaSelect = $("#dirAdminProjectArea");
+  const createStatus = $("#dirAdminCreateStatus");
 
   const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -173,6 +178,8 @@ document.addEventListener("DOMContentLoaded", () => {
       $("#dirStatAreas").textContent = cache.areas.length;
       $("#dirStatPublished").textContent = published;
       fillAreaFilter();
+      fillCreateEntityOptions();
+      fillCreateAreaOptions();
       render();
     } catch (error) {
       listStatus.textContent = "تعذر تحميل البيانات: " + error.message;
@@ -186,6 +193,32 @@ document.addEventListener("DOMContentLoaded", () => {
       '<option value="' + esc(area.id) + '">' + esc(area.name_ar) + '</option>'
     ).join("");
     if ([...areaFilter.options].some(option => option.value === current)) areaFilter.value = current;
+  }
+
+  function fillCreateEntityOptions() {
+    if (!projectEntitySelect) return;
+    const current = projectEntitySelect.value;
+    projectEntitySelect.innerHTML = '<option value="">اختر الشركة أو الجهة</option>' + cache.entities.map(entity =>
+      '<option value="' + esc(entity.id) + '">' + esc(entity.name_ar) + '</option>'
+    ).join("");
+    if ([...projectEntitySelect.options].some(option => option.value === current)) projectEntitySelect.value = current;
+  }
+
+  function fillCreateAreaOptions() {
+    if (!projectAreaSelect) return;
+    const current = projectAreaSelect.value;
+    projectAreaSelect.innerHTML = '<option value="">غير محددة</option>' + cache.areas.map(area =>
+      '<option value="' + esc(area.id) + '">' + esc(area.name_ar) + '</option>'
+    ).join("");
+    if ([...projectAreaSelect.options].some(option => option.value === current)) projectAreaSelect.value = current;
+  }
+
+  function makeSlug(value, prefix) {
+    const normalized = String(value || "").trim().toLowerCase()
+      .normalize("NFKD")
+      .replace(/[^\\p{L}\\p{N}]+/gu, "-")
+      .replace(/^-+|-+$/g, "");
+    return (normalized || prefix) + "-" + crypto.randomUUID().slice(0, 8);
   }
 
   function selectedArea(value) {
@@ -672,6 +705,94 @@ document.addEventListener("DOMContentLoaded", () => {
     } finally {
       button.disabled = false;
     }
+  });
+
+  entityCreateForm?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = entityCreateForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      await requireAdmin();
+      const form = new FormData(entityCreateForm);
+      const name = String(form.get("name_ar") || "").trim();
+      if (!name) throw new Error("اكتب اسم الشركة أو النشاط.");
+      const suppliedSlug = String(form.get("slug") || "").trim();
+      const record = {
+        name_ar: name,
+        slug: suppliedSlug || makeSlug(name, "entity"),
+        entity_type: String(form.get("entity_type") || "other"),
+        service_category: String(form.get("service_category") || "") || null,
+        marketplace_category: String(form.get("marketplace_category") || "") || null,
+        description: String(form.get("description") || "").trim() || null,
+        public_phone: String(form.get("public_phone") || "").trim() || null,
+        public_whatsapp: String(form.get("public_whatsapp") || "").trim() || null,
+        public_email: String(form.get("public_email") || "").trim() || null,
+        website_url: safeUrl(form.get("website_url")) || null,
+        public_address: String(form.get("public_address") || "").trim() || null,
+        verification_status: "draft",
+        public_visible: false
+      };
+      if (form.get("website_url") && !record.website_url) throw new Error("رابط الموقع غير صحيح.");
+      const result = await api("/rest/v1/directory_entities", {
+        method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(record)
+      });
+      if (!Array.isArray(result) || result.length !== 1) throw new Error("لم يؤكد الخادم إنشاء ملف الشركة أو النشاط.");
+      await writeAudit("directory_entities", result[0].id, {}, record, "إنشاء ملف شركة أو نشاط من الإدارة");
+      entityCreateForm.reset();
+      createStatus.textContent = "تم إنشاء الملف كمسودة غير منشورة. أضف الصور والمصادر ثم راجعه قبل النشر.";
+      await load();
+    } catch (error) {
+      createStatus.textContent = error.message || "تعذر إنشاء الملف.";
+    } finally { button.disabled = false; }
+  });
+
+  projectCreateForm?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = projectCreateForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    let createdProjectId = null;
+    try {
+      await requireAdmin();
+      const form = new FormData(projectCreateForm);
+      const name = String(form.get("name_ar") || "").trim();
+      const entityId = String(form.get("entity_id") || "");
+      const relationType = String(form.get("relation_type") || "");
+      if (!name || !entityId || !relationType) throw new Error("أكمل اسم المشروع والجهة والصفة.");
+      const record = {
+        name_ar: name,
+        slug: String(form.get("slug") || "").trim() || makeSlug(name, "project"),
+        project_type: String(form.get("project_type") || "other"),
+        project_status: String(form.get("project_status") || "unknown"),
+        area_id: String(form.get("area_id") || "") || null,
+        location_text: String(form.get("location_text") || "").trim() || null,
+        description: String(form.get("description") || "").trim() || null,
+        verification_status: "draft",
+        public_visible: false
+      };
+      const result = await api("/rest/v1/directory_projects", {
+        method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(record)
+      });
+      if (!Array.isArray(result) || result.length !== 1) throw new Error("لم يؤكد الخادم إنشاء المشروع.");
+      createdProjectId = result[0].id;
+      try {
+        const link = { project_id: createdProjectId, entity_id: entityId, relation_type: relationType };
+        const linked = await api("/rest/v1/directory_project_entities", {
+          method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(link)
+        });
+        if (!Array.isArray(linked) || linked.length !== 1) throw new Error("لم يؤكد الخادم ربط المشروع بالشركة.");
+        await writeAudit("directory_project_entities", createdProjectId, {}, link, "ربط مشروع بملف شركة من الإدارة");
+      } catch (linkError) {
+        await api("/rest/v1/directory_projects?id=eq." + encodeURIComponent(createdProjectId), { method: "DELETE" }).catch(() => {});
+        createdProjectId = null;
+        throw new Error("تعذر ربط المشروع بالجهة؛ لم نترك مشروعًا يتيمًا. " + (linkError.message || ""));
+      }
+      await writeAudit("directory_projects", createdProjectId, {}, record, "إنشاء مشروع وربطه بجهة من الإدارة");
+      projectCreateForm.reset();
+      createStatus.textContent = "تم إنشاء المشروع وربطه بالشركة كمسودة غير منشورة. أضف صوره ومصادره ثم راجعه قبل النشر.";
+      await load();
+    } catch (error) {
+      createStatus.textContent = error.message || "تعذر إنشاء المشروع.";
+    } finally { button.disabled = false; }
   });
 
   sourceForm.addEventListener("submit", async event => {
