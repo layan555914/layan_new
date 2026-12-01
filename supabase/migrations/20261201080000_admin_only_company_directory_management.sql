@@ -24,6 +24,30 @@ WITH CHECK (private.layan_is_owner());
 DROP POLICY IF EXISTS company_claim_requests_insert_own_pending ON public.company_claim_requests;
 REVOKE INSERT ON public.company_claim_requests FROM anon, authenticated;
 
+-- Linking a customer-created service advertisement to a provider profile is profile administration.
+-- The advertisement itself remains owned and editable by its customer.
+DROP POLICY IF EXISTS marketplace_listing_provider_links_verified_manager_insert ON public.marketplace_listing_provider_links;
+DROP POLICY IF EXISTS marketplace_listing_provider_links_owner_delete ON public.marketplace_listing_provider_links;
+DROP POLICY IF EXISTS marketplace_listing_provider_links_admin_insert ON public.marketplace_listing_provider_links;
+DROP POLICY IF EXISTS marketplace_listing_provider_links_admin_update ON public.marketplace_listing_provider_links;
+DROP POLICY IF EXISTS marketplace_listing_provider_links_admin_delete ON public.marketplace_listing_provider_links;
+
+CREATE POLICY marketplace_listing_provider_links_admin_insert
+ON public.marketplace_listing_provider_links
+FOR INSERT TO authenticated
+WITH CHECK (private.layan_is_admin());
+
+CREATE POLICY marketplace_listing_provider_links_admin_update
+ON public.marketplace_listing_provider_links
+FOR UPDATE TO authenticated
+USING (private.layan_is_admin())
+WITH CHECK (private.layan_is_admin());
+
+CREATE POLICY marketplace_listing_provider_links_admin_delete
+ON public.marketplace_listing_provider_links
+FOR DELETE TO authenticated
+USING (private.layan_is_admin());
+
 -- Media can be uploaded and reviewed only by the administration.
 DROP POLICY IF EXISTS directory_media_owner_read ON public.directory_media_assets;
 DROP POLICY IF EXISTS directory_media_verified_manager_insert ON public.directory_media_assets;
