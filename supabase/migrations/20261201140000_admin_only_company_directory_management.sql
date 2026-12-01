@@ -1,17 +1,22 @@
--- Admin-only ownership and publishing for company, service-provider and directory profiles.
--- Public reads and ordinary customer property-ad flows are intentionally preserved.
--- Apply only after preview review and explicit production approval.
+-- Admin-only management for company, service-provider and directory profiles.
+-- Public reads and ordinary customer property-ad flows remain unchanged.
+-- Apply only after explicit production approval.
 
 begin;
 
+-- The legacy company_profiles INSERT/UPDATE policies allowed self-service submission/editing.
 drop policy if exists company_profiles_owner_submit on public.company_profiles;
 drop policy if exists company_profiles_update_scope on public.company_profiles;
 create policy company_profiles_update_scope
   on public.company_profiles for update to authenticated
-  using (private.layan_is_owner())
-  with check (private.layan_is_owner());
+  using (private.layan_is_admin())
+  with check (private.layan_is_admin());
 
+-- A company may no longer claim a directory profile.
 drop policy if exists company_claim_requests_insert_own_pending on public.company_claim_requests;
+
+-- Remove representative media metadata access while preserving public approved reads
+-- and the existing administrator SELECT/UPDATE/DELETE policies.
 drop policy if exists directory_media_owner_pending_delete on public.directory_media_assets;
 drop policy if exists directory_media_owner_pending_update on public.directory_media_assets;
 drop policy if exists directory_media_owner_read on public.directory_media_assets;
@@ -28,9 +33,11 @@ create policy directory_media_admin_insert
     and reviewed_at is not null
   );
 
+-- Remove representative access to the existing private directory media bucket.
 drop policy if exists directory_media_storage_owner_pending_delete on storage.objects;
 drop policy if exists directory_media_storage_owner_read on storage.objects;
 drop policy if exists directory_media_storage_verified_upload on storage.objects;
+
 drop policy if exists directory_media_storage_admin_insert on storage.objects;
 create policy directory_media_storage_admin_insert
   on storage.objects for insert to authenticated
@@ -42,9 +49,12 @@ create policy directory_media_storage_admin_insert
     and name ~* '^[0-9a-f-]{36}/[0-9a-f-]{36}/[0-9a-f-]{36}[.](jpg|jpeg|png|webp|avif)$'
   );
 
-drop policy if exists marketplace_listing_provider_links_verified_manager_insert on public.marketplace_listing_provider_links;
+-- Company representatives may no longer create provider links on marketplace listings.
+drop policy if exists marketplace_listing_provider_links_verified_manager_insert
+  on public.marketplace_listing_provider_links;
 
--- PostgreSQL grants EXECUTE to PUBLIC by default; revoke all self-service RPCs from every client role.
+-- Remove the self-service company profile, manager, project and unit RPC entry points.
+-- Exact signatures were verified against the live production catalog (read-only).
 revoke execute on function public.company_entity_manager_invite(uuid,text,text) from public, anon, authenticated;
 revoke execute on function public.company_entity_manager_member_list(uuid) from public, anon, authenticated;
 revoke execute on function public.company_entity_manager_revoke(uuid,uuid) from public, anon, authenticated;
