@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v200-private-buyer-requests-20261201";
+const CACHE_NAME = "asyut-aqar-shell-v201-buyer-consent-reset-20261201";
 const APP_SHELL = [
   "./",
   "./index.html",
