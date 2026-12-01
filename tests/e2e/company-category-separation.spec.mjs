@@ -176,6 +176,9 @@ test("services marketplace excludes marketing offices and developers from servic
 });
 
 test("company directory offers administration contact and no self-registration", async ({ page }) => {
+  await page.route("**/rest/v1/**", route => route.fulfill({
+    status: 200, contentType: "application/json", body: "[]"
+  }));
   await page.goto("/companies.html");
 
   const contact = page.getByRole("link", { name: "تواصل مع الإدارة" });
