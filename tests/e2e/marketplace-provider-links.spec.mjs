@@ -49,8 +49,7 @@ const reply = (route, body, status = 200) => route.fulfill({
   body: JSON.stringify(body)
 });
 
-test("verified provider owner links an existing published service ad from My Listings", async ({ page }) => {
-  const state = { links: [], insertCalls: [] };
+test("service ads remain manageable but customers cannot link them to company profiles", async ({ page }) => {
   await page.addInitScript(session => {
     sessionStorage.setItem("layanSupabaseSession", JSON.stringify(session));
   }, SESSION);
@@ -60,46 +59,21 @@ test("verified provider owner links an existing published service ad from My Lis
     const url = new URL(request.url());
     const path = url.pathname;
     const table = path.split("/").pop();
-    const method = request.method();
-
     if (path === "/auth/v1/user") return reply(route, USER);
-    if (path === "/auth/v1/token") {
-      return reply(route, {
-        access_token: SESSION.access_token,
-        refresh_token: SESSION.refresh_token,
-        token_type: "bearer",
-        expires_in: 3600,
-        expires_at: Math.floor(Date.now() / 1000) + 3600,
-        user: USER
-      });
-    }
+    if (path === "/auth/v1/token") return reply(route, {
+      access_token: SESSION.access_token,
+      refresh_token: SESSION.refresh_token,
+      token_type: "bearer",
+      expires_in: 3600,
+      expires_at: Math.floor(Date.now() / 1000) + 3600,
+      user: USER
+    });
     if (path.startsWith("/auth/v1/")) return reply(route, {});
-    if (table === "marketplace_listings") {
-      if (url.searchParams.has("owner_id")) return reply(route, [SERVICE]);
-      return reply(route, []);
-    }
+    if (table === "marketplace_listings" && url.searchParams.has("owner_id")) return reply(route, [SERVICE]);
     if (table === "property_offers" || table === "supplier_ads") return reply(route, []);
-    if (table === "company_entity_managers") {
-      return reply(route, [{
-        directory_entity_id: ENTITY_ID,
-        owner_user_id: USER_ID,
-        verified_at: "2026-11-19T09:00:00Z"
-      }]);
-    }
-    if (table === "company_entity_manager_members") return reply(route, []);
-    if (table === "directory_entities") return reply(route, [ENTITY]);
-    if (table === "marketplace_listing_provider_links") {
-      if (method === "POST") {
-        const body = request.postDataJSON();
-        state.insertCalls.push(body);
-        state.links = [{ listing_id: body.listing_id, directory_entity_id: body.directory_entity_id }];
-        return reply(route, [], 201);
-      }
-      return reply(route, state.links);
-    }
-    if (path.endsWith("/rpc/layan_company_owner_profile")) return reply(route, null);
-    if (method === "GET") return reply(route, []);
-    if (method === "POST") return reply(route, [], 201);
+    if (table === "marketplace_listing_provider_links") return reply(route, []);
+    if (request.method() === "GET") return reply(route, []);
+    if (request.method() === "POST") return reply(route, [], 201);
     return route.fulfill({ status: 204, body: "" });
   });
 
@@ -108,23 +82,9 @@ test("verified provider owner links an existing published service ad from My Lis
   const card = page.locator("[data-kind='service'][data-id='" + LISTING_ID + "']");
   await expect(card).toBeVisible();
   await expect(card).toContainText(SERVICE.title);
-  await card.getByRole("button", { name: "ربط الإعلان بملف نشاطك" }).click();
-
-  const picker = page.locator("dialog.my-edit-dialog").filter({ hasText: "ربط الإعلان بملف مقدم الخدمة" });
-  await expect(picker).toBeVisible();
-  await expect(picker.locator("select[name='provider_entity_id'] option")).toHaveCount(1);
-  await expect(picker).toContainText(ENTITY.name_ar);
-  await picker.getByRole("button", { name: "تأكيد الربط" }).click();
-
-  await expect.poll(() => state.insertCalls.length).toBe(1);
-  expect(state.insertCalls[0]).toEqual({
-    listing_id: LISTING_ID,
-    directory_entity_id: ENTITY_ID,
-    linked_by: USER_ID
-  });
-  await expect(card).toContainText("مرتبط بملف مقدم الخدمة");
-  await expect(card.getByRole("link", { name: /عرض ملف مقدم الخدمة/ })).toHaveAttribute(
-    "href",
-    "./company.html?entity_id=" + ENTITY_ID
-  );
+  await expect(card.getByRole("button", { name: "تعديل الإعلان" })).toBeVisible();
+  await expect(card.getByRole("button", { name: "حذف" })).toBeVisible();
+  await expect(card.getByRole("button", { name: "ربط الإعلان بملف نشاطك" })).toHaveCount(0);
+  await expect(card.getByRole("link", { name: /عرض ملف مقدم الخدمة/ })).toHaveCount(0);
+  await expect(page.locator("#myCompanyRequestsGrid")).toHaveCount(0);
 });
