@@ -15,10 +15,10 @@ const assertions = read("tests/db/current-state-schema.assertions.sql");
 const marketplace = read("marketplace.html");
 const sitemap = read("sitemap.xml");
 
-assert.match(page, /<form[^>]+id="serviceRequestForm"[^>]+data-intake-enabled="false"/,
-  "Customer intake must remain disabled until its backend is deployed and approved.");
-assert.match(page, /type="submit" disabled/,
-  "The preview form submit button must remain disabled.");
+assert.match(page, /<form[^>]+id="serviceRequestForm"[^>]+data-intake-enabled="true"/,
+  "Customer intake may be enabled only for the reviewed preview after its isolated backend is ready.");
+assert.doesNotMatch(page, /<button[^>]+type="submit"[^>]+disabled/,
+  "The reviewed preview submit button must be enabled.");
 assert.match(form, /form\.dataset\.intakeEnabled !== "true"/,
   "The form must fail closed unless explicitly enabled.");
 assert.match(page, /\.service-honeypot\{[^}]*clip-path:inset\(50%\)/,
