@@ -319,6 +319,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
   if(wa)actions.push('<a class="company-contact-secondary" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc(wa)+'">واتساب</a>');
   if(safeUrl(c.website))actions.push('<a class="company-contact-secondary" target="_blank" rel="noopener noreferrer" href="'+esc(safeUrl(c.website))+'">الموقع الإلكتروني ↗</a>');
   actions.push('<a class="company-contact-secondary" href="https://wa.me/201007044265?text='+encodeURIComponent("مرحبًا إدارة أسيوط عقار، أود التواصل بخصوص ملف "+String(c.company_name||"الشركة")+" على المنصة.")+'" target="_blank" rel="noopener noreferrer">تواصل مع إدارة أسيوط عقار</a>');
+  actions.push('<a class="company-contact-secondary" href="https://wa.me/201007044265?text='+encodeURIComponent("مرحبًا إدارة أسيوط عقار، أود التواصل بخصوص ملف "+String(c.company_name||"الشركة")+" على المنصة.")+'" target="_blank" rel="noopener noreferrer">تواصل مع إدارة أسيوط عقار</a>');
   const approvedContactDetails=[];
   if(c.address)approvedContactDetails.push('<div class="company-detail-item"><strong>العنوان / الفرع الرئيسي</strong><span>'+esc(c.address)+'</span></div>');
   if(phone)approvedContactDetails.push('<div class="company-detail-item"><strong>رقم الاتصال</strong><a href="tel:'+esc(phone)+'">'+esc(c.phone)+'</a></div>');
