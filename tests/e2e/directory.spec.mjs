@@ -385,8 +385,11 @@ test("only an authenticated admin can create company files, projects and upload 
   });
 
   const upload = page.locator("#dirAdminUploadForm");
+  await expect(upload.locator("#dirAdminUploadEntity option[value='entity-admin-created']")).toHaveCount(1);
   await upload.locator("#dirAdminUploadEntity").selectOption("entity-admin-created");
-  await upload.locator("#dirAdminUploadKind").selectOption("entity_gallery");
+  await upload.locator("#dirAdminUploadKind").selectOption("project_gallery");
+  await expect(upload.locator("#dirAdminUploadProject option[value='project-admin-created']")).toHaveCount(1);
+  await upload.locator("#dirAdminUploadProject").selectOption("project-admin-created");
   await upload.locator("#dirAdminUploadFiles").setInputFiles({
     name: "company-work.png", mimeType: "image/png",
     buffer: Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
@@ -396,7 +399,8 @@ test("only an authenticated admin can create company files, projects and upload 
   expect(db.directory_media_assets).toHaveLength(1);
   expect(db.directory_media_assets[0]).toMatchObject({
     directory_entity_id: "entity-admin-created",
-    media_kind: "entity_gallery",
+    project_id: "project-admin-created",
+    media_kind: "project_gallery",
     bucket_id: "asyut-directory-media",
     status: "approved",
     reviewed_by: "admin-user-1"
