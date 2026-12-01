@@ -72,18 +72,18 @@ assert.ok(directoryAdmin.includes("asyut-directory-admin-ready"), "media review 
 assert.ok(admin.includes("asyut-directory-admin-ready"), "media review controller must reuse existing admin session");
 assert.ok(!admin.includes("auth.signIn"), "media review controller must not create a second sign-in flow");
 assert.ok(workflow.includes("tests/ui/directory-media-contracts.mjs"), "static workflow must run media contracts");
-assert.match(adminOnly, /DROP POLICY IF EXISTS directory_media_owner_pending_delete ON public\\.directory_media_assets/i);
-assert.match(adminOnly, /DROP POLICY IF EXISTS directory_media_owner_pending_update ON public\\.directory_media_assets/i);
-assert.match(adminOnly, /DROP POLICY IF EXISTS directory_media_owner_read ON public\\.directory_media_assets/i);
-assert.match(adminOnly, /DROP POLICY IF EXISTS directory_media_verified_manager_insert ON public\\.directory_media_assets/i);
-assert.match(adminOnly, /DROP POLICY IF EXISTS directory_media_storage_verified_upload ON storage\\.objects/i);
-assert.match(adminOnly, /REVOKE EXECUTE ON FUNCTION public\\.company_project_request_submit\\(/i);
-assert.match(adminOnly, /REVOKE EXECUTE ON FUNCTION public\\.company_project_unit_request_submit\\(/i);
-assert.match(adminOnly, /REVOKE EXECUTE ON FUNCTION public\.layan_submit_company_profile\(jsonb\) FROM PUBLIC, anon, authenticated/i);
+assert.ok(adminOnly.includes("DROP POLICY IF EXISTS directory_media_owner_pending_delete ON public.directory_media_assets"), "migration must remove owner delete access");
+assert.ok(adminOnly.includes("DROP POLICY IF EXISTS directory_media_owner_pending_update ON public.directory_media_assets"), "migration must remove owner update access");
+assert.ok(adminOnly.includes("DROP POLICY IF EXISTS directory_media_owner_read ON public.directory_media_assets"), "migration must remove owner read access");
+assert.ok(adminOnly.includes("DROP POLICY IF EXISTS directory_media_verified_manager_insert ON public.directory_media_assets"), "migration must remove representative upload access");
+assert.ok(adminOnly.includes("DROP POLICY IF EXISTS directory_media_storage_verified_upload ON storage.objects"), "migration must remove representative storage upload access");
+assert.ok(adminOnly.includes("REVOKE EXECUTE ON FUNCTION public.company_project_request_submit("), "migration must revoke project self-submission RPC");
+assert.ok(adminOnly.includes("REVOKE EXECUTE ON FUNCTION public.company_project_unit_request_submit("), "migration must revoke unit self-submission RPC");
+assert.ok(adminOnly.includes("REVOKE EXECUTE ON FUNCTION public.layan_submit_company_profile(jsonb) FROM PUBLIC, anon, authenticated"), "migration must revoke profile submission from PUBLIC and client roles");
 assert.doesNotMatch(companiesHtml, /companyRegisterForm|companyRegisterDialog|companyRegisterOpen/, "public companies page must not offer self-registration or editing");
 assert.match(companiesHtml, /تواصل مع الإدارة/, "companies page must offer administration contact");
-assert.doesNotMatch(companiesJs, /form\\?\\.addEventListener\\("submit"/, "companies page must not submit owner profile edits");
-assert.doesNotMatch(companyDashboardHtml, /company-dashboard\\.js|company-project-management\\.js|company-project-units\\.js/, "legacy company workspace must not load self-service tools");
+assert.ok(!companiesJs.includes('form?.addEventListener("submit"'), "companies page must not submit owner profile edits");
+assert.ok(!companyDashboardHtml.includes("company-dashboard.js") && !companyDashboardHtml.includes("company-project-management.js") && !companyDashboardHtml.includes("company-project-units.js"), "legacy company workspace must not load self-service tools");
 assert.match(companyDashboardHtml, /تتولى إدارة أسيوط عقار/, "company workspace route must explain admin-only management");
 
 console.log("Directory media upload, review, private storage, and public gallery contracts passed.");
