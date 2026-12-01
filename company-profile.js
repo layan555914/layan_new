@@ -47,8 +47,11 @@ document.addEventListener("DOMContentLoaded",async()=>{
    fallback.append(initial,note);
    image.replaceWith(fallback);
   };
+  // Attach the error listener before checking completion to avoid missing a
+  // fast failure from an external logo host during the initial render.
+  image.addEventListener("error",replaceWithFallback,{once:true});
   if(image.complete&&image.naturalWidth===0)replaceWithFallback();
-  else image.addEventListener("error",replaceWithFallback,{once:true});
+  else if(typeof image.decode==="function")image.decode().catch(replaceWithFallback);
  }
  async function api(path){
   if(!base||!key)throw Error("إعدادات الاتصال غير متاحة.");
