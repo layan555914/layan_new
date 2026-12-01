@@ -59,9 +59,9 @@ BEGIN
   END IF;
 
   IF NOT has_table_privilege('authenticated','public.company_claim_requests','SELECT')
-     OR NOT has_table_privilege('authenticated','public.company_claim_requests','INSERT')
+     OR has_table_privilege('authenticated','public.company_claim_requests','INSERT')
      OR NOT has_table_privilege('authenticated','public.company_entity_managers','SELECT') THEN
-    RAISE EXCEPTION 'Company claim authenticated table grants are incomplete';
+    RAISE EXCEPTION 'Company claim table must remain readable to its requester but must reject new public claims';
   END IF;
 
   SELECT p.prosecdef, p.proconfig @> ARRAY['search_path=""']
@@ -209,8 +209,8 @@ BEGIN
   END IF;
 
   IF (SELECT count(*) FROM storage.buckets WHERE id IN ('layan_real_estat','layan-property-documents')) <> 2
-     OR (SELECT count(*) FROM pg_policies WHERE schemaname='storage' AND tablename='objects') <> 16 THEN
-    RAISE EXCEPTION 'Storage must contain the two existing app buckets and sixteen object policies (ten baseline plus six directory-media policies)';
+     OR (SELECT count(*) FROM pg_policies WHERE schemaname='storage' AND tablename='objects') <> 14 THEN
+    RAISE EXCEPTION 'Storage must contain the two existing app buckets and fourteen object policies (ten baseline plus four admin/public directory-media policies)';
   END IF;
 
   IF to_regclass('private.admin_crm_leads') IS NULL
@@ -245,6 +245,49 @@ BEGIN
       AND pg_get_functiondef(p.oid) ILIKE '%UPDATE and DELETE are prohibited%'
   ) THEN
     RAISE EXCEPTION 'CRM append-only trigger function is missing or unsafe';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='public' AND tablename='company_profiles'
+      AND policyname IN ('company_profiles_owner_submit','company_profiles_update_scope')
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='public' AND tablename='company_profiles'
+      AND policyname='company_profiles_admin_insert'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='public' AND tablename='company_profiles'
+      AND policyname='company_profiles_admin_update'
+  ) THEN
+    RAISE EXCEPTION 'Company profiles must be writable only through the admin RLS policies';
+  END IF;
+
+  IF has_function_privilege('authenticated','public.layan_submit_company_profile(jsonb)','EXECUTE')
+     OR has_function_privilege('authenticated','public.company_profile_update_direct(uuid,jsonb)','EXECUTE')
+     OR has_function_privilege('authenticated','public.company_entity_profile_update_submit(uuid,jsonb)','EXECUTE')
+     OR has_function_privilege('authenticated','public.company_entity_manager_invite(uuid,text,text)','EXECUTE')
+     OR has_function_privilege('authenticated','public.company_project_request_submit(uuid,text,uuid,jsonb,text,text,text)','EXECUTE')
+     OR has_function_privilege('authenticated','public.company_project_unit_request_submit(uuid,uuid,jsonb,text,text)','EXECUTE') THEN
+    RAISE EXCEPTION 'Company self-service profile, team, or project RPCs must be disabled';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE (schemaname='public' AND tablename='directory_media_assets'
+      AND policyname IN ('directory_media_owner_read','directory_media_verified_manager_insert',
+                         'directory_media_owner_pending_update','directory_media_owner_pending_delete'))
+       OR (schemaname='storage' AND tablename='objects'
+      AND policyname IN ('directory_media_storage_verified_upload','directory_media_storage_owner_read',
+                         'directory_media_storage_owner_pending_delete'))
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_policies WHERE schemaname='public'
+      AND tablename='directory_media_assets' AND policyname='directory_media_admin_insert'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_policies WHERE schemaname='storage'
+      AND tablename='objects' AND policyname='directory_media_storage_admin_upload'
+  ) THEN
+    RAISE EXCEPTION 'Directory media upload must be admin-only while public approved reads remain intact';
   END IF;
 
   IF (SELECT count(*) FROM public.company_claim_requests) <> 0
