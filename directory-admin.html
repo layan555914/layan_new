@@ -119,9 +119,22 @@ body{background:#FAF7F3;color:#372B23}
 <p id="dirAdminListStatus" aria-live="polite">جارٍ تحميل قاعدة البيانات...</p>
 <div id="dirAdminRecords" class="dir-admin-grid"></div>
 </div>
+<section class="dir-admin-panel" aria-labelledby="mediaAdminUploadTitle">
+  <h2 id="mediaAdminUploadTitle">رفع صور ملفات الشركات والخدمات والمشروعات</h2>
+  <p>هذه الأداة لمسؤولي أسيوط عقار فقط. الصور التي ترفعها الإدارة تُنشر على الملف المختار مباشرة.</p>
+  <form id="mediaAdminUploadForm" class="dir-admin-source-form">
+    <label class="wide">الشركة أو الجهة<select name="directory_entity_id" id="mediaAdminEntity" required><option value="">جارٍ تحميل الجهات...</option></select></label>
+    <label>نوع الصور<select name="media_kind" id="mediaAdminKind" required><option value="entity_gallery">صور الشركة والأعمال</option><option value="service_gallery">صور الخدمات</option><option value="project_gallery">صور المشروع</option></select></label>
+    <label id="mediaAdminProjectWrap" hidden>المشروع<select name="project_id" id="mediaAdminProject"><option value="">اختر المشروع</option></select></label>
+    <label class="wide">وصف الصور (اختياري)<input name="caption" maxlength="240" placeholder="وصف مختصر يظهر مع الصورة"></label>
+    <label class="wide">اختيار الصور<input name="files" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple required></label>
+    <button class="btn btn-gold" type="submit">رفع الصور ونشرها</button>
+  </form>
+  <p id="mediaAdminUploadStatus" class="dir-admin-status" role="status" aria-live="polite">ارفع الصور من هذه اللوحة فقط.</p>
+</section>
 <section class="dir-admin-panel media-admin-embedded" id="dirAdminMediaPanel" aria-labelledby="dirAdminMediaTitle">
   <div class="media-admin-embedded-head">
-    <div><h2 id="dirAdminMediaTitle">مراجعة صور الشركات والمشروعات</h2><p>تظهر هنا الصور المرسلة من المالك أو مدير الملف. الصور لا تظهر للعامة إلا بعد اعتمادها.</p></div>
+    <div><h2 id="dirAdminMediaTitle">مراجعة صور الشركات والمشروعات</h2><p>تظهر هنا أي صور قديمة معلقة للمراجعة. رفع الصور الجديدة متاح للإدارة فقط من القسم السابق.</p></div>
     <button class="btn btn-outline" id="mediaAdminRefresh" type="button">تحديث القائمة</button>
   </div>
   <p id="mediaAdminGlobalStatus" class="dir-admin-status" role="status" aria-live="polite">تظهر القائمة بعد التحقق من صلاحية مسؤول الدليل.</p>
