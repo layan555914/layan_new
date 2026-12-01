@@ -742,9 +742,14 @@ document.addEventListener("DOMContentLoaded", () => {
         method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(record)
       });
       if (!Array.isArray(result) || result.length !== 1) throw new Error("لم يؤكد الخادم إنشاء ملف الشركة أو النشاط.");
-      await writeAudit("directory_entities", result[0].id, {}, record, "إنشاء ملف شركة أو نشاط من الإدارة");
+      let auditWarning = "";
+      try {
+        await writeAudit("directory_entities", result[0].id, {}, record, "إنشاء ملف شركة أو نشاط من الإدارة");
+      } catch (auditError) {
+        auditWarning = " تعذر حفظ سجل المراجعة: " + (auditError.message || "خطأ غير محدد") + ".";
+      }
       entityCreateForm.reset();
-      createStatus.textContent = "تم إنشاء الملف كمسودة غير منشورة. أضف الصور والمصادر ثم راجعه قبل النشر.";
+      createStatus.textContent = "تم إنشاء الملف كمسودة غير منشورة. أضف الصور والمصادر ثم راجعه قبل النشر." + auditWarning;
       await load();
     } catch (error) {
       createStatus.textContent = error.message || "تعذر إنشاء الملف.";
@@ -791,9 +796,14 @@ document.addEventListener("DOMContentLoaded", () => {
         createdProjectId = null;
         throw new Error("تعذر ربط المشروع بالجهة؛ لم نترك مشروعًا يتيمًا. " + (linkError.message || ""));
       }
-      await writeAudit("directory_projects", createdProjectId, {}, record, "إنشاء مشروع وربطه بجهة من الإدارة");
+      let auditWarning = "";
+      try {
+        await writeAudit("directory_projects", createdProjectId, {}, record, "إنشاء مشروع وربطه بجهة من الإدارة");
+      } catch (auditError) {
+        auditWarning = " تعذر حفظ سجل المراجعة: " + (auditError.message || "خطأ غير محدد") + ".";
+      }
       projectCreateForm.reset();
-      createStatus.textContent = "تم إنشاء المشروع وربطه بالشركة كمسودة غير منشورة. أضف صوره ومصادره ثم راجعه قبل النشر.";
+      createStatus.textContent = "تم إنشاء المشروع وربطه بالشركة كمسودة غير منشورة. أضف صوره ومصادره ثم راجعه قبل النشر." + auditWarning;
       await load();
     } catch (error) {
       createStatus.textContent = error.message || "تعذر إنشاء المشروع.";
