@@ -567,6 +567,8 @@ BEGIN
   IF has_table_privilege('anon','public.directory_media_assets','INSERT')
      OR has_table_privilege('anon','public.directory_media_assets','UPDATE')
      OR has_table_privilege('anon','public.directory_media_assets','DELETE')
+     OR NOT has_table_privilege('authenticated','public.directory_media_assets','SELECT')
+     OR NOT has_table_privilege('authenticated','public.directory_media_assets','INSERT')
      OR has_table_privilege('authenticated','public.directory_media_assets','TRUNCATE')
      OR NOT has_column_privilege('authenticated','public.directory_media_assets','status','UPDATE') THEN
     RAISE EXCEPTION 'Directory media table grants do not match the reviewed RLS model';
