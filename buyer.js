@@ -55,6 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <label>تفاصيل إضافية عن احتياجك
             <textarea name="notes" rows="3" maxlength="500" placeholder="مثال: دور منخفض، قريب من المواصلات، مناسب للسكن..."></textarea>
           </label>
+          <label class="buyer-public-consent"><input name="public_listing_consent" type="checkbox"> أوافق على نشر ملخص احتياجي (نوع العقار والغرض والمدينة والمنطقة فقط) بعد مراجعة الإدارة، دون اسمي أو رقم هاتفي أو ميزانيتي.</label>
           <div class="buyer-notify-choice">
             <label><input name="all_notifications_enabled" type="checkbox"> أرسل لي تنبيهًا عند نشر أي إعلان عقاري جديد</label>
             <label><input name="notifications_enabled" type="checkbox" checked> أرسل لي تنبيهًا عند ظهور عقار يطابق طلبي</label>
@@ -132,7 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const d = new FormData(form);
     const purpose=String(d.get("request_purpose")||"شراء").trim();
     const details=String(d.get("notes")||"").trim().replace(/^الغرض من العقار: (?:شراء|إيجار|تمليك بالتقسيط|تنازل)\n?/,"");
-    return {property_type:String(d.get("property_type")||"أي نوع"), city:String(d.get("city")||"").trim(), area:String(d.get("area")||"").trim(), max_total_price:Number(d.get("max_total_price")||0), max_upfront:Number(d.get("max_upfront")||0), max_monthly_installment:Number(d.get("max_monthly_installment")||0), min_bedrooms:Number(d.get("min_bedrooms")||0), notes:"الغرض من العقار: "+purpose+(details?"\n"+details:""), notifications_enabled:d.get("notifications_enabled")==="on", all_notifications_enabled:d.get("all_notifications_enabled")==="on"};
+    return {property_type:String(d.get("property_type")||"أي نوع"), city:String(d.get("city")||"").trim(), area:String(d.get("area")||"").trim(), max_total_price:Number(d.get("max_total_price")||0), max_upfront:Number(d.get("max_upfront")||0), max_monthly_installment:Number(d.get("max_monthly_installment")||0), min_bedrooms:Number(d.get("min_bedrooms")||0), notes:"الغرض من العقار: "+purpose+(details?"\n"+details:""), notifications_enabled:d.get("notifications_enabled")==="on", all_notifications_enabled:d.get("all_notifications_enabled")==="on", public_listing_consent:d.get("public_listing_consent")==="on"};
   };
   const normalizeLocation = value => String(value||"").trim().toLocaleLowerCase().replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/^مدينه\s+/,"").replace(/[\u064B-\u065F\u0670]/g,"").replace(/[ـ]/g,"").replace(/\s+/g," ");
   function matches(o,p) {
@@ -259,7 +260,7 @@ document.addEventListener("DOMContentLoaded", () => {
           console.warn("تم استلام طلب البحث لكن تعذر تحديث تفضيلات التنبيه:",error);
         }
       }
-      status.textContent="تم استلام طلبك ونشر ملخص احتياجك تلقائيًا دون اسمك أو رقمك أو ميزانيتك. بيانات التواصل والتفاصيل الخاصة متاحة لإدارة أسيوط عقار فقط. هيتواصل معاك فريق المنصة على رقم الموبايل." + (preferenceSaved?"":" تم استلام الطلب، لكن تعذر تحديث تفضيلات التنبيه في حسابك.");
+      status.textContent="وصل طلبك إلى إدارة أسيوط عقار بنجاح، وسيظل خاصًا حتى تراجعه الإدارة. لن يظهر أي ملخص للعامة إلا إذا اخترت الموافقة على نشره، وبعد اعتماد الإدارة. اسمك ورقمك وميزانيتك تظل سرية. هيتواصل معاك فريق المنصة على رقم الموبايل." + (preferenceSaved?"":" تم استلام الطلب، لكن تعذر تحديث تفضيلات التنبيه في حسابك.");
       form.elements.namedItem("contact_name").value="";
       form.elements.namedItem("contact_phone").value="";
     } catch(error) { status.textContent="تعذر إرسال طلبك: "+(error.message||"حاول مرة أخرى."); }
