@@ -3,10 +3,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL("../../" + path, import.meta.url), "utf8");
-const [migration, boardMigration, autoPublishMigration, edge, client, app, buyer, offers, index, requests, buyerBoard, buyerBoardClient, admin, adminBoard, adminHtml, config, sw] = await Promise.all([
+const [migration, boardMigration, autoPublishMigration, consentMigration, edge, client, app, buyer, offers, index, requests, buyerBoard, buyerBoardClient, admin, adminBoard, adminHtml, config, sw] = await Promise.all([
   read("supabase/migrations/20261123130000_secure_guest_intake.sql"),
   read("supabase/migrations/20261129205655_public_buyer_requests_board.sql"),
   read("supabase/migrations/20261130130000_auto_publish_private_buyer_requests.sql"),
+  read("supabase/migrations/20261201235900_require_buyer_publication_consent.sql"),
   read("supabase/functions/guest-intake/index.ts"),
   read("gubabase.js"),
   read("app.js"),
@@ -93,15 +94,21 @@ assert.ok(autoPublishMigration.includes("insert into private.guest_buyer_request
   autoPublishMigration.includes("status") && autoPublishMigration.includes("'published'") &&
   autoPublishMigration.includes("get diagnostics v_inserted = row_count"),
   "A newly accepted guest request must create its private record and public summary atomically, without backfilling old requests.");
-assert.ok(!buyer.includes('name="public_listing_consent"') &&
-  !buyer.includes("public_listing_consent:") &&
-  buyer.includes("تم استلام طلبك ونشر ملخص احتياجك تلقائيًا"),
-  "Guest submission must not require a separate publication consent and must confirm automatic anonymous publication.");
+assert.ok(buyer.includes('name="public_listing_consent"') &&
+  buyer.includes('public_listing_consent:d.get("public_listing_consent")==="on"') &&
+  buyer.includes("لن يظهر أي ملخص للعامة إلا إذا اخترت الموافقة على نشره، وبعد اعتماد الإدارة") &&
+  consentMigration.includes("v_consent := coalesce") &&
+  consentMigration.includes("public_listing_consent_at") &&
+  !consentMigration.includes("insert into private.guest_buyer_publications") &&
+  consentMigration.includes("r.public_listing_consent is not true") &&
+  consentMigration.includes("set status='closed'"),
+  "Buyer requests must be private by default, record optional explicit consent, and never auto-publish; legacy non-consented summaries must be hidden.");
 assert.ok(adminBoard.includes("data.buyers") &&
   adminBoard.includes("row.contact_name") && adminBoard.includes("row.contact_phone") &&
-  adminBoard.includes("إخفاء الطلب من الصفحة العامة") &&
-  !adminBoard.includes("اعتماد نشر الملخص"),
-  "Only the admin workspace may display buyer contact details, and admins retain a hide action instead of a publish gate.");
+  adminBoard.includes("data.buyerPublicationCandidates") &&
+  adminBoard.includes('data-board-action="publish"') &&
+  adminBoard.includes("اعتماد ونشر الملخص"),
+  "The admin workspace must receive private requests and offer publication only for explicitly consented summaries.");
 assert.ok(buyerBoardClient.includes('rpc("layan_guest_list_public_buyer_requests"') &&
   buyerBoardClient.includes('action:"submit-buyer-offer"') &&
   buyerBoardClient.includes("referral_terms_accepted"),
@@ -126,12 +133,11 @@ assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requ
   "The public buyer board must be linked from navigation/forms and included in the PWA shell.");
 assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261123-2"),
   "The Edge Function and admin moderation PWA assets must be configured.");
-assert.ok(requests.includes("ملخصات طلبات العملاء المنشورة تلقائيًا بدون بيانات شخصية") &&
-  !requests.includes("بموافقة أصحابها"),
-  "The buyer request page must explain automatic anonymous publication without implying separate consent.");
+assert.ok(requests.includes("اعتمدتها الإدارة") && requests.includes("لا يظهر طلب العميل للعامة إلا بموافقته وبعد مراجعة الإدارة"),
+  "The buyer request page must explain admin-only intake and consent-gated public summaries.");
 assert.ok(offers.includes("gubabase.js?v=20261123-guest-intake-2") &&
   offers.includes("app.js?v=20261123-guest-property-3") &&
-  index.includes("buyer.js?v=20261130-auto-publish-1") &&
+  index.includes("buyer.js?v=20261201-private-admin-review-1") &&
   sw.includes("./gubabase.js?v=20261123-guest-intake-2") &&
   sw.includes("./app.js?v=20261123-guest-property-3") &&
   sw.includes("./buyer.js?v=20261130-auto-publish-1"),
