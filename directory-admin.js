@@ -857,26 +857,6 @@ document.addEventListener("DOMContentLoaded", () => {
     control.addEventListener(control === searchInput ? "input" : "change", render);
   });
 
-  $("#dirAdminLogin").addEventListener("submit", async event => {
-    event.preventDefault();
-    const button = event.target.querySelector("button[type=submit]");
-    button.disabled = true;
-    say("جارٍ تسجيل الدخول والتحقق من صلاحية الإدارة...");
-    try {
-      if (!auth?.signIn) throw new Error("خدمة تسجيل الدخول غير جاهزة.");
-      await auth.signIn($("#dirAdminEmail").value.trim(), $("#dirAdminPassword").value);
-      session = auth.getSession?.() || null;
-      await requireAdmin();
-      setState(true);
-      await load();
-      say("تم التحقق من صلاحية مسؤول قاعدة البيانات.");
-    } catch (error) {
-      session = null;
-      setState(false);
-      say(error.message || "تعذر تسجيل الدخول أو التحقق من الصلاحية.");
-    } finally { button.disabled = false; }
-  });
-
   logout.addEventListener("click", async () => {
     try {
       await auth?.signOut?.();
