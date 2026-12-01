@@ -50,81 +50,14 @@ function unitRecord() {
   };
 }
 
-test("verified company owner can request a unit and it remains under review", async ({ page }) => {
-  let submitted = null;
-  let requests = [];
+test("company dashboard does not expose project unit submission to representatives", async ({ page }) => {
   await installAuth(page);
-  await page.route(SUPABASE + "/rest/v1/**", async route => {
-    const url = new URL(route.request().url());
-    const path = url.pathname.replace("/rest/v1/","");
-    const json = data => route.fulfill({ status:200, contentType:"application/json", body:JSON.stringify(data) });
-
-    if (path === "company_entity_managers") return json([{ directory_entity_id:ENTITY_ID, verified_at:"2026-11-18T01:00:00Z" }]);
-    if (path === "company_entity_manager_members") return json([]);
-    if (path === "directory_project_entities") return json([{ project_id:PROJECT_ID,entity_id:ENTITY_ID,relation_type:"developer" }]);
-    if (path === "directory_entities") return json([{ id:ENTITY_ID,name_ar:"شركة أسيوط التجريبية",public_visible:true,verification_status:"published" }]);
-    if (path === "directory_projects") return json([{ id:PROJECT_ID,name_ar:"مشروع النخيل",public_visible:true,verification_status:"published" }]);
-    if (path === "directory_areas") return json([]);
-    if (path === "rpc/company_project_unit_requests_mine") return json(requests);
-    if (path === "rpc/company_project_unit_request_submit") {
-      submitted = route.request().postDataJSON();
-      requests = [{
-        request_id:REQUEST_ID,
-        project_id:PROJECT_ID,
-        project_name:"مشروع النخيل",
-        entity_name:"شركة أسيوط التجريبية",
-        unit_payload:submitted.p_unit_payload,
-        status:"pending",
-        created_at:"2026-11-18T01:00:00Z"
-      }];
-      return json(REQUEST_ID);
-    }
-    return json([]);
-  });
-
   await page.goto("/company-dashboard.html");
-  const root = page.locator("#cdProjectUnitsRoot");
-  const form = root.locator(".cd-project-unit-form");
-  await expect(form).toBeVisible();
-  await form.locator("select").nth(0).selectOption(PROJECT_ID + "|" + ENTITY_ID);
-  await form.locator("select").nth(1).selectOption("apartment");
-  await form.locator('input[placeholder="مثال: عمارة 2 - الدور 3 - شقة 12"]').fill("عمارة 2 - شقة 12");
-  await form.locator('input[placeholder="مثال: العمارة 2"]').fill("عمارة 2");
-  await form.locator('input[placeholder="مثال: الثاني"]').fill("الثالث");
-  await form.locator('input[placeholder="مثال: 12"]').fill("12");
-  await form.locator('input[placeholder="مثال: 145"]').fill("145");
-  await form.locator('input[placeholder="مثال: 3"]').fill("3");
-  await form.locator('input[placeholder="مثال: 2"]').fill("2");
-  await form.locator('input[placeholder="مثال: نصف تشطيب"]').fill("نصف تشطيب");
-  await form.locator('textarea[placeholder*="تفاصيل"]').fill("وحدة اختبار في مشروع النخيل.");
-  await form.locator('input[placeholder="https://..."]').fill("https://example.com/unit");
-  await form.locator('textarea[placeholder*="مصدر البيانات"]').fill("بيانات الوحدة من سجل المشروع ومرفق الإثبات.");
 
-  await form.locator('button[type="submit"]').click();
-  await expect(page.locator("#cdProjectUnitRequestsList")).toContainText("عمارة 2 - شقة 12");
-  await expect(page.locator("#cdProjectUnitRequestsList")).toContainText("قيد مراجعة الإدارة");
-  expect(submitted.p_project_id).toBe(PROJECT_ID);
-  expect(submitted.p_directory_entity_id).toBe(ENTITY_ID);
-  expect(submitted.p_unit_payload.unit_ref).toBe("عمارة 2 - شقة 12");
-  expect(submitted.p_unit_payload.public_visible).toBeUndefined();
-});
-
-test("company editor cannot access project unit submission form", async ({ page }) => {
-  await installAuth(page);
-  await page.route(SUPABASE + "/rest/v1/**", async route => {
-    const url = new URL(route.request().url());
-    const path = url.pathname.replace("/rest/v1/","");
-    const json = data => route.fulfill({ status:200, contentType:"application/json", body:JSON.stringify(data) });
-    if (path === "company_entity_managers") return json([]);
-    if (path === "company_entity_manager_members") {
-      return json([{ directory_entity_id:ENTITY_ID,member_role:"editor" }]);
-    }
-    if (path === "rpc/company_project_unit_requests_mine") return json([]);
-    return json([]);
-  });
-  await page.goto("/company-dashboard.html");
-  await expect(page.locator("#cdProjectUnitsRoot")).toContainText("إدارة وحدات المشروع متاحة للمالك المعتمد");
-  await expect(page.locator("#cdProjectUnitsRoot .cd-project-unit-form")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "تواصل مع إدارة أسيوط عقار" })).toBeVisible();
+  await expect(page.locator("#cdProjectUnitsRoot")).toHaveCount(0);
+  await expect(page.locator(".cd-project-unit-form")).toHaveCount(0);
+  await expect(page.locator("#cdProjectUnitRequestsList")).toHaveCount(0);
 });
 
 test("property owner can request a reviewed association between an available ad and a published unit", async ({ page }) => {
