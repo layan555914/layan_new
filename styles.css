@@ -1357,7 +1357,7 @@ footer {
  .audience-grid,.pricing-grid,.company-grid,#offersGrid,.how-grid{grid-template-columns:minmax(0,1fr)}
  .filters{grid-template-columns:minmax(0,1fr);padding:12px}
  .calculator-card{padding:16px}
- .mobile-nav{position:fixed;bottom:0;right:0;left:0;z-index:30;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 8px max(8px,env(safe-area-inset-bottom));background:#2B211B;border-top:2px solid #C98A64;box-shadow:0 -8px 24px #10274622}
+ .mobile-nav{position:fixed;bottom:0;right:0;left:0;z-index:30;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:8px 8px max(8px,env(safe-area-inset-bottom));background:#2B211B;border-top:2px solid #C98A64;box-shadow:0 -8px 24px #10274622}
  .mobile-nav a,.mobile-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:48px;border:0;border-radius:10px;background:transparent;color:#fff;font:inherit}
  .mobile-nav span{font-size:21px;line-height:1.25;color:#EBD9C8}
  .mobile-nav small{font-size:10px}
