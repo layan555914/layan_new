@@ -9,9 +9,8 @@ test("customer can explore the private service request flow without submitting r
   await page.goto("/service-requests.html");
   await expect(page.locator(".service-hero h1")).toContainText("محتاج خدمة أو شركة");
   await expect(page.locator("#serviceRequestForm")).toBeVisible();
-  await expect(page.locator("#serviceRequestStatus")).toContainText("معاينة للصفحة فقط");
-  await expect(page.locator("#serviceRequestForm")).toHaveAttribute("data-intake-enabled", "false");
-  await expect(page.locator("#serviceRequestForm button[type='submit']")).toBeDisabled();
+  await expect(page.locator("#serviceRequestForm")).toHaveAttribute("data-intake-enabled", "true");
+  await expect(page.locator("#serviceRequestForm button[type='submit']")).toBeEnabled();
   await expect(page.locator("#serviceRequestForm input[name='public_board_consent']")).toHaveCount(1);
   await expect(page.locator("#serviceRequestForm input[name='public_board_consent']")).not.toBeChecked();
 
@@ -66,5 +65,6 @@ test("marketplace provides a direct route to request a service or company", asyn
   await expect(link).toHaveAttribute("href", "./service-requests.html");
   await link.click();
   await expect(page).toHaveURL(/\/service-requests\.html$/);
-  await expect(page.locator("#serviceRequestForm button[type='submit']")).toBeDisabled();
+  await expect(page.locator("#serviceRequestForm")).toHaveAttribute("data-intake-enabled", "true");
+  await expect(page.locator("#serviceRequestForm button[type='submit']")).toBeEnabled();
 });
