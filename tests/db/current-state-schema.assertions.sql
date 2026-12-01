@@ -762,4 +762,28 @@ BEGIN
 END;
 $buyer_publication_consent_assertions$;
 
+DO $buyer_review_authorization_assertions$
+DECLARE
+  v_is_admin boolean;
+BEGIN
+  PERFORM set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+  PERFORM set_config('request.jwt.claim.role','authenticated',true);
+  PERFORM set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+  SELECT private.layan_is_admin() INTO v_is_admin;
+  IF v_is_admin IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'The buyer-review CI subject must not have admin privileges';
+  END IF;
+
+  BEGIN
+    PERFORM public.layan_admin_review_guest_buyer_request(
+      '00000000-0000-4000-8000-000000000002'::uuid,'contacted',null
+    );
+  EXCEPTION WHEN insufficient_privilege THEN
+    RETURN;
+  END;
+
+  RAISE EXCEPTION 'A non-admin authenticated user unexpectedly executed the buyer-review RPC';
+END;
+$buyer_review_authorization_assertions$;
+
 ROLLBACK;
