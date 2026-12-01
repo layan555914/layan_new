@@ -76,6 +76,8 @@ assert.doesNotMatch(company, /companyClaimOpen|companyClaimDialog|companyClaimFo
   "public profile must not offer claims or self-service editors");
 assert.doesNotMatch(company, /AsyutDirectoryMedia\.mountManager/, "company profile must not mount owner media tools");
 assert.match(companyHtml, /company-profile\.js\?v=20261201-admin-managed-files-1/);
+assert.doesNotMatch(companiesJs, /companyRegister|layan_submit_company_profile|company_profile_update_direct/,
+  "company listing script must not retain public self-registration or owner-edit entry points");
 assert.doesNotMatch(companiesHtml, /companyRegisterOpen|companyRegisterDialog|companyRegisterForm|أضف شركتك|إضافة شركة جديدة/,
   "public company directory must not expose a registration form");
 assert.doesNotMatch(companiesJs, /setTimeout\(open,300\)/, "legacy query parameters must not reopen the registration form");
