@@ -209,8 +209,16 @@ BEGIN
   END IF;
 
   IF (SELECT count(*) FROM storage.buckets WHERE id IN ('layan_real_estat','layan-property-documents')) <> 2
-     OR (SELECT count(*) FROM pg_policies WHERE schemaname='storage' AND tablename='objects') <> 16 THEN
-    RAISE EXCEPTION 'Storage must contain the two existing app buckets and sixteen object policies (ten baseline plus six directory-media policies)';
+     OR (SELECT count(*) FROM pg_policies WHERE schemaname='storage' AND tablename='objects') <> 14 THEN
+    RAISE EXCEPTION 'Storage must contain the two existing app buckets and fourteen object policies (ten baseline plus four admin/public directory-media policies)';
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='directory_media_storage_admin_insert')
+     OR NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='directory_media_storage_admin_read')
+     OR NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='directory_media_storage_admin_delete')
+     OR NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='directory_media_storage_review_read')
+     OR EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname IN ('directory_media_storage_owner_pending_delete','directory_media_storage_owner_read','directory_media_storage_verified_upload')) THEN
+    RAISE EXCEPTION 'Directory media storage must allow only admin upload/review and approved public reads';
   END IF;
 
   IF to_regclass('private.admin_crm_leads') IS NULL
