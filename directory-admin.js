@@ -730,7 +730,7 @@ document.addEventListener("DOMContentLoaded", () => {
         website_url: safeUrl(form.get("website_url")) || null,
         public_logo_url: safeUrl(form.get("public_logo_url")) || null,
         public_business_hours: String(form.get("public_business_hours") || "").trim() || null,
-        public_services: String(form.get("public_services") || "").split(/\\n+/).map(value => value.trim()).filter(Boolean),
+        public_services: String(form.get("public_services") || "").split(String.fromCharCode(10)).map(value => value.trim()).filter(Boolean),
         public_coverage_areas: String(form.get("public_coverage_areas") || "").split(/\\n+/).map(value => value.trim()).filter(Boolean),
         public_address: String(form.get("public_address") || "").trim() || null,
         verification_status: "draft",
