@@ -126,6 +126,9 @@ assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requ
   "The public buyer board must be linked from navigation/forms and included in the PWA shell.");
 assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261123-2"),
   "The Edge Function and admin moderation PWA assets must be configured.");
+assert.ok(requests.includes("ملخصات طلبات العملاء المنشورة تلقائيًا بدون بيانات شخصية") &&
+  !requests.includes("بموافقة أصحابها"),
+  "The buyer request page must explain automatic anonymous publication without implying separate consent.");
 assert.ok(offers.includes("gubabase.js?v=20261123-guest-intake-2") &&
   offers.includes("app.js?v=20261123-guest-property-3") &&
   index.includes("buyer.js?v=20261130-auto-publish-1") &&
