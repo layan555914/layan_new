@@ -107,8 +107,10 @@ test("directory entity profile clearly labels missing logo and all mobile action
   await expect(page.locator(".company-profile-logo img")).toHaveCount(0);
   await expect(page.locator(".company-contact-actions")).not.toContainText("الخط الساخن الرسمي");
   await expect(page.locator(".company-contact-actions a")).toHaveCount(3);
-  await expect(page.locator(".company-claim-panel--prominent")).toContainText("استلم ملفك مجانًا");
-  await expect(page.locator(".company-claim-panel--prominent button")).toBeVisible();
+  await expect(page.locator(".company-contact-panel")).toBeVisible();
+  await expect(page.getByRole("link", { name: "تواصل مع إدارة أسيوط عقار" })).toBeVisible();
+  await expect(page.locator("#companyClaimOpen")).toHaveCount(0);
+  await expect(page.locator("#companyClaimDialog")).toHaveCount(0);
   await expect(page.locator(".company-contact-details")).toContainText("بيانات التواصل ومقر مقدم الخدمة");
   await expect(page.locator(".company-coverage-section")).toContainText("أسيوط");
   for (const action of await page.locator(".company-contact-actions a").all()) {
@@ -117,13 +119,7 @@ test("directory entity profile clearly labels missing logo and all mobile action
     await expect(action).not.toBeEmpty();
   }
 
-  await page.locator("#companyClaimOpen").click();
-  const closeButton = page.locator("#companyClaimClose");
-  await expect(closeButton).toBeVisible();
-  await expect(closeButton).toContainText("إغلاق");
-  await expect(closeButton).toHaveAttribute("aria-label", "إغلاق نافذة طلب استلام الملف");
-  await closeButton.click();
-  await expect(page.locator("#companyClaimDialog")).not.toBeVisible();
+  await expect(page.locator("#companyClaimDialog")).toHaveCount(0);
 });
 
 test("official company website supplies its verified logo and clearly labeled general hotline when the directory has no phone", async ({ page }) => {
@@ -168,7 +164,8 @@ test("official company website supplies its verified logo and clearly labeled ge
   await expect(page.locator(".company-contact-details")).toContainText("info@primedev-eg.com");
   await expect(page.locator(".company-map-panel")).toHaveCount(0);
   await expect(page.locator(".company-contact-actions a")).toHaveCount(3);
-  await expect(page.locator(".company-claim-panel--prominent")).toContainText("استلم ملفك مجانًا");
+  await expect(page.locator(".company-contact-panel")).toBeVisible();
+  await expect(page.getByRole("link", { name: "تواصل مع إدارة أسيوط عقار" })).toBeVisible();
 });
 
 test("broken public logo and missing contacts show honest fallback content", async ({ page }) => {
@@ -268,7 +265,8 @@ test("marketing and brokerage directory profiles are presented as companies", as
     await page.goto("/company.html?entity_id=" + profile.id);
     await expect(page.locator("#companyProfileRoot h1")).toHaveText(profile.name_ar);
     await expect(page.locator(".company-contact-details")).toContainText("بيانات التواصل ومقر الشركة");
-    await expect(page.locator(".company-claim-panel")).toContainText("هل تمثل الشركة؟");
+    await expect(page.locator(".company-contact-panel")).toBeVisible();
+    await expect(page.getByRole("link", { name: "تواصل مع إدارة أسيوط عقار" })).toBeVisible();
     await expect(page.locator(".company-contact-details")).not.toContainText("مقدم الخدمة");
   }
 });
