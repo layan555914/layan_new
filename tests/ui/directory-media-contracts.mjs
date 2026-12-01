@@ -61,7 +61,7 @@ const uploadBlock = media.slice(media.indexOf("for (const file of files) {"));
 assert.ok(uploadBlock.indexOf('request("/rest/v1/directory_media_assets"') < uploadBlock.indexOf('fetch(base + "/storage/v1/object/" + bucket'),
   "pending metadata must be created before storage upload");
 assert.match(media, /directory_media_assets\?storage_path=eq\./, "failed uploads must clean up metadata");
-assert.match(media, /status:"eq\\.approved"/, "public gallery must request approved media only");
+assert.match(media, /status:"eq\.approved"/, "public gallery must request approved media only");
 assert.match(adminMedia, /async function mountAdminUploader/);
 assert.match(adminMedia, /window\.AsyutDirectoryMedia\?\.mountAdmin/);
 assert.match(adminMedia, /rpc\/layan_is_admin/);
