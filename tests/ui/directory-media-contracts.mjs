@@ -50,6 +50,9 @@ assert.match(admin, /reviewed_by:session\.user\.id/, "moderation must record the
 assert.doesNotMatch(company, /mountManagerEditor\(\);|mountApprovedCompanyEditor\(c\);/, "company profile must not invoke self-service profile editors");
 assert.doesNotMatch(company, /public_gallery_urls:gallery/, "managers must not bypass moderation with direct public image URLs");
 assert.match(company, /AsyutDirectoryMedia\.renderGallery/, "company profile must show approved media");
+assert.match(company, /adminContactUrl=.*c\.company_name/, "legacy company profiles must offer contact with platform administration");
+assert.match(company, /ملف تعريفي منشور في دليل أسيوط عقار/, "legacy company profiles must use the admin-managed profile wording");
+
 assert.ok(company.includes("رفع الصور متاح للمالك الأساسي أو مدير الملف المفوض"), "legacy helper copy remains available but is not mounted");
 assert.ok(company.includes("رفع الصور غير متاح لصلاحية المحرر"), "legacy helper copy remains available but is not mounted");
 assert.match(project, /AsyutDirectoryMedia\.renderGallery/, "project profile must show approved media");
