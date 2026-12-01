@@ -164,9 +164,17 @@
     return Array.isArray(projects) ? projects : [];
   }
   async function mountManager(options) {
+    const adminMode = options?.adminMode === true;
     const root = options?.root;
     const entityId = String(options?.entityId || "");
     if (!root || !/^[0-9a-f-]{36}$/i.test(entityId) || root.querySelector("[data-directory-media-manager]")) return;
+    if (adminMode) {
+      const current = await session();
+      const isAdmin = await request("/rest/v1/rpc/layan_is_admin", {
+        method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"
+      }, current.access_token);
+      if (isAdmin !== true) throw new Error("رفع صور الشركات والمشروعات متاح لإدارة أسيوط عقار فقط.");
+    }
     const panel = document.createElement("section");
     panel.className = "company-profile-section directory-media-manager";
     panel.dataset.directoryMediaManager = "true";
@@ -283,5 +291,5 @@
       }
     });
   }
-  window.AsyutDirectoryMedia = { renderGallery, mountManager };
+  window.AsyutDirectoryMedia = { renderGallery, mountManager, mountAdmin: options => mountManager({ ...options, adminMode:true }) };
 })();
