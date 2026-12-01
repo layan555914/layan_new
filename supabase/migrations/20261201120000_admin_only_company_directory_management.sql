@@ -132,6 +132,21 @@ revoke all on function private.company_project_requests_mine() from public, anon
 revoke all on function public.company_project_unit_requests_mine() from public, anon, authenticated;
 revoke all on function private.company_project_unit_requests_mine() from public, anon, authenticated;
 
+-- A customer may still publish an ordinary service ad, but only administrators may attach or detach it from a provider profile.
+drop policy if exists marketplace_listing_provider_links_verified_manager_insert on public.marketplace_listing_provider_links;
+drop policy if exists marketplace_listing_provider_links_owner_delete on public.marketplace_listing_provider_links;
+create policy marketplace_listing_provider_links_admin_insert
+  on public.marketplace_listing_provider_links
+  for insert to authenticated
+  with check (
+    private.layan_is_admin()
+    and linked_by = (select auth.uid())
+  );
+create policy marketplace_listing_provider_links_admin_delete
+  on public.marketplace_listing_provider_links
+  for delete to authenticated
+  using (private.layan_is_admin());
+
 -- Remove owner/manager paths for directory image upload, replacement, read and deletion.
 drop policy if exists directory_media_owner_pending_delete on public.directory_media_assets;
 drop policy if exists directory_media_owner_pending_update on public.directory_media_assets;
