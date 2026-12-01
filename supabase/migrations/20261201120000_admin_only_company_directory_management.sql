@@ -141,6 +141,71 @@ drop policy if exists directory_media_storage_owner_pending_delete on storage.ob
 drop policy if exists directory_media_storage_owner_read on storage.objects;
 drop policy if exists directory_media_storage_verified_upload on storage.objects;
 
+-- Permit the dedicated admin storage path while retaining the legacy owner-path constraint for historical rows.
+alter table public.directory_media_assets
+  drop constraint if exists directory_media_storage_path_contract;
+alter table public.directory_media_assets
+  add constraint directory_media_storage_path_contract check (
+    storage_path ~ (
+      '^' || directory_entity_id::text || '/' || owner_user_id::text ||
+      '/[0-9a-fA-F-]{36}\\.(jpg|jpeg|png|webp|avif)grant insert on public.directory_media_assets to authenticated;
+grant update (status, review_note, reviewed_by, reviewed_at, updated_at) on public.directory_media_assets to authenticated;
+drop policy if exists directory_media_admin_insert on public.directory_media_assets;
+create policy directory_media_admin_insert
+  on public.directory_media_assets
+  for insert to authenticated
+  with check (
+    private.layan_is_admin()
+    and owner_user_id = (select auth.uid())
+    and status = 'approved'
+    and reviewed_by = (select auth.uid())
+    and reviewed_at is not null
+  );
+
+drop policy if exists directory_media_storage_admin_upload on storage.objects;
+create policy directory_media_storage_admin_upload
+  on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id = 'asyut-directory-media'
+    and private.layan_is_admin()
+    and name ~* '^admin/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|jpeg|png|webp|avif)$'
+  );
+
+commit;
+
+    )
+    or storage_path ~ (
+      '^admin/' || directory_entity_id::text ||
+      '/[0-9a-fA-F-]{36}\\.(jpg|jpeg|png|webp|avif)grant insert on public.directory_media_assets to authenticated;
+grant update (status, review_note, reviewed_by, reviewed_at, updated_at) on public.directory_media_assets to authenticated;
+drop policy if exists directory_media_admin_insert on public.directory_media_assets;
+create policy directory_media_admin_insert
+  on public.directory_media_assets
+  for insert to authenticated
+  with check (
+    private.layan_is_admin()
+    and owner_user_id = (select auth.uid())
+    and status = 'approved'
+    and reviewed_by = (select auth.uid())
+    and reviewed_at is not null
+  );
+
+drop policy if exists directory_media_storage_admin_upload on storage.objects;
+create policy directory_media_storage_admin_upload
+  on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id = 'asyut-directory-media'
+    and private.layan_is_admin()
+    and name ~* '^admin/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|jpeg|png|webp|avif)$'
+  );
+
+commit;
+
+    )
+  );
+
 -- Admins may upload images directly as approved content; public users retain approved-image reads only.
 grant insert on public.directory_media_assets to authenticated;
 grant update (status, review_note, reviewed_by, reviewed_at, updated_at) on public.directory_media_assets to authenticated;
