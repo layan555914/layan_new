@@ -31,6 +31,10 @@ revoke insert on public.company_claim_requests from authenticated;
 
 -- Company representatives and their team members can no longer edit company/service files,
 -- submit profile changes, invite managers, or submit new projects/units.
+revoke all on function public.layan_submit_company_profile(jsonb) from public, anon, authenticated;
+revoke all on function private.layan_submit_company_profile(jsonb) from public, anon, authenticated;
+revoke all on function public.layan_company_profile_set_representative_details(uuid, text, text, text, text) from public, anon, authenticated;
+revoke all on function private.layan_company_profile_set_representative_details(uuid, text, text, text, text) from public, anon, authenticated;
 revoke all on function public.company_profile_update_direct(uuid, jsonb) from public, anon, authenticated;
 revoke all on function private.company_profile_update_direct(uuid, jsonb) from public, anon, authenticated;
 revoke all on function public.company_profile_sensitive_update_submit(uuid, jsonb) from public, anon, authenticated;
@@ -48,6 +52,7 @@ revoke all on function public.company_entity_manager_revoke(uuid, uuid) from pub
 revoke all on function private.company_entity_manager_revoke(uuid, uuid) from public, anon, authenticated;
 revoke all on function public.company_entity_manager_member_list(uuid) from public, anon, authenticated;
 revoke all on function private.company_entity_manager_member_list(uuid) from public, anon, authenticated;
+revoke all on function public.company_entity_profile_update_direct(uuid, jsonb) from public, anon, authenticated;
 revoke all on function public.company_entity_profile_update_submit(uuid, jsonb) from public, anon, authenticated;
 revoke all on function private.company_entity_profile_update_submit(uuid, jsonb) from public, anon, authenticated;
 revoke all on function private.company_entity_profile_update_direct(uuid, jsonb) from public, anon, authenticated;
