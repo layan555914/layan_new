@@ -119,6 +119,24 @@ body{background:#FAF7F3;color:#372B23}
 <p id="dirAdminListStatus" aria-live="polite">جارٍ تحميل قاعدة البيانات...</p>
 <div id="dirAdminRecords" class="dir-admin-grid"></div>
 </div>
+<section class="dir-admin-panel" id="dirAdminUploadPanel" aria-labelledby="dirAdminUploadTitle">
+  <h2 id="dirAdminUploadTitle">رفع صور الشركات والأنشطة والمشروعات</h2>
+  <p>هذه الأداة للإدارة فقط. الصور التي ترفعها الإدارة تُحفظ معتمدة مباشرة وتظهر وفق إعدادات نشر الملف.</p>
+  <form id="dirAdminUploadForm" class="dir-admin-source-form">
+    <label class="wide">الشركة أو النشاط<select id="dirAdminUploadEntity" required><option value="">جارٍ تحميل الملفات...</option></select></label>
+    <label>نوع الصور<select id="dirAdminUploadKind" required>
+      <option value="entity_logo">شعار الشركة أو النشاط</option>
+      <option value="entity_gallery">صور الشركة والأعمال</option>
+      <option value="service_gallery">صور الخدمات</option>
+      <option value="project_gallery">صور مشروع محدد</option>
+    </select></label>
+    <label id="dirAdminUploadProjectWrap" hidden>المشروع<select id="dirAdminUploadProject"><option value="">اختر المشروع</option></select></label>
+    <label class="wide">اختيار الصور<input id="dirAdminUploadFiles" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple required></label>
+    <label class="wide">وصف الصور (اختياري)<input name="caption" maxlength="240" placeholder="وصف مختصر يظهر مع الصور عند الحاجة"></label>
+    <button class="btn btn-gold" type="submit">رفع الصور واعتمادها</button>
+  </form>
+  <p id="dirAdminUploadStatus" class="dir-admin-status" role="status" aria-live="polite">تظهر الأداة بعد التحقق من صلاحية الإدارة.</p>
+</section>
 <section class="dir-admin-panel media-admin-embedded" id="dirAdminMediaPanel" aria-labelledby="dirAdminMediaTitle">
   <div class="media-admin-embedded-head">
     <div><h2 id="dirAdminMediaTitle">مراجعة صور الشركات والمشروعات</h2><p>تظهر هنا الصور المرسلة من المالك أو مدير الملف. الصور لا تظهر للعامة إلا بعد اعتمادها.</p></div>
@@ -135,7 +153,7 @@ body{background:#FAF7F3;color:#372B23}
 <script src="./config.js?v=20261105-7"></script><script src="./admin-approval.js?v=20261114-service-profiles-1"></script>
 <script src="./gubabase.js?v=20261117-persistent-auth-session-1"></script>
 <script src="./directory-admin.js?v=20261125-media-review-2" defer></script>
-<script src="./directory-media-admin.js?v=20261125-review-pagination-2" defer></script>
+<script src="./directory-media-admin.js?v=20261125-review-pagination-2" defer></script><script src="./directory-media-upload-admin.js?v=20261201-admin-upload-1" defer></script>
 <footer class="site-credit-footer"><div class="site-credit" dir="ltr" lang="en">Copyright © 2026 AQAR ASYUT All Rights Reserved <span aria-hidden="true">|</span> Developed by A-G : <a href="mailto:Cair0@hotmail.com">Cair0@hotmail.com</a></div></footer>
 </body>
 </html>
