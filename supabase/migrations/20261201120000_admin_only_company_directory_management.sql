@@ -148,7 +148,16 @@ alter table public.directory_media_assets
   add constraint directory_media_storage_path_contract check (
     storage_path ~ (
       '^' || directory_entity_id::text || '/' || owner_user_id::text ||
-      '/[0-9a-fA-F-]{36}\\.(jpg|jpeg|png|webp|avif)grant insert on public.directory_media_assets to authenticated;
+      '/[0-9a-fA-F-]{36}\.(jpg|jpeg|png|webp|avif)$'
+    )
+    or storage_path ~ (
+      '^admin/' || directory_entity_id::text ||
+      '/[0-9a-fA-F-]{36}\.(jpg|jpeg|png|webp|avif)$'
+    )
+  );
+
+-- Admins may upload images directly as approved content; public users retain approved-image reads only.
+grant insert on public.directory_media_assets to authenticated;
 grant update (status, review_note, reviewed_by, reviewed_at, updated_at) on public.directory_media_assets to authenticated;
 drop policy if exists directory_media_admin_insert on public.directory_media_assets;
 create policy directory_media_admin_insert
