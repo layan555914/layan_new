@@ -151,6 +151,12 @@ document.addEventListener("DOMContentLoaded", () => {
     catch (error) { initialized = false; say(error.message || "تعذر تهيئة أداة رفع الصور."); }
   }
   window.addEventListener("asyut-directory-admin-ready", init);
+  window.addEventListener("asyut-directory-admin-entities-updated", () => {
+    if (initialized) loadEntities().catch(error => say(error.message || "تعذر تحديث قائمة ملفات الشركات."));
+  });
+  window.addEventListener("asyut-directory-admin-projects-updated", () => {
+    if (initialized) loadProjects().catch(error => say(error.message || "تعذر تحديث قائمة مشروعات الشركة."));
+  });
   if (!document.getElementById("dirAdminLoginPanel")?.hidden && auth?.getSession?.()?.access_token) {
     // The admin controller performs the authoritative server-side check before revealing its panel.
     window.addEventListener("asyut-directory-admin-ready", init, {once:true});
