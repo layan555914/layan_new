@@ -13,6 +13,26 @@ document.addEventListener("DOMContentLoaded", () => {
     .map(item => [item?.title || "", item?.description || ""].filter(Boolean).join(" — "))
     .join("\n");
 
+  const imageBucket = "asyut-company-profile-media";
+  const imageTypes = {"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"};
+  async function uploadCompanyImage(file, profileId, admin) {
+    if (!file || !imageTypes[file.type] || file.size < 1 || file.size > 10 * 1024 * 1024) {
+      throw new Error("اختر صورة JPG أو PNG أو WEBP أو AVIF لا يتجاوز حجمها 10 ميجابايت.");
+    }
+    const path = "admin/" + profileId + "/" + crypto.randomUUID() + "." + imageTypes[file.type];
+    await admin.request("/storage/v1/object/" + imageBucket + "/" + path, {
+      method:"POST",
+      headers:{"Content-Type":file.type,"x-upsert":"false","cache-control":"3600"},
+      body:await file.arrayBuffer()
+    });
+    const base = String(window.LAYAN_CONFIG?.SUPABASE_URL || "").replace(/\\/+$/, "");
+    if (!base) throw new Error("إعداد رابط التخزين غير متاح.");
+    return {
+      path,
+      url:base + "/storage/v1/object/public/" + imageBucket + "/" + path
+    };
+  }
+
   async function load() {
     const admin = window.AsyutAdmin;
     if (!admin?.request) return;
@@ -38,6 +58,8 @@ document.addEventListener("DOMContentLoaded", () => {
               '<label>واتساب<input name="whatsapp" type="tel" maxlength="30" value="' + esc(company.whatsapp) + '"></label>' +
               '<label>الموقع الإلكتروني<input name="website" type="url" maxlength="500" value="' + esc(company.website) + '"></label>' +
               '<label>رابط الشعار<input name="logo_url" type="url" maxlength="1000" value="' + esc(company.logo_url) + '"></label>' +
+              '<label>رفع شعار جديد<input name="logo_file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label>' +
+              '<label>رفع صور أعمال إضافية<input name="gallery_files" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple></label>' +
               '<label>العنوان<input name="address" maxlength="240" value="' + esc(company.address) + '"></label>' +
               '<label class="wide">نبذة الشركة<textarea name="description" rows="3" maxlength="2000" required>' + esc(company.description) + '</textarea></label>' +
               '<label class="wide">الخدمات والتخصصات (كل خدمة في سطر)<textarea name="services" rows="3">' + esc(lines(company.services)) + '</textarea></label>' +
@@ -85,7 +107,27 @@ document.addEventListener("DOMContentLoaded", () => {
       const parts = line.split("—");
       return { title:(parts.shift() || "عمل سابق").trim(), description:parts.join("—").trim() };
     });
-    const payload = {
+    const uploadedPaths = [];
+    const admin = window.AsyutAdmin;
+    try {
+      const profileId = card.dataset.companyProfileId;
+      const logoFile = form.elements.namedItem("logo_file")?.files?.[0];
+      if (logoFile) {
+        feedback.textContent = "جارٍ رفع الشعار...";
+        const uploaded = await uploadCompanyImage(logoFile, profileId, admin);
+        uploadedPaths.push(uploaded.path);
+        form.elements.namedItem("logo_url").value = uploaded.url;
+      }
+      const galleryFiles = [...(form.elements.namedItem("gallery_files")?.files || [])];
+      if (galleryFiles.length > 8) throw new Error("يمكن رفع 8 صور أعمال كحد أقصى في المرة الواحدة.");
+      const gallery = value("gallery_urls").split(/\\n+/).map(item => item.trim()).filter(Boolean);
+      for (const file of galleryFiles) {
+        feedback.textContent = "جارٍ رفع صور الأعمال...";
+        const uploaded = await uploadCompanyImage(file, profileId, admin);
+        uploadedPaths.push(uploaded.path);
+        gallery.push(uploaded.url);
+      }
+      const payload = {
       company_name:value("company_name"),
       category:value("category"),
       description:value("description"),
@@ -98,19 +140,27 @@ document.addEventListener("DOMContentLoaded", () => {
       logo_url:value("logo_url") || null,
       gallery_urls:gallery,
       projects
-    };
-    const button = form.querySelector('button[type="submit"]');
-    const feedback = form.querySelector("[data-company-save-status]");
-    button.disabled = true;
-    feedback.textContent = "جارٍ حفظ التعديلات...";
-    try {
-      await window.AsyutAdmin.request(
+      };
+      const button = form.querySelector('button[type="submit"]');
+      feedback.textContent = "جارٍ حفظ التعديلات...";
+      await admin.request(
         "/rest/v1/rpc/layan_admin_update_company_profile",
-        { method:"POST", body:JSON.stringify({p_id:card.dataset.companyProfileId,p_payload:payload}) }
+        { method:"POST", body:JSON.stringify({p_id:profileId,p_payload:payload}) }
       );
       feedback.textContent = "تم حفظ الملف بواسطة الإدارة.";
       status.textContent = "تم تحديث ملف " + payload.company_name + ".";
     } catch (error) {
+      if (uploadedPaths.length) {
+        try {
+          await admin.request("/storage/v1/object/" + imageBucket, {
+            method:"DELETE",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({prefixes:uploadedPaths})
+          });
+        } catch (cleanupError) {
+          console.error("Company profile image cleanup failed:", cleanupError);
+        }
+      }
       feedback.textContent = error.message || "تعذر حفظ التعديلات.";
     } finally {
       button.disabled = false;
