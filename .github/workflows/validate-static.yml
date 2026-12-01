@@ -343,8 +343,10 @@ jobs:
           if (!/\.dir-admin-head \.btn-outline\s*\{[^}]*color:\s*#fffdf7\s*!important/i.test(directoryAdmin)) {
             errors.push('Directory admin header navigation links must retain readable light text on the navy header');
           }
-          if (!/\.dir-admin-login button\[type=["']submit["']\]\s*\{[^}]*display:\s*flex\s*!important[^}]*visibility:\s*visible\s*!important[^}]*opacity:\s*1\s*!important/i.test(directoryAdmin)) {
-            errors.push('Directory admin login submit button must be explicitly visible');
+          if (/id="dirAdminPassword"|type="password"/.test(directoryAdmin) ||
+              !directoryAdmin.includes('href="./admin.html"') ||
+              /auth\.signIn|dirAdminPassword/.test(directoryAdminJs)) {
+            errors.push('Directory admin must reuse the shared email OTP session and must not expose a password fallback');
           }
 
           if (fs.existsSync('CNAME')) {
