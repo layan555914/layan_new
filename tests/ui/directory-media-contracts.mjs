@@ -62,6 +62,8 @@ assert.match(media, /adminMode = options\?\.adminMode === true/);
 assert.match(media, /rpc\/layan_is_admin/);
 assert.match(media, /mountAdmin: options => mountManager\(\{ \.\.\.options, adminMode:true \}\)/);
 assert.match(media, /10 \* 1024 \* 1024/, "uploader must enforce the 10 MB image limit");
+assert.match(media, /const visibilityFilter = adminMode \? "" : "&public_visible=eq\.true&verification_status=eq\.published"/,
+  "admin uploader must be able to select linked draft projects while public manager views stay published-only");
 assert.match(media, /directory_media_assets/, "uploader must create media metadata");
 const uploadBlock = media.slice(media.indexOf("for (const file of files) {"));
 assert.ok(uploadBlock.indexOf('request("/rest/v1/directory_media_assets"') < uploadBlock.indexOf('fetch(base + "/storage/v1/object/" + bucket'),
