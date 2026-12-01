@@ -838,9 +838,11 @@ DECLARE
   v_clean jsonb;
 BEGIN
   INSERT INTO public.property_offers (
-    title, down_payment, image_urls
+    title, down_payment, assignment_fee, assignment_fee_percentage,
+    transfer_fee, discount_amount, discount_percent, image_urls
   ) VALUES (
-    'CI regression: required down payment', 125000, '[]'::jsonb
+    'CI regression: required down payment', 125000, 700, 2,
+    1500, 2500, 1.5, '[]'::jsonb
   )
   RETURNING * INTO v_offer;
 
