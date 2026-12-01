@@ -58,6 +58,7 @@ assert.doesNotMatch(company, /mountManagerEditor|mountApprovedCompanyEditor|comp
 assert.ok(company.includes("تواصل مع الإدارة"), "public company and service profiles must show the concise administration contact label");
 assert.match(project, /AsyutDirectoryMedia\.renderGallery/, "project profile must show approved media");
 assert.match(companyHtml, /directory-media\.js/, "company page must load directory media client");
+assert.ok(companyHtml.includes("company-profile.js?v=20261201-admin-contact-in-profile-1"), "company page must bust cache for the latest profile contact button");
 assert.match(projectHtml, /directory-media\.js/, "project page must load directory media client");
 assert.match(adminHtml, /id="dirAdminMediaPanel"/, "media review must live inside the existing directory admin panel");
 assert.ok(adminHtml.includes('src="./directory-media-admin.js?v=20261125-review-pagination-2"'), "existing directory admin page must load the media review module");
