@@ -728,11 +728,16 @@ document.addEventListener("DOMContentLoaded", () => {
         public_whatsapp: String(form.get("public_whatsapp") || "").trim() || null,
         public_email: String(form.get("public_email") || "").trim() || null,
         website_url: safeUrl(form.get("website_url")) || null,
+        public_logo_url: safeUrl(form.get("public_logo_url")) || null,
+        public_business_hours: String(form.get("public_business_hours") || "").trim() || null,
+        public_services: String(form.get("public_services") || "").split(/\\n+/).map(value => value.trim()).filter(Boolean),
+        public_coverage_areas: String(form.get("public_coverage_areas") || "").split(/\\n+/).map(value => value.trim()).filter(Boolean),
         public_address: String(form.get("public_address") || "").trim() || null,
         verification_status: "draft",
         public_visible: false
       };
       if (form.get("website_url") && !record.website_url) throw new Error("رابط الموقع غير صحيح.");
+      if (form.get("public_logo_url") && !record.public_logo_url) throw new Error("رابط الشعار غير صحيح.");
       const result = await api("/rest/v1/directory_entities", {
         method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(record)
       });
