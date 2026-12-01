@@ -624,6 +624,7 @@ BEGIN
     RAISE EXCEPTION 'Directory media table grants do not match the reviewed RLS model';
   END IF;
 
+  -- Admin-only media policy set: approved public reads remain; owner upload/edit paths are removed.
   SELECT count(*) INTO v_policy_count
   FROM pg_policies
   WHERE (schemaname='public' AND tablename='directory_media_assets'
