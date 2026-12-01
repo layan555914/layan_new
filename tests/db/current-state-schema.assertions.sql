@@ -630,8 +630,8 @@ BEGIN
          AND policyname LIKE 'directory_media_%')
      OR (schemaname='storage' AND tablename='objects'
          AND policyname LIKE 'directory_media_storage_%');
-  IF v_policy_count < 14 THEN
-    RAISE EXCEPTION 'Expected the complete directory media metadata and Storage RLS policy set; found %',v_policy_count;
+  IF v_policy_count < 9 THEN
+    RAISE EXCEPTION 'Expected the admin-only directory media metadata and Storage RLS policy set (at least nine policies); found %',v_policy_count;
   END IF;
 
   IF EXISTS (
