@@ -142,6 +142,7 @@ assert.ok(requests.includes("اعتمدتها الإدارة") && requests.inclu
   "The buyer request page must explain admin-only intake and consent-gated public summaries.");
 assert.ok(offers.includes("gubabase.js?v=20261123-guest-intake-2") &&
   offers.includes("app.js?v=20261123-guest-property-3") &&
+  offers.includes("buyer.js?v=20261201-private-admin-review-2") &&
   index.includes("buyer.js?v=20261201-private-admin-review-2") &&
   sw.includes("./gubabase.js?v=20261123-guest-intake-2") &&
   sw.includes("./app.js?v=20261123-guest-property-3") &&
