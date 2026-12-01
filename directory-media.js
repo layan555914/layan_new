@@ -283,5 +283,5 @@
       }
     });
   }
-  window.AsyutDirectoryMedia = { renderGallery, mountManager };
+  window.AsyutDirectoryMedia = { renderGallery };
 })();
