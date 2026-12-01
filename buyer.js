@@ -254,6 +254,7 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
           const s=await requireSession();
           const preference=values();
+          delete preference.public_listing_consent;
           await request("/rest/v1/buyer_preferences?on_conflict=owner_id",{method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=representation"},body:JSON.stringify({...preference,owner_id:s.user.id,updated_at:new Date().toISOString()})});
         } catch(error) {
           preferenceSaved=false;
