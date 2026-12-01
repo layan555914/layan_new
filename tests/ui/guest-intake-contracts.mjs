@@ -99,6 +99,7 @@ assert.ok(autoPublishMigration.includes("insert into private.guest_buyer_request
 assert.ok(buyer.includes('name="public_listing_consent"') &&
   buyer.includes('public_listing_consent:d.get("public_listing_consent")==="on"') &&
   buyer.includes("لن يظهر أي ملخص للعامة إلا إذا اخترت الموافقة على نشره، وبعد اعتماد الإدارة") &&
+  buyer.includes('form.elements.namedItem("public_listing_consent").checked=false') &&
   consentMigration.includes("v_consent := coalesce") &&
   consentMigration.includes("public_listing_consent_at") &&
   !consentMigration.includes("insert into private.guest_buyer_publications") &&
