@@ -43,6 +43,7 @@ revoke execute on function public.company_project_requests_mine() from authentic
 revoke execute on function public.company_project_unit_request_submit(uuid,uuid,jsonb,text,text) from authenticated;
 revoke execute on function public.company_project_unit_requests_mine() from authenticated;
 revoke execute on function public.layan_company_owner_profile() from authenticated;
+revoke execute on function public.layan_submit_company_profile(jsonb) from authenticated;
 revoke execute on function public.layan_company_profile_set_representative_details(uuid,text,text,text,text) from authenticated;
 
 commit;
