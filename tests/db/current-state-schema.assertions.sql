@@ -671,11 +671,14 @@ END;
 $service_matching_private_assertions$;
 
 
-DO $buyer_publication_auto_publish_assertions$
+DO $buyer_publication_consent_assertions$
 DECLARE
-  v_request_id uuid := gen_random_uuid();
+  v_private_request_id uuid := gen_random_uuid();
+  v_consented_request_id uuid := gen_random_uuid();
   v_publication_count integer;
-  v_payload jsonb;
+  v_consent boolean;
+  v_consent_at timestamptz;
+  v_definition text;
 BEGIN
   IF to_regclass('private.guest_buyer_publications') IS NULL
      OR to_regclass('private.guest_buyer_offers') IS NULL THEN
@@ -696,34 +699,192 @@ BEGIN
     RAISE EXCEPTION 'Buyer public listing and admin-only request RPC permissions are incorrect';
   END IF;
 
-  PERFORM set_config('request.jwt.claim.role','service_role',true);
-  PERFORM set_config('request.jwt.claims','{"role":"service_role"}',true);
-  PERFORM public.layan_guest_submit_buyer(v_request_id,
-    jsonb_build_object('contact_name','باحث اختبار النشر','contact_phone','01012345678',
-      'property_type','أرض مباني','city','مدينة أسيوط','area','الهضبة',
-      'notes','طلب اختبار النشر التلقائي','owner_id',gen_random_uuid()),
-    repeat('e',64));
-
-  SELECT count(*) INTO v_publication_count
-  FROM private.guest_buyer_publications
-  WHERE request_id=v_request_id AND status='published';
-  SELECT public_payload INTO v_payload
-  FROM private.guest_buyer_publications
-  WHERE request_id=v_request_id AND status='published'
-  LIMIT 1;
-  IF v_publication_count <> 1
-     OR v_payload->>'property_type' <> 'أرض مباني'
-     OR v_payload->>'city' <> 'مدينة أسيوط'
-     OR v_payload ? 'contact_name'
-     OR v_payload ? 'contact_phone'
-     OR v_payload ? 'notes'
-     OR v_payload ? 'max_total_price' THEN
-    RAISE EXCEPTION 'A new buyer request must publish one safe summary without contact or private details';
+  SELECT pg_get_functiondef('public.layan_admin_publish_guest_buyer_request(uuid,text)'::regprocedure)
+    INTO v_definition;
+  IF v_definition NOT ILIKE '%public_listing_consent is distinct from true%'
+     OR v_definition NOT ILIKE '%private.layan_is_admin%' THEN
+    RAISE EXCEPTION 'Publishing a buyer summary must require explicit consent and an admin session';
   END IF;
 
-  DELETE FROM private.guest_buyer_publications WHERE request_id=v_request_id;
-  DELETE FROM private.guest_buyer_requests WHERE id=v_request_id;
-END;
-$buyer_publication_auto_publish_assertions$;
+  IF to_regprocedure('public.layan_admin_review_guest_buyer_request(uuid,text,text)') IS NULL
+     OR has_function_privilege('anon','public.layan_admin_review_guest_buyer_request(uuid,text,text)','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.layan_admin_review_guest_buyer_request(uuid,text,text)','EXECUTE') THEN
+    RAISE EXCEPTION 'Private buyer request review RPC must exist and be unavailable to anonymous users';
+  END IF;
+  SELECT pg_get_functiondef('public.layan_admin_review_guest_buyer_request(uuid,text,text)'::regprocedure)
+    INTO v_definition;
+  IF v_definition NOT ILIKE '%private.layan_is_admin%'
+     OR v_definition NOT ILIKE '%contacted%'
+     OR v_definition NOT ILIKE '%rejected%'
+     OR v_definition NOT ILIKE '%reviewed_by%' THEN
+    RAISE EXCEPTION 'Private buyer request review RPC must enforce admin-only status transitions and record the reviewer';
+  END IF;
 
+  PERFORM set_config('request.jwt.claim.role','service_role',true);
+  PERFORM set_config('request.jwt.claims','{"role":"service_role"}',true);
+
+  -- No checkbox/consent means the new request remains private and unpublished.
+  PERFORM public.layan_guest_submit_buyer(v_private_request_id,
+    jsonb_build_object('contact_name','باحث اختبار خاص','contact_phone','01012345678',
+      'property_type','أرض مباني','city','مدينة أسيوط','area','الهضبة',
+      'notes','طلب اختبار خاص','owner_id',gen_random_uuid()),
+    repeat('e',64));
+
+  SELECT public_listing_consent INTO v_consent
+  FROM private.guest_buyer_requests WHERE id=v_private_request_id;
+  SELECT count(*) INTO v_publication_count
+  FROM private.guest_buyer_publications WHERE request_id=v_private_request_id;
+  IF v_consent IS DISTINCT FROM false OR v_publication_count <> 0 THEN
+    RAISE EXCEPTION 'A buyer request without consent must stay private with no public publication';
+  END IF;
+
+  -- Explicit consent is recorded, but publication still waits for admin approval.
+  PERFORM public.layan_guest_submit_buyer(v_consented_request_id,
+    jsonb_build_object('contact_name','باحث وافق على الملخص','contact_phone','01012345678',
+      'property_type','شقة','city','مدينة أسيوط','area','الهلالي',
+      'notes','الغرض من العقار: شراء','public_listing_consent',true,
+      'owner_id',gen_random_uuid()),
+    repeat('f',64));
+
+  SELECT public_listing_consent,public_listing_consent_at
+    INTO v_consent,v_consent_at
+  FROM private.guest_buyer_requests WHERE id=v_consented_request_id;
+  SELECT count(*) INTO v_publication_count
+  FROM private.guest_buyer_publications WHERE request_id=v_consented_request_id;
+  IF v_consent IS DISTINCT FROM true OR v_consent_at IS NULL OR v_publication_count <> 0 THEN
+    RAISE EXCEPTION 'Explicit consent must be recorded without bypassing admin approval';
+  END IF;
+
+  DELETE FROM private.guest_buyer_publications
+   WHERE request_id IN (v_private_request_id,v_consented_request_id);
+  DELETE FROM private.guest_buyer_requests
+   WHERE id IN (v_private_request_id,v_consented_request_id);
+END;
+$buyer_publication_consent_assertions$;
+
+DO $buyer_review_authorization_assertions$
+DECLARE
+  v_is_admin boolean;
+BEGIN
+  PERFORM set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+  PERFORM set_config('request.jwt.claim.role','authenticated',true);
+  PERFORM set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+  SELECT private.layan_is_admin() INTO v_is_admin;
+  IF v_is_admin IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'The buyer-review CI subject must not have admin privileges';
+  END IF;
+
+  BEGIN
+    PERFORM public.layan_admin_review_guest_buyer_request(
+      '00000000-0000-4000-8000-000000000002'::uuid,'contacted',null
+    );
+  EXCEPTION WHEN insufficient_privilege THEN
+    RETURN;
+  END;
+
+  RAISE EXCEPTION 'A non-admin authenticated user unexpectedly executed the buyer-review RPC';
+END;
+$buyer_review_authorization_assertions$;
+
+DO $guest_admin_context_authorization_assertions$
+DECLARE
+  v_role text;
+BEGIN
+  IF to_regprocedure('private.layan_is_owner()') IS NULL
+     OR to_regprocedure('public.layan_admin_whoami()') IS NULL
+     OR has_function_privilege('anon','public.layan_admin_whoami()','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.layan_admin_whoami()','EXECUTE') THEN
+    RAISE EXCEPTION 'Guest-intake admin role helpers are missing or exposed to anonymous users';
+  END IF;
+
+  PERFORM set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000097',true);
+  PERFORM set_config('request.jwt.claim.role','authenticated',true);
+  PERFORM set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000097","role":"authenticated"}',true);
+
+  SELECT public.layan_admin_whoami() INTO v_role;
+  IF v_role IS DISTINCT FROM 'none' THEN
+    RAISE EXCEPTION 'A non-admin authenticated user returned guest-admin role %',v_role;
+  END IF;
+
+  BEGIN
+    PERFORM * FROM public.layan_admin_list_guest_property_submissions(10);
+    RAISE EXCEPTION 'A non-admin authenticated user read the private guest-property queue';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+
+  BEGIN
+    PERFORM public.layan_admin_publish_guest_property_submission(
+      '00000000-0000-4000-8000-000000000096'::uuid,ARRAY[]::text[]
+    );
+    RAISE EXCEPTION 'A non-owner authenticated user published a guest property';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+
+  BEGIN
+    PERFORM public.layan_admin_reject_guest_property_submission(
+      '00000000-0000-4000-8000-000000000096'::uuid,'test'
+    );
+    RAISE EXCEPTION 'A non-owner authenticated user rejected a guest property';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END;
+$guest_admin_context_authorization_assertions$;
+
+
+DO $property_offer_payment_null_regression$
+DECLARE
+  v_offer public.property_offers;
+  v_after public.property_offers;
+  v_clean jsonb;
+BEGIN
+  INSERT INTO public.property_offers (
+    title, down_payment, assignment_fee, assignment_fee_percentage,
+    transfer_fee, discount_amount, discount_percent, image_urls
+  ) VALUES (
+    'CI regression: required property payment values', 125000, 700, 2,
+    1500, 2500, 1.5, '[]'::jsonb
+  )
+  RETURNING * INTO v_offer;
+
+  v_clean := private.layan_clean_offer_changes(
+    v_offer,
+    jsonb_build_object(
+      'title', 'CI regression: sanitized changes',
+      'down_payment', NULL,
+      'assignment_fee', NULL,
+      'assignment_fee_percentage', NULL,
+      'transfer_fee', NULL,
+      'discount_amount', NULL,
+      'discount_percent', NULL
+    )
+  );
+
+  IF v_clean ?| ARRAY[
+    'down_payment','assignment_fee','assignment_fee_percentage',
+    'transfer_fee','discount_amount','discount_percent'
+  ] THEN
+    RAISE EXCEPTION 'Null required payment values must be omitted from pending edits';
+  END IF;
+
+  PERFORM private.layan_apply_offer_changes(v_offer.id, v_clean);
+  SELECT * INTO v_after FROM public.property_offers WHERE id = v_offer.id;
+  IF v_after.down_payment IS DISTINCT FROM 125000::numeric
+     OR v_after.assignment_fee IS DISTINCT FROM 700::numeric
+     OR v_after.assignment_fee_percentage IS DISTINCT FROM 2::numeric
+     OR v_after.transfer_fee IS DISTINCT FROM 1500::numeric
+     OR v_after.discount_amount IS DISTINCT FROM 2500::numeric
+     OR v_after.discount_percent IS DISTINCT FROM 1.5::numeric THEN
+    RAISE EXCEPTION 'Approval must preserve all existing required payment values when edits contain null';
+  END IF;
+
+  v_clean := private.layan_clean_offer_changes(
+    v_after,
+    jsonb_build_object('down_payment', 0, 'assignment_fee', 0)
+  );
+  IF v_clean ->> 'down_payment' IS DISTINCT FROM '0'
+     OR v_clean ->> 'assignment_fee' IS DISTINCT FROM '0' THEN
+    RAISE EXCEPTION 'Explicit zero payment values must remain valid requested changes';
+  END IF;
+END;
+$property_offer_payment_null_regression$;
 ROLLBACK;
