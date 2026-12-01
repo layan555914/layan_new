@@ -97,60 +97,12 @@ async function installDashboardMocks(page, role = "owner") {
   };
 }
 
-test("verified company owner can submit a new project for review without publishing it", async ({ page }) => {
-  const mocks = await installDashboardMocks(page, "owner");
+test("company dashboard does not expose company-submitted project management", async ({ page }) => {
   await page.goto("/company-dashboard.html");
-
-  const forms = page.locator("#cdProjectManagementRoot .cd-project-request-form");
-  await expect(forms).toHaveCount(2);
-
-  const form = forms.nth(0);
-  await form.getByLabel("ملف الشركة المخوّل").selectOption(ENTITY_ID);
-  await form.getByLabel(/اسم المشروع بالعربية/).fill("مشروع اختبار جديد");
-  await form.getByLabel(/نوع المشروع/).selectOption("residential");
-  await form.getByLabel("المنطقة").selectOption(AREA_ID);
-  await form.getByLabel("صفة الشركة داخل المشروع").selectOption("developer");
-  await form.getByLabel("رابط عام يثبت العلاقة (اختياري)").fill("https://example.com/project");
-  await form.locator('button[type="submit"]').click();
-
-  await expect(page.locator("#cdProjectRequestsList")).toContainText("مشروع اختبار جديد");
-  await expect(page.locator("#cdProjectRequestsList")).toContainText("قيد مراجعة الإدارة");
-  const body = mocks.getSubmittedBody();
-  expect(body.p_request_type).toBe("new_project");
-  expect(body.p_directory_entity_id).toBe(ENTITY_ID);
-  expect(body.p_project_payload.name_ar).toBe("مشروع اختبار جديد");
-  expect(body.p_project_payload.public_visible).toBeUndefined();
-  expect(body.p_relation_type).toBe("developer");
-});
-
-test("verified manager can submit a project request, but an editor cannot", async ({ page }) => {
-  const managerMocks = await installDashboardMocks(page, "manager");
-  await page.goto("/company-dashboard.html");
-  const forms = page.locator("#cdProjectManagementRoot .cd-project-request-form");
-  await expect(forms).toHaveCount(2);
-
-  const linkForm = forms.nth(1);
-  await linkForm.getByLabel("ملف الشركة المخوّل").selectOption(ENTITY_ID);
-  await linkForm.getByLabel("المشروع المنشور").selectOption(PROJECT_ID);
-  await linkForm.getByLabel("صفة الشركة داخل المشروع").selectOption("marketing_agent");
-  await linkForm.getByLabel("وصف دليل العلاقة (مطلوب عند عدم وجود رابط)").fill("تفويض الشركة بتسويق المشروع");
-  await linkForm.locator('button[type="submit"]').click();
-  await expect(page.locator("#cdProjectRequestsList")).toContainText("طلب ربط بمشروع منشور");
-  expect(managerMocks.getSubmittedBody().p_request_type).toBe("link_project");
-
-  // Run the editor permission check in a fresh context so it has no
-  // persisted session, cached script, or service-worker state from the manager.
-  const editorContext = await page.context().browser().newContext({ serviceWorkers: "block" });
-  const editorPage = await editorContext.newPage();
-  try {
-    await installDashboardMocks(editorPage, "editor");
-    const editorUrl = new URL("/company-dashboard.html", page.url()).href;
-    await editorPage.goto(editorUrl);
-    await expect(editorPage.locator("#cdProjectManagementRoot")).toContainText("إرسال طلبات المشروعات متاح للمالك المعتمد أو مدير الملف المفوض فقط");
-    await expect(editorPage.locator("#cdProjectManagementRoot .cd-project-request-form")).toHaveCount(0);
-  } finally {
-    await editorContext.close();
-  }
+  await expect(page.getByRole("link", { name: "تواصل مع إدارة أسيوط عقار" })).toBeVisible();
+  await expect(page.locator("#cdProjectManagementRoot")).toHaveCount(0);
+  await expect(page.locator(".cd-project-request-form")).toHaveCount(0);
+  await expect(page.locator("#cdProjectUnitsRoot")).toHaveCount(0);
 });
 
 test("directory administrator can approve a company request and see its final state", async ({ page }) => {
