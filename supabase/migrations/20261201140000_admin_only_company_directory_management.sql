@@ -15,6 +15,10 @@ create policy company_profiles_update_scope
 -- A company may no longer claim a directory profile.
 drop policy if exists company_claim_requests_insert_own_pending on public.company_claim_requests;
 
+-- Authenticated already has SELECT for admin-returned representations and public approved reads.
+-- Grant INSERT only; RLS below limits metadata creation to approved platform admins.
+GRANT INSERT ON TABLE public.directory_media_assets TO authenticated;
+
 -- Remove representative media metadata access while preserving public approved reads
 -- and the existing administrator SELECT/UPDATE/DELETE policies.
 drop policy if exists directory_media_owner_pending_delete on public.directory_media_assets;
