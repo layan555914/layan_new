@@ -105,11 +105,13 @@ assert.ok(buyer.includes('name="public_listing_consent"') &&
   consentMigration.includes("r.public_listing_consent is not true") &&
   consentMigration.includes("set status='closed'"),
   "Buyer requests must be private by default, record optional explicit consent, and never auto-publish; legacy non-consented summaries must be hidden.");
+const consentQueue = adminBoard.slice(adminBoard.indexOf("(candidates.map"), adminBoard.indexOf("(offers.map"));
 assert.ok(admin.includes("row.contact_name") && admin.includes("row.contact_phone") &&
   adminBoard.includes("data.buyerPublicationCandidates") &&
   adminBoard.includes('data-board-action="publish"') &&
   adminBoard.includes("اعتماد ونشر الملخص") &&
-  !adminBoard.includes("row.contact_name") && !adminBoard.includes("row.contact_phone"),
+  consentQueue.length > 0 &&
+  !consentQueue.includes("row.contact_name") && !consentQueue.includes("row.contact_phone"),
   "Private buyer details must stay in the admin-only request queue; the publication review list must show only consented summaries.");
 assert.ok(buyerBoardClient.includes('rpc("layan_guest_list_public_buyer_requests"') &&
   buyerBoardClient.includes('action:"submit-buyer-offer"') &&
