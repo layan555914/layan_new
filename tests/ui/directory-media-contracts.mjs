@@ -15,11 +15,10 @@ const adminOnly = fs.readFileSync("supabase/migrations/20261201140000_admin_only
 const companiesHtml = fs.readFileSync("companies.html", "utf8");
 const companiesJs = fs.readFileSync("companies.js", "utf8");
 const companyDashboardHtml = fs.readFileSync("company-dashboard.html", "utf8");
+const adminUpload = fs.readFileSync("directory-media-upload-admin.js", "utf8");
 
 assert.match(migration, /VALUES\s*\(\s*'asyut-directory-media',\s*'asyut-directory-media',\s*false/s,
   "directory media bucket must remain private");
-assert.match(migration, /CREATE POLICY directory_media_verified_manager_insert[\s\S]*company_entity_manager_access[\s\S]*IN \('owner','manager'\)/,
-  "only verified owners and managers may upload metadata");
 assert.match(migration, /CREATE POLICY directory_media_public_approved_read[\s\S]*status = 'approved'[\s\S]*public_visible = true[\s\S]*verification_status = 'published'/,
   "public metadata reads must require approval and published records");
 assert.match(migration, /CREATE POLICY directory_media_storage_review_read[\s\S]*m\.status = 'approved'/,
@@ -48,7 +47,7 @@ assert.ok(admin.includes("&offset="), "review queue must support paginated offse
 assert.ok(admin.includes("mediaAdminLoadMore"), "review queue must expose a load-more control");
 assert.ok(admin.includes("pendingOffset = Math.max(0, pendingOffset - 1)"), "review actions must keep the offset aligned");
 assert.match(admin, /reviewed_by:session\.user\.id/, "moderation must record the reviewing administrator");
-assert.match(company, /AsyutDirectoryMedia\.mountManager/, "company profile must expose the verified manager uploader");
+assert.doesNotMatch(company, /mountManagerEditor\(\);|mountApprovedCompanyEditor\(c\);/, "company profile must not invoke self-service profile editors");
 assert.doesNotMatch(company, /public_gallery_urls:gallery/, "managers must not bypass moderation with direct public image URLs");
 assert.match(company, /AsyutDirectoryMedia\.renderGallery/, "company profile must show approved media");
 assert.ok(company.includes("رفع الصور متاح للمالك الأساسي أو مدير الملف المفوض"), "legacy helper copy remains available but is not mounted");
@@ -59,6 +58,15 @@ assert.match(projectHtml, /directory-media\.js/, "project page must load directo
 assert.match(adminHtml, /id="dirAdminMediaPanel"/, "media review must live inside the existing directory admin panel");
 assert.ok(adminHtml.includes('src="./directory-media-admin.js?v=20261125-review-pagination-2"'), "existing directory admin page must load the media review module");
 assert.ok(adminHtml.includes("mediaAdminLoadMore"), "embedded admin screen must expose pagination");
+assert.ok(adminHtml.includes("dirAdminUploadForm"), "admin directory page must expose the admin-only upload form");
+assert.ok(adminHtml.includes("directory-media-upload-admin.js"), "admin directory page must load the upload controller");
+assert.match(adminUpload, /rpc\/layan_is_admin/, "admin uploader must verify admin authorization");
+assert.match(adminUpload, /status:"approved"/, "admin-uploaded images must be marked approved");
+assert.match(adminUpload, /reviewed_by:current\.user\.id/, "admin-uploaded images must record the reviewer");
+assert.match(adminUpload, /storage\/v1\/object\//, "admin uploader must store image objects in the private bucket");
+assert.match(adminUpload, /kind === "project_gallery"/, "admin uploader must support project galleries");
+assert.match(adminOnly, /CREATE POLICY directory_media_admin_insert/i);
+assert.match(adminOnly, /CREATE POLICY directory_media_storage_admin_insert/i);
 assert.doesNotMatch(adminHtml, /mediaAdminLoginPanel|mediaAdminLogin/, "media review must not add a second login form");
 assert.ok(directoryAdmin.includes("asyut-directory-admin-ready"), "media review must wait for existing admin authorization");
 assert.ok(admin.includes("asyut-directory-admin-ready"), "media review controller must reuse existing admin session");
@@ -71,7 +79,7 @@ assert.match(adminOnly, /DROP POLICY IF EXISTS directory_media_verified_manager_
 assert.match(adminOnly, /DROP POLICY IF EXISTS directory_media_storage_verified_upload ON storage\\.objects/i);
 assert.match(adminOnly, /REVOKE EXECUTE ON FUNCTION public\\.company_project_request_submit\\(/i);
 assert.match(adminOnly, /REVOKE EXECUTE ON FUNCTION public\\.company_project_unit_request_submit\\(/i);
-assert.match(adminOnly, /REVOKE EXECUTE ON FUNCTION public\\.layan_submit_company_profile\\(jsonb\\) FROM authenticated/i);
+assert.match(adminOnly, /REVOKE EXECUTE ON FUNCTION public\.layan_submit_company_profile\(jsonb\) FROM PUBLIC, anon, authenticated/i);
 assert.doesNotMatch(companiesHtml, /companyRegisterForm|companyRegisterDialog|companyRegisterOpen/, "public companies page must not offer self-registration or editing");
 assert.match(companiesHtml, /تواصل مع الإدارة/, "companies page must offer administration contact");
 assert.doesNotMatch(companiesJs, /form\\?\\.addEventListener\\("submit"/, "companies page must not submit owner profile edits");
