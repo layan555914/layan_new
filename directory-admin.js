@@ -216,7 +216,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function makeSlug(value, prefix) {
     const normalized = String(value || "").trim().toLowerCase()
       .normalize("NFKD")
-      .replace(/[^\\p{L}\\p{N}]+/gu, "-")
+      .replace(/[^a-z0-9-]+/g, "-")
       .replace(/^-+|-+$/g, "");
     return (normalized || prefix) + "-" + crypto.randomUUID().slice(0, 8);
   }
