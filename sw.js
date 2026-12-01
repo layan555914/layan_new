@@ -15,7 +15,7 @@ const APP_SHELL = [
   "./admin-buyer-board.js?v=20261201-consent-review-1",
   "./admin-guest-intake.css?v=20261123-2",
   "./admin.js?v=20261114-service-claims-2",
-  "./admin-layout.js?v=20261121-crm-view-1",
+  "./admin-layout.js?v=20261201-guest-intake-refresh-1",
   "./admin-approval.js?v=20261123-owner-approval-allowlist-3",
   "./admin-entry.js",
   "./companies.html",
