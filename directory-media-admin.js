@@ -163,8 +163,37 @@ document.addEventListener("DOMContentLoaded", () => {
       button.disabled = false;
     }
   });
+  async function mountAdminUploader() {
+    const select = document.getElementById("mediaAdminUploadEntity");
+    const root = document.getElementById("mediaAdminUploaderRoot");
+    if (!select || !root) return;
+    await requireAdmin();
+    const entities = await api("/rest/v1/directory_entities?select=id,name_ar,entity_type,service_category&public_visible=eq.true&verification_status=eq.published&order=name_ar.asc", {method:"GET"});
+    const rows = Array.isArray(entities) ? entities : [];
+    select.innerHTML = '<option value="">اختر الشركة أو النشاط</option>' + rows.map(row =>
+      '<option value="' + esc(row.id) + '">' + esc(row.name_ar) + '</option>').join("");
+    select.addEventListener("change", async () => {
+      root.replaceChildren();
+      const entity = rows.find(row => row.id === select.value);
+      if (!entity) return;
+      if (!window.AsyutDirectoryMedia?.mountAdmin) {
+        root.textContent = "أداة رفع الصور غير محملة. حدّث الصفحة وحاول مرة أخرى.";
+        return;
+      }
+      try {
+        await window.AsyutDirectoryMedia.mountAdmin({
+          entityId: entity.id,
+          root,
+          isServiceProvider: entity.entity_type === "other" || Boolean(entity.service_category)
+        });
+      } catch (error) {
+        root.textContent = error.message || "تعذر تجهيز أداة رفع الصور.";
+      }
+    });
+  }
   window.addEventListener("asyut-directory-admin-ready", async () => {
     try {
+      await mountAdminUploader();
       await load();
       globalStatus.textContent = "تم التحقق من صلاحية الإدارة من لوحة إدارة الدليل.";
     } catch (error) {
