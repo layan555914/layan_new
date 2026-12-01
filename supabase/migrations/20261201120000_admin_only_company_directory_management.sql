@@ -3,6 +3,20 @@
 
 begin;
 
+-- Legacy company_profiles store public image URLs; only administrators may upload to this public-read bucket.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'asyut-company-profile-media',
+  'asyut-company-profile-media',
+  true,
+  10485760,
+  array['image/jpeg','image/png','image/webp','image/avif']::text[]
+)
+on conflict (id) do update
+set public = true,
+    file_size_limit = 10485760,
+    allowed_mime_types = excluded.allowed_mime_types;
+
 -- Legacy company_profiles remain publicly readable through the scoped public view.
 drop policy if exists company_profiles_owner_submit on public.company_profiles;
 drop policy if exists company_profiles_update_scope on public.company_profiles;
@@ -146,6 +160,26 @@ create policy marketplace_listing_provider_links_admin_delete
   on public.marketplace_listing_provider_links
   for delete to authenticated
   using (private.layan_is_admin());
+
+-- Public profile images are readable by visitors, but uploads and deletion remain administrator-only.
+drop policy if exists company_profile_media_admin_upload on storage.objects;
+create policy company_profile_media_admin_upload
+  on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id = 'asyut-company-profile-media'
+    and private.layan_is_admin()
+    and name ~* '^admin/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(jpg|jpeg|png|webp|avif)$'
+  );
+drop policy if exists company_profile_media_admin_delete on storage.objects;
+create policy company_profile_media_admin_delete
+  on storage.objects
+  for delete to authenticated
+  using (
+    bucket_id = 'asyut-company-profile-media'
+    and private.layan_is_admin()
+    and name ~* '^admin/'
+  );
 
 -- Remove owner/manager paths for directory image upload, replacement, read and deletion.
 drop policy if exists directory_media_owner_pending_delete on public.directory_media_assets;
