@@ -109,8 +109,12 @@ body{background:#FAF7F3;color:#372B23}
 <label>واتساب<input name="public_whatsapp" type="tel" maxlength="30"></label>
 <label>البريد الإلكتروني<input name="public_email" type="email" maxlength="160"></label>
 <label>الموقع الإلكتروني<input name="website_url" type="url" maxlength="500" placeholder="https://"></label>
+<label>رابط الشعار<input name="public_logo_url" type="url" maxlength="500" placeholder="https://"></label>
+<label>مواعيد العمل<input name="public_business_hours" maxlength="240"></label>
 <label class="wide">العنوان<input name="public_address" maxlength="240"></label>
 <label class="wide">وصف الشركة أو النشاط<textarea name="description" rows="3" maxlength="2000"></textarea></label>
+<label class="wide">الخدمات والتخصصات (كل خدمة في سطر)<textarea name="public_services" rows="3"></textarea></label>
+<label class="wide">مناطق التغطية (كل منطقة في سطر)<textarea name="public_coverage_areas" rows="2"></textarea></label>
 <button class="btn btn-gold" type="submit">إنشاء الملف كمسودة</button>
 </form>
 <h3>إضافة مشروع وربطه بالشركة</h3>
@@ -158,7 +162,6 @@ body{background:#FAF7F3;color:#372B23}
   <form id="dirAdminUploadForm" class="dir-admin-source-form">
     <label class="wide">الشركة أو النشاط<select id="dirAdminUploadEntity" required><option value="">جارٍ تحميل الملفات...</option></select></label>
     <label>نوع الصور<select id="dirAdminUploadKind" required>
-      <option value="entity_logo">شعار الشركة أو النشاط</option>
       <option value="entity_gallery">صور الشركة والأعمال</option>
       <option value="service_gallery">صور الخدمات</option>
       <option value="project_gallery">صور مشروع محدد</option>
@@ -185,7 +188,7 @@ body{background:#FAF7F3;color:#372B23}
 </main>
 <script src="./config.js?v=20261105-7"></script><script src="./admin-approval.js?v=20261114-service-profiles-1"></script>
 <script src="./gubabase.js?v=20261117-persistent-auth-session-1"></script>
-<script src="./directory-admin.js?v=20261201-admin-managed-files-1" defer></script>
+<script src="./directory-admin.js?v=20261201-admin-managed-files-2" defer></script>
 <script src="./directory-media-admin.js?v=20261125-review-pagination-2" defer></script><script src="./directory-media-upload-admin.js?v=20261201-admin-upload-1" defer></script>
 <footer class="site-credit-footer"><div class="site-credit" dir="ltr" lang="en">Copyright © 2026 AQAR ASYUT All Rights Reserved <span aria-hidden="true">|</span> Developed by A-G : <a href="mailto:Cair0@hotmail.com">Cair0@hotmail.com</a></div></footer>
 </body>
