@@ -91,9 +91,11 @@ assert.ok(autoPublishMigration.includes("layan_admin_list_guest_buyer_requests_w
   "The admin board must receive publication status through an admin-only RPC and only offer hiding for published requests.");
 assert.ok(autoPublishMigration.includes("insert into private.guest_buyer_requests") &&
   autoPublishMigration.includes("insert into private.guest_buyer_publications") &&
-  autoPublishMigration.includes("status") && autoPublishMigration.includes("'published'") &&
-  autoPublishMigration.includes("get diagnostics v_inserted = row_count"),
-  "A newly accepted guest request must create its private record and public summary atomically, without backfilling old requests.");
+  autoPublishMigration.includes("get diagnostics v_inserted = row_count") &&
+  consentMigration.includes("create or replace function public.layan_guest_submit_buyer") &&
+  consentMigration.includes("Deliberately do not create a public publication here.") &&
+  !consentMigration.includes("insert into private.guest_buyer_publications"),
+  "The historical auto-publication migration must be superseded: new requests stay private until consent and admin approval.");
 assert.ok(buyer.includes('name="public_listing_consent"') &&
   buyer.includes('public_listing_consent:d.get("public_listing_consent")==="on"') &&
   buyer.includes("لن يظهر أي ملخص للعامة إلا إذا اخترت الموافقة على نشره، وبعد اعتماد الإدارة") &&
@@ -143,5 +145,5 @@ assert.ok(offers.includes("gubabase.js?v=20261123-guest-intake-2") &&
   sw.includes("./buyer.js?v=20261201-private-admin-review-1"),
   "Guest submission helpers and forms must use matching versioned PWA assets.");
 
-console.log("PASS: guest property/buyer intake, private contact data, automatic anonymous publication, rate limiting, OTP-preserving client routing and admin PWA contracts.");
+console.log("PASS: guest property/buyer intake, private contact data, consent-gated admin publication, rate limiting, OTP-preserving client routing and admin PWA contracts.");
 // Keep the paginated cleanup and nullable storage metadata contract covered by CI.
