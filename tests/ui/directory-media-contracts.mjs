@@ -25,8 +25,8 @@ assert.match(mediaMigration, /CREATE POLICY directory_media_storage_review_read[
 
 assert.match(adminOnlyMigration, /DROP POLICY IF EXISTS company_profiles_owner_submit/);
 assert.match(adminOnlyMigration, /DROP POLICY IF EXISTS company_profiles_update_scope/);
-assert.match(adminOnlyMigration, /CREATE POLICY company_profiles_admin_insert[\s\S]*private\.layan_is_owner\(\)/);
-assert.match(adminOnlyMigration, /CREATE POLICY company_profiles_admin_update[\s\S]*private\.layan_is_owner\(\)/);
+assert.match(adminOnlyMigration, /CREATE POLICY company_profiles_admin_insert[\\s\\S]*private\\.layan_is_admin\\(\\)/);
+assert.match(adminOnlyMigration, /CREATE POLICY company_profiles_admin_update[\\s\\S]*private\\.layan_is_admin\\(\\)/);
 assert.match(adminOnlyMigration, /DROP POLICY IF EXISTS company_claim_requests_insert_own_pending/);
 assert.match(adminOnlyMigration, /REVOKE INSERT ON public\.company_claim_requests FROM anon, authenticated/);
 for (const policy of [
@@ -80,6 +80,12 @@ assert.match(adminHtml, /directory-media\.js\?v=20261201-admin-upload-1/);
 
 assert.match(company, /AsyutDirectoryMedia\.renderGallery/, "public company profile must render approved media");
 assert.match(company, /تواصل مع إدارة أسيوط عقار/, "public company profile must retain the administration contact button");
+assert.doesNotMatch(company, /استلم ملفك|إدارة الملف بواسطة إدارة أسيوط عقار/,
+  "public profile must not show internal administration instructions");
+assert.doesNotMatch(companiesHtml, /لإضافة بيانات شركة أو تحديث ملف منشور/,
+  "public directory must not expose internal admin instructions");
+assert.match(adminHtml, /id="dirAdminPanel" hidden/,
+  "administration-only upload and review tools must stay hidden until admin access is confirmed");
 assert.doesNotMatch(company, /companyClaimOpen|companyClaimDialog|companyClaimForm|mountManagerEditor|mountApprovedCompanyEditor/,
   "public profile must not offer claims or self-service editors");
 assert.doesNotMatch(company, /AsyutDirectoryMedia\.mountManager/, "company profile must not mount owner media tools");
