@@ -306,15 +306,21 @@ jobs:
           const adminJs = fs.readFileSync('admin.js', 'utf8');
           const myListingsJs = fs.readFileSync('my-listings.js', 'utf8');
           const companySecurityMigration = fs.readFileSync('supabase/migrations/20261104042819_company_profiles_rpc_access_hardening.sql', 'utf8');
+          const adminOnlyCompanyMigration = fs.readFileSync('supabase/migrations/20261201080000_admin_only_company_directory_management.sql', 'utf8');
           const companyViewMigration = fs.readFileSync('supabase/migrations/20261104042906_company_profiles_public_view_column_grants.sql', 'utf8');
-          if (!companiesJs.includes('rpc/layan_company_owner_profile') || !companiesJs.includes('rpc/layan_submit_company_profile')) {
-            errors.push('Company owner reads and submissions must use scoped RPC functions');
+          if (companiesJs.includes('rpc/layan_company_owner_profile') ||
+              companiesJs.includes('rpc/layan_submit_company_profile') ||
+              /companyRegisterOpen|companyRegisterForm|companyRegisterDialog/.test(companiesJs)) {
+            errors.push('Public company directory must not expose company self-registration or owner profile management');
           }
           if (companiesJs.includes('company_profiles?')) {
-            errors.push('Company owner UI must not query company_profiles directly');
+            errors.push('Public company directory must not query company_profiles directly');
           }
-          if (!myListingsJs.includes('rpc/layan_company_owner_profile') || myListingsJs.includes('company_profiles?')) {
-            errors.push('My Listings must load company requests via the owner-scoped RPC, not the base table');
+          if (myListingsJs.includes('rpc/layan_company_owner_profile') ||
+              myListingsJs.includes('company_entity_managers') ||
+              myListingsJs.includes('company_profile_update_direct') ||
+              myListingsJs.includes('company_profiles?')) {
+            errors.push('My Listings must not expose company profile or service-provider profile management');
           }
           const requiredCompanyProfileFields = ['address','phone','whatsapp','website','logo_url','gallery_urls','projects'];
           if (!companyProfileJs.includes('company_profiles_public?select=') ||
@@ -326,6 +332,13 @@ jobs:
               !adminJs.includes('rpc/layan_admin_pending_company_profile_count') ||
               adminJs.includes('/rest/v1/company_profiles?')) {
             errors.push('Company administration must use admin RPCs, not direct base-table reads or writes');
+          }
+          if (!adminOnlyCompanyMigration.includes('DROP POLICY IF EXISTS company_profiles_owner_submit') ||
+              !adminOnlyCompanyMigration.includes('company_profiles_admin_update') ||
+              !adminOnlyCompanyMigration.includes('directory_media_admin_insert') ||
+              !adminOnlyCompanyMigration.includes('directory_media_storage_admin_upload') ||
+              !adminOnlyCompanyMigration.includes('REVOKE ALL ON FUNCTION public.company_entity_profile_update_submit')) {
+            errors.push('Company, service and directory profile management must be restricted to administration');
           }
           if (!companySecurityMigration.includes('REVOKE ALL PRIVILEGES ON TABLE public.company_profiles') ||
               !companySecurityMigration.includes('layan_submit_company_profile') ||
