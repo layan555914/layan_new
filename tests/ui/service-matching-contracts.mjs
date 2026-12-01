@@ -26,7 +26,7 @@ assert.match(page, /\.service-honeypot\{[^}]*clip-path:inset\(50%\)/,
 assert.doesNotMatch(page, /\.service-honeypot\{[^}]*left:-10000px/,
   "Do not hide the honeypot with a large negative offset that creates desktop horizontal scrolling.");
 assert.match(form, /event\.preventDefault\(\)/,
-  "The preview form must block actual submissions.");
+  "The form must intercept submission before calling the private intake endpoint.");
 assert.match(page, /<option value="whatsapp">واتساب \(مفضل\)<\/option>/,
   "WhatsApp should be the default follow-up method, while phone remains selectable.");
 assert.match(admin, /إرسال أول 8 من|إرسال ملخص/,
