@@ -259,6 +259,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   window.addEventListener("asyut-directory-admin-ready", async () => {
     try {
+      if(uploadForm)uploadForm.hidden=false;
       await loadUploadTargets();
       await load();
       globalStatus.textContent = "تم التحقق من صلاحية الإدارة. رفع الصور وإدارتها متاحان من هذه اللوحة فقط.";
