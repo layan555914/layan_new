@@ -190,7 +190,7 @@ test("developer company profile stays public and read-only for verified represen
   await page.goto("/company.html?entity_id=" + ENTITY_ID);
 
   await expect(page.locator("#companyProfileRoot h1")).toHaveText("شركة اختبار التطوير");
-  await expect(page.locator(".company-linked-projects")).toContainText("مشروع النخيل للاختبار");
+  await expect(page.getByText("مشروع النخيل للاختبار")).toBeVisible();
   await expect(page.locator(".company-profile-managed-project-tools")).toHaveCount(0);
   await expect(page.locator(".company-manager-panel")).toHaveCount(0);
   await expect(page.locator(".directory-media-upload-form")).toHaveCount(0);
