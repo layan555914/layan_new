@@ -124,6 +124,13 @@ body{background:#FAF7F3;color:#372B23}
     <div><h2 id="dirAdminMediaTitle">مراجعة صور الشركات والمشروعات</h2><p>تظهر هنا الصور المرسلة من المالك أو مدير الملف. الصور لا تظهر للعامة إلا بعد اعتمادها.</p></div>
     <button class="btn btn-outline" id="mediaAdminRefresh" type="button">تحديث القائمة</button>
   </div>
+  <div class="media-admin-uploader">
+    <h3>رفع صور الشركات والخدمات والمشروعات</h3>
+    <p>اختر ملف الشركة أو النشاط، ثم ارفع الصور من لوحة الإدارة. الصور لا تظهر للزوار إلا بعد اعتمادها.</p>
+    <label for="mediaAdminUploadEntity">ملف الشركة أو النشاط</label>
+    <select id="mediaAdminUploadEntity"><option value="">جارٍ تحميل الملفات...</option></select>
+    <div id="mediaAdminUploaderRoot"></div>
+  </div>
   <p id="mediaAdminGlobalStatus" class="dir-admin-status" role="status" aria-live="polite">تظهر القائمة بعد التحقق من صلاحية مسؤول الدليل.</p>
   <p id="mediaAdminStatus" class="media-admin-status" role="status" aria-live="polite">جارٍ التحميل...</p>
   <div id="mediaAdminGrid" class="media-admin-grid"></div>
@@ -135,7 +142,8 @@ body{background:#FAF7F3;color:#372B23}
 <script src="./config.js?v=20261105-7"></script><script src="./admin-approval.js?v=20261114-service-profiles-1"></script>
 <script src="./gubabase.js?v=20261117-persistent-auth-session-1"></script>
 <script src="./directory-admin.js?v=20261125-media-review-2" defer></script>
-<script src="./directory-media-admin.js?v=20261125-review-pagination-2" defer></script>
+<script src="./directory-media.js?v=20261201-admin-upload-1" defer></script>
+<script src="./directory-media-admin.js?v=20261201-admin-upload-1" defer></script>
 <footer class="site-credit-footer"><div class="site-credit" dir="ltr" lang="en">Copyright © 2026 AQAR ASYUT All Rights Reserved <span aria-hidden="true">|</span> Developed by A-G : <a href="mailto:Cair0@hotmail.com">Cair0@hotmail.com</a></div></footer>
 </body>
 </html>
