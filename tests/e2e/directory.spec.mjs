@@ -164,6 +164,8 @@ const adminFixtures = () => ({
   directory_entity_sources: [],
   directory_project_sources: [],
   directory_opportunity_sources: [],
+  directory_project_entities: [],
+  directory_media_assets: [],
   directory_change_log: []
 });
 
