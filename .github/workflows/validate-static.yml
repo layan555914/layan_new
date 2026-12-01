@@ -96,6 +96,9 @@ jobs:
       - name: Validate private service matching intake and directory reuse
         run: node tests/ui/service-matching-contracts.mjs
 
+      - name: Validate buyer preference property types against database constraint
+        run: node tests/ui/buyer-preference-property-types.mjs
+
       - name: Validate pages, local assets, PWA shell and auth UI contracts
         run: |
           node --input-type=commonjs <<'NODE'
