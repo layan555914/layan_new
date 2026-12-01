@@ -337,6 +337,8 @@ jobs:
               !adminOnlyCompanyMigration.includes('company_profiles_admin_update') ||
               !adminOnlyCompanyMigration.includes('directory_media_admin_insert') ||
               !adminOnlyCompanyMigration.includes('directory_media_storage_admin_upload') ||
+              !adminOnlyCompanyMigration.includes('marketplace_listing_provider_links_admin_insert') ||
+              !adminOnlyCompanyMigration.includes('marketplace_listing_provider_links_admin_delete') ||
               !adminOnlyCompanyMigration.includes('REVOKE ALL ON FUNCTION public.company_entity_profile_update_submit')) {
             errors.push('Company, service and directory profile management must be restricted to administration');
           }
