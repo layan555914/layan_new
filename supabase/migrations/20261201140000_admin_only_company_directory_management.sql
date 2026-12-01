@@ -339,7 +339,6 @@ BEGIN
     'audit_id', v_audit_id
   );
 END;
-$function$
-
+$function$;
 
 commit;
