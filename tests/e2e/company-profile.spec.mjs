@@ -201,7 +201,8 @@ test("broken public logo and missing contacts show honest fallback content", asy
   await expect(page.locator(".company-logo-fallback")).toContainText("تعذر تحميل الشعار الرسمي");
   await expect(page.locator(".company-profile-logo img")).toHaveCount(0);
   await expect(page.locator(".company-contact-actions a")).toHaveCount(0);
-  await expect(page.locator(".company-claim-panel--prominent")).toContainText("استلم ملفك مجانًا");
+  await expect(page.locator(".company-contact-panel")).toBeVisible();
+  await expect(page.getByRole("link", { name: "تواصل مع إدارة أسيوط عقار" })).toBeVisible();
 });
 
 test("static provider profile uses the shared profile layout and styled branch actions", async ({ page }) => {
