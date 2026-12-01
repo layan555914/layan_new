@@ -8,6 +8,8 @@ const admin = fs.readFileSync("directory-media-admin.js", "utf8");
 const company = fs.readFileSync("company-profile.js", "utf8");
 const companyHtml = fs.readFileSync("company.html", "utf8");
 const adminHtml = fs.readFileSync("directory-admin.html", "utf8");
+const companyAdmin = fs.readFileSync("company-profiles-admin.js", "utf8");
+const mainAdminHtml = fs.readFileSync("admin.html", "utf8");
 
 assert.match(legacyMigration, /VALUES\s*\(\s*'asyut-directory-media',\s*'asyut-directory-media',\s*false/s,
   "directory media bucket must remain private");
