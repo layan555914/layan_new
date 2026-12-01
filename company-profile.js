@@ -31,27 +31,34 @@ document.addEventListener("DOMContentLoaded",async()=>{
    return OFFICIAL_BRAND_PROFILES[hostname]||null;
   }catch(_){return null;}
  }
+ function replaceLogoWithFallback(image,companyName){
+  if(!image||!image.isConnected||image.dataset.fallbackApplied==="true")return;
+  image.dataset.fallbackApplied="true";
+  const fallback=document.createElement("span");
+  fallback.className="company-logo-fallback";
+  const initial=document.createElement("strong");
+  initial.textContent=String(companyName||"جهة").trim().slice(0,1)||"؟";
+  const note=document.createElement("small");
+  note.textContent="تعذر تحميل الشعار الرسمي";
+  fallback.append(initial,note);
+  image.replaceWith(fallback);
+ }
+ // Capture image failures at the profile root. This listener is installed
+ // before profile data is fetched, so a fast CDN failure cannot beat it.
+ root?.addEventListener("error",event=>{
+  const image=event.target;
+  if(image?.tagName!=="IMG"||!image.closest?.(".company-profile-logo"))return;
+  const companyName=image.dataset.companyName||String(image.alt||"").replace(/^شعار\\s*/,"");
+  replaceLogoWithFallback(image,companyName);
+ },true);
  function attachLogoFallback(container,companyName){
   const image=container.querySelector(".company-profile-logo img");
   if(!image)return;
-  let replaced=false;
-  const replaceWithFallback=()=>{
-   if(replaced||!image.isConnected)return;
-   replaced=true;
-   const fallback=document.createElement("span");
-   fallback.className="company-logo-fallback";
-   const initial=document.createElement("strong");
-   initial.textContent=String(companyName||"جهة").trim().slice(0,1)||"؟";
-   const note=document.createElement("small");
-   note.textContent="تعذر تحميل الشعار الرسمي";
-   fallback.append(initial,note);
-   image.replaceWith(fallback);
-  };
-  // Attach the error listener before checking completion to avoid missing a
-  // fast failure from an external logo host during the initial render.
-  image.addEventListener("error",replaceWithFallback,{once:true});
-  if(image.complete&&image.naturalWidth===0)replaceWithFallback();
-  else if(typeof image.decode==="function")image.decode().catch(replaceWithFallback);
+  image.dataset.companyName=String(companyName||"جهة");
+  const replace=()=>replaceLogoWithFallback(image,companyName);
+  image.addEventListener("error",replace,{once:true});
+  if(image.complete&&image.naturalWidth===0)replace();
+  else if(typeof image.decode==="function")image.decode().catch(replace);
  }
  async function api(path){
   if(!base||!key)throw Error("إعدادات الاتصال غير متاحة.");
