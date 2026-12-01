@@ -35,7 +35,7 @@ DROP POLICY IF EXISTS marketplace_listing_provider_links_admin_delete ON public.
 CREATE POLICY marketplace_listing_provider_links_admin_insert
 ON public.marketplace_listing_provider_links
 FOR INSERT TO authenticated
-WITH CHECK (private.layan_is_admin());
+WITH CHECK (private.layan_is_admin() AND linked_by = (SELECT auth.uid()));
 
 CREATE POLICY marketplace_listing_provider_links_admin_update
 ON public.marketplace_listing_provider_links
