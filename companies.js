@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded",()=>{"use strict";
 const cfg=window.LAYAN_CONFIG||{},base=String(cfg.SUPABASE_URL||"").replace(/\/$/,""),key=cfg.SUPABASE_PUBLISHABLE_KEY||"";
-const $=id=>document.getElementById(id),grid=$("companyDirectoryGrid"),count=$("companyDirectoryCount"),marketingGrid=$("marketingCompaniesGrid"),developmentGrid=$("developmentCompaniesGrid"),marketingCount=$("marketingCompaniesCount"),developmentCount=$("developmentCompaniesCount"),dialog=$("companyRegisterDialog"),form=$("companyRegisterForm"),status=$("companyRegisterStatus");
+const $=id=>document.getElementById(id),grid=$("companyDirectoryGrid"),count=$("companyDirectoryCount"),marketingGrid=$("marketingCompaniesGrid"),developmentGrid=$("developmentCompaniesGrid"),marketingCount=$("marketingCompaniesCount"),developmentCount=$("developmentCompaniesCount");
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=v=>{try{const u=new URL(String(v||""));return ["https:","http:"].includes(u.protocol)?u.href:""}catch(_){return ""}};
 function entityBrandMarkup(name,logo){
@@ -11,9 +11,8 @@ function entityBrandMarkup(name,logo){
   '<span class="aq-entity-brand__fallback"'+(logo?" hidden":"")+'><strong>'+esc(initial)+'</strong><small>الشعار غير متاح</small></span></span>';
 }
 function session(){return window.LAYAN_SUPABASE?.getSession?.()||null}
-async function verifiedSession(){const auth=window.LAYAN_SUPABASE;if(!auth?.requireAuthenticated)throw Error("تعذر تحميل نظام تسجيل الدخول. حدّث الصفحة وحاول مرة أخرى.");return await auth.requireAuthenticated()}
 async function api(path,options={}){if(!base||!key)throw Error("إعدادات الاتصال بقاعدة البيانات غير مكتملة.");const s=session();const r=await fetch(base+"/rest/v1/"+path,{...options,headers:{apikey:key,Authorization:"Bearer "+(s?.access_token||key),"Content-Type":"application/json",...(options.headers||{})}});const raw=await r.text();let d=null;try{d=raw?JSON.parse(raw):null}catch(_){}if(!r.ok)throw Error(d?.message||d?.details||"تعذر تنفيذ الطلب.");return d}
-let companies=[],directoryEntities=[],existingProfileId=null,existingStatus=null,supportsDraft=false,submissionSaved=false,profileLookupComplete=false,existingProfileSnapshot=null,existingVerifiedAt=null;
+let companies=[],directoryEntities=[];
 const ENTITY_LOGO_ASSETS=Object.freeze({
  "8f9371fc-09a8-4f11-afad-d72a4c2d5edf":"./assets/brand/al-benaa-arabi-star.webp",
  "810cc5ae-2e02-4418-8ee8-c681668723b6":"./assets/brand/diar-asyut-logo-temp.svg"
@@ -144,93 +143,6 @@ async function loadFeaturedCompanyAds(){
   console.warn("Company directory sponsored ads unavailable:",error);
  }
 }
-async function loadMyProfile(){
- profileLookupComplete=false;existingProfileId=null;existingStatus=null;supportsDraft=false;
- try{await verifiedSession()}catch(_){return false}
- try{
-  // The owner RPC returns only the current account's profile and owner-facing review state.
-  const c=await api("rpc/layan_company_owner_profile",{method:"POST",body:"{}"});
-  if(!c){profileLookupComplete=true;existingProfileSnapshot=null;existingVerifiedAt=null;setRepresentativeProofVisibility(true);return true}
-  if(typeof c!=="object"||Array.isArray(c)||!c.id)throw Error("تعذر قراءة بيانات ملف الشركة بصيغة صحيحة.");
-  profileLookupComplete=true;existingProfileId=c.id;existingStatus=c.status;existingProfileSnapshot=c;existingVerifiedAt=c.verified_at||null;supportsDraft=Object.prototype.hasOwnProperty.call(c,"pending_update");
-  const draft=(supportsDraft&&c.pending_update&&typeof c.pending_update==="object")?c.pending_update:null;const src=draft?{...c,...draft}:c;
-  const values={company_name:src.company_name,category:src.category,description:src.description,services:(src.services||[]).join("، "),city:src.city,address:src.address||"",phone:src.phone,whatsapp:src.whatsapp||"",website:src.website||"",logo_url:src.logo_url||"",gallery_urls:(src.gallery_urls||[]).join("\n"),projects:(src.projects||[]).map(p=>(p.title||"")+" — "+(p.description||"")).join("\n"),representative_name:c.representative_name||"",representative_role:c.representative_role||"",evidence_url:c.evidence_url||"",evidence_description:c.evidence_description||""};
-  for(const [name,value] of Object.entries(values)){const field=form.elements.namedItem(name);if(field)field.value=value;}
-  setRepresentativeProofVisibility(c.status!=="active"&&!c.verified_at);
-  const draftStatus=supportsDraft?c.update_status:null;const noteText=draftStatus?c.update_notes:c.admin_notes;const needsChanges=c.status==="needs_changes"||draftStatus==="needs_changes";
-  if(needsChanges){status.textContent="طلبت إدارة أسيوط عقار استكمال البيانات التالية قبل النشر: "+(noteText||"يرجى مراجعة بيانات الشركة وإكمال الناقص.")+". بعد التعديل أرسل الطلب للمراجعة من جديد.";}
-  else if(draftStatus==="rejected"){status.textContent="رفضت إدارة أسيوط عقار التعديلات الأخيرة: "+(noteText||"لم تُسجَّل ملاحظات")+". ملفك المعتمد السابق ما زال ظاهرًا. يمكنك تعديل البيانات وإعادة الإرسال.";}
-  else if(draftStatus==="pending"){status.textContent="تعديلاتك قيد المراجعة. ملفك المعتمد الحالي ما زال ظاهرًا للزوار حتى تعتمد الإدارة التعديلات.";}
-  else if(c.status==="pending"){status.textContent="طلب شركتك قيد المراجعة لدى إدارة أسيوط عقار.";}
-  else if(c.status==="rejected"){status.textContent="تم رفض طلب شركتك: "+(c.admin_notes||"لم تُسجَّل ملاحظات")+". يمكنك تعديل البيانات وإعادة إرسال الطلب للمراجعة.";}
-  else if(c.status==="paused"){status.textContent="ملف شركتك موقوف مؤقتًا من إدارة أسيوط عقار. تواصل مع الإدارة لمعرفة السبب.";}
-  else if(c.status==="active"){status.textContent=c.verified_at?"ملف شركتك منشور وممثلها تم التحقق منه. يمكنك تحديث البيانات التشغيلية مباشرة، أما الاسم ووسائل التواصل الأساسية فتحتاج موافقة الإدارة.":"ملف شركتك منشور. يلزم استكمال تحقق الممثل لدى الإدارة قبل تفعيل التحديث المباشر.";}
-  $("companyRegisterOpen").textContent=needsChanges?"استكمال البيانات":"تحديث ملف شركتك";$("companyRegisterOpenBottom").textContent=needsChanges?"استكمال بيانات الشركة":"تحديث بيانات الشركة";const submitButton=form.querySelector('button[type="submit"]');if(submitButton)submitButton.textContent=needsChanges?"إرسال البيانات المستكملة":"إرسال الطلب";
-  return true;
- }catch(e){status.textContent="تعذر التأكد من وجود ملف شركة سابق. لن نسمح بإنشاء طلب جديد قبل حل المشكلة. "+(e.message||"");console.warn("Company profile lookup:",e);return false}
-}
-
-function setRepresentativeProofVisibility(visible){
- const panel=$("companyRepresentativeProof");
- if(panel)panel.hidden=!visible;
- for(const name of ["representative_name","representative_role"]){
-  const field=form?.elements.namedItem(name);
-  if(field)field.required=Boolean(visible);
- }
-}
-async function open(){try{await verifiedSession();if(!profileLookupComplete){const ok=await loadMyProfile();if(!ok){dialog.showModal();return}}if(existingProfileId&&existingStatus==="active"&&existingVerifiedAt){window.location.href="./company.html?id="+encodeURIComponent(existingProfileId);return}dialog.showModal()}catch(_){sessionStorage.setItem("layanCompanyRegistrationPending","1");window.location.href="./?company-register=1"}}
-$("companyRegisterOpen")?.addEventListener("click",open);$("companyRegisterOpenBottom")?.addEventListener("click",open);$("companyDialogClose")?.addEventListener("click",()=>dialog.close());dialog?.addEventListener("click",e=>{if(e.target===dialog)dialog.close()});$("companyDirectorySearch")?.addEventListener("input",render);$("companyCategoryFilter")?.addEventListener("change",render);
-form?.addEventListener("submit",async e=>{
-e.preventDefault();if(!form.reportValidity())return;
-try{await verifiedSession()}catch(err){status.textContent=err.message||"سجّل الدخول أولًا ثم أعد المحاولة.";return}
-if(!profileLookupComplete){const lookupOk=await loadMyProfile();if(!lookupOk||!profileLookupComplete){status.textContent="لا يمكن إرسال الطلب قبل التأكد من عدم وجود ملف شركة سابق. حدّث الصفحة وحاول مرة أخرى.";return}}
-if(existingProfileId&&existingStatus==="paused"){status.textContent="ملف شركتك موقوف مؤقتًا. لا يمكن إرسال تعديلات قبل مراجعة الإدارة.";return}
-const d=new FormData(form);const website=safeUrl(d.get("website")),logo=safeUrl(d.get("logo_url"));if(d.get("website")&&!website||d.get("logo_url")&&!logo){status.textContent="تحقق من روابط الموقع والشعار؛ يجب أن تبدأ بـ https:// أو http://.";return}
-const gallery=String(d.get("gallery_urls")||"").split(/\n+/).map(x=>x.trim()).filter(Boolean);if(gallery.some(x=>!safeUrl(x))){status.textContent="يوجد رابط صورة غير صحيح في معرض الأعمال.";return}
-const projects=String(d.get("projects")||"").split(/\n+/).map(x=>x.trim()).filter(Boolean).map(line=>{const p=line.split("—");return {title:(p.shift()||"عمل سابق").trim(),description:p.join("—").trim()}});
-const value=name=>String(d.get(name)||"").trim();
-const payload={company_name:value("company_name"),category:value("category"),description:value("description"),services:String(d.get("services")||"").split(/[،,]/).map(x=>x.trim()).filter(Boolean),city:value("city")||"أسيوط",address:value("address")||null,phone:value("phone"),whatsapp:value("whatsapp")||null,website:website||null,logo_url:logo||null,gallery_urls:gallery.map(safeUrl),projects};
-const wasExistingProfile=Boolean(existingProfileId);const btn=form.querySelector('button[type="submit"]');btn.disabled=true;status.textContent="جارٍ حفظ بيانات الشركة...";
-try{
- if(existingProfileId&&existingStatus==="active"&&existingVerifiedAt){
-  const directPayload={description:payload.description,services:payload.services,gallery_urls:payload.gallery_urls,projects:payload.projects};
-  await api("rpc/company_profile_update_direct",{method:"POST",body:JSON.stringify({p_company_profile_id:existingProfileId,p_payload:directPayload})});
-  const sensitiveKeys=["company_name","category","city","address","phone","whatsapp","website","logo_url"];
-  const snapshot=existingProfileSnapshot||{};
-  const sensitivePayload={};
-  for(const key of sensitiveKeys){
-   const next=payload[key]??null;
-   const prior=snapshot[key]??null;
-   if(String(next??"")!==String(prior??""))sensitivePayload[key]=next;
-  }
-  if(Object.keys(sensitivePayload).length&&snapshot.update_status!=="pending"){
-   await api("rpc/company_profile_sensitive_update_submit",{
-    method:"POST",body:JSON.stringify({p_company_profile_id:existingProfileId,p_payload:sensitivePayload})
-   });
-   status.textContent="تم تحديث الوصف والخدمات والصور والمشروعات مباشرة، وأُرسلت تغييرات الاسم أو التواصل لموافقة الإدارة.";
-  }else if(Object.keys(sensitivePayload).length){
-   status.textContent="تم تحديث البيانات التشغيلية مباشرة. يوجد تغيير حساس سابق قيد مراجعة الإدارة؛ لم نرسل طلبًا مكررًا.";
-  }else{
-   status.textContent="تم تحديث البيانات التشغيلية مباشرة وتسجيلها في سجل التغييرات.";
-  }
-  submissionSaved=true;btn.disabled=true;btn.textContent="تم حفظ التحديثات";existingProfileSnapshot={...snapshot,...directPayload};
- }else{
-  const saved=await api("rpc/layan_submit_company_profile",{method:"POST",body:JSON.stringify({p_payload:payload})});
-  if(!saved||typeof saved!=="object"||Array.isArray(saved)||!saved.id)throw Error("لم يؤكد النظام حفظ الطلب. حدّث الصفحة وتحقق من حالة ملف الشركة قبل إعادة الإرسال.");
-  const representativeName=value("representative_name"),representativeRole=value("representative_role");
-  await api("rpc/layan_company_profile_set_representative_details",{
-   method:"POST",body:JSON.stringify({
-    p_company_profile_id:saved.id,p_representative_name:representativeName,p_representative_role:representativeRole,
-    p_evidence_url:value("evidence_url")||null,p_evidence_description:value("evidence_description")||null
-   })
-  });
-  existingProfileId=saved.id;existingStatus=saved.status;existingProfileSnapshot=saved;existingVerifiedAt=saved.verified_at||null;supportsDraft=Object.prototype.hasOwnProperty.call(saved,"pending_update");profileLookupComplete=true;
-  submissionSaved=true;btn.disabled=true;btn.textContent="تم إرسال الطلب";
-  status.textContent=(wasExistingProfile?"تم استلام تحديث ملف شركتك بنجاح.":"تم إرسال طلب شركتك بنجاح.")+" سيتواصل معك فريق أسيوط عقار لاستكمال التفاصيل.";
- }
-}catch(err){status.textContent=err.message||"تعذر إرسال التحديث."}finally{if(!submissionSaved)btn.disabled=false}
-});
-
-form?.addEventListener("input",()=>{if(!submissionSaved)return;submissionSaved=false;const btn=form.querySelector('button[type="submit"]');if(btn){btn.disabled=false;btn.textContent="إرسال التعديلات للمراجعة";}status.textContent="تم تعديل البيانات بعد آخر إرسال. أرسل التعديلات مرة أخرى لتصل إلى إدارة أسيوط عقار."});
-load();loadFeaturedCompanyAds();loadMyProfile().finally(async()=>{if(new URLSearchParams(location.search).get("resumeCompanyRegistration")==="1"){history.replaceState(null,"",location.pathname);try{await verifiedSession();dialog.showModal()}catch(_){sessionStorage.setItem("layanCompanyRegistrationPending","1");window.location.href="./?company-register=1";}}});
+$("companyDirectorySearch")?.addEventListener("input",render);$("companyCategoryFilter")?.addEventListener("change",render);
+load();loadFeaturedCompanyAds();
 });
