@@ -751,6 +751,7 @@ document.addEventListener("DOMContentLoaded", () => {
       entityCreateForm.reset();
       createStatus.textContent = "تم إنشاء الملف كمسودة غير منشورة. أضف الصور والمصادر ثم راجعه قبل النشر." + auditWarning;
       await load();
+      window.dispatchEvent(new CustomEvent("asyut-directory-admin-entities-updated"));
     } catch (error) {
       createStatus.textContent = error.message || "تعذر إنشاء الملف.";
     } finally { button.disabled = false; }
@@ -805,6 +806,7 @@ document.addEventListener("DOMContentLoaded", () => {
       projectCreateForm.reset();
       createStatus.textContent = "تم إنشاء المشروع وربطه بالشركة كمسودة غير منشورة. أضف صوره ومصادره ثم راجعه قبل النشر." + auditWarning;
       await load();
+      window.dispatchEvent(new CustomEvent("asyut-directory-admin-projects-updated"));
     } catch (error) {
       createStatus.textContent = error.message || "تعذر إنشاء المشروع.";
     } finally { button.disabled = false; }
