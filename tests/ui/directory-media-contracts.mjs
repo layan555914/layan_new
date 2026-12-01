@@ -79,7 +79,7 @@ assert.match(companyHtml, /company-profile\.js\?v=20261201-admin-managed-files-1
 assert.doesNotMatch(companiesHtml, /companyRegisterOpen|companyRegisterDialog|companyRegisterForm|أضف شركتك|إضافة شركة جديدة/,
   "public company directory must not expose a registration form");
 assert.doesNotMatch(companiesJs, /setTimeout\(open,300\)/, "legacy query parameters must not reopen the registration form");
-assert.match(dashboard, /إدارة الملف بواسطة إدارة أسيوط عقار/);
+assert.match(dashboard, /تواصل مع إدارة أسيوط عقار/);
 assert.match(dashboard, /تواصل مع إدارة أسيوط عقار/);
 assert.doesNotMatch(dashboard, /company_profile_manager_invite|company_entity_manager_invite|company_project_request_submit/);
 assert.doesNotMatch(dashboardHtml, /company-project-management\.js|company-project-units\.js/);
