@@ -7,7 +7,6 @@ DROP POLICY IF EXISTS company_profiles_owner_submit ON public.company_profiles;
 DROP POLICY IF EXISTS company_profiles_update_scope ON public.company_profiles;
 DROP POLICY IF EXISTS company_profiles_admin_insert ON public.company_profiles;
 DROP POLICY IF EXISTS company_profiles_admin_update ON public.company_profiles;
-DROP POLICY IF EXISTS company_profiles_admin_delete ON public.company_profiles;
 
 CREATE POLICY company_profiles_admin_insert
 ON public.company_profiles
@@ -20,10 +19,6 @@ FOR UPDATE TO authenticated
 USING (private.layan_is_owner())
 WITH CHECK (private.layan_is_owner());
 
-CREATE POLICY company_profiles_admin_delete
-ON public.company_profiles
-FOR DELETE TO authenticated
-USING (private.layan_is_owner());
 
 -- Stop new ownership claims. Existing claim records remain available to the administration.
 DROP POLICY IF EXISTS company_claim_requests_insert_own_pending ON public.company_claim_requests;
