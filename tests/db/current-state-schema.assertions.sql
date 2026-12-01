@@ -841,7 +841,7 @@ BEGIN
     title, down_payment, assignment_fee, assignment_fee_percentage,
     transfer_fee, discount_amount, discount_percent, image_urls
   ) VALUES (
-    'CI regression: required down payment', 125000, 700, 2,
+    'CI regression: required property payment values', 125000, 700, 2,
     1500, 2500, 1.5, '[]'::jsonb
   )
   RETURNING * INTO v_offer;
@@ -850,26 +850,40 @@ BEGIN
     v_offer,
     jsonb_build_object(
       'title', 'CI regression: sanitized changes',
-      'down_payment', NULL
+      'down_payment', NULL,
+      'assignment_fee', NULL,
+      'assignment_fee_percentage', NULL,
+      'transfer_fee', NULL,
+      'discount_amount', NULL,
+      'discount_percent', NULL
     )
   );
 
-  IF v_clean ? 'down_payment' THEN
-    RAISE EXCEPTION 'Null down_payment must be omitted from pending edits';
+  IF v_clean ?| ARRAY[
+    'down_payment','assignment_fee','assignment_fee_percentage',
+    'transfer_fee','discount_amount','discount_percent'
+  ] THEN
+    RAISE EXCEPTION 'Null required payment values must be omitted from pending edits';
   END IF;
 
   PERFORM private.layan_apply_offer_changes(v_offer.id, v_clean);
   SELECT * INTO v_after FROM public.property_offers WHERE id = v_offer.id;
-  IF v_after.down_payment IS DISTINCT FROM 125000::numeric THEN
-    RAISE EXCEPTION 'Admin approval must preserve the existing down_payment when edit contains null';
+  IF v_after.down_payment IS DISTINCT FROM 125000::numeric
+     OR v_after.assignment_fee IS DISTINCT FROM 700::numeric
+     OR v_after.assignment_fee_percentage IS DISTINCT FROM 2::numeric
+     OR v_after.transfer_fee IS DISTINCT FROM 1500::numeric
+     OR v_after.discount_amount IS DISTINCT FROM 2500::numeric
+     OR v_after.discount_percent IS DISTINCT FROM 1.5::numeric THEN
+    RAISE EXCEPTION 'Approval must preserve all existing required payment values when edits contain null';
   END IF;
 
   v_clean := private.layan_clean_offer_changes(
     v_after,
-    jsonb_build_object('down_payment', 0)
+    jsonb_build_object('down_payment', 0, 'assignment_fee', 0)
   );
-  IF v_clean ->> 'down_payment' IS DISTINCT FROM '0' THEN
-    RAISE EXCEPTION 'Explicit zero down_payment must remain a valid requested change';
+  IF v_clean ->> 'down_payment' IS DISTINCT FROM '0'
+     OR v_clean ->> 'assignment_fee' IS DISTINCT FROM '0' THEN
+    RAISE EXCEPTION 'Explicit zero payment values must remain valid requested changes';
   END IF;
 END;
 $property_offer_payment_null_regression$;
