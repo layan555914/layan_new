@@ -142,10 +142,10 @@ assert.ok(requests.includes("اعتمدتها الإدارة") && requests.inclu
   "The buyer request page must explain admin-only intake and consent-gated public summaries.");
 assert.ok(offers.includes("gubabase.js?v=20261123-guest-intake-2") &&
   offers.includes("app.js?v=20261123-guest-property-3") &&
-  index.includes("buyer.js?v=20261201-private-admin-review-1") &&
+  index.includes("buyer.js?v=20261201-private-admin-review-2") &&
   sw.includes("./gubabase.js?v=20261123-guest-intake-2") &&
   sw.includes("./app.js?v=20261123-guest-property-3") &&
-  sw.includes("./buyer.js?v=20261201-private-admin-review-1"),
+  sw.includes("./buyer.js?v=20261201-private-admin-review-2"),
   "Guest submission helpers and forms must use matching versioned PWA assets.");
 
 console.log("PASS: guest property/buyer intake, private contact data, consent-gated admin publication, rate limiting, OTP-preserving client routing and admin PWA contracts.");
