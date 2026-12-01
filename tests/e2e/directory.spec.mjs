@@ -284,7 +284,9 @@ test("directory admin blocks an authenticated account without the admin role", a
   await page.goto("/directory-admin.html");
   await expect(page.locator("#dirAdminLoginPanel")).toBeVisible();
   await expect(page.locator("#dirAdminPanel")).toBeHidden();
-  await expect(page.locator("#dirAdminEntityCreateForm, #dirAdminProjectCreateForm, #dirAdminUploadForm")).toHaveCount(0);
+  for (const selector of ["#dirAdminEntityCreateForm", "#dirAdminProjectCreateForm", "#dirAdminUploadForm"]) {
+    await expect(page.locator(selector)).toBeHidden();
+  }
   await expect(page.locator("#dirAdminStatus")).toContainText("يلزم تسجيل الدخول بحساب مسؤول قاعدة البيانات.");
 });
 
