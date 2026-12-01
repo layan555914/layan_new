@@ -60,6 +60,13 @@ assert.ok(adminHtml.includes('src="./directory-media-admin.js?v=20261125-review-
 assert.ok(adminHtml.includes("mediaAdminLoadMore"), "embedded admin screen must expose pagination");
 assert.ok(adminHtml.includes("dirAdminUploadForm"), "admin directory page must expose the admin-only upload form");
 assert.ok(adminHtml.includes("directory-media-upload-admin.js"), "admin directory page must load the upload controller");
+const directoryAdminJs = fs.readFileSync("directory-admin.js", "utf8");
+assert.ok(adminHtml.includes("dirAdminEntityCreateForm"), "admin directory must allow admins to add company and service files");
+assert.ok(adminHtml.includes("dirAdminProjectCreateForm"), "admin directory must allow admins to add projects");
+assert.ok(directoryAdminJs.includes('api("/rest/v1/directory_entities"'), "new company/service records must be created through the admin-authenticated API");
+assert.ok(directoryAdminJs.includes('api("/rest/v1/directory_projects"'), "new projects must be created through the admin-authenticated API");
+assert.ok(directoryAdminJs.includes('api("/rest/v1/directory_project_entities"'), "new projects must be linked to their company by an admin");
+assert.ok(directoryAdminJs.includes('verification_status: "draft"') && directoryAdminJs.includes('public_visible: false'), "new company and project records must start as unpublished drafts");
 assert.match(adminUpload, /rpc\/layan_is_admin/, "admin uploader must verify admin authorization");
 assert.match(adminUpload, /status:"approved"/, "admin-uploaded images must be marked approved");
 assert.match(adminUpload, /reviewed_by:current\.user\.id/, "admin-uploaded images must record the reviewer");
