@@ -786,4 +786,48 @@ BEGIN
 END;
 $buyer_review_authorization_assertions$;
 
+DO $guest_admin_context_authorization_assertions$
+DECLARE
+  v_role text;
+BEGIN
+  IF to_regprocedure('private.layan_is_owner()') IS NULL
+     OR to_regprocedure('public.layan_admin_whoami()') IS NULL
+     OR has_function_privilege('anon','public.layan_admin_whoami()','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.layan_admin_whoami()','EXECUTE') THEN
+    RAISE EXCEPTION 'Guest-intake admin role helpers are missing or exposed to anonymous users';
+  END IF;
+
+  PERFORM set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000097',true);
+  PERFORM set_config('request.jwt.claim.role','authenticated',true);
+  PERFORM set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000097","role":"authenticated"}',true);
+
+  SELECT public.layan_admin_whoami() INTO v_role;
+  IF v_role IS DISTINCT FROM 'none' THEN
+    RAISE EXCEPTION 'A non-admin authenticated user returned guest-admin role %',v_role;
+  END IF;
+
+  BEGIN
+    PERFORM * FROM public.layan_admin_list_guest_property_submissions(10);
+    RAISE EXCEPTION 'A non-admin authenticated user read the private guest-property queue';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+
+  BEGIN
+    PERFORM public.layan_admin_publish_guest_property_submission(
+      '00000000-0000-4000-8000-000000000096'::uuid,ARRAY[]::text[]
+    );
+    RAISE EXCEPTION 'A non-owner authenticated user published a guest property';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+
+  BEGIN
+    PERFORM public.layan_admin_reject_guest_property_submission(
+      '00000000-0000-4000-8000-000000000096'::uuid,'test'
+    );
+    RAISE EXCEPTION 'A non-owner authenticated user rejected a guest property';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END;
+$guest_admin_context_authorization_assertions$;
+
 ROLLBACK;
