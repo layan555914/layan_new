@@ -26,6 +26,8 @@ grant update (
 ) on public.company_profiles to authenticated;
 
 -- Stop new public claim requests; historical requests remain intact for admin reference.
+revoke all on function public.company_claim_admin_review(uuid, text, text, text, text) from public, anon, authenticated;
+revoke all on function private.company_claim_admin_review(uuid, text, text, text, text) from public, anon, authenticated;
 drop policy if exists company_claim_requests_insert_own_pending on public.company_claim_requests;
 revoke insert on public.company_claim_requests from authenticated;
 
