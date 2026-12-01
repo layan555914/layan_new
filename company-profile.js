@@ -270,7 +270,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
    (entity.representative_verified_at
     ?'<div class="company-profile-welcome"><h2>'+(isServiceProvider?'أهلاً بك لدى ':isRealEstateCompany?'أهلاً بك في شركة ':'أهلاً بك في ')+esc(name)+'</h2><p>يسعدنا وجودك. تعرّف على خدماتنا وأعمالنا ومشروعاتنا وطرق التواصل معنا.</p></div>'
     :'<div><span class="eyebrow">ملف تعريفي منشور</span><h2>'+esc(name)+'</h2></div>')+
-   adminContactMarkup+'</section>'
+   adminContactMarkup+'</section>';
   root.innerHTML=
    '<section class="company-profile-hero company-directory-entity-hero"><div class="company-profile-logo company-directory-entity-monogram">'+(logo?'<img src="'+esc(logo)+'" alt="شعار '+esc(name)+'" loading="eager">':'<span class="company-logo-fallback"><strong>'+esc(name.trim().slice(0,1))+'</strong><small>شعار الشركة</small></span>')+'</div><div><span class="eyebrow">ملف تعريفي منشور في دليل أسيوط عقار</span>'+'<h1>'+esc(name)+'</h1><p>'+esc(description)+'</p><div class="company-card-meta"><span>'+esc(type)+'</span><span>محافظة أسيوط</span></div>'+serviceHighlightsMarkup+'<div class="company-contact-actions">'+contact.join("")+'</div></div></section>'+
    claimPanelMarkup+
@@ -320,6 +320,8 @@ document.addEventListener("DOMContentLoaded",async()=>{
   const projects=Array.isArray(c.projects)?c.projects:[];
   const services=Array.isArray(c.services)?c.services:[];
   const actions=[];
+  const adminContactHref="https://wa.me/201007044265?text="+encodeURIComponent("مرحبًا، أرغب في التواصل مع إدارة أسيوط عقار بخصوص ملف الشركة: "+c.company_name);
+  actions.push('<a class="company-contact-secondary" href="'+esc(adminContactHref)+'" target="_blank" rel="noopener noreferrer">تواصل مع إدارة أسيوط عقار</a>');
   if(phone)actions.push('<a class="company-contact-primary" href="tel:'+esc(phone)+'">اتصال بالشركة</a>');
   if(wa)actions.push('<a class="company-contact-secondary" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc(wa)+'">واتساب</a>');
   if(safeUrl(c.website))actions.push('<a class="company-contact-secondary" target="_blank" rel="noopener noreferrer" href="'+esc(safeUrl(c.website))+'">الموقع الإلكتروني ↗</a>');
