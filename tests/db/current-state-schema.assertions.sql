@@ -274,6 +274,23 @@ BEGIN
 
   IF EXISTS (
     SELECT 1 FROM pg_policies
+    WHERE schemaname='public' AND tablename='marketplace_listing_provider_links'
+      AND policyname IN ('marketplace_listing_provider_links_verified_manager_insert',
+                         'marketplace_listing_provider_links_owner_delete')
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_policies WHERE schemaname='public'
+      AND tablename='marketplace_listing_provider_links'
+      AND policyname='marketplace_listing_provider_links_admin_insert'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_policies WHERE schemaname='public'
+      AND tablename='marketplace_listing_provider_links'
+      AND policyname='marketplace_listing_provider_links_admin_delete'
+  ) THEN
+    RAISE EXCEPTION 'Only administration may link service advertisements to company/provider profiles';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM pg_policies
     WHERE (schemaname='public' AND tablename='directory_media_assets'
       AND policyname IN ('directory_media_owner_read','directory_media_verified_manager_insert',
                          'directory_media_owner_pending_update','directory_media_owner_pending_delete'))
