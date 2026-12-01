@@ -11,6 +11,10 @@ const projectHtml = fs.readFileSync("project.html", "utf8");
 const adminHtml = fs.readFileSync("directory-admin.html", "utf8");
 const directoryAdmin = fs.readFileSync("directory-admin.js", "utf8");
 const workflow = fs.readFileSync(".github/workflows/validate-static.yml", "utf8");
+const adminOnly = fs.readFileSync("supabase/migrations/20261201140000_admin_only_company_directory_management.sql", "utf8");
+const companiesHtml = fs.readFileSync("companies.html", "utf8");
+const companiesJs = fs.readFileSync("companies.js", "utf8");
+const companyDashboardHtml = fs.readFileSync("company-dashboard.html", "utf8");
 
 assert.match(migration, /VALUES\s*\(\s*'asyut-directory-media',\s*'asyut-directory-media',\s*false/s,
   "directory media bucket must remain private");
@@ -47,8 +51,8 @@ assert.match(admin, /reviewed_by:session\.user\.id/, "moderation must record the
 assert.match(company, /AsyutDirectoryMedia\.mountManager/, "company profile must expose the verified manager uploader");
 assert.doesNotMatch(company, /public_gallery_urls:gallery/, "managers must not bypass moderation with direct public image URLs");
 assert.match(company, /AsyutDirectoryMedia\.renderGallery/, "company profile must show approved media");
-assert.ok(company.includes("رفع الصور متاح للمالك الأساسي أو مدير الملف المفوض"), "owner instructions must match upload permissions");
-assert.ok(company.includes("رفع الصور غير متاح لصلاحية المحرر"), "editors must be told directly that they cannot upload media");
+assert.ok(company.includes("رفع الصور متاح للمالك الأساسي أو مدير الملف المفوض"), "legacy helper copy remains available but is not mounted");
+assert.ok(company.includes("رفع الصور غير متاح لصلاحية المحرر"), "legacy helper copy remains available but is not mounted");
 assert.match(project, /AsyutDirectoryMedia\.renderGallery/, "project profile must show approved media");
 assert.match(companyHtml, /directory-media\.js/, "company page must load directory media client");
 assert.match(projectHtml, /directory-media\.js/, "project page must load directory media client");
@@ -60,5 +64,18 @@ assert.ok(directoryAdmin.includes("asyut-directory-admin-ready"), "media review 
 assert.ok(admin.includes("asyut-directory-admin-ready"), "media review controller must reuse existing admin session");
 assert.ok(!admin.includes("auth.signIn"), "media review controller must not create a second sign-in flow");
 assert.ok(workflow.includes("tests/ui/directory-media-contracts.mjs"), "static workflow must run media contracts");
+assert.match(adminOnly, /DROP POLICY IF EXISTS directory_media_owner_pending_delete ON public\\.directory_media_assets/i);
+assert.match(adminOnly, /DROP POLICY IF EXISTS directory_media_owner_pending_update ON public\\.directory_media_assets/i);
+assert.match(adminOnly, /DROP POLICY IF EXISTS directory_media_owner_read ON public\\.directory_media_assets/i);
+assert.match(adminOnly, /DROP POLICY IF EXISTS directory_media_verified_manager_insert ON public\\.directory_media_assets/i);
+assert.match(adminOnly, /DROP POLICY IF EXISTS directory_media_storage_verified_upload ON storage\\.objects/i);
+assert.match(adminOnly, /REVOKE EXECUTE ON FUNCTION public\\.company_project_request_submit\\(/i);
+assert.match(adminOnly, /REVOKE EXECUTE ON FUNCTION public\\.company_project_unit_request_submit\\(/i);
+assert.match(adminOnly, /REVOKE EXECUTE ON FUNCTION public\\.layan_submit_company_profile\\(jsonb\\) FROM authenticated/i);
+assert.doesNotMatch(companiesHtml, /companyRegisterForm|companyRegisterDialog|companyRegisterOpen/, "public companies page must not offer self-registration or editing");
+assert.match(companiesHtml, /تواصل مع الإدارة/, "companies page must offer administration contact");
+assert.doesNotMatch(companiesJs, /form\\?\\.addEventListener\\("submit"/, "companies page must not submit owner profile edits");
+assert.doesNotMatch(companyDashboardHtml, /company-dashboard\\.js|company-project-management\\.js|company-project-units\\.js/, "legacy company workspace must not load self-service tools");
+assert.match(companyDashboardHtml, /تتولى إدارة أسيوط عقار/, "company workspace route must explain admin-only management");
 
 console.log("Directory media upload, review, private storage, and public gallery contracts passed.");
