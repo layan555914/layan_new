@@ -128,8 +128,8 @@ assert.ok(adminBoard.includes('call("admin-list")') &&
 assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requests.html') &&
   index.includes('buyer-requests.html') &&
   sw.includes('"./buyer-requests.html"') &&
-  sw.includes('"./buyer-requests.js?v=20261129-board-1"') &&
-  sw.includes('"./admin-buyer-board.js?v=20261129-board-1"'),
+  sw.includes('"./buyer-requests.js?v=20261201-consent-only-1"') &&
+  sw.includes('"./admin-buyer-board.js?v=20261201-consent-review-1"'),
   "The public buyer board must be linked from navigation/forms and included in the PWA shell.");
 assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261123-2"),
   "The Edge Function and admin moderation PWA assets must be configured.");
@@ -140,7 +140,7 @@ assert.ok(offers.includes("gubabase.js?v=20261123-guest-intake-2") &&
   index.includes("buyer.js?v=20261201-private-admin-review-1") &&
   sw.includes("./gubabase.js?v=20261123-guest-intake-2") &&
   sw.includes("./app.js?v=20261123-guest-property-3") &&
-  sw.includes("./buyer.js?v=20261130-auto-publish-1"),
+  sw.includes("./buyer.js?v=20261201-private-admin-review-1"),
   "Guest submission helpers and forms must use matching versioned PWA assets.");
 
 console.log("PASS: guest property/buyer intake, private contact data, automatic anonymous publication, rate limiting, OTP-preserving client routing and admin PWA contracts.");
