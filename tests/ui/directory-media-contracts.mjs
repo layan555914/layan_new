@@ -86,6 +86,10 @@ assert.doesNotMatch(companiesHtml, /لإضافة بيانات شركة أو تح
   "public directory must not expose internal admin instructions");
 assert.match(adminHtml, /id="dirAdminPanel" hidden/,
   "administration-only upload and review tools must stay hidden until admin access is confirmed");
+assert.match(adminHtml, /تنبيه إداري: إدارة أسماء وملفات الشركات/,
+  "the internal company management policy note must exist only in the protected admin panel");
+assert.doesNotMatch(company + companiesHtml, /تنبيه إداري: إدارة أسماء وملفات الشركات/,
+  "internal administration policy text must not appear on public company pages");
 assert.doesNotMatch(company, /companyClaimOpen|companyClaimDialog|companyClaimForm|mountManagerEditor|mountApprovedCompanyEditor/,
   "public profile must not offer claims or self-service editors");
 assert.doesNotMatch(company, /AsyutDirectoryMedia\.mountManager/, "company profile must not mount owner media tools");
