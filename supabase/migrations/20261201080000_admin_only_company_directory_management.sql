@@ -24,26 +24,6 @@ WITH CHECK (private.layan_is_owner());
 DROP POLICY IF EXISTS company_claim_requests_insert_own_pending ON public.company_claim_requests;
 REVOKE INSERT ON public.company_claim_requests FROM anon, authenticated;
 
--- Remove representative/team self-management on directory-backed company and service profiles.
-DROP POLICY IF EXISTS company_entity_managers_read_own_or_admin ON public.company_entity_managers;
-CREATE POLICY company_entity_managers_admin_read
-ON public.company_entity_managers
-FOR SELECT TO authenticated
-USING (private.layan_is_admin());
-
-DROP POLICY IF EXISTS company_entity_manager_members_read_related ON public.company_entity_manager_members;
-CREATE POLICY company_entity_manager_members_admin_read
-ON public.company_entity_manager_members
-FOR SELECT TO authenticated
-USING (private.layan_is_admin());
-
--- Remove delegated team visibility from company-profile submissions as well.
-DROP POLICY IF EXISTS company_profile_manager_members_read_related ON public.company_profile_manager_members;
-CREATE POLICY company_profile_manager_members_admin_read
-ON public.company_profile_manager_members
-FOR SELECT TO authenticated
-USING (private.layan_is_admin());
-
 -- Media can be uploaded and reviewed only by the administration.
 DROP POLICY IF EXISTS directory_media_owner_read ON public.directory_media_assets;
 DROP POLICY IF EXISTS directory_media_verified_manager_insert ON public.directory_media_assets;
@@ -99,7 +79,6 @@ WITH CHECK (
 );
 
 -- Remove direct self-service RPC entry points. Admin review/list RPCs remain available.
-REVOKE ALL ON FUNCTION private.company_entity_manager_access(uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.company_entity_manager_invite(uuid,text,text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.company_entity_manager_member_list(uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.company_entity_manager_revoke(uuid,uuid) FROM PUBLIC, anon, authenticated;
@@ -112,7 +91,6 @@ REVOKE ALL ON FUNCTION public.company_entity_manager_revoke(uuid,uuid) FROM PUBL
 REVOKE ALL ON FUNCTION public.company_entity_profile_update_direct(uuid,jsonb) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.company_entity_profile_update_submit(uuid,jsonb) FROM PUBLIC, anon, authenticated;
 
-REVOKE ALL ON FUNCTION private.company_profile_manager_access(uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.company_profile_manager_invite(uuid,text,text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.company_profile_manager_member_list(uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.company_profile_manager_revoke(uuid,uuid) FROM PUBLIC, anon, authenticated;
