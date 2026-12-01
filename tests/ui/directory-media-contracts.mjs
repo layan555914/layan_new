@@ -78,6 +78,8 @@ assert.match(adminUpload, /status:"approved"/, "admin-uploaded images must be ma
 assert.match(adminUpload, /reviewed_by:current\.user\.id/, "admin-uploaded images must record the reviewer");
 assert.match(adminUpload, /storage\/v1\/object\//, "admin uploader must store image objects in the private bucket");
 assert.match(adminUpload, /kind === "project_gallery"/, "admin uploader must support project galleries");
+assert.match(adminOnly, /GRANT INSERT ON TABLE public\.directory_media_assets TO authenticated/i,
+  "authenticated table INSERT must be granted so the admin uploader can persist metadata; RLS remains the authorization gate");
 assert.match(adminOnly, /CREATE POLICY directory_media_admin_insert/i);
 assert.match(adminOnly, /CREATE POLICY directory_media_storage_admin_insert/i);
 assert.doesNotMatch(adminHtml, /mediaAdminLoginPanel|mediaAdminLogin/, "media review must not add a second login form");
