@@ -53,8 +53,8 @@ assert.match(company, /AsyutDirectoryMedia\.renderGallery/, "company profile mus
 assert.match(company, /adminContactUrl=.*c\.company_name/, "legacy company profiles must offer contact with platform administration");
 assert.match(company, /ملف تعريفي منشور في دليل أسيوط عقار/, "legacy company profiles must use the admin-managed profile wording");
 
-assert.ok(company.includes("رفع الصور متاح للمالك الأساسي أو مدير الملف المفوض"), "legacy helper copy remains available but is not mounted");
-assert.ok(company.includes("رفع الصور غير متاح لصلاحية المحرر"), "legacy helper copy remains available but is not mounted");
+assert.doesNotMatch(company, /mountManagerEditor|mountApprovedCompanyEditor|companyManagerDirectForm|companyManagerReviewForm|companyManagerInviteForm|companyClaimForm|company_entity_profile_update_direct|company_profile_update_direct|company_entity_manager_invite|company_profile_manager_invite/, "company page must not contain legacy self-service management code");
+assert.match(company, /تواصل مع إدارة أسيوط عقار/, "public company and service profiles must direct update requests to platform administration");
 assert.match(project, /AsyutDirectoryMedia\.renderGallery/, "project profile must show approved media");
 assert.match(companyHtml, /directory-media\.js/, "company page must load directory media client");
 assert.match(projectHtml, /directory-media\.js/, "project page must load directory media client");
