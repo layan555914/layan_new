@@ -11,13 +11,13 @@ DROP POLICY IF EXISTS company_profiles_admin_update ON public.company_profiles;
 CREATE POLICY company_profiles_admin_insert
 ON public.company_profiles
 FOR INSERT TO authenticated
-WITH CHECK (private.layan_is_owner());
+WITH CHECK (private.layan_is_admin());
 
 CREATE POLICY company_profiles_admin_update
 ON public.company_profiles
 FOR UPDATE TO authenticated
-USING (private.layan_is_owner())
-WITH CHECK (private.layan_is_owner());
+USING (private.layan_is_admin())
+WITH CHECK (private.layan_is_admin());
 
 
 -- Stop new ownership claims. Existing claim records remain available to the administration.
