@@ -123,6 +123,7 @@
   const LINKS = [
     ["", "الرئيسية", ["", "index.html"]],
     ["offers.html", "العقارات", ["offers.html", "property.html"]],
+    ["buyer-requests.html", "☷ طلبات العملاء", ["buyer-requests.html"]],
     ["marketplace.html", "سوق الخدمات", ["marketplace.html"]],
     ["companies.html", "الشركات العقارية", ["companies.html", "company.html"]],
     ["featured.html", "الإعلانات المميزة", ["featured.html"]],
