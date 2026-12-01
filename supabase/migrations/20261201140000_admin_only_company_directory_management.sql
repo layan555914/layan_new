@@ -19,6 +19,11 @@ drop policy if exists directory_media_owner_pending_update on public.directory_m
 drop policy if exists directory_media_owner_read on public.directory_media_assets;
 drop policy if exists directory_media_verified_manager_insert on public.directory_media_assets;
 
+-- Remove company-representative upload/read/delete access to the private media bucket.
+drop policy if exists directory_media_storage_owner_pending_delete on storage.objects;
+drop policy if exists directory_media_storage_owner_read on storage.objects;
+drop policy if exists directory_media_storage_verified_upload on storage.objects;
+
 -- Company project/unit creation and linking are admin-only. Keep public read policies.
 drop policy if exists marketplace_listing_provider_links_verified_manager_insert on public.marketplace_listing_provider_links;
 
