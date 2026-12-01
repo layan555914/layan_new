@@ -72,6 +72,7 @@ drop policy if exists directory_media_storage_verified_upload on storage.objects
 
 -- Admins may upload images directly as approved content; public users retain approved-image reads only.
 grant insert on public.directory_media_assets to authenticated;
+grant update (status, review_note, reviewed_by, reviewed_at, updated_at) on public.directory_media_assets to authenticated;
 drop policy if exists directory_media_admin_insert on public.directory_media_assets;
 create policy directory_media_admin_insert
   on public.directory_media_assets
