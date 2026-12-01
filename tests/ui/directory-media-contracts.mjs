@@ -55,7 +55,7 @@ assert.match(company, /adminContactUrl=.*c\.company_name/, "legacy company profi
 assert.match(company, /ملف تعريفي منشور في دليل أسيوط عقار/, "legacy company profiles must use the admin-managed profile wording");
 
 assert.doesNotMatch(company, /mountManagerEditor|mountApprovedCompanyEditor|companyManagerDirectForm|companyManagerReviewForm|companyManagerInviteForm|companyClaimForm|company_entity_profile_update_direct|company_profile_update_direct|company_entity_manager_invite|company_profile_manager_invite/, "company page must not contain legacy self-service management code");
-assert.match(company, /تواصل مع إدارة أسيوط عقار/, "public company and service profiles must direct update requests to platform administration");
+assert.ok(company.includes("تواصل مع الإدارة"), "public company and service profiles must show the concise administration contact label");
 assert.match(project, /AsyutDirectoryMedia\.renderGallery/, "project profile must show approved media");
 assert.match(companyHtml, /directory-media\.js/, "company page must load directory media client");
 assert.match(projectHtml, /directory-media\.js/, "project page must load directory media client");
