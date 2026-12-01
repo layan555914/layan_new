@@ -6,6 +6,7 @@ const adminOnlyMigration = fs.readFileSync("supabase/migrations/20261201080000_a
 const media = fs.readFileSync("directory-media.js", "utf8");
 const adminMedia = fs.readFileSync("directory-media-admin.js", "utf8");
 const company = fs.readFileSync("company-profile.js", "utf8");
+const companyBridge = fs.readFileSync("assets/theme/companies-directory-bridge.css", "utf8");
 const companyHtml = fs.readFileSync("company.html", "utf8");
 const companiesHtml = fs.readFileSync("companies.html", "utf8");
 const companiesJs = fs.readFileSync("companies.js", "utf8");
@@ -80,6 +81,8 @@ assert.match(adminHtml, /directory-media\.js\?v=20261201-admin-upload-1/);
 
 assert.match(company, /AsyutDirectoryMedia\.renderGallery/, "public company profile must render approved media");
 assert.match(company, /تواصل مع إدارة أسيوط عقار/, "public company profile must retain the administration contact button");
+assert.match(companyBridge, /\.company-admin-contact-actions/,
+  "the public administration contact action must retain responsive styling");
 assert.doesNotMatch(company, /استلم ملفك|إدارة الملف بواسطة إدارة أسيوط عقار/,
   "public profile must not show internal administration instructions");
 assert.doesNotMatch(companiesHtml, /لإضافة بيانات شركة أو تحديث ملف منشور/,
