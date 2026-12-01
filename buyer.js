@@ -264,8 +264,7 @@ document.addEventListener("DOMContentLoaded", () => {
       status.textContent="وصل طلبك إلى إدارة أسيوط عقار بنجاح، وسيظل خاصًا حتى تراجعه الإدارة. لن يظهر أي ملخص للعامة إلا إذا اخترت الموافقة على نشره، وبعد اعتماد الإدارة. اسمك ورقمك وميزانيتك تظل سرية. هيتواصل معاك فريق المنصة على رقم الموبايل." + (preferenceSaved?"":" تم استلام الطلب، لكن تعذر تحديث تفضيلات التنبيه في حسابك.");
       form.elements.namedItem("contact_name").value="";
       form.elements.namedItem("contact_phone").value="";
-      const publicationConsent=form.elements.namedItem("public_listing_consent");
-      if(publicationConsent) publicationConsent.checked=false;
+      form.elements.namedItem("public_listing_consent").checked=false;
     } catch(error) { status.textContent="تعذر إرسال طلبك: "+(error.message||"حاول مرة أخرى."); }
   });
   window.addEventListener("layan-auth-callback", updateGuestContactFields);
