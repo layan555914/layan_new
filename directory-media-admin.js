@@ -10,6 +10,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const status = document.getElementById("mediaAdminStatus");
   const globalStatus = document.getElementById("mediaAdminGlobalStatus");
   const loadMoreButton = document.getElementById("mediaAdminLoadMore");
+  const uploadForm = document.getElementById("mediaAdminUploadForm");
+  const uploadStatus = document.getElementById("mediaAdminUploadStatus");
+  const entitySelect = document.getElementById("mediaAdminEntity");
+  const kindSelect = document.getElementById("mediaAdminKind");
+  const projectWrap = document.getElementById("mediaAdminProjectWrap");
+  const projectSelect = document.getElementById("mediaAdminProject");
   const pageSize = 50;
   let pendingOffset = 0;
   let loading = false;
@@ -60,6 +66,90 @@ document.addEventListener("DOMContentLoaded", () => {
     const value = data?.signedURL || data?.signedUrl;
     if (!value) throw new Error("تعذر فتح الصورة للمراجعة.");
     return /^https?:\/\//i.test(value) ? value : base + (value.startsWith("/storage/v1/") ? value : "/storage/v1" + (value.startsWith("/") ? value : "/" + value));
+  }
+  const allowedTypes = new Set(["image/jpeg","image/png","image/webp","image/avif"]);
+  const extensions = {"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"};
+  async function loadUploadTargets() {
+    if (!uploadForm || !entitySelect || !projectSelect) return;
+    const entities = await api("/rest/v1/directory_entities?select=id,name_ar&order=name_ar.asc",{method:"GET"});
+    entitySelect.innerHTML = '<option value="">اختر الشركة أو الجهة</option>' +
+      (Array.isArray(entities)?entities:[]).map(row=>'<option value="'+esc(row.id)+'">'+esc(row.name_ar)+'</option>').join("");
+    await loadEligibleProjects();
+  }
+  async function loadEligibleProjects() {
+    if (!entitySelect?.value || !projectSelect) {
+      if(projectSelect)projectSelect.innerHTML='<option value="">اختر المشروع</option>';
+      return;
+    }
+    const links=await api("/rest/v1/directory_project_entities?select=project_id&entity_id=eq."+encodeURIComponent(entitySelect.value)+"&relation_type=in.(developer,land_owner)",{method:"GET"});
+    const ids=[...new Set((Array.isArray(links)?links:[]).map(row=>row.project_id).filter(Boolean))];
+    if(!ids.length){projectSelect.innerHTML='<option value="">لا توجد مشروعات مرتبطة بهذه الجهة</option>';return;}
+    const projects=await api("/rest/v1/directory_projects?select=id,name_ar&id=in.("+ids.map(encodeURIComponent).join(",")+")&order=name_ar.asc",{method:"GET"});
+    projectSelect.innerHTML='<option value="">اختر المشروع</option>'+
+      (Array.isArray(projects)?projects:[]).map(row=>'<option value="'+esc(row.id)+'">'+esc(row.name_ar)+'</option>').join("");
+  }
+  function syncProjectField() {
+    if(!kindSelect||!projectWrap||!projectSelect)return;
+    const needed=kindSelect.value==="project_gallery";
+    projectWrap.hidden=!needed;
+    projectSelect.required=needed;
+  }
+  async function uploadAdminImages() {
+    if(!uploadForm||!uploadStatus)return;
+    const files=[...(uploadForm.elements.files?.files||[])];
+    const entityId=String(entitySelect?.value||"");
+    const kind=String(kindSelect?.value||"");
+    if(!entityId){uploadStatus.textContent="اختر الشركة أو الجهة أولًا.";return;}
+    if(kind==="project_gallery"&&!projectSelect?.value){uploadStatus.textContent="اختر المشروع المرتبط بالجهة.";return;}
+    if(!files.length||files.length>8){uploadStatus.textContent="اختر من صورة واحدة إلى 8 صور في كل مرة.";return;}
+    if(files.some(file=>!allowedTypes.has(file.type)||file.size<1||file.size>10*1024*1024)){
+      uploadStatus.textContent="كل صورة يجب أن تكون JPG أو PNG أو WEBP أو AVIF وألا يتجاوز حجمها 10 ميجابايت.";return;
+    }
+    const button=uploadForm.querySelector('button[type="submit"]');
+    button.disabled=true;
+    let uploaded=0;
+    try{
+      await requireAdmin();
+      const session=await fresh();
+      const caption=String(uploadForm.elements.caption?.value||"").trim();
+      for(const file of files){
+        const path="admin/"+entityId+"/"+crypto.randomUUID()+"."+extensions[file.type];
+        const bytes=await file.arrayBuffer();
+        await api("/storage/v1/object/"+bucket+"/"+encodePath(path),{
+          method:"POST",
+          headers:{"Content-Type":file.type,"x-upsert":"false","cache-control":"3600"},
+          body:bytes
+        });
+        try{
+          await api("/rest/v1/directory_media_assets",{
+            method:"POST",
+            headers:{"Content-Type":"application/json","Prefer":"return=minimal"},
+            body:JSON.stringify({
+              directory_entity_id:entityId,
+              project_id:kind==="project_gallery"?projectSelect.value:null,
+              owner_user_id:session.user.id,
+              media_kind:kind,
+              bucket_id:bucket,
+              storage_path:path,
+              caption,
+              status:"approved",
+              reviewed_by:session.user.id,
+              reviewed_at:new Date().toISOString()
+            })
+          });
+        }catch(error){
+          try{await api("/storage/v1/object/"+bucket,{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({prefixes:[path]})});}
+          catch(cleanupError){console.error("Admin media upload cleanup failed:",cleanupError);}
+          throw error;
+        }
+        uploaded++;
+      }
+      uploadForm.reset();
+      syncProjectField();
+      uploadStatus.textContent="تم رفع ونشر "+uploaded+" صورة على الملف المحدد.";
+    }catch(error){
+      uploadStatus.textContent=(uploaded?"تم رفع "+uploaded+" صورة. ":"")+(error.message||"تعذر رفع الصور.");
+    }finally{button.disabled=false;}
   }
   async function load({ reset = true } = {}) {
     if (loading) return;
@@ -136,6 +226,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  entitySelect?.addEventListener("change",()=>loadEligibleProjects().catch(error=>{uploadStatus.textContent=error.message||"تعذر تحميل المشروعات المرتبطة.";}));
+  kindSelect?.addEventListener("change",syncProjectField);
+  uploadForm?.addEventListener("submit",event=>{event.preventDefault();uploadAdminImages();});
+  syncProjectField();
   document.getElementById("mediaAdminRefresh").addEventListener("click", async () => {
     try { await load(); } catch (error) { status.textContent = error.message || "تعذر تحديث القائمة."; }
   });
@@ -165,8 +259,9 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   window.addEventListener("asyut-directory-admin-ready", async () => {
     try {
+      await loadUploadTargets();
       await load();
-      globalStatus.textContent = "تم التحقق من صلاحية الإدارة من لوحة إدارة الدليل.";
+      globalStatus.textContent = "تم التحقق من صلاحية الإدارة. رفع الصور وإدارتها متاحان من هذه اللوحة فقط.";
     } catch (error) {
       status.textContent = error.message || "تعذر تحميل قائمة مراجعة الصور.";
     }
@@ -175,6 +270,7 @@ document.addEventListener("DOMContentLoaded", () => {
     rows = [];
     pendingOffset = 0;
     grid.innerHTML = "";
+    if(uploadForm)uploadForm.hidden=true;
     status.textContent = "تظهر القائمة بعد التحقق من صلاحية مسؤول الدليل.";
   });
 });
