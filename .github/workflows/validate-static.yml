@@ -308,14 +308,19 @@ jobs:
           const myListingsJs = fs.readFileSync('my-listings.js', 'utf8');
           const companySecurityMigration = fs.readFileSync('supabase/migrations/20261104042819_company_profiles_rpc_access_hardening.sql', 'utf8');
           const companyViewMigration = fs.readFileSync('supabase/migrations/20261104042906_company_profiles_public_view_column_grants.sql', 'utf8');
-          if (!companiesJs.includes('rpc/layan_company_owner_profile') || !companiesJs.includes('rpc/layan_submit_company_profile')) {
-            errors.push('Company owner reads and submissions must use scoped RPC functions');
+          if (companiesJs.includes('rpc/layan_company_owner_profile') ||
+              companiesJs.includes('rpc/layan_submit_company_profile') ||
+              companiesJs.includes('company_profiles?')) {
+            errors.push('Public companies page must not expose self-service company profile reads or submissions');
           }
           if (companiesJs.includes('company_profiles?')) {
             errors.push('Company owner UI must not query company_profiles directly');
           }
-          if (!myListingsJs.includes('rpc/layan_company_owner_profile') || myListingsJs.includes('company_profiles?')) {
-            errors.push('My Listings must load company requests via the owner-scoped RPC, not the base table');
+          if (myListingsJs.includes('rpc/layan_company_owner_profile') ||
+              myListingsJs.includes('company_profiles?') ||
+              myListingsJs.includes('link-provider') ||
+              myListingsJs.includes('company_entity_managers?')) {
+            errors.push('My Listings must not expose company profile management or provider-link self-service');
           }
           const requiredCompanyProfileFields = ['address','phone','whatsapp','website','logo_url','gallery_urls','projects'];
           if (!companyProfileJs.includes('company_profiles_public?select=') ||
