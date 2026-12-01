@@ -105,8 +105,8 @@ document.addEventListener("DOMContentLoaded", () => {
     feedback.textContent = "جارٍ حفظ التعديلات...";
     try {
       await window.AsyutAdmin.request(
-        "/rest/v1/company_profiles?id=eq." + encodeURIComponent(card.dataset.companyProfileId),
-        { method:"PATCH", headers:{"Prefer":"return=minimal"}, body:JSON.stringify(payload) }
+        "/rest/v1/rpc/layan_admin_update_company_profile",
+        { method:"POST", body:JSON.stringify({p_id:card.dataset.companyProfileId,p_payload:payload}) }
       );
       feedback.textContent = "تم حفظ الملف بواسطة الإدارة.";
       status.textContent = "تم تحديث ملف " + payload.company_name + ".";
