@@ -180,9 +180,6 @@ document.addEventListener("DOMContentLoaded",async()=>{
    Boolean(serviceCategoryCode)||["contractor","consultant"].includes(String(entity.entity_type||""))
   );
   const profileSubject=isServiceProvider?"مقدم الخدمة":isRealEstateCompany?"الشركة":"الجهة";
-  const profileRepresentative=isServiceProvider?"ممثل مقدم الخدمة":isRealEstateCompany?"ممثل الشركة":"ممثل الجهة";
-  const profileRepresentativePrompt=isServiceProvider?"هل تمثل مقدم الخدمة؟":isRealEstateCompany?"هل تمثل الشركة؟":"هل تمثل هذه الجهة؟";
-  const managedSubject=isRealEstateCompany?"الشركة":"الجهة";
   const name=entity.name_ar||entity.name_en||"جهة عقارية";
   const type=categoryLabel(entity.entity_type,entity.service_category);
   const website=safeUrl(entity.website_url);
