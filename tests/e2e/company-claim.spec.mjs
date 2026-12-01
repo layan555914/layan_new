@@ -82,12 +82,12 @@ test("verified former representatives still see a read-only public profile", asy
   await expect(page.locator("#companyClaimForm")).toHaveCount(0);
 });
 
-test("legacy approved company profile remains public but has no owner editor", async ({ page }) => {
-  await installProfileMocks(page, { legacy: true });
-  await page.goto("/company.html?id=" + ENTITY_ID);
+test("company directory keeps the administration contact button without self-registration", async ({ page }) => {
+  await installProfileMocks(page);
+  await page.goto("/companies.html");
 
-  await expect(page.locator("#companyProfileRoot h1")).toHaveText(ENTITY.name_ar);
-  await expect(page.getByRole("link", { name: "تواصل مع إدارة أسيوط عقار" })).toBeVisible();
-  await expect(page.locator(".company-manager-panel")).toHaveCount(0);
-  await expect(page.locator("#companyProfileManagerDirectForm")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "تواصل مع الإدارة" })).toBeVisible();
+  await expect(page.locator("#companyRegisterOpen")).toHaveCount(0);
+  await expect(page.locator("#companyRegisterDialog")).toHaveCount(0);
+  await expect(page.locator("#companyRegisterForm")).toHaveCount(0);
 });
