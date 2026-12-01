@@ -135,6 +135,25 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Public approved-media reads were not preserved';
   END IF;
+  IF EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='public' AND tablename='marketplace_listing_provider_links'
+      AND policyname IN (
+        'marketplace_listing_provider_links_verified_manager_insert',
+        'marketplace_listing_provider_links_owner_delete'
+      )
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='public' AND tablename='marketplace_listing_provider_links'
+      AND policyname='marketplace_listing_provider_links_admin_insert' AND cmd='INSERT'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='public' AND tablename='marketplace_listing_provider_links'
+      AND policyname='marketplace_listing_provider_links_admin_delete' AND cmd='DELETE'
+  ) THEN
+    RAISE EXCEPTION 'Service provider profile associations must be administrator-managed';
+  END IF;
+
 END
 $admin_only_schema$;
 SQL
