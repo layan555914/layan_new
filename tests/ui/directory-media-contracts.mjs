@@ -95,5 +95,11 @@ assert.match(companiesHtml, /تواصل مع الإدارة/, "companies page mu
 assert.ok(!companiesJs.includes('form?.addEventListener("submit"'), "companies page must not submit owner profile edits");
 assert.ok(!companyDashboardHtml.includes("company-dashboard.js") && !companyDashboardHtml.includes("company-project-management.js") && !companyDashboardHtml.includes("company-project-units.js"), "legacy company workspace must not load self-service tools");
 assert.match(companyDashboardHtml, /تتولى إدارة أسيوط عقار/, "company workspace route must explain admin-only management");
+assert.doesNotMatch(adminHtml, /id="dirAdminPassword"|type="password"/, "directory admin must not expose a password login fallback");
+assert.doesNotMatch(directoryAdmin, /auth\.signIn|dirAdminPassword/, "directory admin must reuse the existing email OTP session");
+assert.match(adminHtml, /admin\.html/, "directory admin must direct unauthenticated administrators to the OTP login page");
+assert.match(adminOnly, /private\.layan_is_admin\(\)/, "directory management policies must use the administrator predicate");
+assert.match(adminOnly, /CREATE POLICY directory_change_log_admin_insert/i, "administrator edits must be auditable");
+
 
 console.log("Directory media upload, review, private storage, and public gallery contracts passed.");
