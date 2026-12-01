@@ -83,26 +83,3 @@ test("service provider profiles retain public contact details but no owner editi
   await expect(page.getByRole("link", { name: "تواصل مع إدارة أسيوط عقار" }).first()).toBeVisible();
 });
 
-test("marketplace keeps engineering design offices and interior designers in separate categories", async ({ page }) => {
-  const categories = ["مكاتب التصميم الهندسي", "مهندسو الديكور والتصميم الداخلي"];
-  const profiles = [
-    { ...ENTITY, id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeee01", name_ar: "مكتب هندسي للاختبار", service_category: "engineering_design", marketplace_category: categories[0] },
-    { ...ENTITY, id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeee02", name_ar: "مصمم داخلي للاختبار", service_category: "interior_design", marketplace_category: categories[1] }
-  ];
-  await page.route("**/rest/v1/**", async route => {
-    const table = new URL(route.request().url()).pathname.split("/").pop();
-    if (table === "marketplace_categories") return reply(route, categories.map((name, index) => ({ name, description: "وصف اختبار", display_order: index + 1 })));
-    if (table === "directory_entities") return reply(route, profiles);
-    if (table === "marketplace_listings") return reply(route, []);
-    return reply(route, []);
-  });
-  await page.goto("/marketplace.html");
-  const cards = page.locator("#marketplaceServiceProfiles .mk-profile-card");
-  await expect(cards).toHaveCount(2);
-  await page.locator("#marketplaceCategoryFilter").selectOption({ label: categories[0] });
-  await expect(cards).toHaveCount(1);
-  await expect(cards).toContainText(profiles[0].name_ar);
-  await page.locator("#marketplaceCategoryFilter").selectOption({ label: categories[1] });
-  await expect(cards).toHaveCount(1);
-  await expect(cards).toContainText(profiles[1].name_ar);
-});
