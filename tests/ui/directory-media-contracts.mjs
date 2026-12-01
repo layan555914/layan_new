@@ -25,8 +25,8 @@ assert.match(mediaMigration, /CREATE POLICY directory_media_storage_review_read[
 
 assert.match(adminOnlyMigration, /DROP POLICY IF EXISTS company_profiles_owner_submit/);
 assert.match(adminOnlyMigration, /DROP POLICY IF EXISTS company_profiles_update_scope/);
-assert.match(adminOnlyMigration, /CREATE POLICY company_profiles_admin_insert[\\s\\S]*private\\.layan_is_admin\\(\\)/);
-assert.match(adminOnlyMigration, /CREATE POLICY company_profiles_admin_update[\\s\\S]*private\\.layan_is_admin\\(\\)/);
+assert.match(adminOnlyMigration, /CREATE POLICY company_profiles_admin_insert[\s\S]*private\.layan_is_admin\(\)/);
+assert.match(adminOnlyMigration, /CREATE POLICY company_profiles_admin_update[\s\S]*private\.layan_is_admin\(\)/);
 assert.match(adminOnlyMigration, /DROP POLICY IF EXISTS company_claim_requests_insert_own_pending/);
 assert.match(adminOnlyMigration, /REVOKE INSERT ON public\.company_claim_requests FROM anon, authenticated/);
 for (const policy of [
