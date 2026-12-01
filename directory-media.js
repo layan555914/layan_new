@@ -153,13 +153,14 @@
     }
     root.appendChild(section);
   }
-  async function loadEligibleProjects(entityId, token) {
+  async function loadEligibleProjects(entityId, token, adminMode = false) {
     const links = await request("/rest/v1/directory_project_entities?select=project_id,relation_type&entity_id=eq." +
       encodeURIComponent(entityId) + "&relation_type=in.(developer,land_owner)", { method:"GET" }, token);
     const ids = [...new Set((Array.isArray(links) ? links : []).map(row => row.project_id).filter(Boolean))];
     if (!ids.length) return [];
+    const visibilityFilter = adminMode ? "" : "&public_visible=eq.true&verification_status=eq.published";
     const projects = await request("/rest/v1/directory_projects?select=id,name_ar,public_visible,verification_status&id=in.(" +
-      ids.map(encodeURIComponent).join(",") + ")&public_visible=eq.true&verification_status=eq.published&order=name_ar.asc",
+      ids.map(encodeURIComponent).join(",") + ")" + visibilityFilter + "&order=name_ar.asc",
       { method:"GET" }, token);
     return Array.isArray(projects) ? projects : [];
   }
