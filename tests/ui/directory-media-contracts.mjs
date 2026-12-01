@@ -15,6 +15,7 @@ const adminOnly = fs.readFileSync("supabase/migrations/20261201140000_admin_only
 const companiesHtml = fs.readFileSync("companies.html", "utf8");
 const companiesJs = fs.readFileSync("companies.js", "utf8");
 const companyDashboardHtml = fs.readFileSync("company-dashboard.html", "utf8");
+const myListingsHtml = fs.readFileSync("my-listings.html", "utf8");
 const adminUpload = fs.readFileSync("directory-media-upload-admin.js", "utf8");
 
 assert.match(migration, /VALUES\s*\(\s*'asyut-directory-media',\s*'asyut-directory-media',\s*false/s,
@@ -99,7 +100,9 @@ assert.doesNotMatch(companiesHtml, /companyRegisterForm|companyRegisterDialog|co
 assert.match(companiesHtml, /تواصل مع الإدارة/, "companies page must offer administration contact");
 assert.ok(!companiesJs.includes('form?.addEventListener("submit"'), "companies page must not submit owner profile edits");
 assert.ok(!companyDashboardHtml.includes("company-dashboard.js") && !companyDashboardHtml.includes("company-project-management.js") && !companyDashboardHtml.includes("company-project-units.js"), "legacy company workspace must not load self-service tools");
-assert.match(companyDashboardHtml, /تتولى إدارة أسيوط عقار/, "company workspace route must explain admin-only management");
+assert.match(companyDashboardHtml, /location\.replace\(["']\.\/companies\.html["']\)/, "legacy company workspace route must redirect to the public company directory");
+assert.doesNotMatch(companyDashboardHtml, /تتولى إدارة أسيوط عقار|الإدارة فقط/, "legacy company workspace must not expose admin-only notices");
+assert.doesNotMatch(myListingsHtml, /my-listings-company-note|إضافة وتحديث ملفات الشركات والأنشطة والمشروعات/, "customer listings page must not expose the admin-only company-management notice");
 assert.doesNotMatch(adminHtml, /id="dirAdminPassword"|type="password"/, "directory admin must not expose a password login fallback");
 assert.doesNotMatch(directoryAdmin, /auth\.signIn|dirAdminPassword/, "directory admin must reuse the existing email OTP session");
 assert.match(adminHtml, /admin\.html/, "directory admin must direct unauthenticated administrators to the OTP login page");
