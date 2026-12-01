@@ -706,6 +706,20 @@ BEGIN
     RAISE EXCEPTION 'Publishing a buyer summary must require explicit consent and an admin session';
   END IF;
 
+  IF to_regprocedure('public.layan_admin_review_guest_buyer_request(uuid,text,text)') IS NULL
+     OR has_function_privilege('anon','public.layan_admin_review_guest_buyer_request(uuid,text,text)','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.layan_admin_review_guest_buyer_request(uuid,text,text)','EXECUTE') THEN
+    RAISE EXCEPTION 'Private buyer request review RPC must exist and be unavailable to anonymous users';
+  END IF;
+  SELECT pg_get_functiondef('public.layan_admin_review_guest_buyer_request(uuid,text,text)'::regprocedure)
+    INTO v_definition;
+  IF v_definition NOT ILIKE '%private.layan_is_admin%'
+     OR v_definition NOT ILIKE '%contacted%'
+     OR v_definition NOT ILIKE '%rejected%'
+     OR v_definition NOT ILIKE '%reviewed_by%' THEN
+    RAISE EXCEPTION 'Private buyer request review RPC must enforce admin-only status transitions and record the reviewer';
+  END IF;
+
   PERFORM set_config('request.jwt.claim.role','service_role',true);
   PERFORM set_config('request.jwt.claims','{"role":"service_role"}',true);
 
