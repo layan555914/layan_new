@@ -73,8 +73,6 @@ WITH CHECK (
         WHERE r.project_id = directory_media_assets.project_id
           AND r.entity_id = directory_media_assets.directory_entity_id
           AND r.relation_type IN ('developer','land_owner')
-          AND p.public_visible = true
-          AND p.verification_status = 'published'
       )
     )
   )
