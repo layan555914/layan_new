@@ -81,6 +81,32 @@ psql -v ON_ERROR_STOP=1 -f "$ROOT/supabase/migrations/20261121093017_marketplace
 psql -v ON_ERROR_STOP=1 -f "$ROOT/supabase/migrations/20261121093133_secure_marketplace_provider_link_membership.sql"
 psql -v ON_ERROR_STOP=1 -f "$ROOT/supabase/migrations/20261121101500_allow_owner_linking_published_service_listings.sql"
 
+# The current platform policy supersedes owner-managed profile linking.
+psql -v ON_ERROR_STOP=1 <<'SQL'
+CREATE OR REPLACE FUNCTION private.layan_is_admin()
+RETURNS boolean
+LANGUAGE sql STABLE
+AS $function$
+  SELECT current_setting('request.jwt.claim.role', true) = 'admin';
+$function$;
+
+DROP POLICY IF EXISTS marketplace_listing_provider_links_verified_manager_insert
+  ON public.marketplace_listing_provider_links;
+DROP POLICY IF EXISTS marketplace_listing_provider_links_owner_delete
+  ON public.marketplace_listing_provider_links;
+CREATE POLICY marketplace_listing_provider_links_admin_insert
+ON public.marketplace_listing_provider_links
+FOR INSERT TO authenticated
+WITH CHECK (
+  private.layan_is_admin()
+  AND linked_by = (SELECT auth.uid())
+);
+CREATE POLICY marketplace_listing_provider_links_admin_delete
+ON public.marketplace_listing_provider_links
+FOR DELETE TO authenticated
+USING (private.layan_is_admin());
+SQL
+
 psql -v ON_ERROR_STOP=1 <<'SQL'
 INSERT INTO auth.users(id) VALUES
  ('b0000000-0000-4000-8000-000000000001'),
@@ -118,42 +144,35 @@ INSERT INTO public.marketplace_listings(id, owner_id, status) VALUES
  ('a0000000-0000-4000-8000-000000000007', 'b0000000-0000-4000-8000-000000000006', 'approved');
 SQL
 
-# An authenticated verified profile owner may link their own already-approved service listing.
+# Only an administrator may create a link between a service ad and a provider profile.
 psql -v ON_ERROR_STOP=1 <<'SQL'
 BEGIN;
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub', 'b0000000-0000-4000-8000-000000000001', true);
+SELECT set_config('request.jwt.claim.sub', 'b0000000-0000-4000-8000-000000000006', true);
+SELECT set_config('request.jwt.claim.role', 'admin', true);
 INSERT INTO public.marketplace_listing_provider_links(listing_id, directory_entity_id, linked_by)
 VALUES ('a0000000-0000-4000-8000-000000000001',
         'c0000000-0000-4000-8000-000000000001',
-        'b0000000-0000-4000-8000-000000000001');
-COMMIT;
-SQL
-
-# An active manager/editor member may link their own approved listing to that verified profile.
-psql -v ON_ERROR_STOP=1 <<'SQL'
-BEGIN;
-SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub', 'b0000000-0000-4000-8000-000000000002', true);
-INSERT INTO public.marketplace_listing_provider_links(listing_id, directory_entity_id, linked_by)
-VALUES ('a0000000-0000-4000-8000-000000000002',
+        'b0000000-0000-4000-8000-000000000006'),
+       ('a0000000-0000-4000-8000-000000000002',
         'c0000000-0000-4000-8000-000000000002',
-        'b0000000-0000-4000-8000-000000000002');
+        'b0000000-0000-4000-8000-000000000006'),
+       ('a0000000-0000-4000-8000-000000000003',
+        'c0000000-0000-4000-8000-000000000001',
+        'b0000000-0000-4000-8000-000000000006');
 COMMIT;
 SQL
 
-# Existing pending submissions remain linkable to a verified profile by their owner.
+# An administrator can delete a link; a listing owner cannot delete the same association.
 psql -v ON_ERROR_STOP=1 <<'SQL'
 BEGIN;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'b0000000-0000-4000-8000-000000000001', true);
-INSERT INTO public.marketplace_listing_provider_links(listing_id, directory_entity_id, linked_by)
-VALUES ('a0000000-0000-4000-8000-000000000003',
-        'c0000000-0000-4000-8000-000000000001',
-        'b0000000-0000-4000-8000-000000000001');
+SELECT set_config('request.jwt.claim.role', 'admin', true);
+DELETE FROM public.marketplace_listing_provider_links
+WHERE listing_id = 'a0000000-0000-4000-8000-000000000003';
 COMMIT;
 SQL
-
 
 # Every negative case below must be rejected by RLS.
 expect_denied() {
