@@ -116,7 +116,7 @@
     <section class="service-form-card" aria-labelledby="serviceFormTitle">
       <span class="eyebrow">تفاصيل طلبك</span>
       <h2 id="serviceFormTitle">اكتب المواصفات المطلوبة</h2>
-      <form id="serviceRequestForm" data-intake-enabled="false">
+      <form id="serviceRequestForm" data-intake-enabled="true">
         <input type="hidden" id="serviceKind" name="request_type" value="finishing">
         <div class="service-form-grid">
           <label>نوع الخدمة أو التخصص
@@ -151,14 +151,14 @@
         <label class="service-honeypot" aria-hidden="true">اترك هذا الحقل فارغًا<input name="website" tabindex="-1" autocomplete="off"></label>
         <div class="service-stage-note">الطلب خاص وليس إعلانًا عامًا، ولا يظهر للزوار. يصل إلى إدارة أسيوط عقار فقط لمراجعة احتياجك وتجهيز عروض مناسبة. بإرسال الطلب، تتواصل معك الإدارة على الرقم الذي أدخلته. لا نكشف رقمك أو بياناتك للشركات دون موافقتك المنفصلة.</div>
         <p class="service-request-status" id="serviceRequestStatus" role="status" aria-live="polite"></p>
-        <button class="btn btn-gold" type="submit" disabled>إرسال الطلب</button>
+        <button class="btn btn-gold" type="submit">إرسال الطلب</button>
       </form>
     </section>
   </main>
   <footer class="site-footer"><p>أسيوط عقار — كل اللي بتدور عليه في مكان واحد.</p><a href="./">الرئيسية</a></footer>
   <script src="./config.js?v=20261105-7"></script>
   <script src="./admin-entry.js?v=admin-auth-refresh-20261101-1"></script>
-  <script src="./service-requests.js?v=20261129-private-intake-2"></script>
+  <script src="./service-requests.js?v=20261201-private-intake-enabled-1"></script>
   <script src="./app-shell.js?v=20261117-persistent-auth-session-1" defer></script>
   <script src="./site-nav.js?v=20261117-persistent-auth-session-1" defer></script>
 </body>
