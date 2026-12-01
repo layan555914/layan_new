@@ -168,7 +168,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const root = document.getElementById("mediaAdminUploaderRoot");
     if (!select || !root) return;
     await requireAdmin();
-    const entities = await api("/rest/v1/directory_entities?select=id,name_ar,entity_type,service_category&public_visible=eq.true&verification_status=eq.published&order=name_ar.asc", {method:"GET"});
+    const entities = await api("/rest/v1/directory_entities?select=id,name_ar,entity_type,service_category&order=name_ar.asc", {method:"GET"});
     const rows = Array.isArray(entities) ? entities : [];
     select.innerHTML = '<option value="">اختر الشركة أو النشاط</option>' + rows.map(row =>
       '<option value="' + esc(row.id) + '">' + esc(row.name_ar) + '</option>').join("");
