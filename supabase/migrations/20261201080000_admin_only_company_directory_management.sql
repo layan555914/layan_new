@@ -68,8 +68,6 @@ WITH CHECK (
   AND EXISTS (
     SELECT 1 FROM public.directory_entities e
     WHERE e.id = directory_media_assets.directory_entity_id
-      AND e.public_visible = true
-      AND e.verification_status = 'published'
   )
   AND (
     project_id IS NULL
