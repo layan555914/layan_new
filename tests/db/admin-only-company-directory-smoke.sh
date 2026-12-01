@@ -152,7 +152,7 @@ COMMIT;
 SQL
 
 psql -X -v ON_ERROR_STOP=1 <<SQL
-DO \\$admin_profile_saved\\$
+DO \$admin_profile_saved\$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM public.company_profiles
@@ -163,7 +163,7 @@ BEGIN
       AND projects->0->>'title'='مشروع الإدارة'
   ) THEN RAISE EXCEPTION 'Administrator company profile update was not saved'; END IF;
 END
-\\$admin_profile_saved\\$;
+\$admin_profile_saved\$;
 SQL
 
 set +e
@@ -225,7 +225,7 @@ SQL
 psql -X -v ON_ERROR_STOP=1 <<SQL
 BEGIN;
 SET LOCAL ROLE anon;
-DO \\$public_media_read\\$
+DO \$public_media_read\$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM public.directory_media_assets
@@ -236,7 +236,7 @@ BEGIN
     WHERE bucket_id='asyut-directory-media' AND name='$MEDIA_PATH'
   ) THEN RAISE EXCEPTION 'Public approved media object is no longer readable'; END IF;
 END
-\\$public_media_read\\$;
+\$public_media_read\$;
 ROLLBACK;
 SQL
 
