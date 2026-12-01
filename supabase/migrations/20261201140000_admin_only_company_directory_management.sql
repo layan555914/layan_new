@@ -2,8 +2,6 @@
 -- Public reads and ordinary customer property-ad flows remain unchanged.
 -- Apply only after explicit production approval.
 
-begin;
-
 -- The legacy company_profiles INSERT/UPDATE policies allowed self-service submission/editing.
 drop policy if exists company_profiles_owner_submit on public.company_profiles;
 drop policy if exists company_profiles_update_scope on public.company_profiles;
@@ -340,5 +338,3 @@ BEGIN
   );
 END;
 $function$;
-
-commit;
