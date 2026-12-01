@@ -37,12 +37,6 @@ ON public.marketplace_listing_provider_links
 FOR INSERT TO authenticated
 WITH CHECK (private.layan_is_admin() AND linked_by = (SELECT auth.uid()));
 
-CREATE POLICY marketplace_listing_provider_links_admin_update
-ON public.marketplace_listing_provider_links
-FOR UPDATE TO authenticated
-USING (private.layan_is_admin())
-WITH CHECK (private.layan_is_admin());
-
 CREATE POLICY marketplace_listing_provider_links_admin_delete
 ON public.marketplace_listing_provider_links
 FOR DELETE TO authenticated
