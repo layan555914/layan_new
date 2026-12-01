@@ -265,10 +265,10 @@ document.addEventListener("DOMContentLoaded",async()=>{
    ?'<section class="company-profile-section company-coverage-section"><h2>نطاق تقديم الخدمات</h2><div class="company-coverage-list">'+coverage.map(area=>'<span>'+esc(area)+'</span>').join('')+'</div></section>'
    :"";
   const adminContactMessage=encodeURIComponent("مرحبًا إدارة أسيوط عقار، أود التواصل بخصوص ملف "+name+" على المنصة.");
-  const claimPanelMarkup=(isRealEstateCompany||isServiceProvider)?'<section class="company-contact-panel company-profile-section"><div class="company-admin-contact-actions"><a class="company-contact-secondary" href="https://wa.me/201007044265?text='+adminContactMessage+'" target="_blank" rel="noopener noreferrer">تواصل مع إدارة أسيوط عقار</a></div></section>':"";
+  const adminContactPanelMarkup=(isRealEstateCompany||isServiceProvider)?'<section class="company-contact-panel company-profile-section"><div class="company-admin-contact-actions"><a class="company-contact-secondary" href="https://wa.me/201007044265?text='+adminContactMessage+'" target="_blank" rel="noopener noreferrer">تواصل مع إدارة أسيوط عقار</a></div></section>':"";
   root.innerHTML=
    '<section class="company-profile-hero company-directory-entity-hero"><div class="company-profile-logo company-directory-entity-monogram">'+(logo?'<img src="'+esc(logo)+'" alt="شعار '+esc(name)+'" loading="eager">':'<span class="company-logo-fallback"><strong>'+esc(name.trim().slice(0,1))+'</strong><small>شعار الشركة</small></span>')+'</div><div><span class="eyebrow">ملف تعريفي منشور في دليل أسيوط عقار</span>'+'<h1>'+esc(name)+'</h1><p>'+esc(description)+'</p><div class="company-card-meta"><span>'+esc(type)+'</span><span>محافظة أسيوط</span></div>'+serviceHighlightsMarkup+'<div class="company-contact-actions">'+contact.join("")+'</div></div></section>'+
-   claimPanelMarkup+
+   adminContactPanelMarkup+
    projectSectionMarkup+
    serviceOffersMarkup+
    (services.length?'<section class="company-profile-section"><h2>الخدمات والتخصصات</h2><ul class="company-service-list">'+services.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></section>':'')+
