@@ -255,10 +255,13 @@ BEGIN
     SELECT 1 FROM pg_policies
     WHERE schemaname='public' AND tablename='company_profiles'
       AND policyname='company_profiles_admin_insert'
+      AND coalesce(with_check,'') ILIKE '%private.layan_is_admin()%'
   ) OR NOT EXISTS (
     SELECT 1 FROM pg_policies
     WHERE schemaname='public' AND tablename='company_profiles'
       AND policyname='company_profiles_admin_update'
+      AND coalesce(qual,'') ILIKE '%private.layan_is_admin()%'
+      AND coalesce(with_check,'') ILIKE '%private.layan_is_admin()%'
   ) THEN
     RAISE EXCEPTION 'Company profiles must be writable only through the admin RLS policies';
   END IF;
