@@ -48,7 +48,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
  root?.addEventListener("error",event=>{
   const image=event.target;
   if(image?.tagName!=="IMG"||!image.closest?.(".company-profile-logo"))return;
-  const companyName=image.dataset.companyName||String(image.alt||"").replace(/^شعار\\s*/,"");
+  const companyName=image.dataset.companyName||String(image.alt||"").replace(/^شعار\s*/,"");
   replaceLogoWithFallback(image,companyName);
  },true);
  function attachLogoFallback(container,companyName){
