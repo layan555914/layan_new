@@ -67,8 +67,8 @@ assert.ok(directoryAdminJs.includes('api("/rest/v1/directory_entities"'), "new c
 assert.ok(directoryAdminJs.includes('api("/rest/v1/directory_projects"'), "new projects must be created through the admin-authenticated API");
 assert.ok(directoryAdminJs.includes('api("/rest/v1/directory_project_entities"'), "new projects must be linked to their company by an admin");
 assert.ok(directoryAdminJs.includes('public_logo_url: safeUrl(form.get("public_logo_url"))'), "admin must set a company logo URL");
-assert.ok(directoryAdminJs.includes('public_services: String(form.get("public_services"))'), "admin must set the company services");
-assert.ok(directoryAdminJs.includes('public_coverage_areas: String(form.get("public_coverage_areas"))'), "admin must set company coverage areas");
+assert.ok(directoryAdminJs.includes('public_services: String(form.get("public_services") || "")'), "admin must set the company services");
+assert.ok(directoryAdminJs.includes('public_coverage_areas: String(form.get("public_coverage_areas") || "")'), "admin must set company coverage areas");
 assert.ok(directoryAdminJs.includes('verification_status: "draft"') && directoryAdminJs.includes('public_visible: false'), "new company and project records must start as unpublished drafts");
 assert.match(adminUpload, /rpc\/layan_is_admin/, "admin uploader must verify admin authorization");
 assert.match(adminUpload, /status:"approved"/, "admin-uploaded images must be marked approved");
