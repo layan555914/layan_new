@@ -12,6 +12,8 @@ const companiesJs = fs.readFileSync("companies.js", "utf8");
 const dashboard = fs.readFileSync("company-dashboard.js", "utf8");
 const dashboardHtml = fs.readFileSync("company-dashboard.html", "utf8");
 const adminHtml = fs.readFileSync("directory-admin.html", "utf8");
+const myListings = fs.readFileSync("my-listings.js", "utf8");
+const myListingsHtml = fs.readFileSync("my-listings.html", "utf8");
 const workflow = fs.readFileSync(".github/workflows/validate-static.yml", "utf8");
 
 assert.match(mediaMigration, /VALUES\s*\(\s*'asyut-directory-media',\s*'asyut-directory-media',\s*false/s,
@@ -38,6 +40,10 @@ for (const policy of [
 ]) assert.ok(adminOnlyMigration.includes("DROP POLICY IF EXISTS " + policy), "must remove old owner policy " + policy);
 assert.match(adminOnlyMigration, /CREATE POLICY directory_media_admin_insert[\s\S]*private\.layan_is_admin\(\)/);
 assert.match(adminOnlyMigration, /CREATE POLICY directory_media_storage_admin_upload[\s\S]*private\.layan_is_admin\(\)/);
+assert.match(adminOnlyMigration, /DROP POLICY IF EXISTS marketplace_listing_provider_links_verified_manager_insert/);
+assert.match(adminOnlyMigration, /DROP POLICY IF EXISTS marketplace_listing_provider_links_owner_delete/);
+assert.match(adminOnlyMigration, /CREATE POLICY marketplace_listing_provider_links_admin_insert[\s\S]*private\.layan_is_admin\(\)/);
+assert.match(adminOnlyMigration, /CREATE POLICY marketplace_listing_provider_links_admin_delete[\s\S]*private\.layan_is_admin\(\)/);
 for (const fn of [
   "company_entity_profile_update_direct",
   "company_entity_profile_update_submit",
@@ -82,6 +88,10 @@ assert.doesNotMatch(companiesHtml, /companyRegisterOpen|companyRegisterDialog|co
   "public company directory must not expose a registration form");
 assert.doesNotMatch(companiesJs, /setTimeout\(open,300\)/, "legacy query parameters must not reopen the registration form");
 assert.match(dashboard, /تواصل مع إدارة أسيوط عقار/);
+assert.doesNotMatch(myListings, /layan_company_owner_profile|company_entity_managers|marketplace_listing_provider_links|link-provider/);
+assert.match(myListings, /layan_owner_update_service/);
+assert.match(myListings, /layan_owner_update_offer/);
+assert.doesNotMatch(myListingsHtml, /myCompanyRequestsGrid|طلبات ملفات الشركات/);
 assert.match(dashboard, /تواصل مع إدارة أسيوط عقار/);
 assert.doesNotMatch(dashboard, /company_profile_manager_invite|company_entity_manager_invite|company_project_request_submit/);
 assert.doesNotMatch(dashboardHtml, /company-project-management\.js|company-project-units\.js/);
