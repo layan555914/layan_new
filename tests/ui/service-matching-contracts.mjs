@@ -57,8 +57,8 @@ assert.match(boardPage, /service-requests-board\.js/,
   "The public board page must load its dedicated script.");
 assert.match(boardScript, /public_summary/,
   "The public board must render only the admin-written sanitized summary.");
-assert.match(sitemap, /<loc>https:\/\/www\.asyutq\.com\/service-requests\.html<\/loc>/,
-  "The public service request page must be discoverable in the sitemap.");
+assert.doesNotMatch(sitemap, /<loc>https:\/\/www\.asyutq\.com\/service-requests\.html<\/loc>/,
+  "The disabled private service intake page must stay out of the public sitemap until its backend is enabled.");
 assert.match(marketplace, /href="\.\/service-requests\.html"[^>]*>اطلب خدمة أو شركة/,
   "The service request page must be reachable from the marketplace hero.");
 assert.match(adminPage, /data-view="service-matching"/,
