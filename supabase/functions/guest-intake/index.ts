@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const BUCKET = "asyut-guest-intake";
 const PUBLIC_BUCKET = "layan_real_estat";
-const allowedOrigins = new Set(["https://asyutq.com", "https://www.asyutq.com", "https://layan-7pbd0ryk8-mostafa-6511.vercel.app"]);
+const allowedOrigins = new Set(["https://asyutq.com", "https://www.asyutq.com", "https://layannew-git-fix-restore-public-buyer-reque-da74d5-mostafa-6511.vercel.app"]);
 const json = (body: unknown, status = 200, origin: string | null = null) => new Response(JSON.stringify(body), {
   status,
   headers: {
