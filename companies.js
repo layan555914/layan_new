@@ -144,40 +144,6 @@ async function loadFeaturedCompanyAds(){
   console.warn("Company directory sponsored ads unavailable:",error);
  }
 }
-async function loadMyProfile(){
- profileLookupComplete=false;existingProfileId=null;existingStatus=null;supportsDraft=false;
- try{await verifiedSession()}catch(_){return false}
- try{
-  // The owner RPC returns only the current account's profile and owner-facing review state.
-  const c=await api("rpc/layan_company_owner_profile",{method:"POST",body:"{}"});
-  if(!c){profileLookupComplete=true;existingProfileSnapshot=null;existingVerifiedAt=null;setRepresentativeProofVisibility(true);return true}
-  if(typeof c!=="object"||Array.isArray(c)||!c.id)throw Error("تعذر قراءة بيانات ملف الشركة بصيغة صحيحة.");
-  profileLookupComplete=true;existingProfileId=c.id;existingStatus=c.status;existingProfileSnapshot=c;existingVerifiedAt=c.verified_at||null;supportsDraft=Object.prototype.hasOwnProperty.call(c,"pending_update");
-  const draft=(supportsDraft&&c.pending_update&&typeof c.pending_update==="object")?c.pending_update:null;const src=draft?{...c,...draft}:c;
-  const values={company_name:src.company_name,category:src.category,description:src.description,services:(src.services||[]).join("، "),city:src.city,address:src.address||"",phone:src.phone,whatsapp:src.whatsapp||"",website:src.website||"",logo_url:src.logo_url||"",gallery_urls:(src.gallery_urls||[]).join("\n"),projects:(src.projects||[]).map(p=>(p.title||"")+" — "+(p.description||"")).join("\n"),representative_name:c.representative_name||"",representative_role:c.representative_role||"",evidence_url:c.evidence_url||"",evidence_description:c.evidence_description||""};
-  for(const [name,value] of Object.entries(values)){const field=form.elements.namedItem(name);if(field)field.value=value;}
-  setRepresentativeProofVisibility(c.status!=="active"&&!c.verified_at);
-  const draftStatus=supportsDraft?c.update_status:null;const noteText=draftStatus?c.update_notes:c.admin_notes;const needsChanges=c.status==="needs_changes"||draftStatus==="needs_changes";
-  if(needsChanges){status.textContent="طلبت إدارة أسيوط عقار استكمال البيانات التالية قبل النشر: "+(noteText||"يرجى مراجعة بيانات الشركة وإكمال الناقص.")+". بعد التعديل أرسل الطلب للمراجعة من جديد.";}
-  else if(draftStatus==="rejected"){status.textContent="رفضت إدارة أسيوط عقار التعديلات الأخيرة: "+(noteText||"لم تُسجَّل ملاحظات")+". ملفك المعتمد السابق ما زال ظاهرًا. يمكنك تعديل البيانات وإعادة الإرسال.";}
-  else if(draftStatus==="pending"){status.textContent="تعديلاتك قيد المراجعة. ملفك المعتمد الحالي ما زال ظاهرًا للزوار حتى تعتمد الإدارة التعديلات.";}
-  else if(c.status==="pending"){status.textContent="طلب شركتك قيد المراجعة لدى إدارة أسيوط عقار.";}
-  else if(c.status==="rejected"){status.textContent="تم رفض طلب شركتك: "+(c.admin_notes||"لم تُسجَّل ملاحظات")+". يمكنك تعديل البيانات وإعادة إرسال الطلب للمراجعة.";}
-  else if(c.status==="paused"){status.textContent="ملف شركتك موقوف مؤقتًا من إدارة أسيوط عقار. تواصل مع الإدارة لمعرفة السبب.";}
-  else if(c.status==="active"){status.textContent=c.verified_at?"ملف شركتك منشور وممثلها تم التحقق منه. يمكنك تحديث البيانات التشغيلية مباشرة، أما الاسم ووسائل التواصل الأساسية فتحتاج موافقة الإدارة.":"ملف شركتك منشور. يلزم استكمال تحقق الممثل لدى الإدارة قبل تفعيل التحديث المباشر.";}
-  $("companyRegisterOpen").textContent=needsChanges?"استكمال البيانات":"تحديث ملف شركتك";$("companyRegisterOpenBottom").textContent=needsChanges?"استكمال بيانات الشركة":"تحديث بيانات الشركة";const submitButton=form.querySelector('button[type="submit"]');if(submitButton)submitButton.textContent=needsChanges?"إرسال البيانات المستكملة":"إرسال الطلب";
-  return true;
- }catch(e){status.textContent="تعذر التأكد من وجود ملف شركة سابق. لن نسمح بإنشاء طلب جديد قبل حل المشكلة. "+(e.message||"");console.warn("Company profile lookup:",e);return false}
-}
-
-function setRepresentativeProofVisibility(visible){
- const panel=$("companyRepresentativeProof");
- if(panel)panel.hidden=!visible;
- for(const name of ["representative_name","representative_role"]){
-  const field=form?.elements.namedItem(name);
-  if(field)field.required=Boolean(visible);
- }
-}
 $("companyDirectorySearch")?.addEventListener("input",render);$("companyCategoryFilter")?.addEventListener("change",render);
 load();loadFeaturedCompanyAds();
 });
