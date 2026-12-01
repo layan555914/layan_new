@@ -264,7 +264,8 @@ document.addEventListener("DOMContentLoaded",async()=>{
   const coverageMarkup=coverage.length
    ?'<section class="company-profile-section company-coverage-section"><h2>نطاق تقديم الخدمات</h2><div class="company-coverage-list">'+coverage.map(area=>'<span>'+esc(area)+'</span>').join('')+'</div></section>'
    :"";
-  const claimPanelMarkup=entity.representative_verified_at?'<section class="company-claim-panel company-claim-panel--prominent company-profile-welcome"><div><h2>'+(isServiceProvider?'أهلاً بك لدى ':isRealEstateCompany?'أهلاً بك في شركة ':'أهلاً بك في ')+esc(name)+'</h2><p>يسعدنا وجودك. تعرّف على خدماتنا وأعمالنا ومشروعاتنا وطرق التواصل معنا.</p></div></section>':'<section class="company-claim-panel company-claim-panel--prominent"><div><span class="eyebrow">'+profileRepresentativePrompt+'</span><h2>'+(isServiceProvider?"استلم ملف نشاطك وأدِره مجانًا":isRealEstateCompany?"استلم ملف شركتك وأدِره مجانًا":"استلم ملفك وأدِره مجانًا")+'</h2><p>'+(isServiceProvider?"استلم ملف مقدم الخدمة وأضف خدماتك وأعمالك وبيانات التواصل ليعرفك عملاء أسيوط.":isRealEstateCompany?"استلم ملف شركتك وأضف خدماتك ومشروعاتك وبيانات التواصل ليعرفك عملاء أسيوط.":"استلم ملف الجهة وأضف خدماتها وبيانات التواصل ليعرفك عملاء أسيوط.")+'</p></div><button class="btn btn-gold" type="button" id="companyClaimOpen">استلم ملفك مجانًا</button></section>';
+  const adminContactUrl="https://wa.me/201007044265?text="+encodeURIComponent("مرحبًا إدارة أسيوط عقار، أرغب في التواصل بخصوص ملف "+name+" ("+location.href+")");
+  const claimPanelMarkup='<section class="company-claim-panel company-claim-panel--prominent"><div><h2>هل أنت ممثل '+(isServiceProvider?'النشاط':'الشركة أو الجهة')+'؟</h2><p>للتواصل مع إدارة أسيوط عقار بشأن بيانات الملف أو تحديثها، استخدم زر التواصل. إدارة الملفات والمحتوى تتم من خلال الإدارة.</p></div><a class="btn btn-gold" href="'+esc(adminContactUrl)+'" target="_blank" rel="noopener noreferrer">تواصل مع إدارة أسيوط عقار</a></section>';
   root.innerHTML=
    '<section class="company-profile-hero company-directory-entity-hero"><div class="company-profile-logo company-directory-entity-monogram">'+(logo?'<img src="'+esc(logo)+'" alt="شعار '+esc(name)+'" loading="eager">':'<span class="company-logo-fallback"><strong>'+esc(name.trim().slice(0,1))+'</strong><small>شعار الشركة</small></span>')+'</div><div><span class="eyebrow">ملف تعريفي منشور في دليل أسيوط عقار</span>'+'<h1>'+esc(name)+'</h1><p>'+esc(description)+'</p><div class="company-card-meta"><span>'+esc(type)+'</span><span>محافظة أسيوط</span></div>'+serviceHighlightsMarkup+'<div class="company-contact-actions">'+contact.join("")+'</div></div></section>'+
    claimPanelMarkup+
@@ -277,7 +278,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
    (gallery.length?'<section class="company-profile-section"><h2>معرض أعمال الشركة ومقدم الخدمة</h2><div class="company-gallery">'+gallery.map((u,i)=>'<img src="'+esc(u)+'" alt="صورة من أعمال '+esc(name)+' رقم '+(i+1)+'" loading="lazy">').join('')+'</div></section>':'')+
 
 
-   '<dialog class="company-claim-dialog" id="companyClaimDialog" aria-labelledby="companyClaimTitle"><div class="company-claim-dialog-head"><div><span class="eyebrow">طلب استلام ملف '+profileSubject+'</span><h2 id="companyClaimTitle">بيانات '+profileRepresentative+'</h2></div><button type="button" id="companyClaimClose" class="company-claim-close" aria-label="إغلاق نافذة طلب استلام الملف"><span aria-hidden="true">×</span><span>إغلاق</span></button></div><p class="company-claim-dialog-note">سجّل الدخول لإرسال طلب استلام ملف الشركة.</p><p class="company-claim-status" id="companyClaimStatus" role="status" aria-live="polite" hidden></p><a class="company-claim-login-link" id="companyClaimLoginLink" href="./index.html" hidden>اذهب للصفحة الرئيسية لتسجيل الدخول</a><a class="company-claim-login-link" id="companyClaimContactLink" href="https://wa.me/201007044265" target="_blank" rel="noopener noreferrer" hidden>تواصل مع إدارة أسيوط عقار لمتابعة الطلب</a><form id="companyClaimForm" class="company-claim-form"><label>اسم '+profileRepresentative+' *<input name="representative_name" required minlength="3" maxlength="120" autocomplete="name"></label><label>الصفة داخل الجهة *<select name="representative_role" required><option value="">اختر الصفة</option><option>المالك</option><option>شريك</option><option>مدير النشاط</option><option>مدير الفرع</option><option>مسؤول تسويق أو مبيعات</option><option>موظف مفوض</option><option>وكيل / ممثل قانوني</option><option>صفة أخرى</option></select></label><label>رقم الهاتف / واتساب *<input name="representative_phone" type="tel" required minlength="7" maxlength="30" autocomplete="tel"></label><label>البريد الإلكتروني (اختياري)<input name="representative_email" type="email" maxlength="160" autocomplete="email"></label><label>معلومات إضافية (اختياري)<textarea name="representative_notes" rows="3" maxlength="600" placeholder="مثال: أنا مدير فرع أسيوط ومستعد لإرسال التفويض"></textarea></label><label>رابط موقع أو صفحة رسمية للجهة (اختياري)<input name="evidence_url" type="url" maxlength="500" placeholder="https://..."></label><label>وصف مختصر لما يثبت صفتك أو علاقتك بالجهة (اختياري)<textarea name="evidence_description" rows="2" maxlength="500" placeholder="مثال: اسمي مدرج كمدير في صفحة الشركة الرسمية."></textarea></label><p class="company-claim-dialog-note">لا ترفع بطاقة هوية أو مستندات حساسة في النموذج. يمكن للإدارة طلب إثبات مناسب عبر قناة آمنة عند الحاجة.</p><button class="btn btn-gold" type="submit">إرسال طلب الاستلام</button></form></dialog>';
+
   attachLogoFallback(root,name);
   if(window.AsyutDirectoryMedia){
    window.AsyutDirectoryMedia.renderGallery({entityId:entity.id,root}).catch(error=>console.warn("Public company media gallery unavailable:",error));
@@ -590,7 +591,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
     }
    }catch(error){console.warn("Company manager editor unavailable:",error);}
   }
-  mountManagerEditor();
+  // Company and service-provider profile management is admin-only.
   document.getElementById("companyClaimForm")?.addEventListener("submit",async event=>{
    event.preventDefault();
    const form=event.currentTarget;
@@ -850,7 +851,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
    (projects.length?'<section class="company-profile-section"><h2>المشروعات والأعمال السابقة</h2><div class="company-project-list">'+projects.map(p=>'<article class="company-project"><h3>'+esc(p.title||"عمل سابق")+'</h3><p>'+esc(p.description||"")+'</p></article>').join('')+'</div></section>':"")+
    (gallery.length?'<section class="company-profile-section"><h2>معرض الأعمال</h2><div class="company-gallery">'+gallery.map((u,i)=>'<img src="'+esc(u)+'" alt="صورة من أعمال '+esc(c.company_name)+' رقم '+(i+1)+'" loading="lazy">').join('')+'</div></section>':"");
   attachLogoFallback(root,c.company_name);
-   mountApprovedCompanyEditor(c);
+   // Company profile editing is admin-only; public profile remains read-only.
   setSchema({
    "@context":"https://schema.org","@type":"Organization","name":c.company_name,"description":description,
    "url":profileUrl.href,...(phone?{telephone:c.phone}:{}),
