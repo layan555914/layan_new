@@ -671,11 +671,14 @@ END;
 $service_matching_private_assertions$;
 
 
-DO $buyer_publication_auto_publish_assertions$
+DO $buyer_publication_consent_assertions$
 DECLARE
-  v_request_id uuid := gen_random_uuid();
+  v_private_request_id uuid := gen_random_uuid();
+  v_consented_request_id uuid := gen_random_uuid();
   v_publication_count integer;
-  v_payload jsonb;
+  v_consent boolean;
+  v_consent_at timestamptz;
+  v_definition text;
 BEGIN
   IF to_regclass('private.guest_buyer_publications') IS NULL
      OR to_regclass('private.guest_buyer_offers') IS NULL THEN
@@ -696,34 +699,53 @@ BEGIN
     RAISE EXCEPTION 'Buyer public listing and admin-only request RPC permissions are incorrect';
   END IF;
 
-  PERFORM set_config('request.jwt.claim.role','service_role',true);
-  PERFORM set_config('request.jwt.claims','{"role":"service_role"}',true);
-  PERFORM public.layan_guest_submit_buyer(v_request_id,
-    jsonb_build_object('contact_name','باحث اختبار النشر','contact_phone','01012345678',
-      'property_type','أرض مباني','city','مدينة أسيوط','area','الهضبة',
-      'notes','طلب اختبار النشر التلقائي','owner_id',gen_random_uuid()),
-    repeat('e',64));
-
-  SELECT count(*) INTO v_publication_count
-  FROM private.guest_buyer_publications
-  WHERE request_id=v_request_id AND status='published';
-  SELECT public_payload INTO v_payload
-  FROM private.guest_buyer_publications
-  WHERE request_id=v_request_id AND status='published'
-  LIMIT 1;
-  IF v_publication_count <> 1
-     OR v_payload->>'property_type' <> 'أرض مباني'
-     OR v_payload->>'city' <> 'مدينة أسيوط'
-     OR v_payload ? 'contact_name'
-     OR v_payload ? 'contact_phone'
-     OR v_payload ? 'notes'
-     OR v_payload ? 'max_total_price' THEN
-    RAISE EXCEPTION 'A new buyer request must publish one safe summary without contact or private details';
+  SELECT pg_get_functiondef('public.layan_admin_publish_guest_buyer_request(uuid,text)'::regprocedure)
+    INTO v_definition;
+  IF v_definition NOT ILIKE '%public_listing_consent is distinct from true%'
+     OR v_definition NOT ILIKE '%private.layan_is_admin%' THEN
+    RAISE EXCEPTION 'Publishing a buyer summary must require explicit consent and an admin session';
   END IF;
 
-  DELETE FROM private.guest_buyer_publications WHERE request_id=v_request_id;
-  DELETE FROM private.guest_buyer_requests WHERE id=v_request_id;
+  PERFORM set_config('request.jwt.claim.role','service_role',true);
+  PERFORM set_config('request.jwt.claims','{"role":"service_role"}',true);
+
+  -- No checkbox/consent means the new request remains private and unpublished.
+  PERFORM public.layan_guest_submit_buyer(v_private_request_id,
+    jsonb_build_object('contact_name','باحث اختبار خاص','contact_phone','01012345678',
+      'property_type','أرض مباني','city','مدينة أسيوط','area','الهضبة',
+      'notes','طلب اختبار خاص','owner_id',gen_random_uuid()),
+    repeat('e',64));
+
+  SELECT public_listing_consent INTO v_consent
+  FROM private.guest_buyer_requests WHERE id=v_private_request_id;
+  SELECT count(*) INTO v_publication_count
+  FROM private.guest_buyer_publications WHERE request_id=v_private_request_id;
+  IF v_consent IS DISTINCT FROM false OR v_publication_count <> 0 THEN
+    RAISE EXCEPTION 'A buyer request without consent must stay private with no public publication';
+  END IF;
+
+  -- Explicit consent is recorded, but publication still waits for admin approval.
+  PERFORM public.layan_guest_submit_buyer(v_consented_request_id,
+    jsonb_build_object('contact_name','باحث وافق على الملخص','contact_phone','01012345678',
+      'property_type','شقة','city','مدينة أسيوط','area','الهلالي',
+      'notes','الغرض من العقار: شراء','public_listing_consent',true,
+      'owner_id',gen_random_uuid()),
+    repeat('f',64));
+
+  SELECT public_listing_consent,public_listing_consent_at
+    INTO v_consent,v_consent_at
+  FROM private.guest_buyer_requests WHERE id=v_consented_request_id;
+  SELECT count(*) INTO v_publication_count
+  FROM private.guest_buyer_publications WHERE request_id=v_consented_request_id;
+  IF v_consent IS DISTINCT FROM true OR v_consent_at IS NULL OR v_publication_count <> 0 THEN
+    RAISE EXCEPTION 'Explicit consent must be recorded without bypassing admin approval';
+  END IF;
+
+  DELETE FROM private.guest_buyer_publications
+   WHERE request_id IN (v_private_request_id,v_consented_request_id);
+  DELETE FROM private.guest_buyer_requests
+   WHERE id IN (v_private_request_id,v_consented_request_id);
 END;
-$buyer_publication_auto_publish_assertions$;
+$buyer_publication_consent_assertions$;
 
 ROLLBACK;
