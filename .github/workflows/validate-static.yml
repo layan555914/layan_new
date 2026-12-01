@@ -33,6 +33,7 @@ on:
       - feature/verified-directory-map-coordinates-20261104
       - design/company-project-management-phase3-20261117
       - feature/company-project-units-phase4-20261118
+      - feat/admin-only-company-directory-20261201
   pull_request:
     branches:
       - main
