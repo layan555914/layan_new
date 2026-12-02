@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const read = file => fs.readFileSync(path.join(root, file), "utf8");
 const migration = read("supabase/migrations/20261202113521_unified_content_placements.sql");
+const companyPlacementRead = read("supabase/migrations/20261202184500_admin_company_placements_read_rpc.sql");
 const helper = read("content-placements.js");
 const adminHtml = read("admin.html");
 const adminJs = read("admin-content-placements.js");
@@ -56,8 +57,16 @@ assert.doesNotMatch(migration, /create table[^;]*(supplier_ads|platform_sponsors
 
 assert.ok(adminHtml.includes('id="secContentPlacements"'), "unified content workspace must be inside the admin published view");
 assert.ok(adminHtml.includes('id="contentPlacementsList"'), "admin content list must be wired");
-assert.ok(adminHtml.includes("admin-content-placements.js?v=20261202-1"), "admin content JS must be wired");
+assert.ok(adminHtml.includes("admin-content-placements.js?v=20261202-2"), "admin content JS must be wired");
 assert.ok(adminHtml.includes("admin-content-placements.css?v=20261202-1"), "admin content CSS must be wired");
+assert.ok(companyPlacementRead.includes("create or replace function public.layan_admin_company_profiles_for_placements"), "company placement reads must use the dedicated admin RPC");
+assert.ok(companyPlacementRead.includes("auth.uid() is null or not private.layan_is_admin()"), "company placement RPC must reject non-admin sessions");
+assert.ok(companyPlacementRead.includes("returns table (") && companyPlacementRead.includes("company_name text"), "company placement RPC must return a narrow typed projection");
+assert.ok(companyPlacementRead.includes("revoke all on function public.layan_admin_company_profiles_for_placements() from public, anon, authenticated"), "company placement RPC must revoke default/public execution");
+assert.ok(companyPlacementRead.includes("grant execute on function public.layan_admin_company_profiles_for_placements() to authenticated"), "only authenticated sessions may attempt the admin-guarded RPC");
+assert.doesNotMatch(companyPlacementRead, /grant select\s*(?:\([^)]*\)\s*)?on table public\.company_profiles to (?:anon|authenticated)/i, "fix must not grant browser roles direct table access");
+assert.ok(adminJs.includes("rpc/layan_admin_company_profiles_for_placements"), "admin placement list must use the scoped company-profile RPC");
+assert.ok(adminJs.includes('type === "company_profile"') && adminJs.includes('method: "POST", body: "{}"'), "company placement RPC must be invoked with POST");
 assert.ok(adminJs.includes('rpc/admin_save_content_placements'), "organic content writes must use the protected RPC");
 assert.ok(adminJs.includes('const featuredSlot = key.startsWith("featured_")'), "featured slots must be inherently highlighted in the admin UI");
 assert.ok(adminJs.includes('slot.dataset.cpSlot.startsWith("featured_") || !!slot.querySelector("[data-cp-highlight]")?.checked'), "featured placements must always save the highlighted flag");
