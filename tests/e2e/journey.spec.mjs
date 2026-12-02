@@ -425,6 +425,6 @@ test("property cards and detail pages open the Facebook sharer with the canonica
   opened = await page.evaluate(() => window.__asyutOpenedShareTargets.at(-1));
   target = new URL(opened);
   expect(target.hostname).toBe("www.facebook.com");
-  expect(target.searchParams.get("u")).toMatch(/\\/ads\\/31\\.html$/);
+  expect(target.searchParams.get("u")).toMatch(/\/ads\/31\.html$/);
   expect(target.searchParams.get("quote")).toContain("كومبوند الربوة");
 });
