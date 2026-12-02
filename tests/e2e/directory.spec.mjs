@@ -166,6 +166,8 @@ const adminFixtures = () => ({
   directory_opportunity_sources: [],
   directory_project_entities: [],
   directory_media_assets: [],
+  marketplace_listings: [],
+  marketplace_listing_provider_links: [],
   directory_change_log: []
 });
 
@@ -205,6 +207,15 @@ async function mockDirectoryAdmin(page, { isAdmin = true } = {}) {
       return;
     }
     const body = request.postDataJSON() || {};
+    if (method === "POST" && table === "marketplace_listing_provider_links") {
+      if (db.marketplace_listing_provider_links.some(link => String(link.listing_id) === String(body.listing_id))) {
+        await route.fulfill({status:409,contentType:"application/json",body:JSON.stringify({message:"listing already linked"})});
+        return;
+      }
+      db.marketplace_listing_provider_links.push(body);
+      await route.fulfill({status:201,contentType:"application/json",body:JSON.stringify([body])});
+      return;
+    }
     if (method === "POST" && table === "directory_entities") {
       const row = {id:"55555555-5555-4555-8555-555555555501",verification_status:"draft",public_visible:false,...body};
       db.directory_entities.push(row);
@@ -243,6 +254,15 @@ async function mockDirectoryAdmin(page, { isAdmin = true } = {}) {
       const row = {id:"change-" + (db.directory_change_log.length + 1),created_at:new Date().toISOString(),...body};
       db.directory_change_log.unshift(row);
       await route.fulfill({status:201,contentType:"application/json",body:JSON.stringify([row])});
+      return;
+    }
+    if (method === "DELETE" && table === "marketplace_listing_provider_links") {
+      const listingId = url.searchParams.get("listing_id")?.replace(/^eq\\./, "");
+      const entityId = url.searchParams.get("directory_entity_id")?.replace(/^eq\\./, "");
+      db.marketplace_listing_provider_links = db.marketplace_listing_provider_links.filter(link =>
+        String(link.listing_id) !== listingId || String(link.directory_entity_id) !== entityId
+      );
+      await route.fulfill({status:204,body:""});
       return;
     }
     if (method === "PATCH") {
@@ -286,7 +306,7 @@ test("directory admin blocks an authenticated account without the admin role", a
   await page.goto("/directory-admin.html");
   await expect(page.locator("#dirAdminLoginPanel")).toBeVisible();
   await expect(page.locator("#dirAdminPanel")).toBeHidden();
-  for (const selector of ["#dirAdminEntityCreateForm", "#dirAdminProjectCreateForm", "#dirAdminUploadForm"]) {
+  for (const selector of ["#dirAdminEntityCreateForm", "#dirAdminProjectCreateForm", "#dirAdminUploadForm", "#dirAdminProviderLinksPanel"]) {
     await expect(page.locator(selector)).toBeHidden();
   }
   await expect(page.locator("#dirAdminStatus")).toContainText("يلزم تسجيل الدخول بحساب مسؤول قاعدة البيانات.");
@@ -409,6 +429,44 @@ test("only an authenticated admin can create company files, projects and upload 
     status: "approved",
     reviewed_by: "77777777-7777-4777-8777-777777777701"
   });
+});
+
+test("directory admin alone can link and unlink approved service ads to published provider profiles", async ({page}) => {
+  const db = await mockDirectoryAdmin(page, {isAdmin:true});
+  const providerId = "99999999-9999-4999-8999-999999999901";
+  const listingId = "88888888-8888-4888-8888-888888888801";
+  db.directory_entities.push({
+    id:providerId,name_ar:"مقدم خدمة اختبار",entity_type:"contractor",
+    service_category:"building_materials",verification_status:"published",public_visible:true
+  });
+  db.marketplace_listings.push({
+    id:listingId,title:"إعلان تشطيبات معتمد للاختبار",category:"مواد البناء والتشطيب",
+    city:"مدينة أسيوط",status:"approved",created_at:"2026-12-02T05:00:00Z"
+  });
+
+  await page.goto("/directory-admin.html");
+  const form = page.locator("#dirAdminProviderLinkForm");
+  await expect(form).toBeVisible();
+  await expect(form.locator("#dirAdminProviderListing option[value='" + listingId + "']")).toHaveCount(1);
+  await expect(form.locator("#dirAdminProviderEntity option[value='" + providerId + "']")).toHaveCount(1);
+  await form.locator("#dirAdminProviderListing").selectOption(listingId);
+  await form.locator("#dirAdminProviderEntity").selectOption(providerId);
+  await form.locator("button[type=submit]").click();
+
+  await expect(page.locator("#dirAdminProviderLinkStatus")).toContainText("تم ربط الإعلان بملف مقدم الخدمة");
+  await expect(page.locator("#dirAdminProviderLinksList")).toContainText("إعلان تشطيبات معتمد للاختبار");
+  await expect(page.locator("#dirAdminProviderLinksList")).toContainText("مقدم خدمة اختبار");
+  expect(db.marketplace_listing_provider_links).toHaveLength(1);
+  expect(db.marketplace_listing_provider_links[0]).toMatchObject({
+    listing_id:listingId,directory_entity_id:providerId,linked_by:"77777777-7777-4777-8777-777777777701"
+  });
+
+  page.once("dialog", dialog => dialog.accept());
+  await page.locator("#dirAdminProviderLinksList [data-remove-provider-link]").click();
+  await expect(page.locator("#dirAdminProviderLinkStatus")).toContainText("تم إلغاء الربط");
+  await expect(page.locator("#dirAdminProviderLinksList")).toContainText("لا توجد روابط");
+  expect(db.marketplace_listing_provider_links).toHaveLength(0);
+  expect(db.directory_change_log.filter(row => row.table_name === "marketplace_listing_provider_links")).toHaveLength(2);
 });
 
 test("directory admin page has no horizontal overflow on a phone viewport", async ({page}) => {
