@@ -296,8 +296,7 @@ async function submitListing(event){
   status:"pending"
  };
  try{
-  const created=await api("marketplace_listings",{method:"POST",body:JSON.stringify(payload)});
-  if(!Array.isArray(created)||!created.length)throw new Error("لم يؤكد الخادم استلام الإعلان.");
+  await api("marketplace_listings",{method:"POST",body:JSON.stringify(payload)});
   listingStatus.textContent="تم استلام إعلانك للمراجعة. بعد اعتماد الإعلان، تتولى إدارة أسيوط عقار ربطه بملف مقدم الخدمة المناسب عند الحاجة.";
   listingForm.reset();
   renderCategoryFields();
