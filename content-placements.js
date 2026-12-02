@@ -107,7 +107,7 @@
         if (a.placement) return -1;
         if (b.placement) return 1;
         return a.index - b.index;
-      }).map(entry => entry.row);
+      }).map((entry, index) => ({ ...entry.row, __content_placement_rank: index }));
   }
 
   async function sortMixed(placementKey, rows, getType, getId = row => row?.id) {
@@ -125,7 +125,7 @@
         if (a.placement) return -1;
         if (b.placement) return 1;
         return a.index - b.index;
-      }).map(entry => entry.row);
+      }).map((entry, index) => ({ ...entry.row, __content_placement_rank: index }));
   }
 
   function sortMixedCached(placementKey, rows, getType, getId = row => row?.id) {
@@ -142,7 +142,7 @@
         if (a.placement) return -1;
         if (b.placement) return 1;
         return a.index - b.index;
-      }).map(entry => entry.row);
+      }).map((entry, index) => ({ ...entry.row, __content_placement_rank: index }));
   }
 
   async function featuredRows(placementKey, contentType, rows, getId = row => row?.id) {
