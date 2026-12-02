@@ -590,9 +590,8 @@ begin
     end if;
   elsif tg_table_name = 'directory_entities' then
     if new.public_visible = true and new.verification_status = 'published' then
-      if (new.(entity_type in ('marketing','brokerage','developer','sales_office')
-        or service_category in ('real_estate_marketing','real_estate_brokerage','real_estate_sales','real_estate_development'))
-          or new.service_category in ('real_estate_marketing','real_estate_brokerage','real_estate_sales','real_estate_development')) then
+      if new.entity_type in ('marketing','brokerage','developer','sales_office')
+         or new.service_category in ('real_estate_marketing','real_estate_brokerage','real_estate_sales','real_estate_development') then
         select coalesce(max(sort_order) + 1, 0) into v_order
         from public.content_placements where placement_key = 'company_directory';
         insert into public.content_placements(directory_entity_id, placement_key, sort_order)
