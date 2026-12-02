@@ -49,6 +49,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const projectEntitySelect = $("#dirAdminProjectEntity");
   const projectAreaSelect = $("#dirAdminProjectArea");
   const createStatus = $("#dirAdminCreateStatus");
+  const providerLinkForm = $("#dirAdminProviderLinkForm");
+  const providerListingSelect = $("#dirAdminProviderListing");
+  const providerEntitySelect = $("#dirAdminProviderEntity");
+  const providerLinkStatus = $("#dirAdminProviderLinkStatus");
+  const providerLinksList = $("#dirAdminProviderLinksList");
+  let marketplaceListingsForLinks = [];
+  let providerProfileLinks = [];
 
   const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -147,6 +154,74 @@ document.addEventListener("DOMContentLoaded", () => {
     return Array.isArray(data) ? data : [];
   }
 
+  function providerEntityCandidates() {
+    return cache.entities.filter(entity =>
+      entity.public_visible === true &&
+      entity.verification_status === "published" &&
+      (entity.service_category || entity.marketplace_category ||
+        ["contractor", "consultant"].includes(String(entity.entity_type || "")))
+    );
+  }
+
+  function renderProviderLinkManager() {
+    if (!providerListingSelect || !providerEntitySelect || !providerLinksList) return;
+    const linkedListingIds = new Set(providerProfileLinks.map(link => String(link.listing_id)));
+    const availableListings = marketplaceListingsForLinks.filter(item =>
+      item.status === "approved" && !linkedListingIds.has(String(item.id))
+    );
+    const currentListing = providerListingSelect.value;
+    const currentEntity = providerEntitySelect.value;
+    providerListingSelect.innerHTML = '<option value="">اختر إعلان خدمة معتمدًا</option>' +
+      availableListings.map(item =>
+        '<option value="' + esc(item.id) + '">' +
+          esc(item.title) + ' — ' + esc(item.category || "خدمة") + ' — ' + esc(item.city || "أسيوط") +
+        '</option>'
+      ).join("");
+    providerEntitySelect.innerHTML = '<option value="">اختر ملف مقدم الخدمة</option>' +
+      providerEntityCandidates().map(item =>
+        '<option value="' + esc(item.id) + '">' +
+          esc(item.name_ar || item.name_en || "مقدم خدمة") +
+          (item.service_category ? " — " + esc(item.service_category) : "") +
+        '</option>'
+      ).join("");
+    if ([...providerListingSelect.options].some(option => option.value === currentListing)) providerListingSelect.value = currentListing;
+    if ([...providerEntitySelect.options].some(option => option.value === currentEntity)) providerEntitySelect.value = currentEntity;
+
+    const entitiesById = new Map(cache.entities.map(item => [String(item.id), item]));
+    const listingsById = new Map(marketplaceListingsForLinks.map(item => [String(item.id), item]));
+    providerLinksList.innerHTML = providerProfileLinks.length
+      ? providerProfileLinks.map(link => {
+          const listing = listingsById.get(String(link.listing_id));
+          const entity = entitiesById.get(String(link.directory_entity_id));
+          return '<article class="dir-admin-provider-link-card" data-provider-link-listing="' + esc(link.listing_id) + '">' +
+            '<div><strong>' + esc(listing?.title || "إعلان خدمة غير متاح") + '</strong>' +
+            '<small>' + esc(listing?.category || "خدمة") + ' · ' + esc(listing?.city || "أسيوط") + ' · ' + esc(listing?.status || "—") + '</small>' +
+            '<small>ملف مقدم الخدمة: ' + esc(entity?.name_ar || entity?.name_en || link.directory_entity_id) + '</small></div>' +
+            '<button type="button" data-remove-provider-link data-listing-id="' + esc(link.listing_id) + '" data-entity-id="' + esc(link.directory_entity_id) + '">إلغاء الربط</button>' +
+          '</article>';
+        }).join("")
+      : '<p class="dir-admin-provider-link-empty">لا توجد روابط إعلانات خدمات بملفات مقدمي الخدمة حتى الآن.</p>';
+  }
+
+  async function loadProviderLinkManager() {
+    if (!providerListingSelect || !providerEntitySelect || !providerLinksList) return;
+    try {
+      const [listingRows, linkRows] = await Promise.all([
+        rows("marketplace_listings", "id,title,category,city,status,created_at", "created_at.desc"),
+        rows("marketplace_listing_provider_links", "listing_id,directory_entity_id")
+      ]);
+      marketplaceListingsForLinks = listingRows;
+      providerProfileLinks = linkRows;
+      renderProviderLinkManager();
+      if (providerLinkStatus && !providerLinkStatus.dataset.userMessage) {
+        providerLinkStatus.textContent = "اختر إعلانًا معتمدًا وملف مقدم الخدمة المنشور لإدارة الربط.";
+      }
+    } catch (error) {
+      if (providerLinkStatus) providerLinkStatus.textContent = "تعذر تحميل روابط مقدمي الخدمات: " + (error.message || "خطأ غير محدد");
+      if (providerLinksList) providerLinksList.innerHTML = '<p class="dir-admin-provider-link-empty">تعذر تحميل الروابط الحالية.</p>';
+    }
+  }
+
   async function load() {
     listStatus.textContent = "جارٍ تحميل قاعدة البيانات...";
     try {
@@ -171,6 +246,7 @@ document.addEventListener("DOMContentLoaded", () => {
         entityLinks: result[7], projectLinks: result[8], opportunityLinks: result[9],
         history: result[10]
       };
+      await loadProviderLinkManager();
       const published = [...cache.entities, ...cache.projects, ...cache.opportunities, ...cache.areas]
         .filter(item => item.public_visible && item.verification_status === "published").length;
       $("#dirStatEntities").textContent = cache.entities.length;
@@ -810,6 +886,82 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (error) {
       createStatus.textContent = error.message || "تعذر إنشاء المشروع.";
     } finally { button.disabled = false; }
+  });
+
+  providerLinkForm?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = providerLinkForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    if (providerLinkStatus) providerLinkStatus.dataset.userMessage = "true";
+    try {
+      await requireAdmin();
+      const listingId = String(providerListingSelect?.value || "");
+      const entityId = String(providerEntitySelect?.value || "");
+      const listing = marketplaceListingsForLinks.find(item => String(item.id) === listingId);
+      const entity = providerEntityCandidates().find(item => String(item.id) === entityId);
+      if (!listingId || !entityId || !listing || !entity) {
+        throw new Error("اختر إعلانًا وملف مقدم خدمة صالحين.");
+      }
+      if (listing.status !== "approved") throw new Error("لا يمكن ربط إعلان غير معتمد.");
+      if (providerProfileLinks.some(link => String(link.listing_id) === listingId)) {
+        throw new Error("هذا الإعلان مرتبط بالفعل بملف مقدم خدمة. ألغِ الربط الحالي أولًا.");
+      }
+      const link = { listing_id: listingId, directory_entity_id: entityId, linked_by: sessionUserId() };
+      if (!link.linked_by) throw new Error("تعذر تحديد حساب الإدارة الحالي.");
+      const result = await api("/rest/v1/marketplace_listing_provider_links", {
+        method: "POST",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify(link)
+      });
+      if (!Array.isArray(result) || result.length !== 1) throw new Error("لم يؤكد الخادم حفظ الربط.");
+      let auditWarning = "";
+      try {
+        await writeAudit("marketplace_listing_provider_links", listingId, {}, link, "ربط إعلان خدمة بملف مقدم خدمة من الإدارة");
+      } catch (auditError) {
+        auditWarning = " تم الربط، لكن تعذر تسجيل أثر العملية: " + (auditError.message || "خطأ غير محدد") + ".";
+      }
+      providerListingSelect.value = "";
+      providerEntitySelect.value = "";
+      await loadProviderLinkManager();
+      if (providerLinkStatus) providerLinkStatus.textContent = "تم ربط الإعلان بملف مقدم الخدمة." + auditWarning;
+    } catch (error) {
+      if (providerLinkStatus) providerLinkStatus.textContent = error.message || "تعذر ربط الإعلان.";
+    } finally {
+      delete providerLinkStatus?.dataset.userMessage;
+      button.disabled = false;
+    }
+  });
+
+  providerLinksList?.addEventListener("click", async event => {
+    const button = event.target.closest("[data-remove-provider-link]");
+    if (!button) return;
+    button.disabled = true;
+    if (providerLinkStatus) providerLinkStatus.dataset.userMessage = "true";
+    try {
+      await requireAdmin();
+      const listingId = String(button.dataset.listingId || "");
+      const entityId = String(button.dataset.entityId || "");
+      if (!listingId || !entityId) throw new Error("بيانات الربط غير مكتملة.");
+      if (!window.confirm("هل تريد إلغاء ربط هذا الإعلان بملف مقدم الخدمة؟")) return;
+      const path = "/rest/v1/marketplace_listing_provider_links?listing_id=eq." +
+        encodeURIComponent(listingId) + "&directory_entity_id=eq." + encodeURIComponent(entityId);
+      await api(path, { method: "DELETE" });
+      let auditWarning = "";
+      try {
+        await writeAudit("marketplace_listing_provider_links", listingId,
+          { listing_id: listingId, directory_entity_id: entityId }, {},
+          "إلغاء ربط إعلان خدمة بملف مقدم خدمة من الإدارة");
+      } catch (auditError) {
+        auditWarning = " تم إلغاء الربط، لكن تعذر تسجيل أثر العملية: " + (auditError.message || "خطأ غير محدد") + ".";
+      }
+      await loadProviderLinkManager();
+      if (providerLinkStatus) providerLinkStatus.textContent = "تم إلغاء الربط." + auditWarning;
+    } catch (error) {
+      if (providerLinkStatus) providerLinkStatus.textContent = error.message || "تعذر إلغاء الربط.";
+    } finally {
+      delete providerLinkStatus?.dataset.userMessage;
+      button.disabled = false;
+    }
   });
 
   sourceForm.addEventListener("submit", async event => {
