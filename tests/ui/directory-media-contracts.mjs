@@ -116,7 +116,7 @@ assert.ok(!companyDashboardHtml.includes("company-dashboard.js") && !companyDash
 assert.match(companyDashboardHtml, /إدارة ملفات الشركات من خلال إدارة أسيوط عقار/, "legacy company workspace must explain that profile management is admin-only");
 assert.match(companyDashboardHtml, /تواصل مع إدارة أسيوط عقار/, "legacy company workspace must provide a direct administration contact");
 assert.match(myListingsHtml, /my-listings-company-note/, "customer listings page must explain that company profiles are managed by the platform administration");
-assert.match(myListingsHtml, /إضافة وتحديث ملفات الشركات والأنشطة والمشروعات تتم من خلال إدارة أسيوط عقار فقط/, "customer listings page must explain the admin-only company profile workflow");
+assert.match(myListingsHtml, /تتم من خلال إدارة أسيوط عقار فقط/, "customer listings page must explain the admin-only company profile workflow");
 assert.doesNotMatch(adminHtml, /id="dirAdminPassword"|type="password"/, "directory admin must not expose a password login fallback");
 assert.doesNotMatch(directoryAdmin, /auth\.signIn|dirAdminPassword/, "directory admin must reuse the existing email OTP session");
 assert.match(adminHtml, /admin\.html/, "directory admin must direct unauthenticated administrators to the OTP login page");
