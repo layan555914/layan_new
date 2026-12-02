@@ -1,0 +1,46 @@
+name: Retimestamp admin directory migration
+
+on:
+  push:
+    branches:
+      - feat/admin-managed-directory-current-main-20261202
+    paths:
+      - .github/workflows/retimestamp-directory-migration.yml
+
+permissions:
+  contents: write
+
+jobs:
+  retimestamp:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the reviewed branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: true
+
+      - name: Install the same pinned Supabase CLI used by schema rehearsal
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13
+        with:
+          version: 2.84.2
+
+      - name: Generate a correctly ordered migration filename and move the reviewed SQL
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          old="supabase/migrations/20261201140000_admin_only_company_directory_management.sql"
+          test -s "$old"
+          supabase migration new admin_only_company_directory_management
+          new_name="$(find supabase/migrations -maxdepth 1 -type f -name '*_admin_only_company_directory_management.sql' -printf '%f\\n' | sort | tail -n 1)"
+          test -n "$new_name"
+          new="supabase/migrations/$new_name"
+          test "$new" != "$old"
+          cp "$old" "$new"
+          rm "$old"
+          rm .github/workflows/retimestamp-directory-migration.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- supabase/migrations .github/workflows/retimestamp-directory-migration.yml
+          git commit -m "fix: retimestamp admin-only directory migration after current production history"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
