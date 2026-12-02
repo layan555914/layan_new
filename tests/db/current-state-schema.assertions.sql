@@ -545,6 +545,64 @@ END;
 $owner_policy_assertions$;
 
 
+DO $admin_provider_link_assertions$
+DECLARE
+  v_insert_check text;
+  v_delete_using text;
+BEGIN
+  IF to_regclass('public.marketplace_listing_provider_links') IS NULL THEN
+    RAISE EXCEPTION 'Marketplace provider link table is missing';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='public' AND tablename='marketplace_listing_provider_links'
+      AND policyname IN (
+        'marketplace_listing_provider_links_verified_manager_insert',
+        'marketplace_listing_provider_links_owner_delete'
+      )
+  ) THEN
+    RAISE EXCEPTION 'Company owners or representatives still have provider-link write policies';
+  END IF;
+
+  SELECT with_check INTO v_insert_check
+  FROM pg_policies
+  WHERE schemaname='public' AND tablename='marketplace_listing_provider_links'
+    AND policyname='marketplace_listing_provider_links_admin_insert'
+    AND cmd='INSERT';
+  IF v_insert_check IS NULL
+     OR v_insert_check NOT ILIKE '%private.layan_is_admin%'
+     OR v_insert_check NOT ILIKE '%auth.uid%' THEN
+    RAISE EXCEPTION 'Provider-link creation must be limited to the authenticated administrator';
+  END IF;
+
+  SELECT qual INTO v_delete_using
+  FROM pg_policies
+  WHERE schemaname='public' AND tablename='marketplace_listing_provider_links'
+    AND policyname='marketplace_listing_provider_links_admin_delete'
+    AND cmd='DELETE';
+  IF v_delete_using IS NULL
+     OR v_delete_using NOT ILIKE '%private.layan_is_admin%' THEN
+    RAISE EXCEPTION 'Provider-link deletion must be limited to administrators';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='public' AND tablename='marketplace_listing_provider_links'
+      AND policyname='marketplace_listing_provider_links_public_read'
+      AND cmd='SELECT'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='public' AND tablename='marketplace_listing_provider_links'
+      AND policyname='marketplace_listing_provider_links_authenticated_read'
+      AND cmd='SELECT'
+  ) THEN
+    RAISE EXCEPTION 'Public and authenticated read policies for published provider links must remain available';
+  END IF;
+END;
+$admin_provider_link_assertions$;
+
+
 DO $directory_media_assertions$
 DECLARE
   v_policy_count integer;
