@@ -175,15 +175,13 @@ test("services marketplace excludes marketing offices and developers from servic
   await expect(page.locator("#marketplaceServiceProfiles")).toContainText("مقدم خدمة");
 });
 
-test("verified company owner is sent from the companies page to the existing company profile", async ({ page }) => {
-  const SUPABASE = "https://company-profile-owner.test.supabase.co";
-  const USER_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
-  const COMPANY_ID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
-  const COMPANY = {
-    id: COMPANY_ID,
+
+test("public company cards open the existing profile without offering self-registration or ownership claims", async ({ page }) => {
+  const company = {
+    id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
     company_name: "شركة اختبار إدارة ملف التطوير",
     category: "شركات التطوير العقاري",
-    description: "ملف شركة تجريبي لاختبار إدارة الملف من داخله.",
+    description: "ملف شركة تجريبي للعرض العام.",
     services: ["تطوير عقاري"],
     city: "أسيوط",
     address: "أسيوط",
@@ -194,36 +192,20 @@ test("verified company owner is sent from the companies page to the existing com
     gallery_urls: [],
     projects: []
   };
-
-  await page.route("**/config.js*", route => route.fulfill({
-    status: 200,
-    contentType: "application/javascript",
-    body: 'window.LAYAN_CONFIG = { SUPABASE_URL: "' + SUPABASE + '", SUPABASE_PUBLISHABLE_KEY: "test-publishable-key" };'
-  }));
-  await page.route("**/gubabase.js*", route => route.fulfill({
-    status: 200,
-    contentType: "application/javascript",
-    body: 'window.LAYAN_SUPABASE = {' +
-      'getSession: () => ({ access_token: "test-token", user: { id: "' + USER_ID + '" } }),' +
-      'requireAuthenticated: async () => ({ user: { id: "' + USER_ID + '" } }),' +
-      'isAuthenticated: () => true,' +
-      'authedFetch: (url, options) => fetch(url, options)' +
-    '};'
-  }));
-  await page.route(SUPABASE + "/rest/v1/**", async route => {
+  await page.route("**/rest/v1/**", async route => {
     const url = new URL(route.request().url());
-    const path = url.pathname.replace("/rest/v1/", "");
-    if (path === "rpc/layan_company_owner_profile") return reply(route, COMPANY);
-    if (path === "company_profiles_public") return reply(route, [COMPANY]);
-    if (path === "directory_entities") return reply(route, []);
-    if (path === "company_profile_manager_members") return reply(route, []);
+    const table = url.pathname.split("/").pop();
+    if (table === "company_profiles_public") return reply(route, [company]);
+    if (table === "directory_entities") return reply(route, []);
+    if (route.request().method() === "POST") return reply(route, [], 201);
     return reply(route, []);
   });
 
   await page.goto("/companies.html");
-  await page.locator("#companyRegisterOpen").click();
-  await page.waitForURL("**/company.html?id=" + COMPANY_ID);
-
-  await expect(page).toHaveURL(new URL("./company.html?id=" + COMPANY_ID, page.url()).href);
-  await expect(page.locator(".company-topbar a[href='./company-dashboard.html']")).toHaveCount(0);
+  const card = page.locator('#developmentCompaniesGrid a[href="./company.html?id=' + company.id + '"]');
+  await expect(card).toBeVisible();
+  await expect(card).toContainText("عرض ملف الشركة");
+  await expect(page.locator("#companyRegisterOpen, #companyRegisterForm, #companyClaimOpen")).toHaveCount(0);
+  await expect(page.locator("#developmentCompaniesGrid")).not.toContainText("استلم ملفك");
+  await expect(page.locator("#developmentCompaniesGrid")).not.toContainText("سجّل شركتك لإدارة الملف");
 });
