@@ -93,6 +93,9 @@ jobs:
       - name: Validate directory media upload, review and gallery contracts
         run: node tests/ui/directory-media-contracts.mjs
 
+      - name: Validate unified admin content placement contracts
+        run: node tests/ui/content-placements-contracts.mjs
+
       - name: Validate private service matching intake and directory reuse
         run: node tests/ui/service-matching-contracts.mjs
 
