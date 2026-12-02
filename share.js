@@ -124,6 +124,10 @@
       .asyut-item-share.asyut-facebook-share{border-color:#1877F2;background:#fff;color:#1769d2}
       .asyut-item-share.asyut-facebook-share svg{width:17px;height:17px;flex:none}
       .asyut-item-share.asyut-facebook-share:hover{background:#eef5ff}
+      .property-mobile-contact.has-three-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .property-mobile-contact.has-three-actions .property-action{padding:8px 4px;font-size:11px}
+      .property-mobile-contact .property-action-facebook{border-color:#1877F2;background:#fff;color:#1769d2}
+      .property-mobile-contact .property-action-facebook:hover{background:#eef5ff}
       .asyut-category-share-wrap{display:grid;grid-template-rows:1fr auto;gap:6px;min-width:0}
       .asyut-category-share-wrap>.category-tile{width:100%;height:100%}
       .asyut-category-share{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:7px 12px;border:1px solid #C8963E;border-radius:9px;background:#fff;color:#102746;font:700 13px Tahoma,Arial,sans-serif;cursor:pointer;touch-action:manipulation}
