@@ -150,7 +150,7 @@ test("public visitors can contact the platform about a company file but cannot c
 
   await expect(page.locator("#companyProfileRoot h1")).toHaveText(ENTITY.name_ar);
   const contact = page.locator(".company-claim-panel--prominent a");
-  await expect(contact).toHaveText("تواصل مع إدارة أسيوط عقار");
+  await expect(contact).toHaveText("تواصل مع الإدارة");
   await expect(contact).toHaveAttribute("href", /^https:\/\/wa\.me\/201007044265\?text=/);
   await expect(page.locator("#companyClaimDialog")).toHaveCount(0);
   await expect(page.locator("#companyClaimOpen")).toHaveCount(0);
@@ -166,7 +166,7 @@ test("an authenticated company representative still has no self-service claim or
   await page.goto("/company.html?entity_id=" + ENTITY_ID);
 
   await expect(page.locator("#companyProfileRoot h1")).toHaveText(ENTITY.name_ar);
-  await expect(page.locator(".company-claim-panel--prominent a")).toHaveText("تواصل مع إدارة أسيوط عقار");
+  await expect(page.locator(".company-claim-panel--prominent a")).toHaveText("تواصل مع الإدارة");
   await expect(page.locator("#companyClaimDialog, #companyClaimForm, #companyManagerDirectForm, #companyManagerInviteForm")).toHaveCount(0);
   await expect(page.locator(".directory-media-upload-form")).toHaveCount(0);
   expect(state.submissions).toHaveLength(0);
