@@ -240,7 +240,7 @@
     page = Math.min(page, pages - 1);
     const rows = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
     box.innerHTML = rows.map(item => {
-      if (item.type === "supplier_ad") return renderSupplierCard(item, suppliers.indexOf(item));
+      if (item.type === "supplier_ad") return renderSupplierCard(item, suppliers.findIndex(source => String(source.id) === String(item.id)));
       if (item.type === "platform_sponsor") return renderSponsorCard(item);
       return renderOrganicCard(item);
     }).join("") || '<p class="admin-empty">لا توجد نتائج مطابقة للبحث أو الفلتر.</p>';
