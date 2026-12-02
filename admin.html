@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="/assets/theme/villa-bright-unified.css?v=20261120-1">\n  <link rel="stylesheet" href="./admin-crm.css?v=20261121-1">
   <link rel="stylesheet" href="./admin-guest-intake.css?v=20261123-2">
   <link rel="stylesheet" href="./admin-service-matching.css?v=20261129-1">
+  <link rel="stylesheet" href="./admin-content-placements.css?v=20261202-1">
 </head>
 <body class="adm-body">
 <header class="adm-top">
@@ -131,6 +132,55 @@
     <section class="adm-view" data-view-panel="published" hidden>
       <header class="adm-view-head"><span class="adm-kicker">الخطوة 4</span><h1>المنشور والتوثيق</h1><p>كل ما يراه الزوار الآن: احذف المخالف، ووثّق المالك أو الشركة بعد التحقق، وتحكم في المساحات الإعلانية.</p></header>
       <section class="adm-card"><h2 class="adm-card-title">الإعلانات المنشورة</h2><div class="admin-tabpanel" data-admin-panel="listings"></div></section>
+      <section class="adm-card cp-workspace" id="secContentPlacements">
+        <div class="as-card-head">
+          <div>
+            <h2 class="adm-card-title">التحكم في الظهور والترتيب والتمييز</h2>
+            <p class="adm-card-lead">حدد أين يظهر كل عقار أو خدمة أو شركة أو مشروع، ورتّبه داخل كل مكان مستقلًا. إدارة الرعاة والإعلانات الممولة متصلة بأنظمتها الحالية دون نسخ أو نقل بياناتها.</p>
+          </div>
+          <button type="button" class="btn btn-outline-dark" id="contentPlacementsRefresh">تحديث المحتوى</button>
+        </div>
+        <div class="cp-summary" id="contentPlacementsSummary">
+          <div><strong>—</strong><span>العقارات المنشورة</span></div>
+          <div><strong>—</strong><span>الخدمات المنشورة</span></div>
+          <div><strong>—</strong><span>ملفات الشركات والدليل</span></div>
+          <div><strong>—</strong><span>المواضع النشطة</span></div>
+        </div>
+        <div class="cp-toolbar">
+          <label>بحث في المحتوى
+            <input id="contentPlacementsSearch" type="search" placeholder="اسم العقار أو الشركة أو الخدمة أو المشروع">
+          </label>
+          <label>نوع المحتوى
+            <select id="contentPlacementsType">
+              <option value="all">كل المحتوى</option>
+              <option value="property_offer">العقارات</option>
+              <option value="marketplace_listing">إعلانات سوق الخدمات</option>
+              <option value="company_profile">ملفات الشركات</option>
+              <option value="directory_entity">الشركات ومقدمو الخدمات</option>
+              <option value="directory_project">المشروعات</option>
+              <option value="directory_area">المناطق</option>
+              <option value="directory_opportunity">الطروحات والفرص</option>
+              <option value="supplier_ad">الإعلانات الممولة</option>
+              <option value="platform_sponsor">الرعاة</option>
+            </select>
+          </label>
+          <label>حالة الظهور
+            <select id="contentPlacementsVisibility">
+              <option value="all">الكل</option>
+              <option value="placed">له أماكن ظهور</option>
+              <option value="unplaced">بدون أماكن ظهور</option>
+              <option value="hidden">مخفي أو موقوف</option>
+            </select>
+          </label>
+        </div>
+        <p class="cp-status" id="contentPlacementsStatus" role="status" aria-live="polite">جارٍ تحميل المحتوى المنشور...</p>
+        <div id="contentPlacementsList" class="cp-list"></div>
+        <div class="cp-pager">
+          <button type="button" class="btn btn-outline-dark" id="contentPlacementsPrev" disabled>السابق</button>
+          <span id="contentPlacementsPage">صفحة 1</span>
+          <button type="button" class="btn btn-outline-dark" id="contentPlacementsNext" disabled>التالي</button>
+        </div>
+      </section>
       <section class="adm-card" id="secAdManager">
         <div class="as-card-head"><div><h2 class="adm-card-title">إدارة إعلانات العملاء</h2><p class="adm-card-lead">إنشاء إعلان باسم العميل من بريده المسجل، وتعديل بيانات الإعلان وصوره مع الحفاظ على ملكيته. الإعلانات الجديدة تدخل المراجعة أولًا.</p></div>
           <button type="button" class="btn btn-gold" id="adminAdManagerRefresh">↻ تحديث الإعلانات</button>
@@ -232,7 +282,7 @@
   </div>
 </div>
 </main>
-<script src="./config.js?v=20261105-7"></script><script src="./admin-approval.js?v=20261123-owner-approval-allowlist-3"></script><script src="./gubabase.js?v=20261123-guest-intake-1"></script><script src="./admin.js?v=20261119-rental-review-1"></script><script src="./admin-console.js?v=20261110-3"></script><script src="./admin-layout.js?v=20261201-guest-intake-refresh-1"></script><script src="./admin-edits.js?v=20261108-1"></script><script src="./admin-logos.js?v=20261110-2"></script><script src="./admin-sponsors.js?v=20261128-company-directory-placement-1"></script><script src="./admin-ad-manager.js?v=20261127-featured-controls-1"></script><script src="./admin-crm.js?v=20261121-1"></script><script src="./admin-guest-intake.js?v=20261123-2"></script><script src="./admin-buyer-board.js?v=20261201-consent-review-1"></script><script src="./admin-service-matching.js?v=20261129-1"></script>
+<script src="./config.js?v=20261105-7"></script><script src="./admin-approval.js?v=20261123-owner-approval-allowlist-3"></script><script src="./gubabase.js?v=20261123-guest-intake-1"></script><script src="./admin.js?v=20261119-rental-review-1"></script><script src="./admin-console.js?v=20261110-3"></script><script src="./admin-layout.js?v=20261201-guest-intake-refresh-1"></script><script src="./admin-edits.js?v=20261108-1"></script><script src="./admin-logos.js?v=20261110-2"></script><script src="./admin-sponsors.js?v=20261128-company-directory-placement-1"></script><script src="./admin-ad-manager.js?v=20261127-featured-controls-1"></script><script src="./admin-crm.js?v=20261121-1"></script><script src="./admin-guest-intake.js?v=20261123-2"></script><script src="./admin-buyer-board.js?v=20261201-consent-review-1"></script><script src="./admin-service-matching.js?v=20261129-1"></script><script src="./admin-content-placements.js?v=20261202-1" defer></script>
 <footer class="site-credit-footer"><div class="site-credit" dir="ltr" lang="en">Copyright © 2026 AQAR ASYUT All Rights Reserved <span aria-hidden="true">|</span> Developed by A-G : <a href="mailto:Cair0@hotmail.com">Cair0@hotmail.com</a></div></footer>
 
 </body></html>
