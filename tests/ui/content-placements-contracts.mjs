@@ -59,6 +59,7 @@ assert.ok(adminHtml.includes('id="contentPlacementsList"'), "admin content list 
 assert.ok(adminHtml.includes("admin-content-placements.js?v=20261202-1"), "admin content JS must be wired");
 assert.ok(adminHtml.includes("admin-content-placements.css?v=20261202-1"), "admin content CSS must be wired");
 assert.ok(adminJs.includes('rpc/admin_save_content_placements'), "organic content writes must use the protected RPC");
+assert.ok(adminJs.includes('featuredSlot || !!slot.querySelector("[data-cp-highlight]")?.checked'), "featured areas must be inherently highlighted");
 assert.ok(adminJs.includes("supplier_ads?id=eq."), "supplier placement adapter must preserve supplier_ads");
 assert.ok(adminJs.includes("platform_sponsors?id=eq."), "sponsor adapter must preserve platform_sponsors");
 assert.ok(adminJs.includes("placement_keys: keys, placement_order: order"), "supplier placements and per-slot orders must remain in their existing columns");
@@ -74,6 +75,7 @@ const companies = read("companies.js");
 const directory = read("directory.js");
 const featuredPageSource = read("featured.js");
 assert.ok(app.includes('sortRows(placementKey, "property_offer", offers)'), "home and offers must use independent placement keys");
+assert.ok(app.includes("__content_placement_rank"), "default property rendering must preserve administrator order after filtering");
 assert.ok(marketplace.includes('sortRows("marketplace","marketplace_listing",listings)'), "marketplace listing order must be admin-controlled");
 assert.ok(marketplace.includes('sortRows("marketplace_profiles","directory_entity",rows)'), "service provider profile order must be admin-controlled");
 assert.ok(companies.includes('sortMixedCached("company_directory"'), "owner and directory company profiles must share one ordered sequence");
@@ -131,6 +133,7 @@ const ordered = await api.sortRows("home_properties", "property_offer", [
   { id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }, { id: 5 }, { id: 6 }
 ]);
 assert.deepEqual(Array.from(ordered, row => row.id), [2, 1, 6], "active slots sort by admin order; inactive, scheduled and expired content is hidden; unplaced content retains fallback position");
+assert.deepEqual(Array.from(ordered, row => row.__content_placement_rank), [0, 1, 2], "sorted items must carry their administrator display rank through later filtering");
 
 const onlyHidden = await api.sortRows("home_properties", "property_offer", [{ id: 3 }]);
 assert.equal(onlyHidden.length, 0, "a single hidden item must also be removed");
