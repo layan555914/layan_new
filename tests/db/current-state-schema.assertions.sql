@@ -209,8 +209,16 @@ BEGIN
   END IF;
 
   IF (SELECT count(*) FROM storage.buckets WHERE id IN ('layan_real_estat','layan-property-documents')) <> 2
-     OR (SELECT count(*) FROM pg_policies WHERE schemaname='storage' AND tablename='objects') <> 16 THEN
-    RAISE EXCEPTION 'Storage must contain the two existing app buckets and sixteen object policies (ten baseline plus six directory-media policies)';
+     OR (SELECT count(*) FROM pg_policies WHERE schemaname='storage' AND tablename='objects') <> 14 THEN
+    RAISE EXCEPTION 'Storage must contain the two existing app buckets and fourteen object policies (ten baseline plus four admin/public directory-media policies)';
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='directory_media_storage_admin_insert')
+     OR NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='directory_media_storage_admin_read')
+     OR NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='directory_media_storage_admin_delete')
+     OR NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='directory_media_storage_review_read')
+     OR EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname IN ('directory_media_storage_owner_pending_delete','directory_media_storage_owner_read','directory_media_storage_verified_upload')) THEN
+    RAISE EXCEPTION 'Directory media storage must allow only admin upload/review and approved public reads';
   END IF;
 
   IF to_regclass('private.admin_crm_leads') IS NULL
@@ -537,6 +545,63 @@ END;
 $owner_policy_assertions$;
 
 
+DO $admin_provider_link_assertions$
+DECLARE
+  v_insert_check text;
+  v_delete_using text;
+BEGIN
+  IF to_regclass('public.marketplace_listing_provider_links') IS NULL THEN
+    RAISE EXCEPTION 'Marketplace provider link table is missing';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='public' AND tablename='marketplace_listing_provider_links'
+      AND policyname IN (
+        'marketplace_listing_provider_links_verified_manager_insert',
+        'marketplace_listing_provider_links_owner_delete'
+      )
+  ) THEN
+    RAISE EXCEPTION 'Company owners or representatives still have provider-link write policies';
+  END IF;
+
+  SELECT with_check INTO v_insert_check
+  FROM pg_policies
+  WHERE schemaname='public' AND tablename='marketplace_listing_provider_links'
+    AND policyname='marketplace_listing_provider_links_admin_insert'
+    AND cmd='INSERT';
+  IF v_insert_check IS NULL
+     OR v_insert_check NOT ILIKE '%private.layan_is_admin%'
+     OR v_insert_check NOT ILIKE '%auth.uid%' THEN
+    RAISE EXCEPTION 'Provider-link creation must be limited to the authenticated administrator';
+  END IF;
+
+  SELECT qual INTO v_delete_using
+  FROM pg_policies
+  WHERE schemaname='public' AND tablename='marketplace_listing_provider_links'
+    AND policyname='marketplace_listing_provider_links_admin_delete'
+    AND cmd='DELETE';
+  IF v_delete_using IS NULL
+     OR v_delete_using NOT ILIKE '%private.layan_is_admin%' THEN
+    RAISE EXCEPTION 'Provider-link deletion must be limited to administrators';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='public' AND tablename='marketplace_listing_provider_links'
+      AND policyname='marketplace_listing_provider_links_public_read'
+      AND cmd='SELECT'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='public' AND tablename='marketplace_listing_provider_links'
+      AND policyname='marketplace_listing_provider_links_authenticated_read'
+      AND cmd='SELECT'
+  ) THEN
+    RAISE EXCEPTION 'Public and authenticated read policies for published provider links must remain available';
+  END IF;
+END;
+$admin_provider_link_assertions$;
+
 DO $directory_media_assertions$
 DECLARE
   v_policy_count integer;
@@ -559,6 +624,8 @@ BEGIN
   IF has_table_privilege('anon','public.directory_media_assets','INSERT')
      OR has_table_privilege('anon','public.directory_media_assets','UPDATE')
      OR has_table_privilege('anon','public.directory_media_assets','DELETE')
+     OR NOT has_table_privilege('authenticated','public.directory_media_assets','SELECT')
+     OR NOT has_table_privilege('authenticated','public.directory_media_assets','INSERT')
      OR has_table_privilege('authenticated','public.directory_media_assets','TRUNCATE')
      OR NOT has_column_privilege('authenticated','public.directory_media_assets','status','UPDATE') THEN
     RAISE EXCEPTION 'Directory media table grants do not match the reviewed RLS model';
@@ -570,8 +637,8 @@ BEGIN
          AND policyname LIKE 'directory_media_%')
      OR (schemaname='storage' AND tablename='objects'
          AND policyname LIKE 'directory_media_storage_%');
-  IF v_policy_count < 14 THEN
-    RAISE EXCEPTION 'Expected the complete directory media metadata and Storage RLS policy set; found %',v_policy_count;
+  IF v_policy_count <> 9 THEN
+    RAISE EXCEPTION 'Expected the admin-only directory media metadata and Storage RLS policy set (9 policies); found %',v_policy_count;
   END IF;
 
   IF EXISTS (

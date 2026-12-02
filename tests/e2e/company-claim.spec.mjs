@@ -143,84 +143,33 @@ async function fillClaimForm(page, role = "مدير النشاط") {
   return form;
 }
 
-test("anonymous visitors can open the claim form but cannot submit a company claim", async ({ page }) => {
+
+test("public visitors can contact the platform about a company file but cannot claim or edit it", async ({ page }) => {
   const state = await mockCompanyClaimBackend(page);
-
   await page.goto("/company.html?entity_id=" + ENTITY_ID);
+
   await expect(page.locator("#companyProfileRoot h1")).toHaveText(ENTITY.name_ar);
-  await expect(page.locator(".company-claim-panel")).toContainText("هل تمثل الشركة؟");
-  await page.locator("#companyClaimOpen").click();
-  await expect(page.locator(".company-claim-dialog-head .eyebrow")).toHaveText("طلب استلام ملف الشركة");
-  await expect(page.locator("#companyClaimTitle")).toHaveText("بيانات ممثل الشركة");
-
-  const form = await fillClaimForm(page);
-  await form.locator("button[type='submit']").click();
-
-  await expect(page.locator("#companyClaimStatus")).toContainText("سجّل الدخول أولًا");
-  await expect(page.locator("#companyClaimLoginLink")).toBeVisible();
+  const contact = page.locator(".company-claim-panel--prominent a");
+  await expect(contact).toHaveText("تواصل مع الإدارة");
+  await expect(contact).toHaveAttribute("href", /^https:\/\/wa\.me\/201007044265\?text=/);
+  await expect(page.locator("#companyClaimDialog")).toHaveCount(0);
+  await expect(page.locator("#companyClaimOpen")).toHaveCount(0);
+  await expect(page.locator("#companyClaimForm")).toHaveCount(0);
+  await expect(page.locator("#companyManagerDirectForm")).toHaveCount(0);
+  await expect(page.locator(".directory-media-upload-form")).toHaveCount(0);
   expect(state.submissions).toHaveLength(0);
 });
 
-test("an authenticated representative submits a claim linked to their Supabase account", async ({ page }) => {
+test("an authenticated company representative still has no self-service claim or management controls", async ({ page }) => {
   await seedAuthenticatedSession(page);
   const state = await mockCompanyClaimBackend(page);
-
   await page.goto("/company.html?entity_id=" + ENTITY_ID);
-  await page.locator("#companyClaimOpen").click();
 
-  const form = await fillClaimForm(page);
-  await form.locator("button[type='submit']").click();
-
-  await expect(page.locator("#companyClaimStatus")).toContainText("قيد المراجعة");
-  await expect(form).toBeHidden();
-
-  expect(state.submissions).toHaveLength(1);
-  expect(state.submissions[0]).toMatchObject({
-    directory_entity_id: ENTITY_ID,
-    requester_user_id: USER_ID,
-    representative_name: "ممثل الشركة التجريبي",
-    representative_role: "مدير النشاط",
-    contact_phone: "01012345678",
-    contact_email: "company-claim-test@example.invalid",
-    notes: "طلب تجريبي من اختبار Playwright",
-    evidence_url: "https://company.example.invalid/about",
-    evidence_description: "الممثل مدرج في الصفحة الرسمية للشركة."
-  });
-  expect(state.submissions[0]).not.toHaveProperty("status");
-  expect(state.submissions[0]).not.toHaveProperty("reviewed_by");
-});
-
-test("a service provider representative can submit a claim for a published provider profile", async ({ page }) => {
-  await seedAuthenticatedSession(page);
-  const serviceEntity = {
-    ...ENTITY,
-    id: "d2222222-2222-4222-8222-222222222222",
-    name_ar: "معرض اختبار لمواد البناء",
-    entity_type: "other",
-    service_category: "building_materials",
-    description: "مقدم خدمات مواد البناء والتشطيب للاختبار."
-  };
-  const state = await mockCompanyClaimBackend(page, { entity: serviceEntity });
-
-  await page.goto("/company.html?entity_id=" + serviceEntity.id);
-  await expect(page.locator("#companyProfileRoot")).toContainText("هل تمثل مقدم الخدمة؟");
-  await page.locator("#companyClaimOpen").click();
-  await expect(page.locator("#companyClaimTitle")).toContainText("ممثل مقدم الخدمة");
-
-  const form = await fillClaimForm(page, "مدير الفرع");
-  await form.locator("button[type='submit']").click();
-
-  await expect(page.locator("#companyClaimStatus")).toContainText("قيد المراجعة");
-  await expect(form).toBeHidden();
-  expect(state.submissions).toHaveLength(1);
-  expect(state.submissions[0]).toMatchObject({
-    directory_entity_id: serviceEntity.id,
-    requester_user_id: USER_ID,
-    representative_name: "ممثل الشركة التجريبي",
-    representative_role: "مدير الفرع"
-  });
-  expect(state.submissions[0]).not.toHaveProperty("status");
-  expect(state.submissions[0]).not.toHaveProperty("reviewed_by");
+  await expect(page.locator("#companyProfileRoot h1")).toHaveText(ENTITY.name_ar);
+  await expect(page.locator(".company-claim-panel--prominent a")).toHaveText("تواصل مع الإدارة");
+  await expect(page.locator("#companyClaimDialog, #companyClaimForm, #companyManagerDirectForm, #companyManagerInviteForm")).toHaveCount(0);
+  await expect(page.locator(".directory-media-upload-form")).toHaveCount(0);
+  expect(state.submissions).toHaveLength(0);
 });
 
 test("admin can review and approve a pending company claim from the claim queue", async ({ page }) => {
@@ -250,54 +199,3 @@ test("admin can review and approve a pending company claim from the claim queue"
 });
 
 
-test("marketing company representatives can request ownership from inside the company profile", async ({ page }) => {
-  await seedAuthenticatedSession(page);
-  const marketingEntity = {
-    ...ENTITY,
-    id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
-    name_ar: "وكالة اختبار التسويق العقاري",
-    entity_type: "marketing",
-    service_category: "real_estate_marketing",
-    description: "ملف شركة تسويق عقاري تجريبي."
-  };
-  const state = await mockCompanyClaimBackend(page, { entity: marketingEntity });
-
-  await page.goto("/company.html?entity_id=" + marketingEntity.id);
-  await expect(page.locator("#companyProfileRoot h1")).toHaveText(marketingEntity.name_ar);
-  await expect(page.locator(".company-claim-panel")).toContainText("هل تمثل الشركة؟");
-  await page.locator("#companyClaimOpen").click();
-  await expect(page.locator(".company-claim-dialog-head .eyebrow")).toHaveText("طلب استلام ملف الشركة");
-  await expect(page.locator("#companyClaimTitle")).toHaveText("بيانات ممثل الشركة");
-
-  const form = await fillClaimForm(page);
-  await form.locator("button[type='submit']").click();
-  await expect(page.locator("#companyClaimStatus")).toContainText("قيد المراجعة");
-  expect(state.submissions).toHaveLength(1);
-  expect(state.submissions[0]).toMatchObject({
-    directory_entity_id: marketingEntity.id,
-    requester_user_id: USER_ID,
-    representative_name: "ممثل الشركة التجريبي"
-  });
-});
-
-test("marketing company claim and verified management stay inside the same company profile", async ({ page }) => {
-  await seedAuthenticatedSession(page);
-  const marketingEntity = {
-    ...ENTITY,
-    id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
-    name_ar: "وكالة اختبار التسويق العقاري",
-    entity_type: "marketing",
-    service_category: "real_estate_marketing",
-    description: "ملف شركة تسويق عقاري تجريبي."
-  };
-  await mockCompanyClaimBackend(page, { entity: marketingEntity, verifiedManager: true });
-
-  await page.goto("/company.html?entity_id=" + marketingEntity.id);
-  await expect(page.locator("#companyProfileRoot h1")).toHaveText(marketingEntity.name_ar);
-  await expect(page.locator(".company-claim-panel")).toBeHidden();
-
-  const manager = page.locator("#companyProfileRoot .company-manager-panel");
-  await expect(manager).toBeVisible();
-  await expect(manager.locator("h2")).toHaveText("إدارة ملف الشركة");
-  await expect(manager).toContainText("المالك الأساسي المعتمد");
-});
