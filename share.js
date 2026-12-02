@@ -9,6 +9,16 @@
     return url.href;
   };
 
+  const facebookShare = (title, value) => {
+    const url = cleanShareUrl(value);
+    const quote = String(title || "إعلان على أسيوط عقار").trim() + " عبر منصة أسيوط عقار";
+    const target = new URL("https://www.facebook.com/sharer/sharer.php");
+    target.searchParams.set("u", url);
+    target.searchParams.set("quote", quote);
+    window.open(target.href, "_blank", "noopener,noreferrer");
+  };
+  window.AsyutFacebookShare = facebookShare;
+
   const getTitle = (element) => {
     const heading = element?.querySelector("h1, h2, h3, .company-directory-card h3");
     return (heading?.textContent || document.title || "أسيوط عقار").trim();
@@ -68,17 +78,33 @@
       ".marketplace-listing-card",
       ".listing-card"
     ];
-    root.querySelectorAll(selectors.join(",")).forEach((card) => {
+    const cards = [];
+    if (root.matches?.(selectors.join(","))) cards.push(root);
+    cards.push(...root.querySelectorAll(selectors.join(",")));
+
+    cards.forEach(card => {
       if (card.querySelector(":scope > .asyut-item-share")) return;
-      const link = card.querySelector('a[href*="property.html"], a[href*="company.html"], a[data-share-url]');
+      const link = card.querySelector('a[href*="property.html"], a[href*="/ads/"], a[href*="company.html"], a[data-share-url]');
       const url = card.dataset.shareUrl || link?.dataset.shareUrl || link?.href;
       if (!url) return;
+
+      const isPropertyShare = card.matches(".offer-card") || /(?:property\.html|\/ads\/)/i.test(url);
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "asyut-item-share";
-      button.textContent = "مشاركة";
-      button.setAttribute("aria-label", "مشاركة " + getTitle(card));
-      button.addEventListener("click", () => share(getTitle(card), url));
+      button.className = "asyut-item-share" + (isPropertyShare ? " asyut-facebook-share" : "");
+      if (isPropertyShare) {
+        button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.3V13h2.8v8h3.4z"/></svg><span>مشاركة على فيسبوك</span>';
+        button.setAttribute("aria-label", "مشاركة " + getTitle(card) + " على فيسبوك");
+        button.addEventListener("click", event => {
+          event.preventDefault();
+          event.stopPropagation();
+          facebookShare(getTitle(card), url);
+        });
+      } else {
+        button.textContent = "مشاركة";
+        button.setAttribute("aria-label", "مشاركة " + getTitle(card));
+        button.addEventListener("click", () => share(getTitle(card), url));
+      }
       card.appendChild(button);
     });
   }
@@ -91,6 +117,9 @@
       .asyut-share-button,.asyut-item-share{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 15px;border:1px solid #C8963E;border-radius:10px;background:#102746;color:#fff;font:700 14px Tahoma,Arial,sans-serif;cursor:pointer;touch-action:manipulation}
       .asyut-share-button{position:fixed;z-index:40;left:16px;bottom:16px;box-shadow:0 5px 18px #10274635}
       .asyut-item-share{margin:10px 12px 12px}
+      .asyut-item-share.asyut-facebook-share{border-color:#1877F2;background:#fff;color:#1769d2}
+      .asyut-item-share.asyut-facebook-share svg{width:17px;height:17px;flex:none}
+      .asyut-item-share.asyut-facebook-share:hover{background:#eef5ff}
       .asyut-category-share-wrap{display:grid;grid-template-rows:1fr auto;gap:6px;min-width:0}
       .asyut-category-share-wrap>.category-tile{width:100%;height:100%}
       .asyut-category-share{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:7px 12px;border:1px solid #C8963E;border-radius:9px;background:#fff;color:#102746;font:700 13px Tahoma,Arial,sans-serif;cursor:pointer;touch-action:manipulation}
