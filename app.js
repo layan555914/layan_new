@@ -941,6 +941,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     window.dispatchEvent(new CustomEvent("layan-offers-rendered", { detail: { offers: filtered } }));
 
     filtered.sort((a, b) => {
+      // Manual administrator ordering is the default public order. Explicit visitor sort choices still take priority.
+      if (sort === "newest") {
+        const aAdminRank = Number(a.__content_placement_rank);
+        const bAdminRank = Number(b.__content_placement_rank);
+        if (Number.isFinite(aAdminRank) && Number.isFinite(bAdminRank) && aAdminRank !== bAdminRank) {
+          return aAdminRank - bAdminRank;
+        }
+      }
       const aFeatured = a.is_featured && (!a.featured_until || new Date(a.featured_until) > new Date());
       const bFeatured = b.is_featured && (!b.featured_until || new Date(b.featured_until) > new Date());
       const featuredOrder = Number(bFeatured) - Number(aFeatured);
