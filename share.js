@@ -85,10 +85,14 @@
     cards.forEach(card => {
       if (card.querySelector(":scope > .asyut-item-share")) return;
       const link = card.querySelector('a[href*="property.html"], a[href*="/ads/"], a[href*="company.html"], a[data-share-url]');
-      const url = card.dataset.shareUrl || link?.dataset.shareUrl || link?.href;
+      const isPropertyCard = card.matches(".offer-card") && /^\\d{1,19}$/.test(String(card.dataset.listingId || ""));
+      const propertyShareUrl = isPropertyCard
+        ? new URL("./ads/" + encodeURIComponent(card.dataset.listingId) + ".html", document.baseURI).href
+        : "";
+      const url = propertyShareUrl || card.dataset.shareUrl || link?.dataset.shareUrl || link?.href;
       if (!url) return;
 
-      const isPropertyShare = card.matches(".offer-card") || /(?:property\.html|\/ads\/)/i.test(url);
+      const isPropertyShare = isPropertyCard || /(?:property\.html|\/ads\/)/i.test(url);
       const button = document.createElement("button");
       button.type = "button";
       button.className = "asyut-item-share" + (isPropertyShare ? " asyut-facebook-share" : "");
