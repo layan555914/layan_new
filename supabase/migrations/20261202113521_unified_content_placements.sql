@@ -88,7 +88,24 @@ create index if not exists content_placements_public_window_idx
 alter table public.content_placements enable row level security;
 
 -- Supabase projects created after the Oct 30, 2026 Data API change need explicit grants.
-grant select on table public.content_placements to anon, authenticated;
+revoke select on table public.content_placements from anon, authenticated;
+grant select (
+  placement_key,
+  property_offer_id,
+  marketplace_listing_id,
+  company_profile_id,
+  directory_entity_id,
+  directory_project_id,
+  directory_area_id,
+  directory_opportunity_id,
+  sort_order,
+  is_active,
+  starts_at,
+  ends_at,
+  is_highlighted,
+  highlight_until,
+  updated_at
+) on table public.content_placements to anon, authenticated;
 grant insert, update, delete on table public.content_placements to authenticated;
 
 drop policy if exists content_placements_public_read on public.content_placements;
@@ -170,16 +187,17 @@ begin
     return new;
   end if;
 
-  if tg_op = 'UPDATE'
-     and old.property_offer_id is not distinct from new.property_offer_id
-     and old.marketplace_listing_id is not distinct from new.marketplace_listing_id
-     and old.company_profile_id is not distinct from new.company_profile_id
-     and old.directory_entity_id is not distinct from new.directory_entity_id
-     and old.directory_project_id is not distinct from new.directory_project_id
-     and old.directory_area_id is not distinct from new.directory_area_id
-     and old.directory_opportunity_id is not distinct from new.directory_opportunity_id
-     and old.is_active is not distinct from new.is_active then
-    return new;
+  if tg_op = 'UPDATE' then
+    if old.property_offer_id is not distinct from new.property_offer_id
+       and old.marketplace_listing_id is not distinct from new.marketplace_listing_id
+       and old.company_profile_id is not distinct from new.company_profile_id
+       and old.directory_entity_id is not distinct from new.directory_entity_id
+       and old.directory_project_id is not distinct from new.directory_project_id
+       and old.directory_area_id is not distinct from new.directory_area_id
+       and old.directory_opportunity_id is not distinct from new.directory_opportunity_id
+       and old.is_active is not distinct from new.is_active then
+      return new;
+    end if;
   end if;
 
   if new.property_offer_id is not null then
@@ -516,17 +534,17 @@ begin
   if not private.layan_is_admin() then
     return new;
   end if;
-  if tg_op = 'INSERT' then
-    v_feature_changed := new.is_featured = true;
-  else
-    v_feature_changed :=
-      old.status is distinct from new.status
-      or old.is_featured is distinct from new.is_featured
-      or old.featured_until is distinct from new.featured_until;
-    v_feature_removed := old.is_featured = true and new.is_featured = false;
-  end if;
 
   if tg_table_name = 'property_offers' then
+    if tg_op = 'INSERT' then
+      v_feature_changed := new.is_featured = true;
+    else
+      v_feature_changed :=
+        old.status is distinct from new.status
+        or old.is_featured is distinct from new.is_featured
+        or old.featured_until is distinct from new.featured_until;
+      v_feature_removed := old.is_featured = true and new.is_featured = false;
+    end if;
     if new.status = 'available' then
       select coalesce(max(sort_order) + 1, 0) into v_order
       from public.content_placements where placement_key = 'home_properties';
@@ -553,10 +571,20 @@ begin
       end if;
     end if;
     if v_feature_removed then
-      delete from public.content_placements
+      update public.content_placements
+      set is_active = false, updated_at = now()
       where property_offer_id = new.id and placement_key = 'featured_properties';
     end if;
   elsif tg_table_name = 'marketplace_listings' then
+    if tg_op = 'INSERT' then
+      v_feature_changed := new.is_featured = true;
+    else
+      v_feature_changed :=
+        old.status is distinct from new.status
+        or old.is_featured is distinct from new.is_featured
+        or old.featured_until is distinct from new.featured_until;
+      v_feature_removed := old.is_featured = true and new.is_featured = false;
+    end if;
     if new.status = 'approved' then
       select coalesce(max(sort_order) + 1, 0) into v_order
       from public.content_placements where placement_key = 'marketplace';
@@ -577,7 +605,8 @@ begin
       end if;
     end if;
     if v_feature_removed then
-      delete from public.content_placements
+      update public.content_placements
+      set is_active = false, updated_at = now()
       where marketplace_listing_id = new.id and placement_key = 'featured_services';
     end if;
   elsif tg_table_name = 'company_profiles' then
