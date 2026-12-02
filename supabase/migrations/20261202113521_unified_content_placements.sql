@@ -88,7 +88,7 @@ create index if not exists content_placements_public_window_idx
 alter table public.content_placements enable row level security;
 
 -- Supabase projects created after the Oct 30, 2026 Data API change need explicit grants.
-revoke select on table public.content_placements from anon, authenticated;
+revoke all on table public.content_placements from public, anon, authenticated;
 grant select (
   placement_key,
   property_offer_id,
