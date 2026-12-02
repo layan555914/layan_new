@@ -185,81 +185,28 @@ async function installProfileMocks(page, { type = "developer", role = "owner" } 
   };
 }
 
-test("developer company manages project requests, units and its own ad links inside the company profile", async ({ page }) => {
-  const mocks = await installProfileMocks(page, { type: "developer", role: "owner" });
 
-  await page.goto("/company.html?entity_id=" + ENTITY_ID);
-  await expect(page.locator("#companyProfileRoot h1")).toHaveText("شركة اختبار التطوير");
-  await expect(page.locator(".company-linked-projects")).toContainText("مشروع النخيل للاختبار");
-
-  const tools = page.locator("#companyProfileRoot .company-profile-managed-project-tools");
-  await expect(tools).toBeVisible();
-  await expect(tools.getByRole("heading", { name: "إدارة المشروعات والوحدات والإعلانات" })).toBeVisible();
-
-  const projectForms = tools.locator("#companyProfileProjectManagementRoot .cd-project-request-form");
-  await expect(projectForms).toHaveCount(2);
-  const newProject = projectForms.nth(0);
-  await newProject.getByLabel(/اسم المشروع بالعربية/).fill("مشروع اختبار جديد");
-  await newProject.getByLabel(/نوع المشروع/).selectOption("residential");
-  await newProject.getByLabel("صفة الشركة داخل المشروع").selectOption("developer");
-  await newProject.getByLabel("رابط عام يثبت العلاقة (اختياري)").fill("https://example.com/project-proof");
-  await newProject.locator('button[type="submit"]').click();
-  await expect(tools.locator("#companyProfileProjectRequestsRoot")).toContainText("مشروع اختبار جديد");
-  expect(mocks.getSubmittedProject()).toMatchObject({
-    p_directory_entity_id: ENTITY_ID,
-    p_request_type: "new_project",
-    p_relation_type: "developer"
-  });
-
-  const unitForm = tools.locator("#companyProfileProjectUnitsRoot .cd-project-unit-form");
-  await expect(unitForm).toBeVisible();
-  await unitForm.locator("select").nth(0).selectOption(PROJECT_ID + "|" + ENTITY_ID);
-  await unitForm.locator("select").nth(1).selectOption("apartment");
-  await unitForm.locator('input[placeholder="مثال: عمارة 2 - الدور 3 - شقة 12"]').fill("عمارة 2 - شقة 12");
-  await unitForm.locator('textarea[placeholder*="مصدر البيانات"]').fill("بيانات الوحدة من ملف المشروع وإثبات علاقة الشركة بها.");
-  await unitForm.locator('button[type="submit"]').click();
-  await expect(tools.locator("#companyProfileProjectUnitRequestsRoot")).toContainText("عمارة 2 - شقة 12");
-  expect(mocks.getSubmittedUnit()).toMatchObject({
-    p_project_id: PROJECT_ID,
-    p_directory_entity_id: ENTITY_ID
-  });
-
-  const offerForm = tools.locator("#companyProfileOfferUnitLinkRoot .my-project-unit-link-form");
-  await expect(offerForm).toBeVisible();
-  await offerForm.locator("select").nth(0).selectOption(String(OFFER_ID));
-  await offerForm.locator("select").nth(1).selectOption(UNIT_ID);
-  await offerForm.locator("textarea").fill("الإعلان يخص هذه الوحدة ويوجد تفويض/إثبات من صاحب العلاقة.");
-  await offerForm.locator('button[type="submit"]').click();
-  await expect(tools.locator("#companyProfileOfferUnitLinkRequestsRoot")).toContainText("قيد مراجعة الإدارة");
-  expect(mocks.getSubmittedOfferLink()).toMatchObject({
-    p_offer_id: OFFER_ID,
-    p_project_unit_id: UNIT_ID
-  });
-});
-
-test("marketing company can only request a marketing or sales relationship to an existing project", async ({ page }) => {
-  await installProfileMocks(page, { type: "marketing", role: "manager" });
-
-  await page.goto("/company.html?entity_id=" + ENTITY_ID);
-  const tools = page.locator("#companyProfileRoot .company-profile-managed-project-tools");
-  await expect(tools).toBeVisible();
-
-  const forms = tools.locator("#companyProfileProjectManagementRoot .cd-project-request-form");
-  await expect(forms).toHaveCount(1);
-  await expect(tools.locator("#companyProfileProjectManagementRoot")).toContainText("طلب ربط الشركة بمشروع منشور");
-  const relation = forms.nth(0).getByLabel("صفة الشركة داخل المشروع");
-  const values = await relation.locator("option").evaluateAll(options => options.map(option => option.value).filter(Boolean));
-  expect(values).toEqual(["marketing_agent", "sales_agent"]);
-  await expect(tools.locator("#companyProfileProjectUnitsRoot")).toHaveCount(0);
-  await expect(tools).toContainText("إضافة الوحدات ليست من صلاحيات وكيل التسويق أو المبيعات");
-  await expect(forms.nth(0).getByLabel("ملف الشركة المخوّل")).toHaveValue(ENTITY_ID);
-});
-
-test("a company data editor does not receive project, unit or ad-management controls", async ({ page }) => {
-  await installProfileMocks(page, { type: "developer", role: "editor" });
-
-  await page.goto("/company.html?entity_id=" + ENTITY_ID);
-  await expect(page.locator("#companyProfileRoot .company-manager-panel")).toBeVisible();
-  await expect(page.locator("#companyProfileRoot .company-profile-managed-project-tools")).toHaveCount(0);
-  await expect(page.locator("#companyProfileRoot .company-manager-access-note")).toContainText("طلبات إضافة أو ربط المشروعات وإدارة الوحدات");
+test("verified company owners and delegated managers cannot edit company or project files", async ({ page }) => {
+  for (const role of ["owner", "manager", "editor"]) {
+    const context = await page.context().browser().newContext({ serviceWorkers: "block" });
+    const rolePage = await context.newPage();
+    try {
+      await installProfileMocks(rolePage, { type: "developer", role });
+      await rolePage.goto("/company.html?entity_id=" + ENTITY_ID);
+      await expect(rolePage.locator("#companyProfileRoot h1")).toHaveText("شركة اختبار التطوير");
+      await expect(rolePage.locator(".company-linked-projects")).toContainText("مشروع النخيل للاختبار");
+      await expect(rolePage.locator(".company-claim-panel a")).toHaveText("تواصل مع الإدارة");
+      for (const selector of [
+        ".company-manager-panel", ".company-profile-managed-project-tools",
+        "#companyManagerDirectForm", "#companyManagerReviewForm",
+        "#companyManagerInviteForm", ".directory-media-upload-form",
+        "#companyProfileProjectManagementRoot", "#companyProfileProjectUnitsRoot",
+        "#companyProfileOfferUnitLinkRoot"
+      ]) {
+        await expect(rolePage.locator(selector)).toHaveCount(0);
+      }
+    } finally {
+      await context.close();
+    }
+  }
 });
