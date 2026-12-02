@@ -275,8 +275,9 @@ test("customer can search, open, save, submit, track and admin-review a property
   await page.goto("/my-listings.html");
   await expect(page.locator("#myPropertyOffersGrid")).toContainText("إعلان اختبار رحلة المستخدم");
   await expect(page.locator("#myPropertyOffersGrid")).toContainText("قيد المراجعة");
-  await expect(page.locator("#myCompanyRequestsGrid")).toContainText("شركة اختبار أسيوط");
-  await expect(page.locator("#myCompanyRequestsGrid")).toContainText("يرجى استكمال بيانات العنوان");
+  await expect(page.locator(".my-listings-company-note")).toContainText("إضافة وتحديث ملفات الشركات والأنشطة والمشروعات ورفع صورها تتم من خلال إدارة أسيوط عقار فقط.");
+  await expect(page.locator(".my-listings-company-note a")).toContainText("تواصل مع الإدارة");
+  await expect(page.locator("#myCompanyRequestsGrid")).toHaveCount(0);
 
   // 6. The admin panel checks the server-side allowlist and publishes the pending offer.
   await page.goto("/admin.html");
@@ -337,6 +338,96 @@ test("a price-guide rental cadence link filters offers by the same period", asyn
   await page.locator("#resetFiltersBtn").click();
   await expect(page.locator("#offersGrid .offer-card")).toHaveCount(2);
   expect(new URL(page.url()).searchParams.has("rental_period")).toBe(false);
+});
+
+test("property cards and detail pages open the Facebook sharer with the canonical listing URL", async ({ page }) => {
+  const { offers } = await installBackendMocks(page);
+  await page.addInitScript(() => {
+    window.__asyutOpenedShareTargets = [];
+    window.open = (url) => {
+      window.__asyutOpenedShareTargets.push(String(url));
+      return null;
+    };
+  });
+
+  // The property card uses the static ad page, not a generic details query URL.
+  await page.goto("/");
+  const card = page.locator("#offersGrid .offer-card").first();
+  await expect(card).toContainText("شقة اختبار أسيوط الجديدة");
+  const cardShare = card.locator(".asyut-item-share");
+  await expect(cardShare).toBeVisible();
+  await expect(cardShare).toContainText("مشاركة على فيسبوك");
+  await cardShare.click();
+
+  let opened = await page.evaluate(() => window.__asyutOpenedShareTargets.at(-1));
+  let target = new URL(opened);
+  expect(target.hostname).toBe("www.facebook.com");
+  expect(target.pathname).toBe("/sharer/sharer.php");
+  expect(target.searchParams.get("u")).toMatch(/\/ads\/101\.html$/);
+  expect(target.searchParams.get("quote")).toContain("شقة اختبار أسيوط الجديدة");
+
+  // Details page exposes a Facebook button on both desktop and mobile, even with WhatsApp present.
+  await page.goto("/property.html?id=101");
+  const propertyRoot = page.locator("#propertyDetailsRoot");
+  await expect(propertyRoot).toContainText("شقة اختبار أسيوط الجديدة");
+  if ((page.viewportSize()?.width || 1365) <= 500) {
+    await expect(propertyRoot.getByRole("link", { name: "واتساب صاحب الإعلان", exact: true })).toBeVisible();
+    const mobileBar = page.locator(".property-mobile-contact");
+    await expect(mobileBar).toHaveClass(/has-three-actions/);
+    const mobileColumns = await mobileBar.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(" ").length);
+    expect(mobileColumns).toBe(3);
+    const mobileShare = page.locator("#mobileShareFallback");
+    await expect(mobileShare).toBeVisible();
+    await expect(mobileShare).toContainText("فيسبوك");
+    await mobileShare.evaluate(button => button.click());
+  } else {
+    const desktopShare = page.locator("#sharePropertyBtn");
+    await expect(desktopShare).toBeVisible();
+    await desktopShare.click();
+  }
+
+  opened = await page.evaluate(() => window.__asyutOpenedShareTargets.at(-1));
+  target = new URL(opened);
+  expect(target.hostname).toBe("www.facebook.com");
+  expect(target.searchParams.get("u")).toMatch(/\/ads\/101\.html$/);
+  expect(target.searchParams.get("quote")).toContain("شقة اختبار أسيوط الجديدة");
+
+  // Generated listing pages must load the cache-busted sharing assets too.
+  offers.push(makeOffer({
+    id: "31",
+    title: "كومبوند الربوة",
+    listing_purpose: "بيع",
+    property_type: "شقة",
+    total_price: 1400000
+  }));
+  await page.goto("/ads/31.html");
+  const staticPropertyRoot = page.locator("#propertyDetailsRoot");
+  await expect(staticPropertyRoot).toContainText("كومبوند الربوة");
+
+  const staticAssets = await page.evaluate(() => ({
+    property: [...document.scripts].find(script => script.src.includes("/property.js"))?.src || "",
+    share: [...document.scripts].find(script => script.src.includes("/share.js"))?.src || "",
+    sponsoredCss: [...document.querySelectorAll('link[rel="stylesheet"]')]
+      .find(link => link.href.includes("/assets/theme/property-sponsored.css"))?.href || ""
+  }));
+  expect(staticAssets.property).toContain("20261202-facebook-property-share-1");
+  expect(staticAssets.share).toContain("20261202-facebook-property-share-1");
+  expect(staticAssets.sponsoredCss).toContain("20261202-mobile-share-1");
+
+  const staticShareButton = page.locator(
+    (page.viewportSize()?.width || 1365) <= 500 ? "#mobileShareFallback" : "#sharePropertyBtn"
+  );
+  await expect(staticShareButton).toBeVisible();
+  if ((page.viewportSize()?.width || 1365) <= 500) {
+    await staticShareButton.evaluate(button => button.click());
+  } else {
+    await staticShareButton.click();
+  }
+  opened = await page.evaluate(() => window.__asyutOpenedShareTargets.at(-1));
+  target = new URL(opened);
+  expect(target.hostname).toBe("www.facebook.com");
+  expect(target.searchParams.get("u")).toMatch(/\/ads\/31\.html$/);
+  expect(target.searchParams.get("quote")).toContain("كومبوند الربوة");
 });
 
 test("property cards and detail pages open the Facebook sharer with the canonical listing URL", async ({ page }) => {
