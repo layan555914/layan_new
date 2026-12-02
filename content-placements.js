@@ -24,6 +24,7 @@
     "is_highlighted", "highlight_until"
   ].join(",");
   const cache = new Map();
+  const cacheValues = new Map();
 
   function isCurrent(row, now = Date.now()) {
     if (row?.is_active !== true) return false;
@@ -53,7 +54,7 @@
       }
       const rows = await response.json();
       if (!Array.isArray(rows)) throw new Error("استجابة ترتيب المحتوى غير صالحة.");
-      const now = Date.now();
+      cacheValues.set(slot, rows);
       return rows;
     })();
 
@@ -62,6 +63,7 @@
       return await request;
     } catch (error) {
       cache.delete(slot);
+      cacheValues.delete(slot);
       throw error;
     }
   }
@@ -126,6 +128,23 @@
       }).map(entry => entry.row);
   }
 
+  function sortMixedCached(placementKey, rows, getType, getId = row => row?.id) {
+    if (!Array.isArray(rows) || rows.length < 2) return Array.isArray(rows) ? rows : [];
+    const placements = cacheValues.get(String(placementKey || "").trim());
+    if (!Array.isArray(placements)) return rows;
+    const map = new Map(placements.map(row => [placementIdentity(row), row]));
+    return rows.map((row, index) => {
+      const placement = map.get(identity(getType(row), getId(row)));
+      return { row: decorate(row, placement, placementKey), placement, index };
+    }).filter(entry => !entry.placement || isCurrent(entry.placement))
+      .sort((a, b) => {
+        if (a.placement && b.placement) return Number(a.placement.sort_order) - Number(b.placement.sort_order) || a.index - b.index;
+        if (a.placement) return -1;
+        if (b.placement) return 1;
+        return a.index - b.index;
+      }).map(entry => entry.row);
+  }
+
   async function featuredRows(placementKey, contentType, rows, getId = row => row?.id) {
     if (!Array.isArray(rows)) return [];
     const placements = await load(placementKey);
@@ -145,7 +164,8 @@
     load,
     sortRows,
     sortMixed,
+    sortMixedCached,
     featuredRows,
-    clear: () => cache.clear()
+    clear: () => { cache.clear(); cacheValues.clear(); }
   });
 })();
