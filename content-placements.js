@@ -42,7 +42,7 @@
     const request = (async () => {
       const query = "content_placements?select=" + encodeURIComponent(SELECT) +
         "&placement_key=eq." + encodeURIComponent(slot) +
-        "&order=sort_order.asc,created_at.asc";
+        "&order=sort_order.asc";
       const response = await fetch(base + "/rest/v1/" + query, {
         headers: { apikey: key, Authorization: "Bearer " + key, Accept: "application/json" }
       });
@@ -93,7 +93,7 @@
   }
 
   async function sortRows(placementKey, contentType, rows, getId = row => row?.id) {
-    if (!Array.isArray(rows) || rows.length < 2) return Array.isArray(rows) ? rows : [];
+    if (!Array.isArray(rows) || rows.length === 0) return Array.isArray(rows) ? rows : [];
     const placements = await load(placementKey);
     if (!placements) return rows;
     const map = new Map(placements.map(row => [placementIdentity(row), row]));
@@ -111,7 +111,7 @@
   }
 
   async function sortMixed(placementKey, rows, getType, getId = row => row?.id) {
-    if (!Array.isArray(rows) || rows.length < 2) return Array.isArray(rows) ? rows : [];
+    if (!Array.isArray(rows) || rows.length === 0) return Array.isArray(rows) ? rows : [];
     const placements = await load(placementKey);
     if (!placements) return rows;
     const map = new Map(placements.map(row => [placementIdentity(row), row]));
@@ -129,7 +129,7 @@
   }
 
   function sortMixedCached(placementKey, rows, getType, getId = row => row?.id) {
-    if (!Array.isArray(rows) || rows.length < 2) return Array.isArray(rows) ? rows : [];
+    if (!Array.isArray(rows) || rows.length === 0) return Array.isArray(rows) ? rows : [];
     const placements = cacheValues.get(String(placementKey || "").trim());
     if (!Array.isArray(placements)) return rows;
     const map = new Map(placements.map(row => [placementIdentity(row), row]));
