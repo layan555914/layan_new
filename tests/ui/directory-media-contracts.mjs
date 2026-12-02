@@ -64,7 +64,7 @@ const marketplaceJs = fs.readFileSync("marketplace.js", "utf8");
 const directoryAdminHtml = fs.readFileSync("directory-admin.html", "utf8");
 const directoryAdminJs = fs.readFileSync("directory-admin.js", "utf8");
 assert.doesNotMatch(marketplaceHtml, /provider_entity_id|marketplaceProviderProfileField/, "customers must not select or submit a provider profile link");
-assert.doesNotMatch(marketplaceJs, /marketplace_listing_provider_links["']\\s*,\\s*\\{\\s*method\\s*:\\s*["']POST/, "customer service ad submission must not create provider profile links");
+assert.doesNotMatch(marketplaceJs, /api\("marketplace_listing_provider_links",\s*\{\s*method:\s*"POST"/, "customer service ad submission must not create provider profile links");
 assert.ok(directoryAdminHtml.includes('id="dirAdminProviderLinkForm"'), "directory admin must expose provider profile linking controls");
 assert.ok(directoryAdminHtml.includes('id="dirAdminProviderLinksList"'), "directory admin must list current provider profile links");
 assert.match(directoryAdminJs, /loadProviderLinkManager/ , "directory admin must load service listing provider links");
@@ -76,7 +76,6 @@ assert.ok(adminHtml.includes('src="./directory-media-admin.js?v=20261125-review-
 assert.ok(adminHtml.includes("mediaAdminLoadMore"), "embedded admin screen must expose pagination");
 assert.ok(adminHtml.includes("dirAdminUploadForm"), "admin directory page must expose the admin-only upload form");
 assert.ok(adminHtml.includes("directory-media-upload-admin.js"), "admin directory page must load the upload controller");
-const directoryAdminJs = fs.readFileSync("directory-admin.js", "utf8");
 assert.ok(adminHtml.includes("dirAdminEntityCreateForm"), "admin directory must allow admins to add company and service files");
 assert.ok(adminHtml.includes("dirAdminProjectCreateForm"), "admin directory must allow admins to add projects");
 assert.ok(directoryAdminJs.includes('api("/rest/v1/directory_entities"'), "new company/service records must be created through the admin-authenticated API");
