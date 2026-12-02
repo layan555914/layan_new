@@ -256,14 +256,17 @@
     const jobs = [
       ["property_offer", "عقار", "property_offers?select=id,title,city,area,status,created_at,is_featured,featured_until&status=eq.available&order=created_at.desc&limit=500"],
       ["marketplace_listing", "خدمة", "marketplace_listings?select=id,title,category,city,area,status,created_at,is_featured,featured_until&status=eq.approved&order=created_at.desc&limit=500"],
-      ["company_profile", "ملف شركة", "company_profiles?select=id,company_name,category,status,created_at&status=eq.active&order=created_at.desc&limit=500"],
+      ["company_profile", "ملف شركة", "rpc/layan_admin_company_profiles_for_placements"],
       ["directory_entity", "شركة / مقدم خدمة", "directory_entities?select=id,name_ar,name_en,entity_type,service_category,marketplace_category,verification_status,public_visible,created_at&public_visible=eq.true&verification_status=eq.published&order=name_ar.asc&limit=500"],
       ["directory_project", "مشروع", "directory_projects?select=id,name_ar,project_type,verification_status,public_visible,created_at&public_visible=eq.true&verification_status=eq.published&order=name_ar.asc&limit=500"],
       ["directory_area", "منطقة", "directory_areas?select=id,name_ar,area_type,verification_status,public_visible,is_active,created_at&is_active=eq.true&public_visible=eq.true&verification_status=eq.published&order=name_ar.asc&limit=500"],
       ["directory_opportunity", "طرح / فرصة", "directory_opportunities?select=id,name_ar,opportunity_type,announcement_date,verification_status,public_visible,created_at&public_visible=eq.true&verification_status=eq.published&order=announcement_date.desc&limit=500"]
     ];
     const results = await Promise.all(jobs.map(async ([type, label, query]) => {
-      const rows = await request(query);
+      const requestOptions = type === "company_profile"
+        ? { method: "POST", body: "{}" }
+        : undefined;
+      const rows = await request(query, requestOptions);
       return (rows || []).map(row => ({ ...row, type, label }));
     }));
     organic = results.flat().filter(item => allowedSlots(item).length > 0);
