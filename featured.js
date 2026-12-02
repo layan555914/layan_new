@@ -106,34 +106,26 @@ document.addEventListener("DOMContentLoaded", () => {
       const service = window.LAYAN_SUPABASE;
       if (!service?.getOffers) throw new Error("خدمة العقارات غير جاهزة.");
       const rows = await service.getOffers();
-      const now = Date.now();
-      const featured = (Array.isArray(rows) ? rows : []).filter(item =>
-        item.is_featured === true && (!item.featured_until || new Date(item.featured_until).getTime() > now)
-      );
+      const candidates = Array.isArray(rows) ? rows : [];
+      const featured = window.AsyutContentPlacements?.featuredRows
+        ? await window.AsyutContentPlacements.featuredRows("featured_properties", "property_offer", candidates)
+        : candidates.filter(item => item.is_featured === true &&
+          (!item.featured_until || new Date(item.featured_until).getTime() > Date.now()));
       grid.innerHTML = featured.length ? featured.map(propertyCard).join("") :
         '<p class="featured-state">لا توجد عقارات مميزة سارية حاليًا. <a href="./offers.html">تصفح كل العقارات</a>.</p>';
     } catch (error) {
       state(grid, error.message || "تعذر تحميل العقارات المميزة.", true);
     }
   }
-  const SERVICE_CATEGORIES = [
-    "مواد البناء والتشطيب",
-    "الأثاث والفرش وتجهيز الوحدات",
-    "الصيانة وإدارة العقارات",
-    "الاستشارات والخدمات العقارية",
-    "مكاتب التصميم الهندسي",
-    "مهندسو الديكور والتصميم الداخلي",
-    "السيراميك والبورسلين والأدوات الصحية",
-    "الإضاءة ووحدات الإنارة",
-    "الستائر والمفروشات"
-  ];
   async function loadServices() {
     const grid = $("featuredServicesGrid");
     try {
       const rows = await rest("marketplace_listings?select=id,category,title,description,city,area,price,contact_phone,whatsapp,image_urls,created_at,is_featured,featured_until&status=eq.approved&order=is_featured.desc,created_at.desc&limit=100");
-      const now = Date.now();
-      const featured = rows.filter(item => SERVICE_CATEGORIES.includes(item.category) &&
-        item.is_featured === true && (!item.featured_until || Date.parse(item.featured_until) > now));
+      const candidates = rows;
+      const featured = window.AsyutContentPlacements?.featuredRows
+        ? await window.AsyutContentPlacements.featuredRows("featured_services", "marketplace_listing", candidates)
+        : candidates.filter(item => item.is_featured === true &&
+          (!item.featured_until || Date.parse(item.featured_until) > Date.now()));
       grid.innerHTML = featured.length ? featured.map(serviceCard).join("") :
         '<p class="featured-state">لا توجد خدمات مميزة منشورة حاليًا. <a href="./marketplace.html">تصفح سوق الخدمات</a>.</p>';
     } catch (error) {

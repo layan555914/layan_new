@@ -78,10 +78,13 @@ function renderGroup(type,ownerRows,entityRows,gridElement,countElement,q){
  const owners=ownerRows.filter(c=>!q||normalizeName([c.company_name,c.description,c.city,c.category,...(c.services||[])].join(" ")).includes(q));
  const entities=entityRows.filter(c=>!q||normalizeName([c.name_ar,c.name_en,c.description,c.public_address,c.public_phone,c.public_email,c.website_url,...(c.public_services||[])].join(" ")).includes(q));
  const items=[
-  ...owners.map(c=>({name:c.company_name,html:card(c,type)})),
-  ...entities.map(c=>({name:c.name_ar||c.name_en,html:directoryCard(c,type)}))
+  ...owners.map(c=>({id:c.id,sourceType:"company_profile",name:c.company_name,html:card(c,type)})),
+  ...entities.map(c=>({id:c.id,sourceType:"directory_entity",name:c.name_ar||c.name_en,html:directoryCard(c,type)}))
  ].sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ar"));
- gridElement.innerHTML=items.length?items.map(x=>x.html).join(""):'<p class="company-directory-state">لا توجد شركات تطابق البحث حاليًا.</p>';
+ const ordered=window.AsyutContentPlacements?.sortMixedCached
+  ?window.AsyutContentPlacements.sortMixedCached("company_directory",items,item=>item.sourceType,item=>item.id)
+  :items;
+ gridElement.innerHTML=ordered.length?ordered.map(x=>x.html).join(""):'<p class="company-directory-state">لا توجد شركات تطابق البحث حاليًا.</p>';
  countElement.textContent=items.length+" ملف";
  return items.length;
 }
@@ -118,6 +121,11 @@ async function load(){
   grid.innerHTML='<p class="company-directory-state">تعذر تحميل دليل الشركات الآن. حاول تحديث الصفحة لاحقًا.</p>';
   count.textContent="تعذر التحميل";
   return;
+ }
+ try {
+  await window.AsyutContentPlacements?.load("company_directory");
+ } catch(placementError) {
+  console.warn("Company directory admin order unavailable; retaining alphabetical order:",placementError);
  }
  render();
 }

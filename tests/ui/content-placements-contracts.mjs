@@ -1,0 +1,165 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const read = file => fs.readFileSync(path.join(root, file), "utf8");
+const migration = read("supabase/migrations/20261202113521_unified_content_placements.sql");
+const helper = read("content-placements.js");
+const adminHtml = read("admin.html");
+const adminJs = read("admin-content-placements.js");
+const adminCss = read("admin-content-placements.css");
+const workflow = read(".github/workflows/validate-static.yml");
+
+const requiredKeys = [
+  "home_properties", "offers", "marketplace", "featured_properties", "featured_services",
+  "company_directory", "marketplace_profiles", "directory_entities", "directory_projects",
+  "directory_areas", "directory_opportunities"
+];
+for (const key of requiredKeys) {
+  assert.ok(migration.includes("'" + key + "'"), "migration must support placement " + key);
+}
+for (const table of [
+  "property_offers", "marketplace_listings", "company_profiles", "directory_entities",
+  "directory_projects", "directory_areas", "directory_opportunities"
+]) {
+  assert.ok(migration.includes("references public." + table), "typed FK must protect " + table);
+  assert.ok(migration.includes("public." + table), "migration must handle " + table);
+}
+assert.ok(migration.includes("content_placements_exactly_one_target"), "exactly one typed content target is required");
+assert.ok(migration.includes("num_nonnulls("), "exactly-one target constraint must be enforced");
+assert.ok(migration.includes("content_placements_target_placement_match"), "target type and placement key must match");
+assert.ok(migration.includes("create unique index if not exists content_placements_property_offer_key"), "property placement must be unique");
+assert.ok(migration.includes("create unique index if not exists content_placements_marketplace_listing_key"), "marketplace placement must be unique");
+assert.ok(migration.includes("create unique index if not exists content_placements_directory_entity_key"), "directory entity placement must be unique");
+assert.ok(migration.includes("alter table public.content_placements enable row level security"), "RLS must be enabled");
+assert.ok(migration.includes("create policy content_placements_public_read"), "public read policy must exist");
+assert.ok(migration.includes("create policy content_placements_admin_all"), "admin-only write policy must exist");
+assert.ok(migration.includes("private.layan_is_admin()"), "admin RLS and RPC must enforce server-side admin status");
+assert.ok(migration.includes("security invoker\nset search_path = ''\nas $$"), "save RPC must run as invoker with an empty search_path");
+assert.ok(migration.includes("create or replace function public.admin_save_content_placements"), "admin save RPC is required");
+assert.ok(migration.includes("grant execute on function public.admin_save_content_placements(text, text, jsonb) to authenticated"), "only authenticated admins can invoke the protected RPC");
+assert.ok(migration.includes("revoke all on table public.content_placements from public, anon, authenticated"), "all inherited public and anonymous table privileges must be revoked");
+assert.ok(migration.includes("grant select (\n  placement_key"), "public select must be column-limited");
+const publicGrant = migration.slice(migration.indexOf("grant select ("), migration.indexOf(") on table public.content_placements"));
+assert.doesNotMatch(publicGrant, /created_by|created_at|owner_id/i, "public placement metadata must not expose actor or private fields");
+assert.ok(migration.includes("update public.content_placements\n    set is_active = false"), "removing a slot must retain an inactive tombstone");
+assert.ok(migration.includes("on conflict (property_offer_id, placement_key) where property_offer_id is not null\n      do update set"), "admin save must upsert selected property slots");
+assert.ok(migration.includes("on conflict (directory_entity_id, placement_key) where directory_entity_id is not null\n      do update set"), "admin save must upsert selected directory slots");
+assert.ok(migration.includes("content_placements_seed_defaults"), "publication triggers must seed default placements");
+assert.ok(migration.includes("where status = 'available'"), "property backfill must preserve public status filtering");
+assert.ok(migration.includes("where status = 'approved'"), "marketplace backfill must preserve approved status filtering");
+assert.ok(migration.includes("where public_visible = true and verification_status = 'published'"), "directory backfill must preserve published visibility");
+assert.doesNotMatch(migration, /create table[^;]*(supplier_ads|platform_sponsors)/is, "legacy sponsored ads and sponsors tables must not be replaced");
+
+assert.ok(adminHtml.includes('id="secContentPlacements"'), "unified content workspace must be inside the admin published view");
+assert.ok(adminHtml.includes('id="contentPlacementsList"'), "admin content list must be wired");
+assert.ok(adminHtml.includes("admin-content-placements.js?v=20261202-1"), "admin content JS must be wired");
+assert.ok(adminHtml.includes("admin-content-placements.css?v=20261202-1"), "admin content CSS must be wired");
+assert.ok(adminJs.includes('rpc/admin_save_content_placements'), "organic content writes must use the protected RPC");
+assert.ok(adminJs.includes('const featuredSlot = key.startsWith("featured_")'), "featured slots must be inherently highlighted in the admin UI");
+assert.ok(adminJs.includes('slot.dataset.cpSlot.startsWith("featured_") || !!slot.querySelector("[data-cp-highlight]")?.checked'), "featured placements must always save the highlighted flag");
+assert.ok(adminJs.includes("supplier_ads?id=eq."), "supplier placement adapter must preserve supplier_ads");
+assert.ok(adminJs.includes("platform_sponsors?id=eq."), "sponsor adapter must preserve platform_sponsors");
+assert.ok(adminJs.includes("placement_keys: keys, placement_order: order"), "supplier placements and per-slot orders must remain in their existing columns");
+assert.ok(adminCss.includes("@media(max-width:520px)"), "admin workspace must have a mobile layout");
+assert.doesNotMatch(adminJs, /service_role|SUPABASE_SERVICE_ROLE/i, "admin browser code must not use service-role credentials");
+
+for (const page of ["index.html", "offers.html", "marketplace.html", "companies.html", "directory.html", "featured.html"]) {
+  assert.ok(read(page).includes("content-placements.js?v=20261202-1"), page + " must load public placement ordering");
+}
+const app = read("app.js");
+const marketplace = read("marketplace.js");
+const companies = read("companies.js");
+const directory = read("directory.js");
+const featuredPageSource = read("featured.js");
+const featuredHtml = read("featured.html");
+assert.ok(app.includes('sortRows(placementKey, "property_offer", offers)'), "home and offers must use independent placement keys");
+assert.ok(app.includes("__content_placement_rank"), "default property rendering must preserve administrator order after filtering");
+assert.ok(marketplace.includes('sortRows("marketplace","marketplace_listing",listings)'), "marketplace listing order must be admin-controlled");
+assert.ok(marketplace.includes('sortRows("marketplace_profiles","directory_entity",rows)'), "service provider profile order must be admin-controlled");
+assert.ok(companies.includes('sortMixedCached("company_directory"'), "owner and directory company profiles must share one ordered sequence");
+assert.ok(directory.includes('sortRows("directory_projects","directory_project",d.projects)'), "project order must be admin-controlled");
+assert.ok(directory.includes('sortRows("directory_areas","directory_area",d.areas)'), "area order must be admin-controlled");
+assert.ok(directory.includes('sortRows("directory_opportunities","directory_opportunity",d.opportunities)'), "opportunity order must be admin-controlled");
+assert.ok(featuredPageSource.includes('featuredRows("featured_properties", "property_offer", candidates)'), "featured property page must use the dedicated placement");
+assert.ok(featuredPageSource.includes('featuredRows("featured_services", "marketplace_listing", candidates)'), "featured services page must use the dedicated placement");
+assert.doesNotMatch(featuredPageSource, /SERVICE_CATEGORIES/, "all approved service categories must be eligible for admin featured placement");
+assert.ok(featuredHtml.includes("./featured.js?v=20261202-2"), "featured page must bust the cached script after ordering changes");
+const sw = read("sw.js");
+assert.ok(sw.includes("v202-unified-content-placement-20261202"), "service worker cache must be bumped");
+assert.ok(sw.includes("content-placements.js?v=20261202-1"), "public placement helper must be cached");
+
+const rowsBySlot = {
+  home_properties: [
+    { placement_key: "home_properties", property_offer_id: 1, sort_order: 20, is_active: true },
+    { placement_key: "home_properties", property_offer_id: 2, sort_order: 10, is_active: true },
+    { placement_key: "home_properties", property_offer_id: 3, sort_order: 0, is_active: false },
+    { placement_key: "home_properties", property_offer_id: 4, sort_order: -1, is_active: true, starts_at: "2999-01-01T00:00:00Z" },
+    { placement_key: "home_properties", property_offer_id: 5, sort_order: -2, is_active: true, ends_at: "2000-01-01T00:00:00Z" }
+  ],
+  featured_properties: [
+    { placement_key: "featured_properties", property_offer_id: 3, sort_order: 0, is_active: true, is_highlighted: true },
+    { placement_key: "featured_properties", property_offer_id: 2, sort_order: 1, is_active: true, is_highlighted: true },
+    { placement_key: "featured_properties", property_offer_id: 1, sort_order: 2, is_active: false, is_highlighted: true }
+  ],
+  featured_services: [
+    { placement_key: "featured_services", marketplace_listing_id: "service-b", sort_order: 4, is_active: true, is_highlighted: true },
+    { placement_key: "featured_services", marketplace_listing_id: "service-a", sort_order: 0, is_active: true, is_highlighted: true }
+  ],
+  company_directory: [
+    { placement_key: "company_directory", company_profile_id: "company-b", sort_order: 1, is_active: true },
+    { placement_key: "company_directory", directory_entity_id: "entity-a", sort_order: 0, is_active: true }
+  ]
+};
+const requestedUrls = [];
+const context = {
+  window: {
+    LAYAN_CONFIG: {
+      SUPABASE_URL: "https://test-project.supabase.co",
+      SUPABASE_PUBLISHABLE_KEY: "test-public-key"
+    }
+  },
+  fetch: async url => {
+    requestedUrls.push(String(url));
+    const match = String(url).match(/placement_key=eq\.([^&]+)/);
+    const key = match ? decodeURIComponent(match[1]) : "";
+    return {
+      ok: true,
+      status: 200,
+      json: async () => rowsBySlot[key] || [],
+      text: async () => ""
+    };
+  }
+};
+vm.runInNewContext(helper, context, { timeout: 1000 });
+const api = context.window.AsyutContentPlacements;
+assert.ok(api, "public placement helper must expose its API");
+
+const ordered = await api.sortRows("home_properties", "property_offer", [
+  { id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }, { id: 5 }, { id: 6 }
+]);
+assert.deepEqual(Array.from(ordered, row => row.id), [2, 1, 6], "active slots sort by admin order; inactive, scheduled and expired content is hidden; unplaced content retains fallback position");
+assert.deepEqual(Array.from(ordered, row => row.__content_placement_rank), [0, 1, 2], "sorted items must carry their administrator display rank through later filtering");
+
+const onlyHidden = await api.sortRows("home_properties", "property_offer", [{ id: 3 }]);
+assert.equal(onlyHidden.length, 0, "a single hidden item must also be removed");
+
+const featured = await api.featuredRows("featured_properties", "property_offer", [{ id: 1 }, { id: 2 }, { id: 3 }]);
+assert.deepEqual(Array.from(featured, row => row.id), [3, 2], "featured page must follow administrator sort order and active featured placement slots only");
+assert.equal(featured[0].is_featured, true, "featured placement must decorate the public card");
+const featuredServices = await api.featuredRows("featured_services", "marketplace_listing", [{ id: "service-b" }, { id: "service-a" }]);
+assert.deepEqual(Array.from(featuredServices, row => row.id), ["service-a", "service-b"], "featured services must follow the administrator's order too");
+
+await api.load("company_directory");
+const mixed = api.sortMixedCached("company_directory", [
+  { id: "company-b", sourceType: "company_profile" },
+  { id: "entity-a", sourceType: "directory_entity" },
+  { id: "company-c", sourceType: "company_profile" }
+], row => row.sourceType, row => row.id);
+assert.deepEqual(Array.from(mixed, row => row.id), ["entity-a", "company-b", "company-c"], "mixed company sources must share the same admin order");
+assert.ok(requestedUrls.every(url => !/created_by|owner_id|service_role/i.test(url)), "public helper requests must not fetch actor IDs or private fields");
+
+console.log("Unified content placement contracts passed.");

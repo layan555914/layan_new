@@ -887,4 +887,118 @@ BEGIN
   END IF;
 END;
 $property_offer_payment_null_regression$;
+
+DO $unified_content_placements_assertions$
+DECLARE
+  v_count integer;
+  v_security_definer boolean;
+  v_anon_admin_rpc boolean;
+  v_auth_admin_rpc boolean;
+  v_trigger_count integer;
+BEGIN
+  IF to_regclass('public.content_placements') IS NULL THEN
+    RAISE EXCEPTION 'Unified public content placements table was not created';
+  END IF;
+  IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid='public.content_placements'::regclass) THEN
+    RAISE EXCEPTION 'Content placements must have row-level security enabled';
+  END IF;
+  SELECT count(*) INTO v_count
+  FROM pg_constraint
+  WHERE conrelid='public.content_placements'::regclass
+    AND conname IN (
+      'content_placements_exactly_one_target',
+      'content_placements_target_placement_match',
+      'content_placements_publication_dates_check'
+    );
+  IF v_count <> 3 THEN
+    RAISE EXCEPTION 'Typed content placement checks are incomplete; found % of 3', v_count;
+  END IF;
+  SELECT count(*) INTO v_count
+  FROM pg_indexes
+  WHERE schemaname='public' AND tablename='content_placements'
+    AND indexname IN (
+      'content_placements_property_offer_key',
+      'content_placements_marketplace_listing_key',
+      'content_placements_company_profile_key',
+      'content_placements_directory_entity_key',
+      'content_placements_directory_project_key',
+      'content_placements_directory_area_key',
+      'content_placements_directory_opportunity_key'
+    );
+  IF v_count <> 7 THEN
+    RAISE EXCEPTION 'Every typed target needs a unique per-placement index; found % of 7', v_count;
+  END IF;
+  IF NOT has_column_privilege('anon','public.content_placements','placement_key','SELECT')
+     OR NOT has_column_privilege('anon','public.content_placements','sort_order','SELECT')
+     OR NOT has_column_privilege('authenticated','public.content_placements','is_active','SELECT') THEN
+    RAISE EXCEPTION 'Public placement metadata SELECT grants are incomplete';
+  END IF;
+  IF has_column_privilege('anon','public.content_placements','created_by','SELECT')
+     OR has_column_privilege('anon','public.content_placements','created_at','SELECT') THEN
+    RAISE EXCEPTION 'Public placement metadata must not expose actor IDs or audit timestamps';
+  END IF;
+  IF has_table_privilege('anon','public.content_placements','INSERT')
+     OR has_table_privilege('anon','public.content_placements','UPDATE')
+     OR has_table_privilege('anon','public.content_placements','DELETE') THEN
+    RAISE EXCEPTION 'Anonymous users must never write content placements';
+  END IF;
+  IF NOT has_table_privilege('authenticated','public.content_placements','INSERT')
+     OR NOT has_table_privilege('authenticated','public.content_placements','UPDATE')
+     OR NOT has_table_privilege('authenticated','public.content_placements','DELETE') THEN
+    RAISE EXCEPTION 'Authenticated role needs table write grants so RLS can enforce admin-only writes';
+  END IF;
+  SELECT prosecdef INTO v_security_definer
+  FROM pg_proc
+  WHERE oid='public.admin_save_content_placements(text,text,jsonb)'::regprocedure;
+  IF v_security_definer IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'The content placement save RPC must remain SECURITY INVOKER';
+  END IF;
+  v_anon_admin_rpc := has_function_privilege('anon','public.admin_save_content_placements(text,text,jsonb)','EXECUTE');
+  v_auth_admin_rpc := has_function_privilege('authenticated','public.admin_save_content_placements(text,text,jsonb)','EXECUTE');
+  IF v_anon_admin_rpc OR NOT v_auth_admin_rpc THEN
+    RAISE EXCEPTION 'The admin save RPC must be executable only by authenticated sessions';
+  END IF;
+  SELECT count(*) INTO v_count
+  FROM pg_policies
+  WHERE schemaname='public' AND tablename='content_placements'
+    AND policyname IN ('content_placements_public_read','content_placements_admin_all');
+  IF v_count <> 2 THEN
+    RAISE EXCEPTION 'Public read and admin-only RLS policies must both exist';
+  END IF;
+  SELECT count(*) INTO v_trigger_count
+  FROM pg_trigger
+  WHERE NOT tgisinternal
+    AND tgname IN (
+      'content_placements_seed_property_defaults',
+      'content_placements_seed_marketplace_defaults',
+      'content_placements_seed_company_defaults',
+      'content_placements_seed_entity_defaults',
+      'content_placements_seed_project_defaults',
+      'content_placements_seed_area_defaults',
+      'content_placements_seed_opportunity_defaults'
+    );
+  IF v_trigger_count <> 7 THEN
+    RAISE EXCEPTION 'All seven published content types must maintain default placements; found % of 7', v_trigger_count;
+  END IF;
+  BEGIN
+    INSERT INTO public.content_placements(placement_key) VALUES ('offers');
+    RAISE EXCEPTION 'A placement without a typed content target was unexpectedly accepted';
+  EXCEPTION WHEN check_violation THEN
+    NULL;
+  END;
+  PERFORM set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000099',true);
+  PERFORM set_config('request.jwt.claim.role','authenticated',true);
+  PERFORM set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000099","role":"authenticated"}',true);
+  IF private.layan_is_admin() IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'Content placement CI authorization subject must not be an admin';
+  END IF;
+  BEGIN
+    PERFORM public.admin_save_content_placements('property_offer','1','[]'::jsonb);
+    RAISE EXCEPTION 'A non-admin authenticated user unexpectedly modified content placements';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+END;
+$unified_content_placements_assertions$;
+
 ROLLBACK;

@@ -93,6 +93,9 @@ jobs:
       - name: Validate directory media upload, review and gallery contracts
         run: node tests/ui/directory-media-contracts.mjs
 
+      - name: Validate unified admin content placement contracts
+        run: node tests/ui/content-placements-contracts.mjs
+
       - name: Validate private service matching intake and directory reuse
         run: node tests/ui/service-matching-contracts.mjs
 
@@ -444,6 +447,15 @@ jobs:
         env:
           CI: "true"
         run: npx playwright test
+
+      - name: Upload admin visual review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr243-admin-visual-review
+          path: test-results/visual-review/*.png
+          if-no-files-found: ignore
+          retention-days: 1
 
       - name: Verify live Supabase reads and anonymous permission boundaries
         run: node tests/e2e/live-supabase-readonly.mjs

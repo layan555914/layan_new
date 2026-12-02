@@ -76,6 +76,23 @@ async function refresh(){
   d.entitySources=es??d.entitySources??[];
   d.projectSources=ps??d.projectSources??[];
   d.opportunitySources=os??d.opportunitySources??[];
+  try {
+   const control=window.AsyutContentPlacements;
+   if(control?.sortRows){
+    const [orderedEntities,orderedProjects,orderedAreas,orderedOpportunities]=await Promise.all([
+     control.sortRows("directory_entities","directory_entity",d.entities),
+     control.sortRows("directory_projects","directory_project",d.projects),
+     control.sortRows("directory_areas","directory_area",d.areas),
+     control.sortRows("directory_opportunities","directory_opportunity",d.opportunities)
+    ]);
+    d.entities=orderedEntities;
+    d.projects=orderedProjects;
+    d.areas=orderedAreas;
+    d.opportunities=orderedOpportunities;
+   }
+  } catch(placementError) {
+   console.warn("Directory admin ordering unavailable; keeping the reference order:",placementError);
+  }
   state.data=d;
   stats();
   areaOptions();
