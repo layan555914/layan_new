@@ -340,7 +340,7 @@ test("a price-guide rental cadence link filters offers by the same period", asyn
 });
 
 test("property cards and detail pages open the Facebook sharer with the canonical listing URL", async ({ page }) => {
-  await installBackendMocks(page);
+  const { offers } = await installBackendMocks(page);
   await page.addInitScript(() => {
     window.__asyutOpenedShareTargets = [];
     window.open = (url) => {
