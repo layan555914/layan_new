@@ -59,7 +59,8 @@ assert.ok(adminHtml.includes('id="contentPlacementsList"'), "admin content list 
 assert.ok(adminHtml.includes("admin-content-placements.js?v=20261202-1"), "admin content JS must be wired");
 assert.ok(adminHtml.includes("admin-content-placements.css?v=20261202-1"), "admin content CSS must be wired");
 assert.ok(adminJs.includes('rpc/admin_save_content_placements'), "organic content writes must use the protected RPC");
-assert.ok(adminJs.includes('featuredSlot || !!slot.querySelector("[data-cp-highlight]")?.checked'), "featured areas must be inherently highlighted");
+assert.ok(adminJs.includes('const featuredSlot = key.startsWith("featured_")'), "featured slots must be inherently highlighted in the admin UI");
+assert.ok(adminJs.includes('slot.dataset.cpSlot.startsWith("featured_") || !!slot.querySelector("[data-cp-highlight]")?.checked'), "featured placements must always save the highlighted flag");
 assert.ok(adminJs.includes("supplier_ads?id=eq."), "supplier placement adapter must preserve supplier_ads");
 assert.ok(adminJs.includes("platform_sponsors?id=eq."), "sponsor adapter must preserve platform_sponsors");
 assert.ok(adminJs.includes("placement_keys: keys, placement_order: order"), "supplier placements and per-slot orders must remain in their existing columns");
