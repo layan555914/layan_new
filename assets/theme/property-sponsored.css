@@ -6,3 +6,4 @@
 .property-sponsored-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;align-items:stretch}
 .property-sponsored-grid .property-sponsored-card{min-width:0}
 @media(max-width:600px){.property-sponsored-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.property-mobile-contact.has-three-actions{grid-template-columns:repeat(3,minmax(0,1fr))}}
