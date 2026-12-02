@@ -75,6 +75,7 @@ const marketplace = read("marketplace.js");
 const companies = read("companies.js");
 const directory = read("directory.js");
 const featuredPageSource = read("featured.js");
+const featuredHtml = read("featured.html");
 assert.ok(app.includes('sortRows(placementKey, "property_offer", offers)'), "home and offers must use independent placement keys");
 assert.ok(app.includes("__content_placement_rank"), "default property rendering must preserve administrator order after filtering");
 assert.ok(marketplace.includes('sortRows("marketplace","marketplace_listing",listings)'), "marketplace listing order must be admin-controlled");
@@ -85,6 +86,8 @@ assert.ok(directory.includes('sortRows("directory_areas","directory_area",d.area
 assert.ok(directory.includes('sortRows("directory_opportunities","directory_opportunity",d.opportunities)'), "opportunity order must be admin-controlled");
 assert.ok(featuredPageSource.includes('featuredRows("featured_properties", "property_offer", candidates)'), "featured property page must use the dedicated placement");
 assert.ok(featuredPageSource.includes('featuredRows("featured_services", "marketplace_listing", candidates)'), "featured services page must use the dedicated placement");
+assert.doesNotMatch(featuredPageSource, /SERVICE_CATEGORIES/, "all approved service categories must be eligible for admin featured placement");
+assert.ok(featuredHtml.includes("./featured.js?v=20261202-2"), "featured page must bust the cached script after ordering changes");
 const sw = read("sw.js");
 assert.ok(sw.includes("v202-unified-content-placement-20261202"), "service worker cache must be bumped");
 assert.ok(sw.includes("content-placements.js?v=20261202-1"), "public placement helper must be cached");
@@ -98,8 +101,13 @@ const rowsBySlot = {
     { placement_key: "home_properties", property_offer_id: 5, sort_order: -2, is_active: true, ends_at: "2000-01-01T00:00:00Z" }
   ],
   featured_properties: [
+    { placement_key: "featured_properties", property_offer_id: 3, sort_order: 0, is_active: true, is_highlighted: true },
     { placement_key: "featured_properties", property_offer_id: 2, sort_order: 1, is_active: true, is_highlighted: true },
     { placement_key: "featured_properties", property_offer_id: 1, sort_order: 2, is_active: false, is_highlighted: true }
+  ],
+  featured_services: [
+    { placement_key: "featured_services", marketplace_listing_id: "service-b", sort_order: 4, is_active: true, is_highlighted: true },
+    { placement_key: "featured_services", marketplace_listing_id: "service-a", sort_order: 0, is_active: true, is_highlighted: true }
   ],
   company_directory: [
     { placement_key: "company_directory", company_profile_id: "company-b", sort_order: 1, is_active: true },
@@ -140,8 +148,10 @@ const onlyHidden = await api.sortRows("home_properties", "property_offer", [{ id
 assert.equal(onlyHidden.length, 0, "a single hidden item must also be removed");
 
 const featured = await api.featuredRows("featured_properties", "property_offer", [{ id: 1 }, { id: 2 }, { id: 3 }]);
-assert.deepEqual(Array.from(featured, row => row.id), [2], "featured page must follow active featured placement slots only");
+assert.deepEqual(Array.from(featured, row => row.id), [3, 2], "featured page must follow administrator sort order and active featured placement slots only");
 assert.equal(featured[0].is_featured, true, "featured placement must decorate the public card");
+const featuredServices = await api.featuredRows("featured_services", "marketplace_listing", [{ id: "service-b" }, { id: "service-a" }]);
+assert.deepEqual(Array.from(featuredServices, row => row.id), ["service-a", "service-b"], "featured services must follow the administrator's order too");
 
 await api.load("company_directory");
 const mixed = api.sortMixedCached("company_directory", [
