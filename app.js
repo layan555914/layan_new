@@ -1910,6 +1910,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
 
       offers = rows.map(normalize);
+      try {
+        const placementKey = /(?:^|\/)offers\.html$/.test(window.location.pathname) ? "offers" : "home_properties";
+        if (window.AsyutContentPlacements?.sortRows) {
+          offers = await window.AsyutContentPlacements.sortRows(placementKey, "property_offer", offers);
+        }
+      } catch (placementError) {
+        console.warn("ASYUT AQAR content placement order unavailable; retaining the default offer order:", placementError);
+      }
       window.ASYUT_OFFERS = offers.slice();
       window.dispatchEvent(new CustomEvent("asyut:offers-loaded"));
       updateAreaFilter();
