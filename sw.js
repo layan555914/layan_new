@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v201-buyer-consent-reset-20261201";
+const CACHE_NAME = "asyut-aqar-shell-v202-unified-content-placement-20261202";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -9,6 +9,8 @@ const APP_SHELL = [
   "./property.css",
   "./property.js",
   "./admin.html",
+  "./admin-content-placements.js?v=20261202-1",
+  "./admin-content-placements.css?v=20261202-1",
   "./admin-crm.css?v=20261121-1",
   "./admin-crm.js?v=20261121-1",
   "./admin-guest-intake.js?v=20261123-2",
@@ -33,6 +35,7 @@ const APP_SHELL = [
   "./assets/theme/directory-media.css?v=20261125-media-1",
   "./directory.css",
   "./directory.js?v=20261124-clean-public-copy-1",
+  "./content-placements.js?v=20261202-1",
   "./project.html",
   "./project.css?v=project-profile-v1-20261115",
   "./project.js?v=20261125-media-gallery-2",
