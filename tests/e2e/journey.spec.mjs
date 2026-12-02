@@ -338,3 +338,51 @@ test("a price-guide rental cadence link filters offers by the same period", asyn
   await expect(page.locator("#offersGrid .offer-card")).toHaveCount(2);
   expect(new URL(page.url()).searchParams.has("rental_period")).toBe(false);
 });
+
+test("property cards and detail pages open the Facebook sharer with the canonical listing URL", async ({ page }) => {
+  await installBackendMocks(page);
+  await page.addInitScript(() => {
+    window.__asyutOpenedShareTargets = [];
+    window.open = (url) => {
+      window.__asyutOpenedShareTargets.push(String(url));
+      return null;
+    };
+  });
+
+  // The property card uses the static ad page, not a generic details query URL.
+  await page.goto("/");
+  const card = page.locator("#offersGrid .offer-card").first();
+  await expect(card).toContainText("شقة اختبار أسيوط الجديدة");
+  const cardShare = card.locator(".asyut-item-share");
+  await expect(cardShare).toBeVisible();
+  await expect(cardShare).toContainText("مشاركة على فيسبوك");
+  await cardShare.click();
+
+  let opened = await page.evaluate(() => window.__asyutOpenedShareTargets.at(-1));
+  let target = new URL(opened);
+  expect(target.hostname).toBe("www.facebook.com");
+  expect(target.pathname).toBe("/sharer/sharer.php");
+  expect(target.searchParams.get("u")).toMatch(/\\/ads\\/101\\.html$/);
+  expect(target.searchParams.get("quote")).toContain("شقة اختبار أسيوط الجديدة");
+
+  // Details page exposes a Facebook button on both desktop and mobile, even with WhatsApp present.
+  await page.goto("/property.html?id=101");
+  const propertyRoot = page.locator("#propertyDetailsRoot");
+  await expect(propertyRoot).toContainText("شقة اختبار أسيوط الجديدة");
+  if ((page.viewportSize()?.width || 1365) <= 500) {
+    await expect(propertyRoot.locator("a[href^='https://wa.me/']")).toBeVisible();
+    const mobileShare = page.locator("#mobileShareFallback");
+    await expect(mobileShare).toBeVisible();
+    await mobileShare.click();
+  } else {
+    const desktopShare = page.locator("#sharePropertyBtn");
+    await expect(desktopShare).toBeVisible();
+    await desktopShare.click();
+  }
+
+  opened = await page.evaluate(() => window.__asyutOpenedShareTargets.at(-1));
+  target = new URL(opened);
+  expect(target.hostname).toBe("www.facebook.com");
+  expect(target.searchParams.get("u")).toMatch(/\\/ads\\/101\\.html$/);
+  expect(target.searchParams.get("quote")).toContain("شقة اختبار أسيوط الجديدة");
+});
