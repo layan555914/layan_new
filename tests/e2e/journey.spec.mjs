@@ -275,8 +275,9 @@ test("customer can search, open, save, submit, track and admin-review a property
   await page.goto("/my-listings.html");
   await expect(page.locator("#myPropertyOffersGrid")).toContainText("إعلان اختبار رحلة المستخدم");
   await expect(page.locator("#myPropertyOffersGrid")).toContainText("قيد المراجعة");
-  await expect(page.locator("#myCompanyRequestsGrid")).toContainText("شركة اختبار أسيوط");
-  await expect(page.locator("#myCompanyRequestsGrid")).toContainText("يرجى استكمال بيانات العنوان");
+  await expect(page.locator(".my-listings-company-note")).toContainText("إضافة وتحديث ملفات الشركات والأنشطة والمشروعات ورفع صورها تتم من خلال إدارة أسيوط عقار فقط.");
+  await expect(page.locator(".my-listings-company-note a")).toContainText("تواصل مع الإدارة");
+  await expect(page.locator("#myCompanyRequestsGrid")).toHaveCount(0);
 
   // 6. The admin panel checks the server-side allowlist and publishes the pending offer.
   await page.goto("/admin.html");

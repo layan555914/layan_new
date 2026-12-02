@@ -57,6 +57,18 @@ body{background:#FAF7F3;color:#372B23}
   <link rel="stylesheet" href="/assets/theme/design-system.css?v=20261118-brand-identity-1" data-asyut-design-foundation="global">
   <link rel="stylesheet" href="/assets/theme/platform-unified-theme.css?v=20261118-1" data-asyut-unified-theme="global">
 <link rel="stylesheet" href="./assets/theme/directory-media.css?v=20261125-media-1">
+<style>
+.dir-admin-provider-link-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:12px}
+.dir-admin-provider-link-card{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:13px;border:1px solid #eee3d7;border-radius:12px;background:#fff;min-width:0}
+.dir-admin-provider-link-card>div{display:grid;gap:4px;min-width:0}
+.dir-admin-provider-link-card strong{color:#342922;font-size:13px;overflow-wrap:anywhere}
+.dir-admin-provider-link-card small{color:#827164;font-size:11px;line-height:1.7;overflow-wrap:anywhere}
+.dir-admin-provider-link-card button{flex:0 0 auto;min-height:38px;padding:7px 11px;border:1px solid #b56c50;border-radius:9px;background:#fff7f2;color:#89462e;font:700 12px Tahoma,Arial,sans-serif;cursor:pointer}
+.dir-admin-provider-link-empty{grid-column:1/-1;padding:14px;border:1px dashed #e6d7c8;border-radius:10px;color:#867567;text-align:center;font-size:12px}
+#dirAdminProviderLinkStatus{min-height:24px;line-height:1.8}
+@media(max-width:560px){.dir-admin-provider-link-card{display:grid}.dir-admin-provider-link-card button{width:100%}}
+</style>
+
 </head>
 <body>
 <main class="dir-admin-wrap">
@@ -71,11 +83,8 @@ body{background:#FAF7F3;color:#372B23}
 <section class="dir-admin-panel" id="dirAdminLoginPanel">
 <h2>دخول مسؤول قاعدة البيانات</h2>
 <p>يُسمح فقط بالحسابات التي تعتمدها قاعدة بيانات أسيوط عقار. تسجيل الدخول وحده لا يمنح صلاحية الإدارة.</p>
-<form id="dirAdminLogin" class="dir-admin-login">
-<label>البريد الإلكتروني<input id="dirAdminEmail" type="email" autocomplete="username" required></label>
-<label>كلمة المرور<input id="dirAdminPassword" type="password" autocomplete="current-password" required></label>
-<button class="btn btn-gold" type="submit">تسجيل الدخول والتحقق من الصلاحية</button>
-</form>
+<p>الدخول إلى هذه اللوحة يكون من خلال جلسة الإدارة المعتمدة بكود البريد الإلكتروني فقط.</p>
+<a class="btn btn-gold" href="./admin.html">افتح لوحة الإدارة وسجّل الدخول بكود التحقق</a>
 </section>
 <section id="dirAdminPanel" hidden>
 <div class="dir-admin-panel">
@@ -95,6 +104,43 @@ body{background:#FAF7F3;color:#372B23}
 <button data-view="sources" type="button" role="tab" aria-selected="false">المصادر</button>
 <button data-view="history" type="button" role="tab" aria-selected="false">سجل التعديلات</button>
 </div>
+<section class="dir-admin-panel" aria-labelledby="dirAdminCreateTitle">
+<h2 id="dirAdminCreateTitle">إضافة ملفات جديدة — الإدارة فقط</h2>
+<p>تُنشأ الملفات كمسودات غير ظاهرة للعامة. بعد استكمال البيانات وربط مصدر موثوق، يمكنك مراجعتها ونشرها من بطاقات السجلات.</p>
+<h3>إضافة شركة أو نشاط خدمي</h3>
+<form id="dirAdminEntityCreateForm" class="dir-admin-source-form">
+<label>اسم الشركة أو النشاط<input name="name_ar" required maxlength="180"></label>
+<label>الرابط المختصر (اختياري)<input name="slug" maxlength="180" placeholder="يُنشأ تلقائيًا إذا تُرك فارغًا"></label>
+<label>نوع الملف<select name="entity_type" required><option value="developer">مطور عقاري</option><option value="marketing">تسويق عقاري</option><option value="brokerage">وساطة عقارية</option><option value="contractor">مقاولات</option><option value="sales_office">مكتب مبيعات</option><option value="consultant">استشارات</option><option value="public_authority">جهة عامة</option><option value="other">نشاط آخر</option></select></label>
+<label>مجال الخدمة<select name="service_category"><option value="">غير محدد</option><option value="contracting_construction">مقاولات وإنشاءات</option><option value="real_estate_marketing">تسويق عقاري</option><option value="real_estate_brokerage">وساطة ومكتب عقاري</option><option value="building_materials">مواد بناء وتشطيب</option><option value="finishing_decoration">تشطيب وديكور</option><option value="furniture_furnishings">أثاث وفرش وتجهيز وحدات</option><option value="engineering_design">مكاتب هندسية وتصميم معماري</option><option value="maintenance_property_management">صيانة وإدارة عقارات</option><option value="real_estate_consultancy">استشارات عقارية</option><option value="real_estate_development">تطوير ومشروعات عقارية</option><option value="real_estate_sales">مبيعات عقارية</option><option value="other_real_estate_services">خدمات عقارية مساندة</option></select></label>
+<label>تصنيف سوق الخدمات<select name="marketplace_category"><option value="">ليس ضمن تصنيفات السوق</option><option value="الأثاث والفرش وتجهيز الوحدات">الأثاث والفرش وتجهيز الوحدات</option><option value="السيراميك والبورسلين والأدوات الصحية">السيراميك والبورسلين والأدوات الصحية</option><option value="الإضاءة ووحدات الإنارة">الإضاءة ووحدات الإنارة</option><option value="الستائر والمفروشات">الستائر والمفروشات</option></select></label>
+<label>رقم الهاتف<input name="public_phone" type="tel" maxlength="30"></label>
+<label>واتساب<input name="public_whatsapp" type="tel" maxlength="30"></label>
+<label>البريد الإلكتروني<input name="public_email" type="email" maxlength="160"></label>
+<label>الموقع الإلكتروني<input name="website_url" type="url" maxlength="500" placeholder="https://"></label>
+<label>رابط الشعار<input name="public_logo_url" type="url" maxlength="500" placeholder="https://"></label>
+<label>مواعيد العمل<input name="public_business_hours" maxlength="240"></label>
+<label class="wide">العنوان<input name="public_address" maxlength="240"></label>
+<label class="wide">وصف الشركة أو النشاط<textarea name="description" rows="3" maxlength="2000"></textarea></label>
+<label class="wide">الخدمات والتخصصات (كل خدمة في سطر)<textarea name="public_services" rows="3"></textarea></label>
+<label class="wide">مناطق التغطية (كل منطقة في سطر)<textarea name="public_coverage_areas" rows="2"></textarea></label>
+<button class="btn btn-gold" type="submit">إنشاء الملف كمسودة</button>
+</form>
+<h3>إضافة مشروع وربطه بالشركة</h3>
+<form id="dirAdminProjectCreateForm" class="dir-admin-source-form">
+<label>اسم المشروع<input name="name_ar" required maxlength="180"></label>
+<label>الرابط المختصر (اختياري)<input name="slug" maxlength="180" placeholder="يُنشأ تلقائيًا إذا تُرك فارغًا"></label>
+<label>نوع المشروع<select name="project_type" required><option value="residential">سكني</option><option value="commercial">تجاري</option><option value="administrative">إداري</option><option value="medical">طبي</option><option value="educational">تعليمي</option><option value="mixed_use">متعدد الاستخدام</option><option value="land">أراضٍ</option><option value="service">خدمي</option><option value="other">أخرى</option></select></label>
+<label>الشركة أو الجهة المرتبطة<select name="entity_id" id="dirAdminProjectEntity" required><option value="">جارٍ تحميل الملفات...</option></select></label>
+<label>صفة الشركة في المشروع<select name="relation_type" required><option value="developer">المطور</option><option value="land_owner">مالك الأرض</option><option value="marketing_agent">وكيل تسويق</option><option value="sales_agent">وكيل مبيعات</option><option value="contractor">مقاول</option><option value="consultant">استشاري</option><option value="operator">مشغل</option><option value="public_authority">جهة عامة</option><option value="other">أخرى</option></select></label>
+<label>حالة المشروع<select name="project_status"><option value="unknown">غير محدد</option><option value="announced">معلن</option><option value="planned">مخطط</option><option value="under_construction">تحت الإنشاء</option><option value="partially_delivered">تم تسليم أجزاء</option><option value="completed">مكتمل</option><option value="operating">يعمل</option><option value="stalled">متوقف</option></select></label>
+<label>المنطقة<select name="area_id" id="dirAdminProjectArea"><option value="">غير محددة</option></select></label>
+<label>الموقع أو العنوان<input name="location_text" maxlength="240"></label>
+<label class="wide">وصف المشروع<textarea name="description" rows="3" maxlength="3000"></textarea></label>
+<button class="btn btn-gold" type="submit">إنشاء المشروع وربطه كمسودة</button>
+</form>
+<p id="dirAdminCreateStatus" class="dir-admin-status" role="status" aria-live="polite"></p>
+</section>
 <div class="dir-admin-warning">قبل النشر: راجع الرابط ومحتوى المصدر والصفة والموقع. يجب ربط مصدر عام واحد على الأقل بالجهة أو المشروع أو الطرح. الطروحات القديمة لا تُعرض كفرص متاحة إلا بعد التحقق من سريانها؛ ويمكن إبقاؤها أرشيفية.</div>
 <div class="dir-admin-toolbar" id="dirAdminToolbar">
 <label>بحث في السجلات<input id="dirAdminSearch" type="search" placeholder="اسم الشركة أو المشروع أو المنطقة..." autocomplete="off"></label>
@@ -119,9 +165,42 @@ body{background:#FAF7F3;color:#372B23}
 <p id="dirAdminListStatus" aria-live="polite">جارٍ تحميل قاعدة البيانات...</p>
 <div id="dirAdminRecords" class="dir-admin-grid"></div>
 </div>
+<section class="dir-admin-panel" id="dirAdminUploadPanel" aria-labelledby="dirAdminUploadTitle">
+  <h2 id="dirAdminUploadTitle">رفع صور الشركات والأنشطة والمشروعات</h2>
+  <p>هذه الأداة للإدارة فقط. الصور التي ترفعها الإدارة تُحفظ معتمدة مباشرة وتظهر وفق إعدادات نشر الملف.</p>
+  <form id="dirAdminUploadForm" class="dir-admin-source-form">
+    <label class="wide">الشركة أو النشاط<select id="dirAdminUploadEntity" required><option value="">جارٍ تحميل الملفات...</option></select></label>
+    <label>نوع الصور<select id="dirAdminUploadKind" required>
+      <option value="entity_gallery">صور الشركة والأعمال</option>
+      <option value="service_gallery">صور الخدمات</option>
+      <option value="project_gallery">صور مشروع محدد</option>
+    </select></label>
+    <label id="dirAdminUploadProjectWrap" hidden>المشروع<select id="dirAdminUploadProject"><option value="">اختر المشروع</option></select></label>
+    <label class="wide">اختيار الصور<input id="dirAdminUploadFiles" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple required></label>
+    <label class="wide">وصف الصور (اختياري)<input name="caption" maxlength="240" placeholder="وصف مختصر يظهر مع الصور عند الحاجة"></label>
+    <button class="btn btn-gold" type="submit">رفع الصور واعتمادها</button>
+  </form>
+  <p id="dirAdminUploadStatus" class="dir-admin-status" role="status" aria-live="polite">تظهر الأداة بعد التحقق من صلاحية الإدارة.</p>
+</section>
+<section class="dir-admin-panel" id="dirAdminProviderLinksPanel" aria-labelledby="dirAdminProviderLinksTitle">
+  <h2 id="dirAdminProviderLinksTitle">ربط إعلانات الخدمات بملفات مقدمي الخدمات</h2>
+  <p>الربط والإلغاء من اختصاص إدارة أسيوط عقار فقط. اختر إعلان خدمة معتمدًا وملف مقدم خدمة منشورًا، وسيظهر الرابط في الإعلان وصفحة مقدم الخدمة.</p>
+  <form id="dirAdminProviderLinkForm" class="dir-admin-source-form">
+    <label class="wide">إعلان الخدمة المعتمد
+      <select id="dirAdminProviderListing" required><option value="">جارٍ تحميل الإعلانات...</option></select>
+    </label>
+    <label class="wide">ملف مقدم الخدمة المنشور
+      <select id="dirAdminProviderEntity" required><option value="">جارٍ تحميل الملفات...</option></select>
+    </label>
+    <button class="btn btn-gold" type="submit">ربط الإعلان بالملف</button>
+  </form>
+  <p id="dirAdminProviderLinkStatus" class="dir-admin-status" role="status" aria-live="polite">تظهر الأداة بعد التحقق من صلاحية الإدارة.</p>
+  <h3>الروابط الحالية</h3>
+  <div id="dirAdminProviderLinksList" class="dir-admin-provider-link-list" aria-live="polite"></div>
+</section>
 <section class="dir-admin-panel media-admin-embedded" id="dirAdminMediaPanel" aria-labelledby="dirAdminMediaTitle">
   <div class="media-admin-embedded-head">
-    <div><h2 id="dirAdminMediaTitle">مراجعة صور الشركات والمشروعات</h2><p>تظهر هنا الصور المرسلة من المالك أو مدير الملف. الصور لا تظهر للعامة إلا بعد اعتمادها.</p></div>
+    <div><h2 id="dirAdminMediaTitle">مراجعة صور الشركات والمشروعات</h2><p>تظهر هنا الصور القديمة التي تنتظر المراجعة. أما الصور الجديدة فترفعها الإدارة مباشرة من أداة الرفع أعلاه.</p></div>
     <button class="btn btn-outline" id="mediaAdminRefresh" type="button">تحديث القائمة</button>
   </div>
   <p id="mediaAdminGlobalStatus" class="dir-admin-status" role="status" aria-live="polite">تظهر القائمة بعد التحقق من صلاحية مسؤول الدليل.</p>
@@ -134,8 +213,8 @@ body{background:#FAF7F3;color:#372B23}
 </main>
 <script src="./config.js?v=20261105-7"></script><script src="./admin-approval.js?v=20261114-service-profiles-1"></script>
 <script src="./gubabase.js?v=20261117-persistent-auth-session-1"></script>
-<script src="./directory-admin.js?v=20261125-media-review-2" defer></script>
-<script src="./directory-media-admin.js?v=20261125-review-pagination-2" defer></script>
+<script src="./directory-admin.js?v=20261201-admin-managed-files-2" defer></script>
+<script src="./directory-media-admin.js?v=20261125-review-pagination-2" defer></script><script src="./directory-media-upload-admin.js?v=20261201-admin-upload-1" defer></script>
 <footer class="site-credit-footer"><div class="site-credit" dir="ltr" lang="en">Copyright © 2026 AQAR ASYUT All Rights Reserved <span aria-hidden="true">|</span> Developed by A-G : <a href="mailto:Cair0@hotmail.com">Cair0@hotmail.com</a></div></footer>
 </body>
 </html>
