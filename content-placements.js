@@ -151,13 +151,12 @@
     if (!placements) return rows.filter(row => row.is_featured === true &&
       (!row.featured_until || Date.parse(row.featured_until) > Date.now()));
     const map = new Map(placements.map(row => [placementIdentity(row), row]));
-    return rows.filter(row => {
+    return rows.map((row, index) => {
       const placement = map.get(identity(contentType, getId(row)));
-      return placement && isCurrent(placement);
-    }).map(row => {
-      const placement = map.get(identity(contentType, getId(row)));
-      return decorate(row, placement, placementKey);
-    });
+      return { row, placement, index };
+    }).filter(entry => entry.placement && isCurrent(entry.placement))
+      .sort((a, b) => Number(a.placement.sort_order) - Number(b.placement.sort_order) || a.index - b.index)
+      .map(entry => decorate(entry.row, entry.placement, placementKey));
   }
 
   window.AsyutContentPlacements = Object.freeze({
