@@ -529,12 +529,12 @@ as $$
 declare
   v_order integer;
   v_feature_changed boolean := false;
-  v_feature_removed boolean := false;
 begin
   if not private.layan_is_admin() then
     return new;
   end if;
 
+  -- Only source tables that actually own these fields may read them.
   if tg_table_name = 'property_offers' then
     if tg_op = 'INSERT' then
       v_feature_changed := new.is_featured = true;
@@ -543,8 +543,8 @@ begin
         old.status is distinct from new.status
         or old.is_featured is distinct from new.is_featured
         or old.featured_until is distinct from new.featured_until;
-      v_feature_removed := old.is_featured = true and new.is_featured = false;
     end if;
+
     if new.status = 'available' then
       select coalesce(max(sort_order) + 1, 0) into v_order
       from public.content_placements where placement_key = 'home_properties';
@@ -558,7 +558,8 @@ begin
       values (new.id, 'offers', v_order)
       on conflict (property_offer_id, placement_key) where property_offer_id is not null do nothing;
 
-      if new.is_featured = true and v_feature_changed then
+      if v_feature_changed and new.is_featured = true
+         and (new.featured_until is null or new.featured_until > now()) then
         select coalesce(max(sort_order) + 1, 0) into v_order
         from public.content_placements where placement_key = 'featured_properties';
         insert into public.content_placements(
@@ -568,13 +569,13 @@ begin
         on conflict (property_offer_id, placement_key) where property_offer_id is not null
         do update set is_active = true, ends_at = excluded.ends_at,
           is_highlighted = true, highlight_until = excluded.highlight_until, updated_at = now();
+      elsif v_feature_changed then
+        update public.content_placements
+        set is_active = false, updated_at = now()
+        where property_offer_id = new.id and placement_key = 'featured_properties';
       end if;
     end if;
-    if v_feature_removed then
-      update public.content_placements
-      set is_active = false, updated_at = now()
-      where property_offer_id = new.id and placement_key = 'featured_properties';
-    end if;
+
   elsif tg_table_name = 'marketplace_listings' then
     if tg_op = 'INSERT' then
       v_feature_changed := new.is_featured = true;
@@ -583,8 +584,8 @@ begin
         old.status is distinct from new.status
         or old.is_featured is distinct from new.is_featured
         or old.featured_until is distinct from new.featured_until;
-      v_feature_removed := old.is_featured = true and new.is_featured = false;
     end if;
+
     if new.status = 'approved' then
       select coalesce(max(sort_order) + 1, 0) into v_order
       from public.content_placements where placement_key = 'marketplace';
@@ -592,7 +593,8 @@ begin
       values (new.id, 'marketplace', v_order)
       on conflict (marketplace_listing_id, placement_key) where marketplace_listing_id is not null do nothing;
 
-      if new.is_featured = true and v_feature_changed then
+      if v_feature_changed and new.is_featured = true
+         and (new.featured_until is null or new.featured_until > now()) then
         select coalesce(max(sort_order) + 1, 0) into v_order
         from public.content_placements where placement_key = 'featured_services';
         insert into public.content_placements(
@@ -602,13 +604,13 @@ begin
         on conflict (marketplace_listing_id, placement_key) where marketplace_listing_id is not null
         do update set is_active = true, ends_at = excluded.ends_at,
           is_highlighted = true, highlight_until = excluded.highlight_until, updated_at = now();
+      elsif v_feature_changed then
+        update public.content_placements
+        set is_active = false, updated_at = now()
+        where marketplace_listing_id = new.id and placement_key = 'featured_services';
       end if;
     end if;
-    if v_feature_removed then
-      update public.content_placements
-      set is_active = false, updated_at = now()
-      where marketplace_listing_id = new.id and placement_key = 'featured_services';
-    end if;
+
   elsif tg_table_name = 'company_profiles' then
     if new.status = 'active' then
       select coalesce(max(sort_order) + 1, 0) into v_order
@@ -617,6 +619,7 @@ begin
       values (new.id, 'company_directory', v_order)
       on conflict (company_profile_id, placement_key) where company_profile_id is not null do nothing;
     end if;
+
   elsif tg_table_name = 'directory_entities' then
     if new.public_visible = true and new.verification_status = 'published' then
       if new.entity_type in ('marketing','brokerage','developer','sales_office')
@@ -644,6 +647,7 @@ begin
         on conflict (directory_entity_id, placement_key) where directory_entity_id is not null do nothing;
       end if;
     end if;
+
   elsif tg_table_name = 'directory_projects' then
     if new.public_visible = true and new.verification_status = 'published' then
       select coalesce(max(sort_order) + 1, 0) into v_order
@@ -652,6 +656,7 @@ begin
       values (new.id, 'directory_projects', v_order)
       on conflict (directory_project_id, placement_key) where directory_project_id is not null do nothing;
     end if;
+
   elsif tg_table_name = 'directory_areas' then
     if new.is_active = true and new.public_visible = true and new.verification_status = 'published' then
       select coalesce(max(sort_order) + 1, 0) into v_order
@@ -660,6 +665,7 @@ begin
       values (new.id, 'directory_areas', v_order)
       on conflict (directory_area_id, placement_key) where directory_area_id is not null do nothing;
     end if;
+
   elsif tg_table_name = 'directory_opportunities' then
     if new.public_visible = true and new.verification_status = 'published' then
       select coalesce(max(sort_order) + 1, 0) into v_order
