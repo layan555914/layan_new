@@ -362,7 +362,7 @@ test("property cards and detail pages open the Facebook sharer with the canonica
   let target = new URL(opened);
   expect(target.hostname).toBe("www.facebook.com");
   expect(target.pathname).toBe("/sharer/sharer.php");
-  expect(target.searchParams.get("u")).toMatch(/\\/ads\\/101\\.html$/);
+  expect(target.searchParams.get("u")).toMatch(/\/ads\/101\.html$/);
   expect(target.searchParams.get("quote")).toContain("شقة اختبار أسيوط الجديدة");
 
   // Details page exposes a Facebook button on both desktop and mobile, even with WhatsApp present.
@@ -383,6 +383,6 @@ test("property cards and detail pages open the Facebook sharer with the canonica
   opened = await page.evaluate(() => window.__asyutOpenedShareTargets.at(-1));
   target = new URL(opened);
   expect(target.hostname).toBe("www.facebook.com");
-  expect(target.searchParams.get("u")).toMatch(/\\/ads\\/101\\.html$/);
+  expect(target.searchParams.get("u")).toMatch(/\/ads\/101\.html$/);
   expect(target.searchParams.get("quote")).toContain("شقة اختبار أسيوط الجديدة");
 });
