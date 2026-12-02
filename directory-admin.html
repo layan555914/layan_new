@@ -71,10 +71,18 @@ body{background:#FAF7F3;color:#372B23}
 <section class="dir-admin-panel" id="dirAdminLoginPanel">
 <h2>دخول مسؤول قاعدة البيانات</h2>
 <p>يُسمح فقط بالحسابات التي تعتمدها قاعدة بيانات أسيوط عقار. تسجيل الدخول وحده لا يمنح صلاحية الإدارة.</p>
-<form id="dirAdminLogin" class="dir-admin-login">
-<label>البريد الإلكتروني<input id="dirAdminEmail" type="email" autocomplete="username" required></label>
-<label>كلمة المرور<input id="dirAdminPassword" type="password" autocomplete="current-password" required></label>
-<button class="btn btn-gold" type="submit">تسجيل الدخول والتحقق من الصلاحية</button>
+<p>الدخول إلى إدارة الدليل بالبريد الإلكتروني وكود تحقق من 6 أرقام. لن يتم إنشاء حساب جديد، وصلاحية الإدارة تتحقق منها قاعدة البيانات.</p>
+<form id="dirAdminLogin" class="dir-admin-login" novalidate>
+<label>البريد الإلكتروني<input id="dirAdminEmail" type="email" autocomplete="email" required></label>
+<label id="dirAdminOtpField" hidden>كود التحقق المكوّن من 6 أرقام
+<input id="dirAdminOtpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9٠-٩۰-۹]{6}" required>
+</label>
+<p id="dirAdminOtpHint" hidden>إذا كان البريد مسجلًا ومصرحًا له بالإدارة، سيصلك كود من 6 أرقام. أدخله لإكمال الدخول.</p>
+<div class="dir-admin-login-actions">
+<button class="btn btn-gold" id="dirAdminLoginSubmit" type="submit">إرسال كود الدخول</button>
+<button class="btn btn-outline" id="dirAdminResendOtp" type="button" hidden>إعادة إرسال الكود</button>
+<button class="btn btn-outline" id="dirAdminChangeEmail" type="button" hidden>تغيير البريد الإلكتروني</button>
+</div>
 </form>
 </section>
 <section id="dirAdminPanel" hidden>
