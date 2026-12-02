@@ -326,7 +326,7 @@ jobs:
             errors.push('My Listings must not expose company profile management or provider-link self-service');
           }
           if (!adminOnlyDirectoryMigration.includes('private.layan_is_admin()') ||
-              !adminOnlyDirectoryMigration.includes('REVOKE EXECUTE ON FUNCTION public.layan_submit_company_profile')) {
+              !adminOnlyDirectoryMigration.includes('revoke execute on function public.layan_submit_company_profile')) {
             errors.push('Company and directory profile writes must be restricted to platform administrators');
           }
 
