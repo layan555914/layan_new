@@ -125,11 +125,13 @@
     const selected = !!row;
     const active = row ? row.is_active === true : true;
     const order = row ? Number(row.sort_order) || 0 : 0;
+    const featuredSlot = key.startsWith("featured_");
+    const highlighted = featuredSlot || row?.is_highlighted === true;
     return '<div class="cp-slot" data-cp-slot="' + esc(key) + '">' +
       '<label class="cp-slot-select"><input type="checkbox" data-cp-selected ' + (selected ? "checked" : "") + '><span>' + esc(ORGANIC_SLOTS[key]) + '</span></label>' +
       '<label>الترتيب داخل المكان<input type="number" step="1" min="-100000" max="100000" data-cp-order value="' + order + '" ' + (!selected ? "disabled" : "") + '></label>' +
       '<label class="cp-inline-check"><input type="checkbox" data-cp-active ' + (active ? "checked" : "") + ' ' + (!selected ? "disabled" : "") + '> ظاهر للزوار</label>' +
-      '<label class="cp-inline-check"><input type="checkbox" data-cp-highlight ' + (row?.is_highlighted ? "checked" : "") + ' ' + (!selected ? "disabled" : "") + '> مميز في هذا المكان</label>' +
+      '<label class="cp-inline-check"><input type="checkbox" data-cp-highlight ' + (highlighted ? "checked" : "") + ' ' + (!selected || featuredSlot ? "disabled" : "") + '>' + (featuredSlot ? 'مميز تلقائيًا بهذه المساحة' : 'مميز في هذا المكان') + '</label>' +
       '<label>بداية الظهور<input type="date" data-cp-start value="' + esc(dateInput(row?.starts_at)) + '" ' + (!selected ? "disabled" : "") + '></label>' +
       '<label>نهاية الظهور<input type="date" data-cp-end value="' + esc(dateInput(row?.ends_at)) + '" ' + (!selected ? "disabled" : "") + '></label>' +
       '<label>انتهاء التمييز<input type="date" data-cp-highlight-end value="' + esc(dateInput(row?.highlight_until)) + '" ' + (!selected ? "disabled" : "") + '></label>' +
@@ -306,7 +308,7 @@
         is_active: !!slot.querySelector("[data-cp-active]")?.checked,
         starts_at: dateStart(date("[data-cp-start]")),
         ends_at: dateEnd(date("[data-cp-end]")),
-        is_highlighted: !!slot.querySelector("[data-cp-highlight]")?.checked,
+        is_highlighted: slot.dataset.cpSlot.startsWith("featured_") || !!slot.querySelector("[data-cp-highlight]")?.checked,
         highlight_until: dateEnd(date("[data-cp-highlight-end]"))
       });
     });
