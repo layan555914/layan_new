@@ -59,6 +59,17 @@ assert.ok(company.includes("تواصل مع الإدارة"), "public company an
 assert.match(project, /AsyutDirectoryMedia\.renderGallery/, "project profile must show approved media");
 assert.match(companyHtml, /directory-media\.js/, "company page must load directory media client");
 assert.ok(companyHtml.includes("company-profile.js?v=20261202-admin-only-company-profile-contact-2"), "company page must bust cache for the latest profile contact button");
+const marketplaceHtml = fs.readFileSync("marketplace.html", "utf8");
+const marketplaceJs = fs.readFileSync("marketplace.js", "utf8");
+const directoryAdminHtml = fs.readFileSync("directory-admin.html", "utf8");
+const directoryAdminJs = fs.readFileSync("directory-admin.js", "utf8");
+assert.doesNotMatch(marketplaceHtml, /provider_entity_id|marketplaceProviderProfileField/, "customers must not select or submit a provider profile link");
+assert.doesNotMatch(marketplaceJs, /marketplace_listing_provider_links["']\\s*,\\s*\\{\\s*method\\s*:\\s*["']POST/, "customer service ad submission must not create provider profile links");
+assert.ok(directoryAdminHtml.includes('id="dirAdminProviderLinkForm"'), "directory admin must expose provider profile linking controls");
+assert.ok(directoryAdminHtml.includes('id="dirAdminProviderLinksList"'), "directory admin must list current provider profile links");
+assert.match(directoryAdminJs, /loadProviderLinkManager/ , "directory admin must load service listing provider links");
+assert.ok(directoryAdminJs.includes('method: "DELETE"'), "directory admin must be able to remove provider profile links");
+assert.ok(directoryAdminJs.includes('method: "POST"'), "directory admin must be able to add provider profile links");
 assert.match(projectHtml, /directory-media\.js/, "project page must load directory media client");
 assert.match(adminHtml, /id="dirAdminMediaPanel"/, "media review must live inside the existing directory admin panel");
 assert.ok(adminHtml.includes('src="./directory-media-admin.js?v=20261125-review-pagination-2"'), "existing directory admin page must load the media review module");
