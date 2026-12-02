@@ -108,7 +108,7 @@ test("directory entity profile clearly labels missing logo and all mobile action
   await expect(page.locator(".company-contact-actions")).not.toContainText("الخط الساخن الرسمي");
   await expect(page.locator(".company-contact-actions a")).toHaveCount(3);
   const adminContact = page.locator(".company-claim-panel--prominent a");
-  await expect(adminContact).toHaveText("تواصل مع إدارة أسيوط عقار");
+  await expect(adminContact).toHaveText("تواصل مع الإدارة");
   await expect(adminContact).toHaveAttribute("href", /^https:\/\/wa\.me\/201007044265\?text=/);
   await expect(page.locator("#companyClaimDialog, #companyClaimForm, #companyClaimOpen")).toHaveCount(0);
   await expect(page.locator("#companyManagerDirectForm, .directory-media-upload-form")).toHaveCount(0);
@@ -165,7 +165,7 @@ test("official company website supplies its verified logo and clearly labeled ge
   await expect(page.locator(".company-contact-details")).toContainText("info@primedev-eg.com");
   await expect(page.locator(".company-map-panel")).toHaveCount(0);
   await expect(page.locator(".company-contact-actions a")).toHaveCount(3);
-  await expect(page.locator(".company-claim-panel--prominent a")).toHaveText("تواصل مع إدارة أسيوط عقار");
+  await expect(page.locator(".company-claim-panel--prominent a")).toHaveText("تواصل مع الإدارة");
   await expect(page.locator("#companyClaimDialog, #companyClaimForm, #companyManagerDirectForm")).toHaveCount(0);
 });
 
@@ -202,7 +202,7 @@ test("broken public logo and missing contacts show honest fallback content", asy
   await expect(page.locator(".company-logo-fallback")).toContainText("تعذر تحميل الشعار الرسمي");
   await expect(page.locator(".company-profile-logo img")).toHaveCount(0);
   await expect(page.locator(".company-contact-actions a")).toHaveCount(0);
-  await expect(page.locator(".company-claim-panel--prominent a")).toHaveText("تواصل مع إدارة أسيوط عقار");
+  await expect(page.locator(".company-claim-panel--prominent a")).toHaveText("تواصل مع الإدارة");
   await expect(page.locator("#companyClaimDialog, #companyClaimForm, #companyManagerDirectForm")).toHaveCount(0);
 });
 
@@ -267,7 +267,7 @@ test("marketing and brokerage directory profiles are presented as companies", as
     await page.goto("/company.html?entity_id=" + profile.id);
     await expect(page.locator("#companyProfileRoot h1")).toHaveText(profile.name_ar);
     await expect(page.locator(".company-contact-details")).toContainText("بيانات التواصل ومقر الشركة");
-    await expect(page.locator(".company-claim-panel a")).toHaveText("تواصل مع إدارة أسيوط عقار");
+    await expect(page.locator(".company-claim-panel a")).toHaveText("تواصل مع الإدارة");
     await expect(page.locator("#companyClaimDialog, #companyClaimForm, #companyManagerDirectForm")).toHaveCount(0);
     await expect(page.locator(".company-contact-details")).not.toContainText("مقدم الخدمة");
   }
