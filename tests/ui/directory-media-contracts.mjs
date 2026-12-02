@@ -13,6 +13,7 @@ const companiesJs = fs.readFileSync("companies.js", "utf8");
 const dashboard = fs.readFileSync("company-dashboard.js", "utf8");
 const dashboardHtml = fs.readFileSync("company-dashboard.html", "utf8");
 const adminHtml = fs.readFileSync("directory-admin.html", "utf8");
+const directoryAdmin = fs.readFileSync("directory-admin.js", "utf8");
 const myListings = fs.readFileSync("my-listings.js", "utf8");
 const myListingsHtml = fs.readFileSync("my-listings.html", "utf8");
 const workflow = fs.readFileSync(".github/workflows/validate-static.yml", "utf8");
@@ -87,6 +88,19 @@ assert.doesNotMatch(company, /استلم ملفك|إدارة الملف بواس
   "public profile must not show internal administration instructions");
 assert.doesNotMatch(companiesHtml, /لإضافة بيانات شركة أو تحديث ملف منشور/,
   "public directory must not expose internal admin instructions");
+assert.match(adminHtml, /id="dirAdminOtpField" hidden/,
+  "directory admin login must use an OTP field");
+assert.match(adminHtml, /id="dirAdminOtpCode"[^>]*maxlength="6"/,
+  "directory admin login must accept only a six-digit email code");
+assert.doesNotMatch(adminHtml, /type="password"|dirAdminPassword/,
+  "directory admin must not expose password login");
+assert.match(directoryAdmin, /requestEmailOtp\(cleanEmail, \{ shouldCreateUser: false \}\)/,
+  "directory admin login must request an OTP without creating an account");
+assert.match(directoryAdmin, /verifyEmailOtp\(cleanEmail, cleanCode\)/,
+  "directory admin login must verify the six-digit email code");
+assert.doesNotMatch(directoryAdmin, /auth\.signIn\(/,
+  "directory admin must not use password sign-in");
+
 assert.match(adminHtml, /id="dirAdminPanel" hidden/,
   "administration-only upload and review tools must stay hidden until admin access is confirmed");
 assert.match(adminHtml, /تنبيه إداري: إدارة أسماء وملفات الشركات/,
