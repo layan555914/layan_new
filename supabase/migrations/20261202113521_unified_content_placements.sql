@@ -97,10 +97,7 @@ create policy content_placements_public_read
   for select
   to anon, authenticated
   using (
-    is_active = true
-    and (starts_at is null or starts_at <= now())
-    and (ends_at is null or ends_at > now())
-    and (
+    (
       (property_offer_id is not null and exists (
         select 1 from public.property_offers p
         where p.id = content_placements.property_offer_id
@@ -276,7 +273,9 @@ begin
   end if;
 
   if p_content_type = 'property_offer' then
-    delete from public.content_placements where property_offer_id = v_id_text::bigint;
+    update public.content_placements
+    set is_active = false, updated_at = now()
+    where property_offer_id = v_id_text::bigint;
     for v_item in select value from jsonb_array_elements(p_placements) loop
       if jsonb_typeof(v_item) is distinct from 'object' then
         raise exception 'عنصر مكان الظهور غير صالح.' using errcode = '22023';
@@ -293,10 +292,21 @@ begin
         coalesce(nullif(v_item->>'is_highlighted','')::boolean, false),
         nullif(v_item->>'highlight_until','')::timestamptz
       );
+      on conflict (property_offer_id, placement_key) where property_offer_id is not null
+      do update set
+        sort_order = excluded.sort_order,
+        is_active = excluded.is_active,
+        starts_at = excluded.starts_at,
+        ends_at = excluded.ends_at,
+        is_highlighted = excluded.is_highlighted,
+        highlight_until = excluded.highlight_until,
+        updated_at = now();
       v_count := v_count + 1;
     end loop;
   elsif p_content_type = 'marketplace_listing' then
-    delete from public.content_placements where marketplace_listing_id = v_id_text::uuid;
+    update public.content_placements
+    set is_active = false, updated_at = now()
+    where marketplace_listing_id = v_id_text::uuid;
     for v_item in select value from jsonb_array_elements(p_placements) loop
       if jsonb_typeof(v_item) is distinct from 'object' then
         raise exception 'عنصر مكان الظهور غير صالح.' using errcode = '22023';
@@ -313,10 +323,21 @@ begin
         coalesce(nullif(v_item->>'is_highlighted','')::boolean, false),
         nullif(v_item->>'highlight_until','')::timestamptz
       );
+      on conflict (marketplace_listing_id, placement_key) where marketplace_listing_id is not null
+      do update set
+        sort_order = excluded.sort_order,
+        is_active = excluded.is_active,
+        starts_at = excluded.starts_at,
+        ends_at = excluded.ends_at,
+        is_highlighted = excluded.is_highlighted,
+        highlight_until = excluded.highlight_until,
+        updated_at = now();
       v_count := v_count + 1;
     end loop;
   elsif p_content_type = 'company_profile' then
-    delete from public.content_placements where company_profile_id = v_id_text::uuid;
+    update public.content_placements
+    set is_active = false, updated_at = now()
+    where company_profile_id = v_id_text::uuid;
     for v_item in select value from jsonb_array_elements(p_placements) loop
       if jsonb_typeof(v_item) is distinct from 'object' then
         raise exception 'عنصر مكان الظهور غير صالح.' using errcode = '22023';
@@ -333,10 +354,21 @@ begin
         coalesce(nullif(v_item->>'is_highlighted','')::boolean, false),
         nullif(v_item->>'highlight_until','')::timestamptz
       );
+      on conflict (company_profile_id, placement_key) where company_profile_id is not null
+      do update set
+        sort_order = excluded.sort_order,
+        is_active = excluded.is_active,
+        starts_at = excluded.starts_at,
+        ends_at = excluded.ends_at,
+        is_highlighted = excluded.is_highlighted,
+        highlight_until = excluded.highlight_until,
+        updated_at = now();
       v_count := v_count + 1;
     end loop;
   elsif p_content_type = 'directory_entity' then
-    delete from public.content_placements where directory_entity_id = v_id_text::uuid;
+    update public.content_placements
+    set is_active = false, updated_at = now()
+    where directory_entity_id = v_id_text::uuid;
     for v_item in select value from jsonb_array_elements(p_placements) loop
       if jsonb_typeof(v_item) is distinct from 'object' then
         raise exception 'عنصر مكان الظهور غير صالح.' using errcode = '22023';
@@ -353,10 +385,21 @@ begin
         coalesce(nullif(v_item->>'is_highlighted','')::boolean, false),
         nullif(v_item->>'highlight_until','')::timestamptz
       );
+      on conflict (directory_entity_id, placement_key) where directory_entity_id is not null
+      do update set
+        sort_order = excluded.sort_order,
+        is_active = excluded.is_active,
+        starts_at = excluded.starts_at,
+        ends_at = excluded.ends_at,
+        is_highlighted = excluded.is_highlighted,
+        highlight_until = excluded.highlight_until,
+        updated_at = now();
       v_count := v_count + 1;
     end loop;
   elsif p_content_type = 'directory_project' then
-    delete from public.content_placements where directory_project_id = v_id_text::uuid;
+    update public.content_placements
+    set is_active = false, updated_at = now()
+    where directory_project_id = v_id_text::uuid;
     for v_item in select value from jsonb_array_elements(p_placements) loop
       if jsonb_typeof(v_item) is distinct from 'object' then
         raise exception 'عنصر مكان الظهور غير صالح.' using errcode = '22023';
@@ -373,10 +416,21 @@ begin
         coalesce(nullif(v_item->>'is_highlighted','')::boolean, false),
         nullif(v_item->>'highlight_until','')::timestamptz
       );
+      on conflict (directory_project_id, placement_key) where directory_project_id is not null
+      do update set
+        sort_order = excluded.sort_order,
+        is_active = excluded.is_active,
+        starts_at = excluded.starts_at,
+        ends_at = excluded.ends_at,
+        is_highlighted = excluded.is_highlighted,
+        highlight_until = excluded.highlight_until,
+        updated_at = now();
       v_count := v_count + 1;
     end loop;
   elsif p_content_type = 'directory_area' then
-    delete from public.content_placements where directory_area_id = v_id_text::uuid;
+    update public.content_placements
+    set is_active = false, updated_at = now()
+    where directory_area_id = v_id_text::uuid;
     for v_item in select value from jsonb_array_elements(p_placements) loop
       if jsonb_typeof(v_item) is distinct from 'object' then
         raise exception 'عنصر مكان الظهور غير صالح.' using errcode = '22023';
@@ -393,10 +447,21 @@ begin
         coalesce(nullif(v_item->>'is_highlighted','')::boolean, false),
         nullif(v_item->>'highlight_until','')::timestamptz
       );
+      on conflict (directory_area_id, placement_key) where directory_area_id is not null
+      do update set
+        sort_order = excluded.sort_order,
+        is_active = excluded.is_active,
+        starts_at = excluded.starts_at,
+        ends_at = excluded.ends_at,
+        is_highlighted = excluded.is_highlighted,
+        highlight_until = excluded.highlight_until,
+        updated_at = now();
       v_count := v_count + 1;
     end loop;
   elsif p_content_type = 'directory_opportunity' then
-    delete from public.content_placements where directory_opportunity_id = v_id_text::uuid;
+    update public.content_placements
+    set is_active = false, updated_at = now()
+    where directory_opportunity_id = v_id_text::uuid;
     for v_item in select value from jsonb_array_elements(p_placements) loop
       if jsonb_typeof(v_item) is distinct from 'object' then
         raise exception 'عنصر مكان الظهور غير صالح.' using errcode = '22023';
@@ -413,6 +478,15 @@ begin
         coalesce(nullif(v_item->>'is_highlighted','')::boolean, false),
         nullif(v_item->>'highlight_until','')::timestamptz
       );
+      on conflict (directory_opportunity_id, placement_key) where directory_opportunity_id is not null
+      do update set
+        sort_order = excluded.sort_order,
+        is_active = excluded.is_active,
+        starts_at = excluded.starts_at,
+        ends_at = excluded.ends_at,
+        is_highlighted = excluded.is_highlighted,
+        highlight_until = excluded.highlight_until,
+        updated_at = now();
       v_count := v_count + 1;
     end loop;
   else
