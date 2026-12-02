@@ -27,7 +27,5 @@ begin
 end;
 $function$;
 
-revoke all on function public.layan_admin_company_profiles_for_placements()
-  from public, anon, authenticated;
-grant execute on function public.layan_admin_company_profiles_for_placements()
-  to authenticated;
+revoke all on function public.layan_admin_company_profiles_for_placements() from public, anon, authenticated;
+grant execute on function public.layan_admin_company_profiles_for_placements() to authenticated;
