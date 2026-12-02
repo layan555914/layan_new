@@ -51,9 +51,31 @@ create policy directory_media_storage_admin_insert
     and name ~* '^[0-9a-f-]{36}/[0-9a-f-]{36}/[0-9a-f-]{36}[.](jpg|jpeg|png|webp|avif)$'
   );
 
--- Company representatives may no longer create provider links on marketplace listings.
+-- Marketplace provider links are managed by platform administrators only.
+-- Keep public/owner SELECT visibility, but remove all owner/member write policies.
 drop policy if exists marketplace_listing_provider_links_verified_manager_insert
   on public.marketplace_listing_provider_links;
+drop policy if exists marketplace_listing_provider_links_owner_delete
+  on public.marketplace_listing_provider_links;
+drop policy if exists marketplace_listing_provider_links_admin_insert
+  on public.marketplace_listing_provider_links;
+drop policy if exists marketplace_listing_provider_links_admin_update
+  on public.marketplace_listing_provider_links;
+drop policy if exists marketplace_listing_provider_links_admin_delete
+  on public.marketplace_listing_provider_links;
+
+create policy marketplace_listing_provider_links_admin_insert
+  on public.marketplace_listing_provider_links
+  for insert to authenticated
+  with check (
+    private.layan_is_admin()
+    and linked_by = (select auth.uid())
+  );
+
+create policy marketplace_listing_provider_links_admin_delete
+  on public.marketplace_listing_provider_links
+  for delete to authenticated
+  using (private.layan_is_admin());
 
 -- Remove the self-service company profile, manager, project and unit RPC entry points.
 -- Exact signatures were verified against the live production catalog (read-only).
