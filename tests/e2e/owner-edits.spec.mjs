@@ -103,6 +103,8 @@ test("owner edits a published listing: all data, new photo and cover photo go to
   const del = page.locator("[data-kind='offer'][data-id='502'] [data-act='delete']");
   await del.click();
   expect(state.rpc.some(c => c.name === "layan_owner_delete_offer")).toBe(false);
+  await expect(del).toHaveAttribute("data-confirm", "1");
+  await expect(del).toHaveText("اضغط مرة تانية لتأكيد الحذف");
   await del.click();
   await expect.poll(() => state.rpc.find(c => c.name === "layan_owner_delete_offer")?.body.p_id).toBe(502);
 });
