@@ -151,6 +151,8 @@ async function loadServiceProfiles(){
   let rows;
   try{rows=await api(extended)}catch(_){rows=await api(core)}
   if(!Array.isArray(rows))throw new Error("استجابة ملفات مقدمي الخدمات غير صالحة.");
+  if(window.AsyutContentPlacements?.sortRows)
+   rows=await window.AsyutContentPlacements.sortRows("marketplace_profiles","directory_entity",rows);
   serviceProfiles=rows;
   renderServiceProfiles();
   if(listings.length)renderListings();
@@ -253,6 +255,12 @@ async function loadListings(){
    const bFeatured=Boolean(b.is_featured)&&(!b.featured_until||Date.parse(b.featured_until)>Date.now());
    return Number(bFeatured)-Number(aFeatured)||new Date(b.created_at||0)-new Date(a.created_at||0);
   });
+  try {
+   if(window.AsyutContentPlacements?.sortRows)
+    listings=await window.AsyutContentPlacements.sortRows("marketplace","marketplace_listing",listings);
+  } catch(placementError) {
+   console.warn("Marketplace admin ordering unavailable; keeping the default order:",placementError);
+  }
   if(listings.length){
    try{
     const links=await api("marketplace_listing_provider_links?select=listing_id,directory_entity_id&listing_id=in.("+listings.map(item=>item.id).join(",")+")");
