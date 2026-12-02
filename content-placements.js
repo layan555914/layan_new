@@ -41,7 +41,7 @@
     const request = (async () => {
       const query = "content_placements?select=" + encodeURIComponent(SELECT) +
         "&placement_key=eq." + encodeURIComponent(slot) +
-        "&is_active=eq.true&order=sort_order.asc,created_at.asc";
+        "&order=sort_order.asc,created_at.asc";
       const response = await fetch(base + "/rest/v1/" + query, {
         headers: { apikey: key, Authorization: "Bearer " + key, Accept: "application/json" }
       });
@@ -54,7 +54,7 @@
       const rows = await response.json();
       if (!Array.isArray(rows)) throw new Error("استجابة ترتيب المحتوى غير صالحة.");
       const now = Date.now();
-      return rows.filter(row => isCurrent(row, now));
+      return rows;
     })();
 
     cache.set(slot, request);
@@ -99,12 +99,13 @@
     return rows.map(row => {
       const placement = map.get(identity(contentType, getId(row)));
       return { row: decorate(row, placement, placementKey), placement, index: original.get(String(getId(row))) ?? 0 };
-    }).sort((a, b) => {
-      if (a.placement && b.placement) return Number(a.placement.sort_order) - Number(b.placement.sort_order) || a.index - b.index;
-      if (a.placement) return -1;
-      if (b.placement) return 1;
-      return a.index - b.index;
-    }).map(entry => entry.row);
+    }).filter(entry => !entry.placement || isCurrent(entry.placement))
+      .sort((a, b) => {
+        if (a.placement && b.placement) return Number(a.placement.sort_order) - Number(b.placement.sort_order) || a.index - b.index;
+        if (a.placement) return -1;
+        if (b.placement) return 1;
+        return a.index - b.index;
+      }).map(entry => entry.row);
   }
 
   async function sortMixed(placementKey, rows, getType, getId = row => row?.id) {
@@ -116,12 +117,13 @@
       const type = getType(row);
       const placement = map.get(identity(type, getId(row)));
       return { row: decorate(row, placement, placementKey), placement, index };
-    }).sort((a, b) => {
-      if (a.placement && b.placement) return Number(a.placement.sort_order) - Number(b.placement.sort_order) || a.index - b.index;
-      if (a.placement) return -1;
-      if (b.placement) return 1;
-      return a.index - b.index;
-    }).map(entry => entry.row);
+    }).filter(entry => !entry.placement || isCurrent(entry.placement))
+      .sort((a, b) => {
+        if (a.placement && b.placement) return Number(a.placement.sort_order) - Number(b.placement.sort_order) || a.index - b.index;
+        if (a.placement) return -1;
+        if (b.placement) return 1;
+        return a.index - b.index;
+      }).map(entry => entry.row);
   }
 
   async function featuredRows(placementKey, contentType, rows, getId = row => row?.id) {
@@ -129,11 +131,12 @@
     const placements = await load(placementKey);
     if (!placements) return rows.filter(row => row.is_featured === true &&
       (!row.featured_until || Date.parse(row.featured_until) > Date.now()));
-    const ids = new Set(placements
-      .filter(row => placementIdentity(row).startsWith(String(contentType) + ":"))
-      .map(row => placementIdentity(row).slice(String(contentType).length + 1)));
-    return rows.filter(row => ids.has(String(getId(row)))).map(row => {
-      const placement = placements.find(item => placementIdentity(item) === identity(contentType, getId(row)));
+    const map = new Map(placements.map(row => [placementIdentity(row), row]));
+    return rows.filter(row => {
+      const placement = map.get(identity(contentType, getId(row)));
+      return placement && isCurrent(placement);
+    }).map(row => {
+      const placement = map.get(identity(contentType, getId(row)));
       return decorate(row, placement, placementKey);
     });
   }
