@@ -604,7 +604,7 @@ create trigger content_placements_seed_opportunity_defaults
 
 -- Backfill the current public catalogue using each page's existing order as its starting point.
 with ordered as (
-  select id, row_number() over (order by created_at desc, id desc) - 1 as position,
+  select id, row_number() over (order by is_featured desc, created_at desc, id desc) - 1 as position,
          is_featured, featured_until
   from public.property_offers
   where status = 'available'
@@ -675,38 +675,30 @@ select id, 'featured_services', position, featured_until, true, featured_until
 from ordered
 on conflict (marketplace_listing_id, placement_key) where marketplace_listing_id is not null do nothing;
 
+-- Merge both public company sources into one alphabetically ordered company-directory sequence.
 with all_companies as (
-  select id, company_name as display_name from public.company_profiles where status = 'active'
-  union all
-  select id, name_ar as display_name
-  from public.directory_entities
-  where public_visible = true and verification_status = 'published'
-    and entity_type in ('marketing','brokerage','developer','sales_office')
-)
-insert into public.content_placements(company_profile_id, placement_key, sort_order)
-select id, 'company_directory',
-       row_number() over (order by display_name collate "C", id) - 1
-from all_companies
-where false;
-
--- Company profiles and directory entities use different typed foreign keys.
-with ordered as (
-  select id, row_number() over (order by company_name collate "C", id) - 1 as position
+  select 'company_profile'::text as content_type, id, company_name as display_name
   from public.company_profiles where status = 'active'
-)
-insert into public.content_placements(company_profile_id, placement_key, sort_order)
-select id, 'company_directory', position from ordered
-on conflict (company_profile_id, placement_key) where company_profile_id is not null do nothing;
-
-with ordered as (
-  select id, row_number() over (order by name_ar collate "C", id) - 1 as position
+  union all
+  select 'directory_entity'::text as content_type, id, name_ar as display_name
   from public.directory_entities
   where public_visible = true and verification_status = 'published'
     and entity_type in ('marketing','brokerage','developer','sales_office')
+), ordered as (
+  select content_type, id,
+         row_number() over (order by display_name collate "C", content_type, id) - 1 as position
+  from all_companies
 )
-insert into public.content_placements(directory_entity_id, placement_key, sort_order)
-select id, 'company_directory', position from ordered
-on conflict (directory_entity_id, placement_key) where directory_entity_id is not null do nothing;
+insert into public.content_placements(
+  company_profile_id, directory_entity_id, placement_key, sort_order
+)
+select
+  case when content_type = 'company_profile' then id end,
+  case when content_type = 'directory_entity' then id end,
+  'company_directory',
+  position
+from ordered
+on conflict do nothing;
 
 with ordered as (
   select id, row_number() over (order by name_ar collate "C", id) - 1 as position
