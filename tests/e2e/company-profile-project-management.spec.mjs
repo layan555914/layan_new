@@ -195,7 +195,7 @@ test("verified company owners and delegated managers cannot edit company or proj
       await rolePage.goto("/company.html?entity_id=" + ENTITY_ID);
       await expect(rolePage.locator("#companyProfileRoot h1")).toHaveText("شركة اختبار التطوير");
       await expect(rolePage.locator(".company-linked-projects")).toContainText("مشروع النخيل للاختبار");
-      await expect(rolePage.locator(".company-claim-panel a")).toHaveText("تواصل مع إدارة أسيوط عقار");
+      await expect(rolePage.locator(".company-claim-panel a")).toHaveText("تواصل مع الإدارة");
       for (const selector of [
         ".company-manager-panel", ".company-profile-managed-project-tools",
         "#companyManagerDirectForm", "#companyManagerReviewForm",
