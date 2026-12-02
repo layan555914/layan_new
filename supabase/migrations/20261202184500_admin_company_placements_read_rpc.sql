@@ -1,33 +1,33 @@
 -- Allow the published-content workspace to list active company profiles without
 -- giving the browser direct SELECT access to private company profile columns.
-CREATE OR REPLACE FUNCTION public.layan_admin_company_profiles_for_placements()
-RETURNS TABLE (
+create or replace function public.layan_admin_company_profiles_for_placements()
+returns table (
   id uuid,
   company_name text,
   category text,
   status text,
   created_at timestamptz
 )
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = ''
-AS $function$
-BEGIN
-  IF auth.uid() IS NULL OR NOT private.layan_is_admin() THEN
-    RAISE EXCEPTION 'غير مصرح: يلزم حساب إدارة معتمد'
-      USING ERRCODE = '42501';
-  END IF;
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if auth.uid() is null or not private.layan_is_admin() then
+    raise exception 'غير مصرح: يلزم حساب إدارة معتمد'
+      using errcode = '42501';
+  end if;
 
-  RETURN QUERY
-  SELECT cp.id, cp.company_name, cp.category, cp.status, cp.created_at
-  FROM public.company_profiles AS cp
-  WHERE cp.status = 'active'
-  ORDER BY cp.created_at DESC
-  LIMIT 500;
-END;
+  return query
+  select cp.id, cp.company_name, cp.category, cp.status, cp.created_at
+  from public.company_profiles as cp
+  where cp.status = 'active'
+  order by cp.created_at desc
+  limit 500;
+end;
 $function$;
 
-REVOKE ALL ON FUNCTION public.layan_admin_company_profiles_for_placements()
-  FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.layan_admin_company_profiles_for_placements()
-  TO authenticated;
+revoke all on function public.layan_admin_company_profiles_for_placements()
+  from public, anon, authenticated;
+grant execute on function public.layan_admin_company_profiles_for_placements()
+  to authenticated;
