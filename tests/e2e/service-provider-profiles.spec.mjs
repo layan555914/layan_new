@@ -118,7 +118,7 @@ test("authenticated service-provider representatives have no self-service profil
 
       await page.goto("/company.html?entity_id=" + ENTITY_ID);
       await expect(page.locator("#companyProfileRoot h1")).toHaveText(ENTITY.name_ar);
-      await expect(page.locator(".company-claim-panel a")).toHaveText("تواصل مع إدارة أسيوط عقار");
+      await expect(page.locator(".company-claim-panel a")).toHaveText("تواصل مع الإدارة");
       for (const selector of [
         "#companyClaimDialog", "#companyClaimForm", "#companyManagerDirectForm",
         "#companyManagerReviewForm", "#companyManagerInviteForm",
