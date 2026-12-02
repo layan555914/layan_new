@@ -390,4 +390,41 @@ test("property cards and detail pages open the Facebook sharer with the canonica
   expect(target.hostname).toBe("www.facebook.com");
   expect(target.searchParams.get("u")).toMatch(/\/ads\/101\.html$/);
   expect(target.searchParams.get("quote")).toContain("شقة اختبار أسيوط الجديدة");
+
+  // Generated listing pages must load the cache-busted sharing assets too.
+  offers.push(makeOffer({
+    id: "31",
+    title: "كومبوند الربوة",
+    listing_purpose: "بيع",
+    property_type: "شقة",
+    total_price: 1400000
+  }));
+  await page.goto("/ads/31.html");
+  const staticPropertyRoot = page.locator("#propertyDetailsRoot");
+  await expect(staticPropertyRoot).toContainText("كومبوند الربوة");
+
+  const staticAssets = await page.evaluate(() => ({
+    property: [...document.scripts].find(script => script.src.includes("/property.js"))?.src || "",
+    share: [...document.scripts].find(script => script.src.includes("/share.js"))?.src || "",
+    sponsoredCss: [...document.querySelectorAll('link[rel="stylesheet"]')]
+      .find(link => link.href.includes("/assets/theme/property-sponsored.css"))?.href || ""
+  }));
+  expect(staticAssets.property).toContain("20261202-facebook-property-share-1");
+  expect(staticAssets.share).toContain("20261202-facebook-property-share-1");
+  expect(staticAssets.sponsoredCss).toContain("20261202-mobile-share-1");
+
+  const staticShareButton = page.locator(
+    (page.viewportSize()?.width || 1365) <= 500 ? "#mobileShareFallback" : "#sharePropertyBtn"
+  );
+  await expect(staticShareButton).toBeVisible();
+  if ((page.viewportSize()?.width || 1365) <= 500) {
+    await staticShareButton.evaluate(button => button.click());
+  } else {
+    await staticShareButton.click();
+  }
+  opened = await page.evaluate(() => window.__asyutOpenedShareTargets.at(-1));
+  target = new URL(opened);
+  expect(target.hostname).toBe("www.facebook.com");
+  expect(target.searchParams.get("u")).toMatch(/\\/ads\\/31\\.html$/);
+  expect(target.searchParams.get("quote")).toContain("كومبوند الربوة");
 });
