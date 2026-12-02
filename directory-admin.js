@@ -33,6 +33,15 @@ document.addEventListener("DOMContentLoaded", () => {
     entityLinks: [], projectLinks: [], opportunityLinks: []
   };
   const loginPanel = $("#dirAdminLoginPanel");
+  const login = $("#dirAdminLogin");
+  const email = $("#dirAdminEmail");
+  const otpField = $("#dirAdminOtpField");
+  const otpCode = $("#dirAdminOtpCode");
+  const otpHint = $("#dirAdminOtpHint");
+  const resendOtp = $("#dirAdminResendOtp");
+  const changeEmail = $("#dirAdminChangeEmail");
+  const loginSubmit = $("#dirAdminLoginSubmit");
+  let otpRequested = false;
   const panel = $("#dirAdminPanel");
   const status = $("#dirAdminStatus");
   const records = $("#dirAdminRecords");
@@ -55,10 +64,24 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (_) { return ""; }
   };
   const say = message => { status.textContent = message || ""; };
+  const setOtpStep = showCode => {
+    otpRequested = Boolean(showCode);
+    if (otpField) otpField.hidden = !otpRequested;
+    if (otpHint) otpHint.hidden = !otpRequested;
+    if (otpCode) {
+      otpCode.required = otpRequested;
+      otpCode.value = "";
+    }
+    if (email) email.readOnly = otpRequested;
+    if (resendOtp) resendOtp.hidden = !otpRequested;
+    if (changeEmail) changeEmail.hidden = !otpRequested;
+    if (loginSubmit) loginSubmit.textContent = otpRequested ? "تأكيد الكود والدخول" : "إرسال كود الدخول";
+  };
   const setState = ok => {
     loginPanel.hidden = ok;
     panel.hidden = !ok;
     logout.hidden = !ok;
+    if (!ok) setOtpStep(false);
     window.dispatchEvent(new CustomEvent(ok ? "asyut-directory-admin-ready" : "asyut-directory-admin-locked"));
   };
   const dateText = value => value ? new Date(value).toLocaleString("ar-EG-u-nu-latn") : "—";
@@ -721,24 +744,65 @@ document.addEventListener("DOMContentLoaded", () => {
     control.addEventListener(control === searchInput ? "input" : "change", render);
   });
 
-  $("#dirAdminLogin").addEventListener("submit", async event => {
+  login.addEventListener("submit", async event => {
     event.preventDefault();
-    const button = event.target.querySelector("button[type=submit]");
-    button.disabled = true;
-    say("جارٍ تسجيل الدخول والتحقق من صلاحية الإدارة...");
+    if (loginSubmit) loginSubmit.disabled = true;
     try {
-      if (!auth?.signIn) throw new Error("خدمة تسجيل الدخول غير جاهزة.");
-      await auth.signIn($("#dirAdminEmail").value.trim(), $("#dirAdminPassword").value);
-      session = auth.getSession?.() || null;
-      await requireAdmin();
-      setState(true);
-      await load();
-      say("تم التحقق من صلاحية مسؤول قاعدة البيانات.");
+      const cleanEmail = String(email?.value || "").trim();
+      if (!cleanEmail) throw new Error("اكتب البريد الإلكتروني لحساب الإدارة.");
+      if (!otpRequested) {
+        if (!auth?.requestEmailOtp) throw new Error("خدمة كود التحقق بالبريد غير جاهزة.");
+        await auth.requestEmailOtp(cleanEmail, { shouldCreateUser: false });
+        setOtpStep(true);
+        say("إذا كان البريد مسجلًا ومصرحًا له بالإدارة، سيصلك كود من 6 أرقام.");
+        otpCode?.focus();
+      } else {
+        const cleanCode = String(otpCode?.value || "").trim();
+        if (!cleanCode) throw new Error("اكتب كود التحقق المكوّن من 6 أرقام.");
+        if (!auth?.verifyEmailOtp) throw new Error("خدمة التحقق من الكود غير جاهزة.");
+        await auth.verifyEmailOtp(cleanEmail, cleanCode);
+        session = auth.getSession?.() || null;
+        if (!session?.access_token || !session?.user?.id) {
+          throw new Error("تم التحقق من الكود، لكن لم يتم إنشاء جلسة دخول صالحة.");
+        }
+        await requireAdmin();
+        setState(true);
+        await load();
+        say("تم التحقق من صلاحية مسؤول قاعدة البيانات.");
+      }
     } catch (error) {
-      session = null;
-      setState(false);
-      say(error.message || "تعذر تسجيل الدخول أو التحقق من الصلاحية.");
-    } finally { button.disabled = false; }
+      const message = error?.message || "تعذر تسجيل الدخول أو التحقق من الصلاحية.";
+      if (/غير مخوّل|غير مصرح|permission|forbidden|403/i.test(message)) {
+        setState(false);
+        say("هذا البريد مسجل، لكنه غير مخوّل لإدارة قاعدة بيانات السوق العقاري.");
+      } else {
+        say(message);
+      }
+    } finally {
+      if (loginSubmit) loginSubmit.disabled = false;
+    }
+  });
+
+  resendOtp?.addEventListener("click", async () => {
+    resendOtp.disabled = true;
+    try {
+      const cleanEmail = String(email?.value || "").trim();
+      if (!cleanEmail || !auth?.requestEmailOtp) throw new Error("تعذر تجهيز إعادة إرسال كود التحقق.");
+      await auth.requestEmailOtp(cleanEmail, { shouldCreateUser: false });
+      if (otpCode) otpCode.value = "";
+      say("تم إرسال كود جديد إلى البريد. استخدم أحدث كود وصلك.");
+      otpCode?.focus();
+    } catch (error) {
+      say("تعذر إعادة إرسال الكود: " + (error.message || "حدث خطأ غير متوقع."));
+    } finally {
+      resendOtp.disabled = false;
+    }
+  });
+
+  changeEmail?.addEventListener("click", () => {
+    setOtpStep(false);
+    say("اكتب البريد الإلكتروني الصحيح ثم اطلب كود دخول جديد.");
+    email?.focus();
   });
 
   logout.addEventListener("click", async () => {
