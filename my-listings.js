@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const money = v => v == null || v === "" ? "—" : Number(v).toLocaleString("ar-EG-u-nu-latn") + " جنيه";
   const MAX_OFFER_PHOTOS = 10, MAX_SERVICE_PHOTOS = 5;
-  let offers = [], services = [], managedServiceProfiles = [];
+  let offers = [], services = [];
 
   async function api(path, options = {}) {
     const session = await auth.requireAuthenticated();
@@ -61,13 +61,10 @@ document.addEventListener("DOMContentLoaded", () => {
   function serviceCard(x) {
     const details = Object.entries(x.details || {}).filter(([, v]) => String(v ?? "").trim()).slice(0, 10);
     const providerId = String(x.provider_link?.directory_entity_id || "");
-    const provider = managedServiceProfiles.find(item => String(item.id) === providerId);
     const providerSection = providerId
-      ? '<p class="my-provider-link-state">مرتبط بملف مقدم الخدمة: <strong>' + esc(provider?.name_ar || provider?.name_en || "ملف مقدم الخدمة") + "</strong></p>" +
+      ? '<p class="my-provider-link-state">مرتبط بملف مقدم الخدمة: <strong>' + esc(providerId ? "ملف مقدم الخدمة" : "") + "</strong></p>" +
         '<a class="my-provider-link-open" href="./company.html?entity_id=' + encodeURIComponent(providerId) + '">عرض ملف مقدم الخدمة ←</a>'
-      : managedServiceProfiles.length
-        ? '<div class="my-listing-actions"><button type="button" class="btn btn-outline" data-act="link-provider">ربط الإعلان بملف نشاطك</button></div>'
-        : '<p class="my-provider-link-hint">لربط الإعلان بملف مقدم الخدمة، استلم الملف أولًا من <a href="./marketplace.html">سوق الخدمات</a>.</p>';
+      : '<p class="my-provider-link-hint">ربط إعلان الخدمة بملف النشاط يتم من خلال إدارة أسيوط عقار. <a href="https://wa.me/201007044265?text=%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%B1%D8%A8%D8%B7%20%D8%A5%D8%B9%D9%84%D8%A7%D9%86%20%D8%AE%D8%AF%D9%85%D8%AA%D9%8A%20%D8%A8%D9%85%D9%84%D9%81%20%D8%A7%D9%84%D9%86%D8%B4%D8%A7%D8%B7" target="_blank" rel="noopener noreferrer">تواصل مع الإدارة</a></p>';
     return '<article class="my-listing-card" data-kind="service" data-id="' + esc(x.id) + '">' +
       '<div class="my-listing-top"><span class="my-listing-status status-' + esc(x.status) + '">' + esc(SERVICE_STATUS[x.status] || x.status) + "</span><small>" + esc(x.category) + " · " + esc(x.listing_type) + "</small></div>" +
       "<h2>" + esc(x.title) + "</h2>" + photos(x.image_urls) + "<p>" + esc(x.description) + "</p>" +
@@ -77,34 +74,6 @@ document.addEventListener("DOMContentLoaded", () => {
       (x.admin_notes ? '<p class="my-listing-note"><strong>ملاحظة الإدارة:</strong> ' + esc(x.admin_notes) + "</p>" : "") +
       providerSection + editState(x) +
       '<div class="my-listing-actions"><button type="button" class="btn btn-gold" data-act="edit">تعديل الإعلان</button><button type="button" class="btn btn-danger-soft" data-act="delete">حذف</button></div></article>';
-  }
-
-  async function loadManagedServiceProfiles(owner) {
-    managedServiceProfiles = [];
-    const ids = new Set();
-    try {
-      const managers = await api("company_entity_managers?select=directory_entity_id&owner_user_id=eq." + owner + "&verified_at=not.is.null");
-      (Array.isArray(managers) ? managers : []).forEach(row => { if (row.directory_entity_id) ids.add(String(row.directory_entity_id)); });
-    } catch (error) {
-      console.warn("Verified provider profile lookup unavailable:", error);
-    }
-    try {
-      const members = await api("company_entity_manager_members?select=directory_entity_id,member_role&user_id=eq." + owner + "&revoked_at=is.null&member_role=in.(manager,editor)");
-      (Array.isArray(members) ? members : []).forEach(row => {
-        if (row.directory_entity_id && ["manager", "editor"].includes(row.member_role)) ids.add(String(row.directory_entity_id));
-      });
-    } catch (error) {
-      console.warn("Provider profile membership lookup unavailable:", error);
-    }
-    const safeIds = [...ids].filter(id => /^[0-9a-f-]{36}$/i.test(id));
-    if (!safeIds.length) return;
-    try {
-      const profiles = await api("directory_entities?select=id,name_ar,name_en&public_visible=eq.true&verification_status=eq.published&id=in.(" + safeIds.join(",") + ")");
-      managedServiceProfiles = Array.isArray(profiles) ? profiles : [];
-    } catch (error) {
-      console.warn("Published provider profile lookup unavailable:", error);
-      managedServiceProfiles = [];
-    }
   }
 
   async function loadMyServiceProviderLinks() {
@@ -118,68 +87,6 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (error) {
       console.warn("Existing marketplace provider links unavailable:", error);
     }
-  }
-
-  async function openProviderLink(row, button) {
-    if (!managedServiceProfiles.length) {
-      say("لا يوجد ملف مقدم خدمة معتمد مرتبط بحسابك. استلم الملف أولًا من سوق الخدمات.");
-      return;
-    }
-    if (row.provider_link?.directory_entity_id) {
-      say("الإعلان مرتبط بالفعل بملف مقدم خدمة.");
-      return;
-    }
-    const picker = document.createElement("dialog");
-    picker.className = "my-edit-dialog";
-    picker.innerHTML = '<form method="dialog" class="my-edit-form" novalidate>' +
-      '<div class="my-edit-head"><h2>ربط الإعلان بملف مقدم الخدمة</h2><button type="button" class="my-edit-close" data-close aria-label="إغلاق">×</button></div>' +
-      '<p class="my-edit-intro">سيظهر الإعلان داخل ملف النشاط بعد تأكيد الربط. لا يمكنك اختيار ملف إلا إذا كانت صفتك معتمدة وكنت صاحب الإعلان.</p>' +
-      '<div class="my-edit-fields"><label class="is-wide">اختر ملف النشاط<select name="provider_entity_id" required>' +
-      managedServiceProfiles.map(item => '<option value="' + esc(item.id) + '">' + esc(item.name_ar || item.name_en || "ملف مقدم خدمة") + '</option>').join("") +
-      '</select></label></div><p class="my-edit-status" role="status" aria-live="polite"></p>' +
-      '<div class="my-edit-foot"><button type="submit" class="btn btn-gold">تأكيد الربط</button><button type="button" class="btn btn-outline" data-close>إلغاء</button></div></form>';
-    document.body.appendChild(picker);
-    const pickerForm = picker.querySelector("form");
-    const message = picker.querySelector('[role="status"]');
-    picker.addEventListener("click", event => {
-      if (event.target === picker || event.target.closest("[data-close]")) {
-        picker.close();
-        picker.remove();
-      }
-    });
-    pickerForm.addEventListener("submit", async event => {
-      event.preventDefault();
-      const submit = pickerForm.querySelector('button[type="submit"]');
-      const profileId = String(new FormData(pickerForm).get("provider_entity_id") || "");
-      if (!managedServiceProfiles.some(item => String(item.id) === profileId)) {
-        message.textContent = "اختيار الملف غير صالح. حدّث الصفحة وحاول مرة أخرى.";
-        return;
-      }
-      submit.disabled = true;
-      if (button?.isConnected) button.disabled = true;
-      message.textContent = "جارٍ تأكيد الربط...";
-      try {
-        const session = await auth.requireAuthenticated();
-        await api("marketplace_listing_provider_links", {
-          method: "POST",
-          headers: { Prefer: "return=minimal" },
-          body: JSON.stringify({ listing_id: row.id, directory_entity_id: profileId, linked_by: session.user.id })
-        });
-        picker.close();
-        picker.remove();
-        say("تم ربط الإعلان بملف مقدم الخدمة بنجاح. لم تتغير بيانات الإعلان أو حالة نشره.");
-        await load();
-      } catch (error) {
-        message.textContent = error?.code === "42501" || error?.status === 403
-          ? "تعذر الربط: يجب أن تكون صفتك معتمدة للملف وأن يكون الإعلان مملوكًا لحسابك."
-          : error?.code === "23505"
-            ? "هذا الإعلان مرتبط بالفعل بملف مقدم خدمة."
-            : error.message || "تعذر ربط الإعلان الآن.";
-        submit.disabled = false;
-        if (button?.isConnected) button.disabled = false;
-      }
-    });
-    picker.showModal();
   }
 
   // ---------- Edit dialog ----------
@@ -429,7 +336,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!row) return;
     const act = btn.dataset.act;
     if (act === "edit") return openEdit(kind, row);
-    if (act === "link-provider" && kind === "service") return openProviderLink(row, btn);
     if (act === "delete" && btn.dataset.confirm !== "1") {
       btn.dataset.confirm = "1"; btn.textContent = "اضغط مرة تانية لتأكيد الحذف";
       setTimeout(() => { if (btn.isConnected) { btn.dataset.confirm = ""; btn.textContent = "حذف"; } }, 5000);
@@ -477,7 +383,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const session = await auth.requireAuthenticated();
       const owner = encodeURIComponent(session.user.id);
       [services, offers] = await Promise.all([fetchMine("marketplace_listings", SERVICE_COLS, owner), fetchMine("property_offers", OFFER_COLS, owner)]);
-      await loadManagedServiceProfiles(owner);
       await loadMyServiceProviderLinks();
       grid.innerHTML = services.length ? services.map(serviceCard).join("") : '<p class="my-listings-empty">لا توجد إعلانات في سوق الخدمات حتى الآن. <a href="./marketplace.html">أضف خدمة</a></p>';
       if (propertyGrid) propertyGrid.innerHTML = offers.length ? offers.map(offerCard).join("") : '<p class="my-listings-empty">لا توجد إعلانات عقارية مرتبطة بحسابك حتى الآن. <a href="./?add=1">أضف عقارك</a></p>';
@@ -490,25 +395,15 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function loadBusinessRequests() {
-    const companyGrid = $("myCompanyRequestsGrid"), supplierGrid = $("mySupplierRequestsGrid");
-    if (!companyGrid && !supplierGrid) return;
+    const supplierGrid = $("mySupplierRequestsGrid");
+    if (!supplierGrid) return;
     try {
       const session = await auth.requireAuthenticated(), owner = encodeURIComponent(session.user.id);
-      const [companyProfile, suppliers] = await Promise.all([
-        companyGrid ? api("rpc/layan_company_owner_profile", { method: "POST", body: "{}" }) : null,
-        supplierGrid ? api("supplier_ads?select=id,business_name,category,title,status,created_at&owner_id=eq." + owner + "&order=created_at.desc") : null
-      ]);
-      const companies = companyProfile ? [companyProfile] : [];
+      const suppliers = await api("supplier_ads?select=id,business_name,category,title,status,created_at&owner_id=eq." + owner + "&order=created_at.desc");
       const labels = { pending: "قيد المراجعة", active: "منشور", approved: "منشور", needs_changes: "مطلوب استكمال البيانات", rejected: "مرفوض", paused: "موقوف" };
-      if (companyGrid) companyGrid.innerHTML = companies.length ? companies.map(x => '<article class="my-listing-card"><div class="my-listing-top"><span class="my-listing-status">' + esc(labels[x.status] || x.status || "غير محدد") + "</span><small>" + esc(x.category || "") + "</small></div><h2>" + esc(x.company_name) + "</h2>" +
-        (x.admin_notes ? '<p class="my-listing-note"><strong>ملاحظة الإدارة:</strong> ' + esc(x.admin_notes) + "</p>" : "") +
-        (x.update_status ? '<p class="my-listing-flag is-pending">حالة التعديلات: ' + esc(labels[x.update_status] || x.update_status) + "</p>" : "") +
-        (x.update_notes ? '<p class="my-listing-note"><strong>ملاحظات التعديلات:</strong> ' + esc(x.update_notes) + "</p>" : "") +
-        '<div class="my-listing-actions"><a class="btn btn-gold" href="./companies.html?edit=1">تعديل ملف الشركة</a></div></article>').join("") : '<p class="my-listings-empty">لا يوجد ملف شركة مرتبط بحسابك. <a href="./companies.html">سجّل شركتك</a></p>';
-      if (supplierGrid) supplierGrid.innerHTML = suppliers?.length ? suppliers.map(x => '<article class="my-listing-card"><div class="my-listing-top"><span class="my-listing-status">' + esc(labels[x.status] || x.status || "غير محدد") + "</span><small>" + esc(x.category || "") + "</small></div><h2>" + esc(x.title) + "</h2><p><strong>النشاط:</strong> " + esc(x.business_name) + "</p></article>").join("") : '<p class="my-listings-empty">لا توجد طلبات إعلانات موردين مرتبطة بحسابك.</p>';
+      supplierGrid.innerHTML = suppliers?.length ? suppliers.map(x => '<article class="my-listing-card"><div class="my-listing-top"><span class="my-listing-status">' + esc(labels[x.status] || x.status || "غير محدد") + "</span><small>" + esc(x.category || "") + "</small></div><h2>" + esc(x.title) + "</h2><p><strong>النشاط:</strong> " + esc(x.business_name) + "</p></article>").join("") : '<p class="my-listings-empty">لا توجد طلبات إعلانات موردين مرتبطة بحسابك.</p>';
     } catch (e) {
-      const message = '<p class="my-listings-empty">تعذر تحميل طلبات الشركات الآن. ' + esc(e.message || "حاول تحديث الصفحة.") + "</p>";
-      if (companyGrid) companyGrid.innerHTML = message; if (supplierGrid) supplierGrid.innerHTML = message;
+      supplierGrid.innerHTML = '<p class="my-listings-empty">تعذر تحميل طلبات إعلانات الموردين الآن. ' + esc(e.message || "حاول تحديث الصفحة.") + "</p>";
     }
   }
 
