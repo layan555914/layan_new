@@ -371,8 +371,13 @@ test("property cards and detail pages open the Facebook sharer with the canonica
   await expect(propertyRoot).toContainText("شقة اختبار أسيوط الجديدة");
   if ((page.viewportSize()?.width || 1365) <= 500) {
     await expect(propertyRoot.locator("a[href^='https://wa.me/']")).toBeVisible();
+    const mobileBar = page.locator(".property-mobile-contact");
+    await expect(mobileBar).toHaveClass(/has-three-actions/);
+    const mobileColumns = await mobileBar.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(" ").length);
+    expect(mobileColumns).toBe(3);
     const mobileShare = page.locator("#mobileShareFallback");
     await expect(mobileShare).toBeVisible();
+    await expect(mobileShare).toContainText("فيسبوك");
     await mobileShare.click();
   } else {
     const desktopShare = page.locator("#sharePropertyBtn");
