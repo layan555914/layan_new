@@ -108,7 +108,7 @@ test("capture unified content-control admin screen for visual review", async ({ 
   await page.locator("[data-view='published']").click();
   await expect(page.locator("#secContentPlacements")).toBeVisible();
   await expect(page.locator("#contentPlacementsStatus")).toContainText("تم تحميل المحتوى المنشور");
-  await expect(page.locator("#contentPlacementsList [data-cp-card]")).toHaveCount(5);
+  await expect(page.locator("#contentPlacementsList [data-cp-card]")).toHaveCount(7);
   await expect(page.locator("#contentPlacementsList [data-cp-supplier]")).toHaveCount(1);
   await expect(page.locator("#contentPlacementsList [data-cp-sponsor]")).toHaveCount(1);
 
