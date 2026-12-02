@@ -219,7 +219,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           ${contactActions}
           <p class="property-contact-note">التواصل والاتفاق يتمان مباشرة بين صاحب الإعلان والمهتم بالعقار. لا تفرض المنصة عمولة على إتمام الصفقة.</p>
           <div class="property-footer-actions">
-            <button class="property-action property-action-outline" type="button" id="sharePropertyBtn">مشاركة الإعلان</button>
+            <button class="property-action property-action-outline" type="button" id="sharePropertyBtn">مشاركة على فيسبوك</button>
             <a class="property-action property-action-outline" href="https://wa.me/201007044265?text=${encodeURIComponent("أرغب في الإبلاغ عن إعلان على أسيوط عقار: " + title + " — كود " + offerCode(row))}" target="_blank" rel="noopener noreferrer">الإبلاغ عن الإعلان</a>
             <a class="property-action property-action-outline" href="./offers.html">العودة إلى العقارات</a>
           </div>
@@ -227,7 +227,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       </div>
       <div class="property-mobile-contact">
         ${phone ? '<a class="property-action property-action-gold" href="tel:' + escapeHTML(tel) + '">اتصال</a>' : '<a class="property-action property-action-gold" href="./offers.html">عقارات أخرى</a>'}
-        ${whatsapp ? '<a class="property-action" href="https://wa.me/' + escapeHTML(whatsapp) + '?text=' + encodeURIComponent("مرحبًا، أنا مهتم بإعلانك: " + title + " — كود " + offerCode(row)) + '" target="_blank" rel="noopener noreferrer">واتساب</a>' : '<button class="property-action" id="mobileShareFallback" type="button">مشاركة الإعلان</button>'}
+        ${whatsapp ? '<a class="property-action" href="https://wa.me/' + escapeHTML(whatsapp) + '?text=' + encodeURIComponent("مرحبًا، أنا مهتم بإعلانك: " + title + " — كود " + offerCode(row)) + '" target="_blank" rel="noopener noreferrer">واتساب</a>' : ''}<button class="property-action" id="mobileShareFallback" type="button">مشاركة على فيسبوك</button>
       </div>
     `;
 
@@ -312,10 +312,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     root.querySelector("#mobileShareFallback")?.addEventListener("click", share);
 
     function share() {
-      const data = {title: title + " | أسيوط عقار", text: shareText, url: shareHref};
-      if (navigator.share) {
-        navigator.share(data).catch(error => { if (error?.name !== "AbortError") copyShare(); });
-      } else copyShare();
+      if (typeof window.AsyutFacebookShare === "function") {
+        window.AsyutFacebookShare(shareText, shareHref);
+        return;
+      }
+      const target = new URL("https://www.facebook.com/sharer/sharer.php");
+      target.searchParams.set("u", shareHref);
+      target.searchParams.set("quote", shareText + " عبر منصة أسيوط عقار");
+      window.open(target.href, "_blank", "noopener,noreferrer");
     }
     async function copyShare() {
       try {
