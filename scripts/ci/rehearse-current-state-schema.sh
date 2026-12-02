@@ -116,6 +116,13 @@ mkdir -p "$TEST_DIR/supabase/migrations"
 cp "$ROOT_DIR"/supabase/bootstrap/ci-migrations/*.sql "$TEST_DIR/supabase/migrations/"
 cp "$ROOT_DIR"/supabase/migrations/*.sql "$TEST_DIR/supabase/migrations/"
 
+# Rehearse the repository's pinned Supabase CLI migration naming without touching the linked/hosted project.
+supabase migration new unified_content_placements
+GENERATED_MIGRATION="$(find "$TEST_DIR/supabase/migrations" -maxdepth 1 -type f -name '*_unified_content_placements.sql' -printf '%f\\n' | sort | tail -n 1)"
+test -n "$GENERATED_MIGRATION"
+echo "GENERATED_MIGRATION_FILENAME=$GENERATED_MIGRATION"
+rm "$TEST_DIR/supabase/migrations/$GENERATED_MIGRATION"
+
 echo "Starting a disposable local Supabase stack; no hosted project is linked."
 supabase start -x "studio,edge-runtime,logflare,vector,postgres-meta,imgproxy"
 supabase db reset --local --no-seed
