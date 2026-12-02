@@ -57,6 +57,18 @@ body{background:#FAF7F3;color:#372B23}
   <link rel="stylesheet" href="/assets/theme/design-system.css?v=20261118-brand-identity-1" data-asyut-design-foundation="global">
   <link rel="stylesheet" href="/assets/theme/platform-unified-theme.css?v=20261118-1" data-asyut-unified-theme="global">
 <link rel="stylesheet" href="./assets/theme/directory-media.css?v=20261125-media-1">
+<style>
+.dir-admin-provider-link-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:12px}
+.dir-admin-provider-link-card{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:13px;border:1px solid #eee3d7;border-radius:12px;background:#fff;min-width:0}
+.dir-admin-provider-link-card>div{display:grid;gap:4px;min-width:0}
+.dir-admin-provider-link-card strong{color:#342922;font-size:13px;overflow-wrap:anywhere}
+.dir-admin-provider-link-card small{color:#827164;font-size:11px;line-height:1.7;overflow-wrap:anywhere}
+.dir-admin-provider-link-card button{flex:0 0 auto;min-height:38px;padding:7px 11px;border:1px solid #b56c50;border-radius:9px;background:#fff7f2;color:#89462e;font:700 12px Tahoma,Arial,sans-serif;cursor:pointer}
+.dir-admin-provider-link-empty{grid-column:1/-1;padding:14px;border:1px dashed #e6d7c8;border-radius:10px;color:#867567;text-align:center;font-size:12px}
+#dirAdminProviderLinkStatus{min-height:24px;line-height:1.8}
+@media(max-width:560px){.dir-admin-provider-link-card{display:grid}.dir-admin-provider-link-card button{width:100%}}
+</style>
+
 </head>
 <body>
 <main class="dir-admin-wrap">
@@ -169,6 +181,22 @@ body{background:#FAF7F3;color:#372B23}
     <button class="btn btn-gold" type="submit">رفع الصور واعتمادها</button>
   </form>
   <p id="dirAdminUploadStatus" class="dir-admin-status" role="status" aria-live="polite">تظهر الأداة بعد التحقق من صلاحية الإدارة.</p>
+</section>
+<section class="dir-admin-panel" id="dirAdminProviderLinksPanel" aria-labelledby="dirAdminProviderLinksTitle">
+  <h2 id="dirAdminProviderLinksTitle">ربط إعلانات الخدمات بملفات مقدمي الخدمات</h2>
+  <p>الربط والإلغاء من اختصاص إدارة أسيوط عقار فقط. اختر إعلان خدمة معتمدًا وملف مقدم خدمة منشورًا، وسيظهر الرابط في الإعلان وصفحة مقدم الخدمة.</p>
+  <form id="dirAdminProviderLinkForm" class="dir-admin-source-form">
+    <label class="wide">إعلان الخدمة المعتمد
+      <select id="dirAdminProviderListing" required><option value="">جارٍ تحميل الإعلانات...</option></select>
+    </label>
+    <label class="wide">ملف مقدم الخدمة المنشور
+      <select id="dirAdminProviderEntity" required><option value="">جارٍ تحميل الملفات...</option></select>
+    </label>
+    <button class="btn btn-gold" type="submit">ربط الإعلان بالملف</button>
+  </form>
+  <p id="dirAdminProviderLinkStatus" class="dir-admin-status" role="status" aria-live="polite">تظهر الأداة بعد التحقق من صلاحية الإدارة.</p>
+  <h3>الروابط الحالية</h3>
+  <div id="dirAdminProviderLinksList" class="dir-admin-provider-link-list" aria-live="polite"></div>
 </section>
 <section class="dir-admin-panel media-admin-embedded" id="dirAdminMediaPanel" aria-labelledby="dirAdminMediaTitle">
   <div class="media-admin-embedded-head">
