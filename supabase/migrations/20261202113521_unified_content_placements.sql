@@ -234,6 +234,7 @@ end;
 $$;
 
 revoke all on function public.content_placements_validate_target() from public, anon, authenticated;
+grant execute on function public.content_placements_validate_target() to authenticated;
 
 drop trigger if exists content_placements_validate_target on public.content_placements;
 create trigger content_placements_validate_target
@@ -291,7 +292,7 @@ begin
         nullif(v_item->>'ends_at','')::timestamptz,
         coalesce(nullif(v_item->>'is_highlighted','')::boolean, false),
         nullif(v_item->>'highlight_until','')::timestamptz
-      );
+      )
       on conflict (property_offer_id, placement_key) where property_offer_id is not null
       do update set
         sort_order = excluded.sort_order,
@@ -322,7 +323,7 @@ begin
         nullif(v_item->>'ends_at','')::timestamptz,
         coalesce(nullif(v_item->>'is_highlighted','')::boolean, false),
         nullif(v_item->>'highlight_until','')::timestamptz
-      );
+      )
       on conflict (marketplace_listing_id, placement_key) where marketplace_listing_id is not null
       do update set
         sort_order = excluded.sort_order,
@@ -353,7 +354,7 @@ begin
         nullif(v_item->>'ends_at','')::timestamptz,
         coalesce(nullif(v_item->>'is_highlighted','')::boolean, false),
         nullif(v_item->>'highlight_until','')::timestamptz
-      );
+      )
       on conflict (company_profile_id, placement_key) where company_profile_id is not null
       do update set
         sort_order = excluded.sort_order,
@@ -384,7 +385,7 @@ begin
         nullif(v_item->>'ends_at','')::timestamptz,
         coalesce(nullif(v_item->>'is_highlighted','')::boolean, false),
         nullif(v_item->>'highlight_until','')::timestamptz
-      );
+      )
       on conflict (directory_entity_id, placement_key) where directory_entity_id is not null
       do update set
         sort_order = excluded.sort_order,
@@ -415,7 +416,7 @@ begin
         nullif(v_item->>'ends_at','')::timestamptz,
         coalesce(nullif(v_item->>'is_highlighted','')::boolean, false),
         nullif(v_item->>'highlight_until','')::timestamptz
-      );
+      )
       on conflict (directory_project_id, placement_key) where directory_project_id is not null
       do update set
         sort_order = excluded.sort_order,
@@ -446,7 +447,7 @@ begin
         nullif(v_item->>'ends_at','')::timestamptz,
         coalesce(nullif(v_item->>'is_highlighted','')::boolean, false),
         nullif(v_item->>'highlight_until','')::timestamptz
-      );
+      )
       on conflict (directory_area_id, placement_key) where directory_area_id is not null
       do update set
         sort_order = excluded.sort_order,
@@ -477,7 +478,7 @@ begin
         nullif(v_item->>'ends_at','')::timestamptz,
         coalesce(nullif(v_item->>'is_highlighted','')::boolean, false),
         nullif(v_item->>'highlight_until','')::timestamptz
-      );
+      )
       on conflict (directory_opportunity_id, placement_key) where directory_opportunity_id is not null
       do update set
         sort_order = excluded.sort_order,
@@ -589,7 +590,9 @@ begin
     end if;
   elsif tg_table_name = 'directory_entities' then
     if new.public_visible = true and new.verification_status = 'published' then
-      if new.entity_type in ('marketing','brokerage','developer','sales_office') then
+      if (new.(entity_type in ('marketing','brokerage','developer','sales_office')
+        or service_category in ('real_estate_marketing','real_estate_brokerage','real_estate_sales','real_estate_development'))
+          or new.service_category in ('real_estate_marketing','real_estate_brokerage','real_estate_sales','real_estate_development')) then
         select coalesce(max(sort_order) + 1, 0) into v_order
         from public.content_placements where placement_key = 'company_directory';
         insert into public.content_placements(directory_entity_id, placement_key, sort_order)
@@ -644,6 +647,7 @@ end;
 $$;
 
 revoke all on function public.content_placements_seed_defaults() from public, anon, authenticated;
+grant execute on function public.content_placements_seed_defaults() to authenticated;
 
 drop trigger if exists content_placements_seed_property_defaults on public.property_offers;
 create trigger content_placements_seed_property_defaults
@@ -762,7 +766,8 @@ with all_companies as (
   select 'directory_entity'::text as content_type, id, name_ar as display_name
   from public.directory_entities
   where public_visible = true and verification_status = 'published'
-    and entity_type in ('marketing','brokerage','developer','sales_office')
+    and (entity_type in ('marketing','brokerage','developer','sales_office')
+        or service_category in ('real_estate_marketing','real_estate_brokerage','real_estate_sales','real_estate_development'))
 ), ordered as (
   select content_type, id,
          row_number() over (order by display_name collate "C", content_type, id) - 1 as position
