@@ -68,7 +68,7 @@ assert.ok(companyPlacementRead.includes("revoke all on function private.layan_ad
 assert.ok(companyPlacementRead.includes("grant execute on function private.layan_admin_company_profiles_for_placements() to authenticated"), "only authenticated sessions may attempt the admin-guarded private helper");
 assert.ok(companyPlacementRead.includes("revoke all on function public.layan_admin_company_profiles_for_placements() from public, anon, authenticated"), "public facade must revoke default/public execution");
 assert.ok(companyPlacementRead.includes("grant execute on function public.layan_admin_company_profiles_for_placements() to authenticated"), "only authenticated sessions may invoke the public facade");
-assert.doesNotMatch(companyPlacementRead, /create or replace function public\\.layan_admin_company_profiles_for_placements\\([\\s\\S]*?security definer/i, "public facade must not run as SECURITY DEFINER");
+assert.doesNotMatch(companyPlacementRead, /create or replace function public\.layan_admin_company_profiles_for_placements\(\)[\s\S]*?security definer/i, "public facade must not run as SECURITY DEFINER");
 assert.doesNotMatch(companyPlacementRead, /grant select\s*(?:\([^)]*\)\s*)?on table public\.company_profiles to (?:anon|authenticated)/i, "fix must not grant browser roles direct table access");
 assert.ok(adminJs.includes("rpc/layan_admin_company_profiles_for_placements"), "admin placement list must use the scoped company-profile RPC");
 assert.ok(adminJs.includes('type === "company_profile"') && adminJs.includes('method: "POST", body: "{}"'), "company placement RPC must be invoked with POST");
