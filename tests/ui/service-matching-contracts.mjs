@@ -15,10 +15,10 @@ const assertions = read("tests/db/current-state-schema.assertions.sql");
 const marketplace = read("marketplace.html");
 const sitemap = read("sitemap.xml");
 
-assert.match(page, /<form[^>]+id="serviceRequestForm"[^>]+data-intake-enabled="false"/,
-  "Customer intake must remain disabled until its backend is deployed and approved.");
-assert.match(page, /type="submit" disabled/,
-  "The preview form submit button must remain disabled.");
+assert.match(page, /<form[^>]+id="serviceRequestForm"[^>]+data-intake-enabled="true"/,
+  "Customer intake may be enabled only for the reviewed preview after its isolated backend is ready.");
+assert.doesNotMatch(page, /<button[^>]+type="submit"[^>]+disabled/,
+  "The reviewed preview submit button must be enabled.");
 assert.match(form, /form\.dataset\.intakeEnabled !== "true"/,
   "The form must fail closed unless explicitly enabled.");
 assert.match(page, /\.service-honeypot\{[^}]*clip-path:inset\(50%\)/,
@@ -26,7 +26,9 @@ assert.match(page, /\.service-honeypot\{[^}]*clip-path:inset\(50%\)/,
 assert.doesNotMatch(page, /\.service-honeypot\{[^}]*left:-10000px/,
   "Do not hide the honeypot with a large negative offset that creates desktop horizontal scrolling.");
 assert.match(form, /event\.preventDefault\(\)/,
-  "The preview form must block actual submissions.");
+  "The form must intercept submission before calling the private intake endpoint.");
+assert.match(form, /service-matching-intake/,
+  "Enabled requests must be sent through the private service-matching intake function.");
 assert.match(page, /<option value="whatsapp">واتساب \(مفضل\)<\/option>/,
   "WhatsApp should be the default follow-up method, while phone remains selectable.");
 assert.match(admin, /إرسال أول 8 من|إرسال ملخص/,
