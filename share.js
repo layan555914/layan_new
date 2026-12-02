@@ -85,7 +85,7 @@
     cards.forEach(card => {
       if (card.querySelector(":scope > .asyut-item-share")) return;
       const link = card.querySelector('a[href*="property.html"], a[href*="/ads/"], a[href*="company.html"], a[data-share-url]');
-      const isPropertyCard = card.matches(".offer-card") && /^\\d{1,19}$/.test(String(card.dataset.listingId || ""));
+      const isPropertyCard = card.matches(".offer-card") && /^\d{1,19}$/.test(String(card.dataset.listingId || ""));
       const propertyShareUrl = isPropertyCard
         ? new URL("./ads/" + encodeURIComponent(card.dataset.listingId) + ".html", document.baseURI).href
         : "";
