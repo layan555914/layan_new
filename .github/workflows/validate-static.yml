@@ -313,15 +313,23 @@ jobs:
           const myListingsJs = fs.readFileSync('my-listings.js', 'utf8');
           const companySecurityMigration = fs.readFileSync('supabase/migrations/20261104042819_company_profiles_rpc_access_hardening.sql', 'utf8');
           const companyViewMigration = fs.readFileSync('supabase/migrations/20261104042906_company_profiles_public_view_column_grants.sql', 'utf8');
-          if (!companiesJs.includes('rpc/layan_company_owner_profile') || !companiesJs.includes('rpc/layan_submit_company_profile')) {
-            errors.push('Company owner reads and submissions must use scoped RPC functions');
+          const adminOnlyDirectoryMigration = fs.readFileSync('supabase/migrations/20261202161000_admin_only_company_directory_management.sql', 'utf8');
+          if (companiesJs.includes('rpc/layan_company_owner_profile') ||
+              companiesJs.includes('rpc/layan_submit_company_profile') ||
+              companiesJs.includes('company_profiles?')) {
+            errors.push('Public companies page must not expose self-service company profile reads or submissions');
           }
-          if (companiesJs.includes('company_profiles?')) {
-            errors.push('Company owner UI must not query company_profiles directly');
+          if (myListingsJs.includes('rpc/layan_company_owner_profile') ||
+              myListingsJs.includes('company_profiles?') ||
+              myListingsJs.includes('link-provider') ||
+              myListingsJs.includes('company_entity_managers?')) {
+            errors.push('My Listings must not expose company profile management or provider-link self-service');
           }
-          if (!myListingsJs.includes('rpc/layan_company_owner_profile') || myListingsJs.includes('company_profiles?')) {
-            errors.push('My Listings must load company requests via the owner-scoped RPC, not the base table');
+          if (!adminOnlyDirectoryMigration.includes('private.layan_is_admin()') ||
+              !adminOnlyDirectoryMigration.includes('REVOKE EXECUTE ON FUNCTION public.layan_submit_company_profile')) {
+            errors.push('Company and directory profile writes must be restricted to platform administrators');
           }
+
           const requiredCompanyProfileFields = ['address','phone','whatsapp','website','logo_url','gallery_urls','projects'];
           if (!companyProfileJs.includes('company_profiles_public?select=') ||
               requiredCompanyProfileFields.some(field => !companyProfileJs.includes(field))) {
@@ -350,6 +358,11 @@ jobs:
           }
           if (!/\.dir-admin-login button\[type=["']submit["']\]\s*\{[^}]*display:\s*flex\s*!important[^}]*visibility:\s*visible\s*!important[^}]*opacity:\s*1\s*!important/i.test(directoryAdmin)) {
             errors.push('Directory admin login submit button must be explicitly visible');
+          }
+          if (/id="dirAdminPassword"|type="password"/.test(directoryAdmin) ||
+              !directoryAdmin.includes('href="./admin.html"') ||
+              /auth\.signIn|dirAdminPassword/.test(directoryAdminJs)) {
+            errors.push('Directory admin must reuse the shared email OTP session and must not expose a password fallback');
           }
 
           if (fs.existsSync('CNAME')) {
