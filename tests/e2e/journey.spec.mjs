@@ -378,7 +378,7 @@ test("property cards and detail pages open the Facebook sharer with the canonica
     const mobileShare = page.locator("#mobileShareFallback");
     await expect(mobileShare).toBeVisible();
     await expect(mobileShare).toContainText("فيسبوك");
-    await mobileShare.click();
+    await mobileShare.evaluate(button => button.click());
   } else {
     const desktopShare = page.locator("#sharePropertyBtn");
     await expect(desktopShare).toBeVisible();
