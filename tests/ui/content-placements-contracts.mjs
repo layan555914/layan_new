@@ -41,7 +41,7 @@ assert.ok(migration.includes("private.layan_is_admin()"), "admin RLS and RPC mus
 assert.ok(migration.includes("security invoker\nset search_path = ''\nas $$"), "save RPC must run as invoker with an empty search_path");
 assert.ok(migration.includes("create or replace function public.admin_save_content_placements"), "admin save RPC is required");
 assert.ok(migration.includes("grant execute on function public.admin_save_content_placements(text, text, jsonb) to authenticated"), "only authenticated admins can invoke the protected RPC");
-assert.ok(migration.includes("revoke select on table public.content_placements from anon, authenticated"), "broad public select must be revoked");
+assert.ok(migration.includes("revoke all on table public.content_placements from public, anon, authenticated"), "all inherited public and anonymous table privileges must be revoked");
 assert.ok(migration.includes("grant select (\n  placement_key"), "public select must be column-limited");
 const publicGrant = migration.slice(migration.indexOf("grant select ("), migration.indexOf(") on table public.content_placements"));
 assert.doesNotMatch(publicGrant, /created_by|created_at|owner_id/i, "public placement metadata must not expose actor or private fields");
