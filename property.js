@@ -225,9 +225,9 @@ document.addEventListener("DOMContentLoaded", async () => {
           </div>
         </aside>
       </div>
-      <div class="property-mobile-contact">
+      <div class="property-mobile-contact${whatsapp ? " has-three-actions" : ""}">
         ${phone ? '<a class="property-action property-action-gold" href="tel:' + escapeHTML(tel) + '">اتصال</a>' : '<a class="property-action property-action-gold" href="./offers.html">عقارات أخرى</a>'}
-        ${whatsapp ? '<a class="property-action" href="https://wa.me/' + escapeHTML(whatsapp) + '?text=' + encodeURIComponent("مرحبًا، أنا مهتم بإعلانك: " + title + " — كود " + offerCode(row)) + '" target="_blank" rel="noopener noreferrer">واتساب</a>' : ''}<button class="property-action" id="mobileShareFallback" type="button">مشاركة على فيسبوك</button>
+        ${whatsapp ? '<a class="property-action" href="https://wa.me/' + escapeHTML(whatsapp) + '?text=' + encodeURIComponent("مرحبًا، أنا مهتم بإعلانك: " + title + " — كود " + offerCode(row)) + '" target="_blank" rel="noopener noreferrer">واتساب</a>' : ''}<button class="property-action property-action-facebook" id="mobileShareFallback" type="button" aria-label="مشاركة الإعلان على فيسبوك">فيسبوك</button>
       </div>
     `;
 
