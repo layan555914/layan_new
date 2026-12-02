@@ -257,8 +257,8 @@ async function mockDirectoryAdmin(page, { isAdmin = true } = {}) {
       return;
     }
     if (method === "DELETE" && table === "marketplace_listing_provider_links") {
-      const listingId = url.searchParams.get("listing_id")?.replace(/^eq\\./, "");
-      const entityId = url.searchParams.get("directory_entity_id")?.replace(/^eq\\./, "");
+      const listingId = url.searchParams.get("listing_id")?.replace(/^eq\./, "");
+      const entityId = url.searchParams.get("directory_entity_id")?.replace(/^eq\./, "");
       db.marketplace_listing_provider_links = db.marketplace_listing_provider_links.filter(link =>
         String(link.listing_id) !== listingId || String(link.directory_entity_id) !== entityId
       );
