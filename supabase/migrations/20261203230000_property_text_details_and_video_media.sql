@@ -1,6 +1,36 @@
 -- ASYUT AQAR: descriptive property details and moderated MP4 video links.
 -- Additive only: existing numeric values and published offers remain unchanged.
 
+-- Match Storage policy with the 15 MiB MP4 limits enforced by the browser and Edge Function.
+-- Keep the public/private access model unchanged: owner videos become public only for their own offers;
+-- visitor videos stay in the private moderation bucket until an administrator approves the listing.
+DO $video_bucket_check$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM storage.buckets WHERE id = 'layan_real_estat') THEN
+    RAISE EXCEPTION 'Required property media bucket layan_real_estat is missing';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM storage.buckets WHERE id = 'asyut-guest-intake') THEN
+    RAISE EXCEPTION 'Required private guest bucket asyut-guest-intake is missing';
+  END IF;
+END
+$video_bucket_check$;
+
+UPDATE storage.buckets
+SET file_size_limit = 15728640,
+    allowed_mime_types = (
+      SELECT array_agg(DISTINCT mime ORDER BY mime)
+      FROM unnest(COALESCE(allowed_mime_types, ARRAY[]::text[]) || ARRAY['video/mp4']::text[]) AS mime
+    )
+WHERE id = 'layan_real_estat';
+
+UPDATE storage.buckets
+SET file_size_limit = 15728640,
+    allowed_mime_types = (
+      SELECT array_agg(DISTINCT mime ORDER BY mime)
+      FROM unnest(COALESCE(allowed_mime_types, ARRAY[]::text[]) || ARRAY['video/mp4']::text[]) AS mime
+    )
+WHERE id = 'asyut-guest-intake';
+
 ALTER TABLE public.property_offers
   ADD COLUMN IF NOT EXISTS area_details text,
   ADD COLUMN IF NOT EXISTS bedrooms_details text,
