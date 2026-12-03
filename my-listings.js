@@ -463,7 +463,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (act === "edit") return openEdit(kind, row);
     if (act === "delete" && btn.dataset.confirm !== "1") {
       btn.dataset.confirm = "1"; btn.textContent = "اضغط مرة تانية لتأكيد الحذف";
-      setTimeout(() => { if (btn.isConnected) { btn.dataset.confirm = ""; btn.textContent = "حذف"; } }, 5000);
+      setTimeout(() => { if (btn.isConnected) { btn.dataset.confirm = ""; btn.textContent = "حذف"; } }, 10000);
       return;
     }
     btn.disabled = true;
