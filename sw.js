@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v202-unified-content-placement-20261202";
+const CACHE_NAME = "asyut-aqar-shell-v203-building-property-details-20261203";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -13,10 +13,10 @@ const APP_SHELL = [
   "./admin-content-placements.css?v=20261202-1",
   "./admin-crm.css?v=20261121-1",
   "./admin-crm.js?v=20261121-1",
-  "./admin-guest-intake.js?v=20261123-2",
+  "./admin-guest-intake.js?v=20261203-building-details-1",
   "./admin-buyer-board.js?v=20261201-consent-review-1",
   "./admin-guest-intake.css?v=20261123-2",
-  "./admin.js?v=20261114-service-claims-2",
+  "./admin.js?v=20261203-building-details-1",
   "./admin-layout.js?v=20261201-guest-intake-refresh-1",
   "./admin-approval.js?v=20261123-owner-approval-allowlist-3",
   "./admin-entry.js",
@@ -73,10 +73,10 @@ const APP_SHELL = [
   "./sponsor.css",
   "./ai.css",
   "./config.js",
-  "./gubabase.js?v=20261123-guest-intake-2",
-  "./app.js?v=20261123-guest-property-3",
+  "./gubabase.js?v=20261203-building-details-1",
+  "./app.js?v=20261203-building-details-1",
   "./map.js",
-  "./buyer.js?v=20261201-private-admin-review-2",
+  "./buyer.js?v=20261203-building-tower-1",
   "./buyer-requests.js?v=20261201-consent-only-1",
   "./sponsor.js",
   "./home-how.js",

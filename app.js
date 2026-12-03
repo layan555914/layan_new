@@ -7,6 +7,7 @@ window.LAYAN_PROPERTY_KIND = window.LAYAN_PROPERTY_KIND || function (type) {
   const t = String(type || "");
   if (/مشروع|كمبوند|طرح/.test(t)) return "project";
   if (/أرض|ارض/.test(t)) return "land";
+  if (/عمارة|برج/.test(t)) return "building";
   if (/شقة|فيلا|دوبلكس|دوبليكس|روف|استوديو|ستوديو|منزل|بيت|شاليه|سكني/.test(t)) return "residential";
   return t ? "commercial" : "residential";
 };
@@ -687,7 +688,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       offer.property_type, offer.title, offer.description
     ].filter(Boolean).join(" "));
     const has = (...words) => words.some((word) => text.includes(normalize(word)));
-    if (category === "سكني") return has("سكن", "شقة", "شقق", "فيلا", "فلل", "دوبلكس", "استوديو", "تاون", "بنتهاوس", "residential");
+    if (category === "سكني") return has("سكن", "شقة", "شقق", "فيلا", "فلل", "عمارة", "برج", "دوبلكس", "استوديو", "تاون", "بنتهاوس", "residential");
     if (category === "تجاري") return has("تجار", "محل", "معرض", "مخزن", "مول", "كافيه", "مطعم", "مكتب تجاري", "commercial");
     if (category === "إداري") return has("اداري", "مكتب", "مقر", "مبني اداري", "office", "administrative");
     if (category === "طبي") return has("طبي", "عياده", "عيادات", "مركز طبي", "مستشفي", "medical", "clinic");
@@ -759,7 +760,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const selected=compareIds().map(id=>offers.find(o=>String(o.id)===id)).filter(Boolean); if(selected.length<2)return;
     const samePurpose = selected.every(o => normalizeListingPurpose(o.listing_purpose) === normalizeListingPurpose(selected[0].listing_purpose));
     const comparisonPurpose = normalizeListingPurpose(selected[0].listing_purpose);
-    const rows=[["نوع المعاملة",o=>compareValue(normalizeListingPurpose(o.listing_purpose))],["نوع العقار",o=>compareValue(o.property_type)],["المدينة / المركز",o=>compareValue(o.city)],["الحي / المنطقة",o=>compareValue(o.area)],["القيمة المعلنة",o=>o.price_on_request ? "السعر عند التواصل" : compareValue(o.total_price,"money")],["المساحة",o=>compareValue(o.area_m2,"area")],["غرف النوم",o=>showsBedrooms(o)?compareValue(o.bedrooms,"count"):"—"],["الحمامات",o=>compareValue(o.bathrooms,"count")]];
+    const rows=[["نوع المعاملة",o=>compareValue(normalizeListingPurpose(o.listing_purpose))],["نوع العقار",o=>compareValue(o.property_type)],["المدينة / المركز",o=>compareValue(o.city)],["الحي / المنطقة",o=>compareValue(o.area)],["القيمة المعلنة",o=>o.price_on_request ? "السعر عند التواصل" : compareValue(o.total_price,"money")],["المساحة",o=>compareValue(o.area_m2,"area")],["غرف النوم",o=>showsBedrooms(o)?compareValue(o.bedrooms,"count"):"—"],["الحمامات",o=>kindOf(o.property_type)==="building"?"—":compareValue(o.bathrooms,"count")]];
     if (samePurpose && comparisonPurpose === "تنازل") rows.push(["المقدم عند التعاقد",o=>compareValue(o.down_payment,"money")],["إجمالي المدفوع (شامل المقدم)",o=>compareValue(o.paid_amount,"money")],["المبلغ المتبقي",o=>compareValue(o.remaining_amount,"money")],["القسط الشهري",o=>compareValue(o.monthly_installment,"money")],["رسوم التنازل",o=>compareValue(o.assignment_fee,"money")]);
     rows.push(["المطور / الشركة",o=>compareValue(o.developer_name)],["كود الإعلان",o=>compareValue(offerCode(o))]);
     const wrap=$("compareTableWrap"); if(!wrap)return;
@@ -1028,7 +1029,15 @@ document.addEventListener("DOMContentLoaded", async () => {
       const advertiser = String(o.contact_name || o.developer_name || "").trim() || "معلن على أسيوط عقار";
       const isCompany = Boolean(o.company_ad_id || o.trust_badge === "company" || /شركة|مكتب|للتطوير|العقارية/.test(advertiser));
       const initial = advertiser.replace(/^(ال)/, "").trim().charAt(0) || "أ";
-      const specs = [o.area_m2 ? `${esc(o.area_m2)} م²` : "", o.bedrooms && showsBedrooms(o) ? `${esc(o.bedrooms)} ${Number(o.bedrooms) === 2 ? "غرفتان" : "غرف"}` : "", o.bathrooms && !["land", "project"].includes(kindOf(o.property_type)) ? `${esc(o.bathrooms)} حمام` : ""].filter(Boolean);
+      const isWholeBuilding = kindOf(o.property_type) === "building";
+      const specs = [
+        o.area_m2 ? `${esc(o.area_m2)} م²` : "",
+        o.bedrooms && showsBedrooms(o) ? `${esc(o.bedrooms)} ${Number(o.bedrooms) === 2 ? "غرفتان" : "غرف"}` : "",
+        o.bathrooms && !["land", "project", "building"].includes(kindOf(o.property_type)) ? `${esc(o.bathrooms)} حمام` : "",
+        isWholeBuilding && o.building_floors ? `${esc(o.building_floors)} دور` : "",
+        isWholeBuilding && o.building_units_count ? `${esc(o.building_units_count)} وحدة إجمالًا` : "",
+        isWholeBuilding && o.building_available_units_count != null ? `${esc(o.building_available_units_count)} وحدة متاحة` : ""
+      ].filter(Boolean);
       const money2 = value => num(value) > 1 ? Math.round(num(value)).toLocaleString("en-US") + " ج.م" : "السعر غير معلن";
       const finance = isAssignment ? [
         num(o.down_payment) > 0 ? `<span>مقدم عند التعاقد <b>${money2(o.down_payment)}</b></span>` : "",
@@ -1232,8 +1241,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         ${o.land_utilities ? `<p><span>المرافق</span><strong>${esc(o.land_utilities)}</strong></p>` : ""}
         ${o.land_zoning ? `<p><span>استخدام الأرض</span><strong>${esc(o.land_zoning)}</strong></p>` : ""}
         ${o.area_m2 ? `<p><span>المساحة</span><strong>${esc(o.area_m2)} م²</strong></p>` : ""}
+        ${kindOf(o.property_type) === "building" && o.building_floors ? `<p><span>عدد الأدوار</span><strong>${esc(o.building_floors)}</strong></p>` : ""}
+        ${kindOf(o.property_type) === "building" && o.building_units_count ? `<p><span>إجمالي الشقق والوحدات</span><strong>${esc(o.building_units_count)}</strong></p>` : ""}
+        ${kindOf(o.property_type) === "building" && o.building_available_units_count != null ? `<p><span>الوحدات المتاحة للبيع أو الإيجار</span><strong>${esc(o.building_available_units_count)}</strong></p>` : ""}
         ${o.bedrooms && showsBedrooms(o) ? `<p><span>غرف النوم</span><strong>${esc(o.bedrooms)}</strong></p>` : ""}
-        ${o.bathrooms ? `<p><span>الحمامات</span><strong>${esc(o.bathrooms)}</strong></p>` : ""}
+        ${o.bathrooms && kindOf(o.property_type) !== "building" ? `<p><span>الحمامات</span><strong>${esc(o.bathrooms)}</strong></p>` : ""}
         <p><span>${displayedPriceLabel}</span><strong>${o.price_on_request ? "السعر عند التواصل" : money(o.total_price) + rentalUnit}</strong></p>
         ${isAssignment ? `
           ${num(o.down_payment) > 0 ? `<p><span>المقدم عند التعاقد</span><strong>${money(o.down_payment)}</strong></p>` : ""}
@@ -1514,14 +1526,23 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.querySelectorAll("[data-deal-kind]").forEach(button => button.addEventListener("click", () => { offersPage = 1; activeDealKind = button.dataset.dealKind || ""; activeKind = ""; showResults(); }));
   const landDetails = $("landDetailsFields");
+  const buildingDetails = $("buildingDetailsFields");
   const updateLandFields = () => {
     const type = String(form?.querySelector('[name="property_type"]')?.value || "");
     const kind = kindOf(type);
     if (landDetails) landDetails.hidden = kind !== "land";
-    // Bedrooms only for homes; bathrooms not for land or a whole project.
+    if (buildingDetails) {
+      const hideBuildingFields = kind !== "building";
+      buildingDetails.hidden = hideBuildingFields;
+      buildingDetails.querySelectorAll("input, select, textarea").forEach(control => {
+        control.disabled = hideBuildingFields;
+        if (hideBuildingFields) control.value = "";
+      });
+    }
+    // Bedrooms only for homes; bathrooms not for land, whole projects, or whole buildings.
     const bed = form?.querySelector('[data-rooms-field="bedrooms"]'), bath = form?.querySelector('[data-rooms-field="bathrooms"]');
     if (bed) { bed.hidden = kind !== "residential"; if (bed.hidden) bed.querySelector("input").value = ""; }
-    if (bath) { bath.hidden = kind === "land" || kind === "project"; if (bath.hidden) bath.querySelector("input").value = ""; }
+    if (bath) { bath.hidden = kind === "land" || kind === "project" || kind === "building"; if (bath.hidden) bath.querySelector("input").value = ""; }
     // A project ad may be published without a price ("السعر عند التواصل").
     updateTransactionFormFields();
     if (kind === "project" && listingPurposeInput?.value !== "إيجار" && priceLabel) {
@@ -1666,6 +1687,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       latitude: value("latitude") === "" ? null : Number(value("latitude")),
       longitude: value("longitude") === "" ? null : Number(value("longitude")),
       area_m2: amount("area_m2"),
+      building_floors: kindOf(value("property_type")) === "building" && value("building_floors") !== "" ? Math.floor(amount("building_floors")) : null,
+      building_units_count: kindOf(value("property_type")) === "building" && value("building_units_count") !== "" ? Math.floor(amount("building_units_count")) : null,
+      building_available_units_count: kindOf(value("property_type")) === "building" && value("building_available_units_count") !== "" ? Math.floor(amount("building_available_units_count")) : null,
       bedrooms: Math.floor(amount("bedrooms")),
       bathrooms: Math.floor(amount("bathrooms")),
       monthly_installment: value("listing_purpose") === "تنازل" ? amount("monthly_installment") : 0,
@@ -1697,6 +1721,15 @@ document.addEventListener("DOMContentLoaded", async () => {
       image_urls: []
     };
 
+    if (kindOf(offer.property_type) === "building"
+        && offer.building_available_units_count !== null
+        && offer.building_units_count !== null
+        && offer.building_available_units_count > offer.building_units_count) {
+      setStatus("عدد الوحدات المتاحة لا يمكن أن يتجاوز إجمالي عدد الوحدات.");
+      form.querySelector('[name="building_available_units_count"]')?.focus();
+      return;
+    }
+
     const hasLatitude = value("latitude") !== "";
     const hasLongitude = value("longitude") !== "";
     if (hasLatitude !== hasLongitude) {
@@ -1727,7 +1760,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     {
       const kind = kindOf(offer.property_type);
       if (kind !== "residential") offer.bedrooms = 0;
-      if (kind === "land" || kind === "project") offer.bathrooms = 0;
+      if (kind === "land" || kind === "project" || kind === "building") offer.bathrooms = 0;
       if (kind === "project" && !(offer.total_price > 0)) { offer.price_on_request = true; offer.total_price = 0; }
     }
     if (!offer.price_on_request && offer.total_price <= 0) {

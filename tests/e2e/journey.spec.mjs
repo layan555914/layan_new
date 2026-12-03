@@ -222,7 +222,11 @@ test("customer can search, open, save, submit, track and admin-review a property
   const form = page.locator("#offerForm");
   await expect(page.locator("#offerDialog")).toBeVisible();
   await form.locator("[name='title']").fill("إعلان اختبار رحلة المستخدم");
-  await form.locator("[name='property_type']").selectOption("شقة");
+  await form.locator("[name='property_type']").selectOption("برج");
+  await expect(form.locator("#buildingDetailsFields")).toBeVisible();
+  await expect(form.locator("[name='building_floors']")).toBeEnabled();
+  await expect(form.locator("[name='bedrooms']")).toBeHidden();
+  await expect(form.locator("[name='bathrooms']")).toBeHidden();
 
   // Each transaction gets its own visible price control and only its own details.
   await form.locator("[name='listing_purpose']").selectOption("بيع");
@@ -254,12 +258,19 @@ test("customer can search, open, save, submit, track and admin-review a property
   await form.locator("[name='remaining_installments']").fill("80");
   await form.locator("[name='monthly_installment']").fill("10000");
   await form.locator("[name='assignment_fee']").fill("25000");
+  await form.locator("[name='building_floors']").fill("12");
+  await form.locator("[name='building_units_count']").fill("60");
+  await form.locator("[name='building_available_units_count']").fill("61");
   await form.locator("[name='contact_phone']").fill("01012345678");
   await form.locator("[name='contact_consent']").check();
   await form.locator("[name='description']").fill("إعلان تجريبي للتأكد من استلام المنصة بيانات العقار وإرساله إلى قائمة مراجعة الإدارة.");
   await form.locator("[name='promotion_plan']").selectOption("standard");
   await form.locator("button[type='submit']").click();
+  await expect(page.locator("#statusMessage")).toContainText("عدد الوحدات المتاحة لا يمكن أن يتجاوز إجمالي عدد الوحدات.");
+  expect(state.createdPayload).toBeNull();
 
+  await form.locator("[name='building_available_units_count']").fill("15");
+  await form.locator("button[type='submit']").click();
   await expect(page.locator("#statusMessage")).toContainText("تم إرسال العرض للمراجعة");
   expect(state.createdPayload).toBeTruthy();
   expect(state.createdPayload.status).toBe("pending");
@@ -269,12 +280,18 @@ test("customer can search, open, save, submit, track and admin-review a property
   expect(state.createdPayload.remaining_amount).toBe(800000);
   expect(state.createdPayload.remaining_installments).toBe(80);
   expect(state.createdPayload.assignment_fee).toBe(25000);
+  expect(state.createdPayload.property_type).toBe("برج");
+  expect(state.createdPayload.building_floors).toBe(12);
+  expect(state.createdPayload.building_units_count).toBe(60);
+  expect(state.createdPayload.building_available_units_count).toBe(15);
   expect(state.createdPayload.rental_period).toBeNull();
 
   // 5. The advertiser sees the pending state in My Listings.
   await page.goto("/my-listings.html");
   await expect(page.locator("#myPropertyOffersGrid")).toContainText("إعلان اختبار رحلة المستخدم");
   await expect(page.locator("#myPropertyOffersGrid")).toContainText("قيد المراجعة");
+  await expect(page.locator("#myPropertyOffersGrid")).toContainText("60 وحدة إجمالًا");
+  await expect(page.locator("#myPropertyOffersGrid")).toContainText("15 وحدة متاحة");
   await expect(page.locator(".my-listings-company-note")).toContainText("إضافة وتحديث ملفات الشركات والأنشطة والمشروعات ورفع صورها تتم من خلال إدارة أسيوط عقار فقط.");
   await expect(page.locator(".my-listings-company-note a")).toContainText("تواصل مع الإدارة");
   await expect(page.locator("#myCompanyRequestsGrid")).toHaveCount(0);
@@ -286,6 +303,8 @@ test("customer can search, open, save, submit, track and admin-review a property
   await expect(page.locator("#reviewPanel")).toBeVisible();
   const pendingCard = page.locator("[data-property-offer-id='202']");
   await expect(pendingCard).toContainText("إعلان اختبار رحلة المستخدم");
+  await expect(pendingCard).toContainText("بيانات المبنى");
+  await expect(pendingCard).toContainText("60 وحدة إجمالًا");
   page.once("dialog", dialog => dialog.accept());
   await pendingCard.locator("[data-property-action='approve']").click();
   await expect(page.locator("[data-property-offer-id='202']")).toHaveCount(0);
@@ -298,6 +317,12 @@ test("customer can search, open, save, submit, track and admin-review a property
   const propertyDetails = page.locator("#propertyDetailsRoot");
   await expect(propertyDetails).toContainText("إعلان اختبار رحلة المستخدم");
   await expect(propertyDetails).toContainText("القيمة المعلنة للتنازل");
+  await expect(propertyDetails).toContainText("عدد الأدوار");
+  await expect(propertyDetails).toContainText("12");
+  await expect(propertyDetails).toContainText("إجمالي الشقق والوحدات");
+  await expect(propertyDetails).toContainText("60");
+  await expect(propertyDetails).toContainText("الشقق والوحدات المتاحة للبيع أو الإيجار");
+  await expect(propertyDetails).toContainText("15");
   await expect(propertyDetails).toContainText("المقدم عند التعاقد");
   await expect(propertyDetails).toContainText("إجمالي المدفوع (شامل المقدم)");
   await expect(propertyDetails).toContainText("المبلغ المتبقي");

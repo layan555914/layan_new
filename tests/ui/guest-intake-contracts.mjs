@@ -3,11 +3,12 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL("../../" + path, import.meta.url), "utf8");
-const [migration, boardMigration, autoPublishMigration, consentMigration, edge, client, app, buyer, offers, index, requests, buyerBoard, buyerBoardClient, admin, adminBoard, adminHtml, config, sw] = await Promise.all([
+const [migration, boardMigration, autoPublishMigration, consentMigration, buildingMigration, edge, client, app, buyer, offers, index, requests, buyerBoard, buyerBoardClient, admin, adminBoard, adminHtml, config, sw] = await Promise.all([
   read("supabase/migrations/20261123130000_secure_guest_intake.sql"),
   read("supabase/migrations/20261129205655_public_buyer_requests_board.sql"),
   read("supabase/migrations/20261130130000_auto_publish_private_buyer_requests.sql"),
   read("supabase/migrations/20261201235900_require_buyer_publication_consent.sql"),
+  read("supabase/migrations/20261203132000_building_property_details.sql"),
   read("supabase/functions/guest-intake/index.ts"),
   read("gubabase.js"),
   read("app.js"),
@@ -33,6 +34,18 @@ assert.ok(migration.includes("GRANT EXECUTE ON FUNCTION public.layan_guest_submi
   migration.includes("GRANT EXECUTE ON FUNCTION public.layan_guest_submit_buyer") &&
   !migration.includes("TO anon;"),
   "Only the trusted service role may submit guest requests.");
+assert.ok(buildingMigration.includes("building_floors integer") &&
+  buildingMigration.includes("building_units_count integer") &&
+  buildingMigration.includes("building_available_units_count integer") &&
+  buildingMigration.includes("layan_copy_guest_building_details_to_offer") &&
+  buildingMigration.includes("building_available_units_count <= building_units_count") &&
+  buildingMigration.includes("property_offers_building_details_type_check") &&
+  edge.includes("buildingIntegersOk") &&
+  edge.includes("buildingCountsConsistent") &&
+  app.includes("building_available_units_count") &&
+  offers.includes('id="buildingDetailsFields"') &&
+  index.includes('id="buildingDetailsFields"'),
+  "Building details must be stored additively, copied from private guest submissions only on owner publication, and validated.");
 assert.ok(edge.includes('requestUrl.searchParams.get("action") === "upload-file"') &&
   edge.includes('service.storage.from(BUCKET).upload') &&
   edge.includes('p_kind: "upload"') &&
@@ -136,17 +149,17 @@ assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requ
   sw.includes('"./buyer-requests.js?v=20261201-consent-only-1"') &&
   sw.includes('"./admin-buyer-board.js?v=20261201-consent-review-1"'),
   "The public buyer board must be linked from navigation/forms and included in the PWA shell.");
-assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261123-2"),
+assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261203-building-details-1"),
   "The Edge Function and admin moderation PWA assets must be configured.");
 assert.ok(requests.includes("اعتمدتها الإدارة") && requests.includes("لا يظهر طلب العميل للعامة إلا بموافقته وبعد مراجعة الإدارة"),
   "The buyer request page must explain admin-only intake and consent-gated public summaries.");
-assert.ok(offers.includes("gubabase.js?v=20261123-guest-intake-2") &&
-  offers.includes("app.js?v=20261123-guest-property-3") &&
-  offers.includes("buyer.js?v=20261201-private-admin-review-2") &&
-  index.includes("buyer.js?v=20261201-private-admin-review-2") &&
-  sw.includes("./gubabase.js?v=20261123-guest-intake-2") &&
-  sw.includes("./app.js?v=20261123-guest-property-3") &&
-  sw.includes("./buyer.js?v=20261201-private-admin-review-2"),
+assert.ok(offers.includes("gubabase.js?v=20261203-building-details-1") &&
+  offers.includes("app.js?v=20261203-building-details-1") &&
+  offers.includes("buyer.js?v=20261203-building-tower-1") &&
+  index.includes("buyer.js?v=20261203-building-tower-1") &&
+  sw.includes("./gubabase.js?v=20261203-building-details-1") &&
+  sw.includes("./app.js?v=20261203-building-details-1") &&
+  sw.includes("./buyer.js?v=20261203-building-tower-1"),
   "Guest submission helpers and forms must use matching versioned PWA assets.");
 
 console.log("PASS: guest property/buyer intake, private contact data, consent-gated admin publication, rate limiting, OTP-preserving client routing and admin PWA contracts.");

@@ -46,6 +46,20 @@ function validPropertyPayload(p: Record<string, unknown>) {
     "rental_minimum_months","total_price","down_payment","paid_amount","remaining_amount",
     "remaining_installments","assignment_fee","assignment_fee_percentage","discount_amount","discount_percent"]
     .every(key => nonNegative(p,key));
+  const building = ["عمارة", "برج"].includes(String(p.property_type || ""));
+  const buildingKeys = ["building_floors", "building_units_count", "building_available_units_count"];
+  const buildingIntegersOk = building
+    ? buildingKeys.every(key => {
+        if (p[key] === undefined || p[key] === null || p[key] === "") return true;
+        const n = Number(p[key]);
+        return Number.isInteger(n) && n >= (key === "building_available_units_count" ? 0 : 1)
+          && n <= (key === "building_floors" ? 200 : 10000);
+      })
+    : buildingKeys.every(key => p[key] === undefined || p[key] === null || p[key] === "");
+  const totalBuildingUnits = p.building_units_count == null || p.building_units_count === "" ? null : Number(p.building_units_count);
+  const availableBuildingUnits = p.building_available_units_count == null || p.building_available_units_count === "" ? null : Number(p.building_available_units_count);
+  const buildingCountsConsistent = availableBuildingUnits === null || totalBuildingUnits === null
+    || availableBuildingUnits <= totalBuildingUnits;
   const lat = p.latitude == null || p.latitude === "" ? null : Number(p.latitude);
   const lng = p.longitude == null || p.longitude === "" ? null : Number(p.longitude);
   return cleanString(p.title, 180).length >= 5
@@ -59,6 +73,8 @@ function validPropertyPayload(p: Record<string, unknown>) {
     && typeof p.contact_consent === "boolean"
     && String(p.description || "").length <= 3000
     && numericOk
+    && buildingIntegersOk
+    && buildingCountsConsistent
     && (priceOnRequest || project || Number(p.total_price) > 0)
     && (p.listing_purpose !== "تنازل" || Number(p.paid_amount || 0) >= Number(p.down_payment || 0))
     && ((lat === null && lng === null) || (lat !== null && lng !== null && Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180));
