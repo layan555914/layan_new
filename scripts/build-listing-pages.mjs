@@ -21,6 +21,7 @@ const STATIC_PAGES = [
   ["/", "daily", "1.0"],
   ["/offers.html", "daily", "1.0"],
   ["/marketplace.html", "weekly", "0.8"],
+  ["/service-requests.html", "weekly", "0.7"],
   ["/companies.html", "weekly", "0.8"],
   ["/directory.html", "weekly", "0.7"],
   ["/guide.html", "monthly", "0.6"],
