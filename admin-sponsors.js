@@ -532,7 +532,7 @@
       const linkedCompany = companyRecordParts(aForm.company_record.value);
       if (editingAd) {
         await req("supplier_ads?id=eq." + editingAd.id, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ ...row, updated_at: new Date().toISOString() }) });
-        if (companyLinksSchemaReady) {
+        if (companyLinksSchemaReady && (linkedCompany.type || editingAd.company_profile_id || editingAd.directory_entity_id)) {
           const linkResult = await rpc("layan_admin_set_supplier_ad_company_link", {
             p_supplier_ad_id: editingAd.id,
             p_company_profile_id: linkedCompany.type === "company_profile" ? linkedCompany.id : null,
