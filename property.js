@@ -224,7 +224,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <p class="property-contact-note">التواصل والاتفاق يتمان مباشرة بين صاحب الإعلان والمهتم بالعقار. لا تفرض المنصة عمولة على إتمام الصفقة.</p>
           <div class="property-footer-actions">
             <button class="property-action property-action-outline" type="button" id="sharePropertyBtn">مشاركة على فيسبوك</button>
-            <a class="property-action property-action-outline" href="https://wa.me/201007044265?text=${encodeURIComponent("أرغب في الإبلاغ عن إعلان على أسيوط عقار: " + title + " — كود " + offerCode(row))}" target="_blank" rel="noopener noreferrer">الإبلاغ عن الإعلان</a>
+            <a class="property-action property-action-outline" href="https://wa.me/201024334156?text=${encodeURIComponent("أرغب في الإبلاغ عن إعلان على أسيوط عقار: " + title + " — كود " + offerCode(row))}" target="_blank" rel="noopener noreferrer">الإبلاغ عن الإعلان</a>
             <a class="property-action property-action-outline" href="./offers.html">العودة إلى العقارات</a>
           </div>
         </aside>

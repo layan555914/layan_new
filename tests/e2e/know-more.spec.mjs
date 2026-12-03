@@ -23,7 +23,7 @@ test("valuation inquiry builds a WhatsApp message from entered property details"
   await page.locator("#valuationForm input[name='condition']").fill("نصف تشطيب");
   await page.getByRole("button", { name: "إرسال البيانات عبر واتساب" }).click();
   const openedUrl = await page.evaluate(() => window.__openedUrl);
-  expect(openedUrl).toMatch(/^https:\/\/wa\.me\/201007044265\?text=/);
+  expect(openedUrl).toMatch(/^https:\/\/wa\.me\/201024334156\?text=/);
   const message = new URL(openedUrl).searchParams.get("text");
   expect(message).toContain("شقة");
   expect(message).toContain("مدينة أسيوط");

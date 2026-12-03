@@ -435,7 +435,7 @@ test("property cards and detail pages open the Facebook sharer with the canonica
     sponsoredCss: [...document.querySelectorAll('link[rel="stylesheet"]')]
       .find(link => link.href.includes("/assets/theme/property-sponsored.css"))?.href || ""
   }));
-  expect(staticAssets.property).toContain("20261202-facebook-property-share-1");
+  expect(staticAssets.property).toContain("20261203-building-details-1");
   expect(staticAssets.share).toContain("20261202-facebook-property-share-1");
   expect(staticAssets.sponsoredCss).toContain("20261202-mobile-share-1");
 
