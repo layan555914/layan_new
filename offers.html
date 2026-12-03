@@ -426,6 +426,10 @@
         مساحة الوحدة (م²)
         <input name="area_m2" type="number" min="0" step="0.1" inputmode="decimal">
       </label>
+      <label>
+        تفاصيل المساحة (اختياري)
+        <input name="area_details" type="text" maxlength="240" placeholder="مثال: صافي، شامل المناور، واجهة بحرية">
+      </label>
 
       <fieldset class="land-details-fields building-details-fields" id="buildingDetailsFields" hidden>
         <legend>بيانات العمارة / البرج (اختياري)</legend>
@@ -450,6 +454,10 @@
         عدد غرف النوم
         <input name="bedrooms" type="number" min="0" max="20" step="1" inputmode="numeric">
       </label>
+      <label data-rooms-field="bedrooms-details">
+        تفاصيل الغرف (اختياري)
+        <input name="bedrooms_details" type="text" maxlength="240" placeholder="مثال: 3 نوم + ريسبشن كبير">
+      </label>
 
       <label data-rooms-field="bathrooms">        عدد الحمامات
         <input name="bathrooms" type="number" min="0" max="20" step="1" inputmode="numeric">
@@ -461,6 +469,10 @@
           <label data-price-field>
             <span data-price-label>السعر المعلن (جنيه)</span>
             <input name="total_price" type="number" min="0" step="0.01" inputmode="decimal" required>
+          </label>
+          <label>
+            تفاصيل السعر (اختياري)
+            <input name="price_details" type="text" maxlength="240" placeholder="مثال: سعر المتر، قابل للتفاوض، شامل الجراج">
           </label>
           <label class="consent-line price-request-choice">
             <input name="price_on_request" type="checkbox" value="true">
@@ -592,6 +604,15 @@
         >
         <small>أي صورة من الموبايل (JPG أو PNG أو HEIC) بحد أقصى 15 ميجابايت؛ تُحوَّل وتُضغط تلقائيًا وتُضاف عليها علامة أسيوط عقار.</small>
       </label>
+      <label>
+        رابط فيديو يوتيوب (اختياري)
+        <input name="video_url" type="url" maxlength="2048" inputmode="url" placeholder="https://youtu.be/...">
+      </label>
+      <label>
+        فيديو العقار من الموبايل (اختياري)
+        <input id="videoFileInput" name="video_file" type="file" accept="video/mp4,.mp4">
+        <small>فيديو MP4 واحد بحد أقصى 15 ميجابايت. عند اختيار ملف، يُرفع بدل رابط يوتيوب. يُراجع مع الإعلان قبل ظهوره.</small>
+      </label>
 
       <button class="btn btn-gold" type="submit">إرسال العرض</button>
     </form>
@@ -599,8 +620,8 @@
 
   <script src="config.js?v=20261105-7"></script>
   <script src="./content-placements.js?v=20261202-1"></script>
-  <script src="gubabase.js?v=20261203-building-details-1"></script>
-  <script src="app.js?v=20261203-building-details-1"></script>
+  <script src="gubabase.js?v=20261203-property-video-details-1"></script>
+  <script src="app.js?v=20261203-property-video-details-1"></script>
   <script src="map.js?v=20261105-7"></script>
   <script src="buyer.js?v=20261203-building-tower-1"></script>
   <script src="./sponsored-ads.js?v=20261130-sitewide-2"></script>
@@ -612,7 +633,7 @@
   <script src="./assistant.js?v=20261108-2" defer></script>
   <script src="./mascot.js?v=20261110-1" defer></script>
   <script src="./camera.js?v=20261108-1" defer></script>
-  <script src="./listing-form.js?v=20261203-building-details-1" defer></script>
+  <script src="./listing-form.js?v=20261203-property-video-details-1" defer></script>
   <script src="./tracking.js?v=20261108-3" defer></script>
   <script src="./app-shell.js?v=20261117-persistent-auth-session-1" defer></script>
 <script src="./site-nav.js?v=20261117-persistent-auth-session-1" defer></script>
