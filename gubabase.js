@@ -518,7 +518,7 @@
       } catch (error) {
         lastError = error;
         const message = String(error?.message || error);
-        if (!/trust_badge|rental_period|rental_furnishing|rental_security_deposit|rental_minimum_months|building_floors|building_units_count|building_available_units_count|column .* does not exist|schema cache|PGRST204/i.test(message)) throw error;
+        if (!/trust_badge|rental_period|rental_furnishing|rental_security_deposit|rental_minimum_months|building_floors|building_units_count|building_available_units_count|area_details|bedrooms_details|price_details|video_url|column .* does not exist|schema cache|PGRST204/i.test(message)) throw error;
       }
     }
     if (lastError) throw lastError;
@@ -972,7 +972,7 @@
       const missingMediaDetailsSchema = /area_details|bedrooms_details|price_details|video_url/i.test(message);
       const genericMissingColumn = /schema cache|PGRST204|column .* does not exist/i.test(message);
       const missingRentalSchema = /rental_period|rental_furnishing|rental_security_deposit|rental_minimum_months/i.test(message)
-        || (genericMissingColumn && !missingBuildingSchema);
+        || (genericMissingColumn && !missingBuildingSchema && !missingMediaDetailsSchema);
       const isBuilding = ["عمارة", "برج"].includes(String(offer.property_type || ""));
       const hasNewMediaDetails = Boolean(offer.area_details || offer.bedrooms_details || offer.price_details || offer.video_url);
       if ((!missingRentalSchema && !missingBuildingSchema && !missingMediaDetailsSchema)
