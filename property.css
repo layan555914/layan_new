@@ -39,7 +39,7 @@
 .property-action-outline:hover{background:#F5EFE6}
 .property-contact-note{margin:11px 0 0;color:#88786B;font-size:11px;line-height:1.8}
 .property-section-card{margin-top:18px;padding:22px}
-.property-video-card video{display:block;width:100%;max-height:520px;border-radius:12px;background:#17120f}.property-video-frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#17120f}.property-video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.property-price-details{margin:8px 0 0;color:#6B5445;font-size:12px;line-height:1.8;overflow-wrap:anywhere}.property-section-card h2{margin:0 0 15px;color:#2B211B;font-size:19px}
+.property-section-card h2{margin:0 0 15px;color:#2B211B;font-size:19px}
 .property-facts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .property-fact{min-width:0;padding:12px;border-radius:10px;background:#F3ECE1}
 .property-fact span{display:block;color:#6B5D52;font-size:11px}
