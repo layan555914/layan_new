@@ -1,0 +1,95 @@
+#!/usr/bin/env node
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = path => readFile(new URL("../../" + path, import.meta.url), "utf8");
+const [
+  migration, edge, client, app, home, offers, property, ownerListings,
+  adminReview, listingForm
+] = await Promise.all([
+  read("supabase/migrations/20261203230000_property_text_details_and_video_media.sql"),
+  read("supabase/functions/guest-intake/index.ts"),
+  read("gubabase.js"),
+  read("app.js"),
+  read("index.html"),
+  read("offers.html"),
+  read("property.js"),
+  read("my-listings.js"),
+  read("admin-guest-intake.js"),
+  read("listing-form.js"),
+]);
+
+// Arabic descriptive notes are separate from the numeric values used for search and filtering.
+for (const form of [home, offers]) {
+  assert.match(form, /name="area_m2" type="number"/, "Area must remain numeric.");
+  assert.match(form, /name="area_details" type="text"/, "Area must have an optional Arabic text details field.");
+  assert.match(form, /name="bedrooms_details" type="text"/, "Bedrooms must have an optional Arabic text details field.");
+  assert.match(form, /name="price_details" type="text"/, "Price must have an optional Arabic text details field.");
+  assert.match(form, /name="total_price" type="number"/, "Total price must remain numeric.");
+}
+assert.match(app, /area_details:\s*value\("area_details"\)/);
+assert.match(app, /bedrooms_details:\s*value\("bedrooms_details"\)/);
+assert.match(app, /price_details:\s*value\("price_details"\)/);
+assert.match(client, /area_details:\s*String\(offer\.area_details/);
+assert.match(client, /bedrooms_details:\s*String\(offer\.bedrooms_details/);
+assert.match(client, /price_details:\s*String\(offer\.price_details/);
+assert.match(migration, /area_details text/);
+assert.match(migration, /bedrooms_details text/);
+assert.match(migration, /price_details text/);
+assert.match(property, /تفاصيل المساحة/);
+assert.match(property, /تفاصيل الغرف/);
+assert.match(property, /property-price-details/);
+assert.match(ownerListings, /area_details/);
+assert.match(ownerListings, /bedrooms_details/);
+assert.match(ownerListings, /price_details/);
+
+// The public media bucket and private visitor-review bucket must both allow MP4,
+// while preserving their separate access models and a 15 MiB cap.
+assert.match(migration, /UPDATE storage\.buckets[\s\S]*?WHERE id = 'layan_real_estat'/);
+assert.match(migration, /UPDATE storage\.buckets[\s\S]*?WHERE id = 'asyut-guest-intake'/);
+assert.equal((migration.match(/'video\/mp4'/g) || []).length >= 2, true, "MP4 must be allowed in both media buckets.");
+assert.equal((migration.match(/file_size_limit = 15728640/g) || []).length, 2, "Both buckets must match the 15 MiB application cap.");
+assert.doesNotMatch(migration, /SET\s+public\s*=\s*true/i, "The private visitor bucket must not be made public.");
+assert.match(migration, /owner_id IS NULL[\s\S]*offers\/guest\//, "Guest video URLs must be scoped to the approved guest namespace.");
+assert.match(migration, /owner_id IS NOT NULL[\s\S]*offers\//, "Owner video URLs must be scoped to the listing owner's namespace.");
+
+// Browser upload uses one MP4, verifies the signature, and routes visitor media
+// through the private Edge Function rather than uploading anonymously to a public bucket.
+assert.match(home, /id="videoFileInput"[^>]*accept="video\/mp4,.mp4"/);
+assert.match(offers, /id="videoFileInput"[^>]*accept="video\/mp4,.mp4"/);
+assert.match(app, /selectedVideo\.size > 15 \* 1024 \* 1024/);
+assert.match(app, /api\.uploadPropertyVideo\(selectedVideo\)/);
+assert.match(app, /api\.submitGuestProperty\(offer, guestImages, documentFiles, selectedVideo/);
+assert.match(client, /async function uploadPropertyVideo/);
+assert.match(client, /const path = "offers\/" \+ session\.user\.id \+ "\/videos\//);
+assert.match(client, /async function uploadGuestFiles/);
+assert.match(client, /kind === "videos"/);
+assert.match(client, /videoPaths = videoFile \? await uploadGuestFiles/);
+assert.match(client, /video_path: cached\.videoPaths\[0\] \|\| null/);
+
+// Server caps request and streamed-body size, validates the MP4 signature, keeps
+// pending guest videos private, and only promotes them after admin approval.
+assert.match(edge, /uploadKind === "videos" \? 15 \* 1024 \* 1024/);
+assert.match(edge, /const maxSize = isVideo \? 15 \* 1024 \* 1024/);
+assert.match(edge, /\["images", "documents", "videos"\]/);
+assert.match(edge, /kind === "videos" \? "mp4"/);
+assert.match(edge, /String\.fromCharCode\(\.\.\.bytes\.slice\(4, 8\)\) === "ftyp"/);
+assert.match(edge, /async function promoteGuestVideo/);
+assert.match(edge, /service\.storage\.from\(BUCKET\)\.download\(privatePath\)/);
+assert.match(edge, /service\.storage\.from\(PUBLIC_BUCKET\)\.upload\(publicPath/);
+assert.match(edge, /await promoteGuestVideo\(submission/);
+assert.match(edge, /createSignedUrl\(videoPath, 300\)/);
+assert.match(edge, /payload\?\.video_path/);
+assert.match(edge, /حجم الفيديو يجب ألا يتجاوز 15 ميجابايت/);
+assert.match(adminReview, /video_preview_url/);
+assert.match(adminReview, /<video controls playsinline/);
+
+// Public property view and owner dashboard can play videos; edit flow keeps a
+// saved URL and details under the existing owner-review rules.
+assert.match(property, /property-video-card/);
+assert.match(ownerListings, /<video class="my-listing-video" controls playsinline/);
+assert.match(ownerListings, /\["video_url", "رابط فيديو يوتيوب/);
+assert.match(listingForm, /field\("video_file"\)/);
+assert.match(listingForm, /field\("video_url"\)/);
+
+console.log("PASS: Arabic descriptive text fields, numeric-value preservation, MP4 Storage limits, private guest upload/moderation, owner upload, admin preview, and public playback contracts.");
