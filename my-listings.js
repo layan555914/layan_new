@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return '<a class="my-listing-video-link" href="https://www.youtube.com/watch?v=' + id + '" target="_blank" rel="noopener noreferrer">▶ مشاهدة فيديو العقار على يوتيوب</a>';
     }
     if (parsed.hostname === new URL(base).hostname &&
-        /^\/storage\/v1\/object\/public\/layan_real_estat\/offers\/(?:[0-9a-f-]{36}\/videos\/[0-9a-f-]{36}|guest\/[0-9a-f-]{36}\/[0-9a-f-]{36})\.mp4$/i.test(parsed.pathname)) {
+        /^\/storage\/v1\/object\/public\/layan_property_videos\/offers\/(?:[0-9a-f-]{36}\/videos\/[0-9a-f-]{36}|guest\/[0-9a-f-]{36}\/[0-9a-f-]{36})\.mp4$/i.test(parsed.pathname)) {
       return '<video class="my-listing-video" controls playsinline preload="metadata" src="' + esc(value) + '"></video>';
     }
     return "";
