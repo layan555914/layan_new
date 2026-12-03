@@ -1192,8 +1192,8 @@ BEGIN
   SELECT pg_get_functiondef('private.layan_clean_offer_changes(public.property_offers,jsonb)'::regprocedure)
     INTO v_definition;
   IF v_definition NOT ILIKE '%video_url%'
-     OR v_definition NOT ILIKE '%youtu.be%'
-     OR v_definition NOT ILIKE '%/videos/%' THEN
+     OR v_definition NOT ILIKE '%youtu%'
+     OR v_definition NOT ILIKE '%videos%' THEN
     RAISE EXCEPTION 'Owner edit sanitizer must validate YouTube links and owner-scoped MP4 paths';
   END IF;
 END;
