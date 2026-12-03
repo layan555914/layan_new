@@ -103,7 +103,7 @@ assert.ok(featuredPageSource.includes('featuredRows("featured_services", "market
 assert.doesNotMatch(featuredPageSource, /SERVICE_CATEGORIES/, "all approved service categories must be eligible for admin featured placement");
 assert.ok(featuredHtml.includes("./featured.js?v=20261202-2"), "featured page must bust the cached script after ordering changes");
 const sw = read("sw.js");
-assert.ok(sw.includes("v203-building-property-details-20261203"), "service worker cache must be bumped for the building property detail release");
+assert.ok(sw.includes("v204-property-video-details-20261204"), "service worker cache must be bumped for the building property detail release");
 assert.ok(sw.includes("content-placements.js?v=20261202-1"), "public placement helper must be cached");
 
 const rowsBySlot = {
