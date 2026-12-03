@@ -498,13 +498,13 @@
   }
   async function getOffers() {
     const fields = [
-      "id","title","governorate","listing_purpose","land_ownership_authority","land_permit_details","land_utilities","land_zoning","city","area","area_m2","bedrooms","bathrooms","monthly_installment","property_type","rental_period","rental_furnishing","rental_security_deposit","rental_minimum_months","description","total_price","price_on_request",
+      "id","title","governorate","listing_purpose","land_ownership_authority","land_permit_details","land_utilities","land_zoning","city","area","area_m2","building_floors","building_units_count","building_available_units_count","bedrooms","bathrooms","monthly_installment","property_type","rental_period","rental_furnishing","rental_security_deposit","rental_minimum_months","description","total_price","price_on_request",
       "down_payment","paid_amount","remaining_amount","remaining_installments","assignment_fee","project_name",
       "assignment_fee_percentage","discount_amount","developer_name","company_ad_id","image_urls",
       "status","featured_requested","is_featured","featured_until","promotion_status","contact_phone","contact_name","owner_id","latitude","longitude","created_at","updated_at"
     ].join(",");
     const legacyFields = fields.split(",").filter(name =>
-      !["rental_period", "rental_furnishing", "rental_security_deposit", "rental_minimum_months"].includes(name)
+      !["rental_period", "rental_furnishing", "rental_security_deposit", "rental_minimum_months", "building_floors", "building_units_count", "building_available_units_count"].includes(name)
     ).join(",");
     const query = selected => "property_offers?select=" + selected + "&status=eq.available&order=created_at.desc";
     let rows, lastError;
@@ -518,7 +518,7 @@
       } catch (error) {
         lastError = error;
         const message = String(error?.message || error);
-        if (!/trust_badge|rental_period|rental_furnishing|rental_security_deposit|rental_minimum_months|column .* does not exist|schema cache|PGRST204/i.test(message)) throw error;
+        if (!/trust_badge|rental_period|rental_furnishing|rental_security_deposit|rental_minimum_months|building_floors|building_units_count|building_available_units_count|column .* does not exist|schema cache|PGRST204/i.test(message)) throw error;
       }
     }
     if (lastError) throw lastError;
@@ -892,6 +892,9 @@
       latitude: offer.latitude == null ? null : Number(offer.latitude),
       longitude: offer.longitude == null ? null : Number(offer.longitude),
       area_m2: Number(offer.area_m2 || 0) || null,
+      building_floors: offer.building_floors == null ? null : Number(offer.building_floors),
+      building_units_count: offer.building_units_count == null ? null : Number(offer.building_units_count),
+      building_available_units_count: offer.building_available_units_count == null ? null : Number(offer.building_available_units_count),
       bedrooms: Number(offer.bedrooms || 0) || null,
       bathrooms: Number(offer.bathrooms || 0) || null,
       monthly_installment: Number(offer.monthly_installment || 0) || null,
@@ -931,18 +934,32 @@
     } catch (error) {
       const message = String(error?.message || error);
       const missingRentalSchema = /rental_period|rental_furnishing|rental_security_deposit|rental_minimum_months|schema cache|PGRST204|column .* does not exist/i.test(message);
-      if (!missingRentalSchema || offer.listing_purpose === "إيجار") {
+      const missingBuildingSchema = /building_floors|building_units_count|building_available_units_count|schema cache|PGRST204|column .* does not exist/i.test(message);
+      const isBuilding = ["عمارة", "برج"].includes(String(offer.property_type || ""));
+      if ((!missingRentalSchema && !missingBuildingSchema)
+          || (missingRentalSchema && offer.listing_purpose === "إيجار")
+          || (missingBuildingSchema && isBuilding)) {
         if (missingRentalSchema && offer.listing_purpose === "إيجار") {
           throw new Error("تفاصيل الإيجار الجديدة لم تُفعّل في قاعدة البيانات بعد. لم يتم حفظ الإعلان؛ حاول بعد اكتمال تحديث النظام.");
         }
+        if (missingBuildingSchema && isBuilding) {
+          throw new Error("تفاصيل العمارات والأبراج لم تُفعّل في قاعدة البيانات بعد. لم يتم حفظ الإعلان؛ حدّث الصفحة بعد اكتمال تحديث النظام.");
+        }
         throw error;
       }
-      // Sale and assignment ads keep working during a staged release; their new rental fields are empty.
+      // Keep non-building / non-rental listings working during an additive schema rollout.
       const legacyPayload = { ...payload };
-      delete legacyPayload.rental_period;
-      delete legacyPayload.rental_furnishing;
-      delete legacyPayload.rental_security_deposit;
-      delete legacyPayload.rental_minimum_months;
+      if (missingRentalSchema) {
+        delete legacyPayload.rental_period;
+        delete legacyPayload.rental_furnishing;
+        delete legacyPayload.rental_security_deposit;
+        delete legacyPayload.rental_minimum_months;
+      }
+      if (missingBuildingSchema) {
+        delete legacyPayload.building_floors;
+        delete legacyPayload.building_units_count;
+        delete legacyPayload.building_available_units_count;
+      }
       rows = await request("property_offers", {
         method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(legacyPayload)
       });
