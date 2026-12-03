@@ -16,7 +16,7 @@ const json = (body: unknown, status = 200, origin: string | null = null) => new 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const phonePattern = /^[0-9+() -]{7,20}$/;
 const cleanString = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
-const extFor = (mime: string) => mime === "image/jpeg" ? "jpg" : mime === "image/png" ? "png" : mime === "application/pdf" ? "pdf" : "";
+const extFor = (mime: string) => mime === "image/jpeg" ? "jpg" : mime === "image/png" ? "png" : mime === "application/pdf" ? "pdf" : mime === "video/mp4" ? "mp4" : "";
 
 function serviceKeyFromEnv() {
   try {
@@ -89,8 +89,8 @@ function validBuyerPayload(p: Record<string, unknown>) {
     && (p.public_listing_consent === undefined || typeof p.public_listing_consent === "boolean")
     && ["max_total_price","max_upfront","max_monthly_installment","min_bedrooms"].every(key => nonNegative(p,key,1000000000));
 }
-function allowedPath(path: string, id: string, kind: "images" | "documents") {
-  const ext = kind === "images" ? "jpg" : "(pdf|jpg|png)";
+function allowedPath(path: string, id: string, kind: "images" | "documents" | "videos") {
+  const ext = kind === "images" ? "jpg" : kind === "videos" ? "mp4" : "(pdf|jpg|png)";
   return new RegExp("^pending/" + id + "/" + kind + "/[0-9a-f-]{36}\\." + ext + "$", "i").test(path);
 }
 async function adminContext(req: Request, supabaseUrl: string, publicKey: string) {
@@ -118,7 +118,9 @@ Deno.serve(async (req: Request) => {
   if (origin && !allowedOrigins.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
   const requestUrl = new URL(req.url);
   const isRawUpload = requestUrl.searchParams.get("action") === "upload-file";
-  if (Number(req.headers.get("content-length") || 0) > (isRawUpload ? 5 * 1024 * 1024 : 1024 * 1024)) {
+  const uploadKind = requestUrl.searchParams.get("kind") || "";
+  const rawUploadLimit = uploadKind === "videos" ? 15 * 1024 * 1024 : 5 * 1024 * 1024;
+  if (Number(req.headers.get("content-length") || 0) > (isRawUpload ? rawUploadLimit : 1024 * 1024)) {
     return json({ error: "حجم الطلب أكبر من المسموح." }, 413, origin);
   }
 
@@ -137,11 +139,12 @@ Deno.serve(async (req: Request) => {
       if (cleanString(requestUrl.searchParams.get("honeypot"), 200) !== "") return json({ error: "تعذر التحقق من الطلب." }, 400, origin);
       const mime = String(req.headers.get("content-type") || "").split(";")[0].trim();
       const ext = extFor(mime);
-      if (!uuidPattern.test(submissionId) || !["images", "documents"].includes(kind)) {
+      if (!uuidPattern.test(submissionId) || !["images", "documents", "videos"].includes(kind)) {
         return json({ error: "بيانات رفع الملف غير صالحة." }, 400, origin);
       }
       const isImage = kind === "images";
-      if (!ext || (isImage && mime !== "image/jpeg") || (!isImage && !["application/pdf","image/jpeg","image/png"].includes(mime))) {
+      const isVideo = kind === "videos";
+      if (!ext || (isImage && mime !== "image/jpeg") || (isVideo && mime !== "video/mp4") || (!isImage && !isVideo && !["application/pdf","image/jpeg","image/png"].includes(mime))) {
         return json({ error: "نوع الملف غير مسموح." }, 400, origin);
       }
       const fp = await fingerprint(req, serviceKey);
@@ -149,7 +152,7 @@ Deno.serve(async (req: Request) => {
         p_kind: "upload", p_fingerprint_hash: fp, p_limit: 15, p_window_minutes: 60,
       });
       if (limitError || allowed !== true) return json({ error: "تم تجاوز عدد محاولات رفع الملفات. حاول لاحقًا." }, 429, origin);
-      const maxSize = 5 * 1024 * 1024;
+      const maxSize = isVideo ? 15 * 1024 * 1024 : 5 * 1024 * 1024;
       const reader = req.body?.getReader();
       if (!reader) return json({ error: "ملف الرفع غير موجود." }, 400, origin);
       const chunks: Uint8Array[] = [];
@@ -165,8 +168,8 @@ Deno.serve(async (req: Request) => {
         chunks.push(value);
       }
       reader.releaseLock();
-      if (totalBytes < (isImage ? 4 : 8)) {
-        return json({ error: "حجم الملف يجب ألا يتجاوز 5 ميجابايت." }, 413, origin);
+      if (totalBytes < (isImage ? 4 : isVideo ? 12 : 8)) {
+        return json({ error: isVideo ? "حجم الفيديو غير صالح." : "حجم الملف يجب ألا يتجاوز 5 ميجابايت." }, 413, origin);
       }
       const bytes = new Uint8Array(totalBytes);
       let offset = 0;
@@ -178,7 +181,9 @@ Deno.serve(async (req: Request) => {
         ? bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
         : mime === "image/png"
           ? bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47
-          : bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46;
+          : mime === "video/mp4"
+            ? String.fromCharCode(...bytes.slice(4, 8)) === "ftyp"
+            : bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46;
       if (!validSignature) return json({ error: "محتوى الملف لا يطابق نوعه الحقيقي." }, 400, origin);
       const objectPath = "pending/" + submissionId + "/" + kind + "/" + crypto.randomUUID() + "." + ext;
       const { error: uploadError } = await service.storage.from(BUCKET).upload(objectPath, bytes, {
@@ -199,13 +204,16 @@ Deno.serve(async (req: Request) => {
       }
       const imagePaths = Array.isArray(input.image_paths) ? input.image_paths.map(String) : [];
       const documentPaths = Array.isArray(input.document_paths) ? input.document_paths.map(String) : [];
+      const videoPath = String(input.payload.video_path || "");
       if (imagePaths.length > 8 || documentPaths.length > 5
           || new Set(imagePaths).size !== imagePaths.length || new Set(documentPaths).size !== documentPaths.length
           || imagePaths.some((p: string) => !allowedPath(p, id, "images"))
-          || documentPaths.some((p: string) => !allowedPath(p, id, "documents"))) {
+          || documentPaths.some((p: string) => !allowedPath(p, id, "documents"))
+          || (videoPath !== "" && !allowedPath(videoPath, id, "videos"))) {
         return json({ error: "قائمة الصور أو المستندات غير صالحة." }, 400, origin);
       }
-      for (const [kind, paths] of [["images", imagePaths], ["documents", documentPaths]] as const) {
+      const mediaLists = [["images", imagePaths], ["documents", documentPaths], ["videos", videoPath ? [videoPath] : []] ] as const;
+      for (const [kind, paths] of mediaLists) {
         if (!paths.length) continue;
         const { data: files, error } = await service.storage.from(BUCKET).list("pending/" + id + "/" + kind, { limit: 20 });
         if (error) return json({ error: "تعذر التحقق من الملفات المرفوعة." }, 500, origin);
@@ -256,7 +264,7 @@ Deno.serve(async (req: Request) => {
       let removed = 0;
       for (const folder of folders) {
         if (!uuidPattern.test(String(folder.name || "")) || pendingIds.has(String(folder.name))) continue;
-        for (const kind of ["images", "documents"]) {
+        for (const kind of ["images", "documents", "videos"]) {
           const prefix = "pending/" + folder.name + "/" + kind;
           const files: { name: string; created_at?: string | null; updated_at?: string | null }[] = [];
           for (let offset = 0; ; offset += 100) {
@@ -300,7 +308,9 @@ Deno.serve(async (req: Request) => {
             return data?.signedUrl || null;
           })),
         ]);
-        return { ...row, image_urls: images.filter(Boolean), document_urls: documents.filter(Boolean) };
+        const videoPath = String(((row.payload || {}) as Record<string, unknown>).video_path || "");
+        const { data: videoData } = videoPath ? await service.storage.from(BUCKET).createSignedUrl(videoPath, 300) : { data: null };
+        return { ...row, image_urls: images.filter(Boolean), document_urls: documents.filter(Boolean), video_preview_url: videoData?.signedUrl || null };
       }));
       return json({ role, properties: propertyRows, buyers: buyers.data || [], buyerPublicationCandidates: buyerPublicationCandidates.data || [], buyerOffers: buyerOffers.data || [] }, 200, origin);
     }
@@ -378,7 +388,7 @@ Deno.serve(async (req: Request) => {
           return json({ error: String(error instanceof Error ? error.message : error) }, 400, origin);
         }
       }
-      const paths = [...(submission.image_paths || []), ...(submission.document_paths || [])] as string[];
+      const paths = [...(submission.image_paths || []), ...(submission.document_paths || []), ...(submission.payload?.video_path ? [String(submission.payload.video_path)] : [])] as string[];
       const { error: cleanupError } = paths.length
         ? await service.storage.from(BUCKET).remove(paths)
         : { error: null };
