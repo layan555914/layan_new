@@ -1129,4 +1129,74 @@ BEGIN
 END;
 $building_property_details_assertions$;
 
+
+DO $property_text_details_and_video_assertions$
+DECLARE
+  v_count integer;
+  v_hardened boolean;
+  v_definition text;
+BEGIN
+  SELECT count(*) INTO v_count
+  FROM information_schema.columns
+  WHERE table_schema='public' AND table_name='property_offers'
+    AND (
+      (column_name IN ('area_details','bedrooms_details','price_details','video_url') AND data_type='text')
+      OR (column_name='area_m2' AND data_type='numeric')
+      OR (column_name='bedrooms' AND data_type='integer')
+      OR (column_name='total_price' AND data_type='numeric')
+    );
+  IF v_count <> 7 THEN
+    RAISE EXCEPTION 'Descriptive fields must be text while area, bedrooms and price remain numeric; found % of 7', v_count;
+  END IF;
+
+  SELECT count(*) INTO v_count
+  FROM pg_constraint
+  WHERE conrelid='public.property_offers'::regclass
+    AND conname IN (
+      'property_offers_area_details_length_check',
+      'property_offers_bedrooms_details_length_check',
+      'property_offers_price_details_length_check',
+      'property_offers_video_url_check'
+    );
+  IF v_count <> 4 THEN
+    RAISE EXCEPTION 'Property text/video constraints are incomplete; found % of 4', v_count;
+  END IF;
+
+  IF NOT (
+    private.layan_offer_editable_fields() @> ARRAY[
+      'area_details','bedrooms_details','price_details','video_url'
+    ]::text[]
+  ) THEN
+    RAISE EXCEPTION 'Owner edits must allow all new descriptive/video fields';
+  END IF;
+
+  SELECT coalesce(bool_and(p.prosecdef AND p.proconfig @> ARRAY['search_path=""']), false)
+    INTO v_hardened
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid=p.pronamespace
+  WHERE n.nspname='private'
+    AND p.proname='layan_copy_guest_property_text_details';
+  IF v_hardened IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'Guest property detail copy trigger must remain SECURITY DEFINER with an empty search_path';
+  END IF;
+
+  SELECT count(*) INTO v_count
+  FROM pg_trigger
+  WHERE NOT tgisinternal
+    AND tgrelid='private.guest_property_submissions'::regclass
+    AND tgname='guest_property_copy_text_details_to_offer';
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'Guest property text/video copy trigger is missing';
+  END IF;
+
+  SELECT pg_get_functiondef('private.layan_clean_offer_changes(public.property_offers,jsonb)'::regprocedure)
+    INTO v_definition;
+  IF v_definition NOT ILIKE '%video_url%'
+     OR v_definition NOT ILIKE '%youtu.be%'
+     OR v_definition NOT ILIKE '%/videos/%' THEN
+    RAISE EXCEPTION 'Owner edit sanitizer must validate YouTube links and owner-scoped MP4 paths';
+  END IF;
+END;
+$property_text_details_and_video_assertions$;
+
 ROLLBACK;
