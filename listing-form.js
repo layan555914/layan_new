@@ -38,7 +38,7 @@
     section(2, "الموقع", "المدينة أو المركز والحي. موقع الخريطة اختياري.",
       [field("city"), field("area"), form.querySelector("details.location-coordinates")]),
     section(3, "المواصفات", "",
-      [field("area_m2"), field("area_details"), field("bedrooms"), field("bedrooms_details"), field("bathrooms"), field("developer_name"), field("project_name"), byId("landDetailsFields"), byId("buildingDetailsFields")]),
+      [field("area_m2"), field("bedrooms"), field("bathrooms"), field("developer_name"), field("project_name"), byId("landDetailsFields"), byId("buildingDetailsFields")]),
     section(4, "بيانات المعاملة والسعر", "تظهر هنا الحقول المناسبة لنوع المعاملة الذي اخترته: البيع أو الإيجار أو التنازل.",
       [byId("transactionPricePlaceholder"), byId("saleFields"), byId("rentalFields"), byId("assignmentFields")], "lf-money"),
     section(5, "الصور والمستندات", "صور واضحة نهارًا. يمكنك التصوير مباشرة بالكاميرا. المستندات خاصة للإدارة فقط.",
