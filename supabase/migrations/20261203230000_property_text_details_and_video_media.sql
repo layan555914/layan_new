@@ -75,13 +75,13 @@ ALTER TABLE public.property_offers
     OR (
       owner_id IS NOT NULL
       AND video_url ~ (
-        '^https://ebyhwqkmhxbgocngpqfe\.supabase\.co/storage/v1/object/public/layan_property_videos/offers/'
+        '^https://[a-z0-9-]+\.supabase\.co/storage/v1/object/public/layan_property_videos/offers/'
         || owner_id::text || '/videos/[0-9a-f-]{36}\.mp4$'
       )
     )
     OR (
       owner_id IS NULL
-      AND video_url ~ '^https://ebyhwqkmhxbgocngpqfe\.supabase\.co/storage/v1/object/public/layan_property_videos/offers/guest/[0-9a-f-]{36}/[0-9a-f-]{36}\.mp4$'
+      AND video_url ~ '^https://[a-z0-9-]+\.supabase\.co/storage/v1/object/public/layan_property_videos/offers/guest/[0-9a-f-]{36}/[0-9a-f-]{36}\.mp4$'
     )
   );
 
@@ -141,7 +141,7 @@ BEGIN
     END IF;
     FOR url IN SELECT jsonb_array_elements_text(v -> 'image_urls') LOOP
       IF (
-          starts_with(url, 'https://ebyhwqkmhxbgocngpqfe.supabase.co/storage/v1/object/public/layan_real_estat/offers/' || p_old.owner_id::text || '/')
+          url ~ ('^https://[a-z0-9-]+\.supabase\.co/storage/v1/object/public/layan_real_estat/offers/' || p_old.owner_id::text || '/')
           AND position('..' in url) = 0 AND url !~ '[\s\"''<>]'
         )
         OR (p_old.image_urls IS NOT NULL AND p_old.image_urls ? url) THEN
@@ -160,7 +160,7 @@ BEGIN
        AND url !~ '^https://youtu\.be/[A-Za-z0-9_-]{11}([?][A-Za-z0-9_=%-]+)*$'
        AND url !~ '^https://www\.youtube-nocookie\.com/embed/[A-Za-z0-9_-]{11}([?][A-Za-z0-9_=%-]+)*$'
        AND url !~ (
-         '^https://ebyhwqkmhxbgocngpqfe\.supabase\.co/storage/v1/object/public/layan_property_videos/offers/'
+         '^https://[a-z0-9-]+\.supabase\.co/storage/v1/object/public/layan_property_videos/offers/'
          || p_old.owner_id::text || '/videos/[0-9a-f-]{36}\.mp4$'
        ) THEN
       RAISE EXCEPTION 'رابط الفيديو يجب أن يكون يوتيوب أو فيديو MP4 مرفوعًا من حسابك' USING ERRCODE = '22023';
