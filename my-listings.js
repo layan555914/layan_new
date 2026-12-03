@@ -338,6 +338,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const normalized = original.replace(/[٠-٩]/g, digit => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
       .replace(/[۰-۹]/g, digit => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
       .replace(/[٬،]/g, ",").replace(/٫/g, ".");
+    const compound = normalized.match(/^\s*(مليار|مليون|ألف|الاف|آلاف)\s*و\s*(\d[\d,]*(?:\.\d+)?)\s*(ألف|الاف|آلاف|مليون|ملايين|مليار)(?=\s|$)/);
+    if (compound) {
+      const scale = token => /مليار/.test(token) ? 1000000000 : /مليون/.test(token) ? 1000000 : 1000;
+      const value = scale(compound[1]) + Number(compound[2].replace(/,/g, "")) * scale(compound[3]);
+      const details = normalized.slice(compound[0].length)
+        .replace(/^\s*جنيه(?:ًا)?/, "")
+        .replace(/^[\s،,؛;:-]+/, "").trim();
+      return { value: Number.isFinite(value) ? value : null, details: details ? details.slice(0, 240) : null };
+    }
     const match = normalized.match(/\d[\d,]*(?:\.\d+)?/);
     if (!match) {
       const word = normalized.match(/(?:^|\s)(مليون ونصف|مليون ونص|مليون|ملايين|مليار|ألف|الاف|آلاف|صفر|واحد|واحدة|اثنان|اتنين|اثنين|ثلاث|ثلاثة|تلاتة|أربع|أربعة|اربعه|خمس|خمسة|ست|ستة|سبع|سبعة|ثمان|ثمانية|تسع|تسعة|عشر|عشرة|عشرين|ثلاثين|أربعين|خمسين|ستين|سبعين|ثمانين|تسعين)(?=\s|$)/);
