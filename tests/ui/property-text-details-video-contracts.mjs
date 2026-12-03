@@ -80,6 +80,10 @@ assert.match(edge, /String\.fromCharCode\(\.\.\.bytes\.slice\(4, 8\)\) === "ftyp
 assert.match(edge, /async function promoteGuestVideo/);
 assert.match(edge, /service\.storage\.from\(BUCKET\)\.download\(privatePath\)/);
 assert.match(edge, /service\.storage\.from\(PUBLIC_VIDEO_BUCKET\)\.upload\(publicPath/);
+assert.match(edge, /const PUBLIC_BUCKET = "layan_real_estat"/);
+assert.match(edge, /const PUBLIC_VIDEO_BUCKET = "layan_property_videos"/);
+assert.match(edge, /service\.storage\.from\(PUBLIC_BUCKET\)\.upload\(publicPath/);
+
 assert.match(edge, /await promoteGuestVideo\(submission/);
 assert.match(edge, /createSignedUrl\(videoPath, 300\)/);
 assert.match(edge, /payload\?\.video_path/);
