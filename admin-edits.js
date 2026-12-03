@@ -5,7 +5,7 @@
   "use strict";
   const LABELS = {
     title: "العنوان", listing_purpose: "نوع الإعلان", property_type: "نوع العقار", city: "المدينة / المركز", area: "الحي / المنطقة",
-    area_m2: "المساحة م²", building_floors: "عدد الأدوار", building_units_count: "إجمالي الشقق والوحدات", building_available_units_count: "الوحدات المتاحة", bedrooms: "غرف النوم", bathrooms: "الحمامات", total_price: "السعر", down_payment: "المقدم", paid_amount: "المدفوع",
+    area_m2: "المساحة م²", area_details: "تفاصيل المساحة", bedrooms_details: "تفاصيل الغرف", price_details: "تفاصيل السعر", video_url: "فيديو العقار", building_floors: "عدد الأدوار", building_units_count: "إجمالي الشقق والوحدات", building_available_units_count: "الوحدات المتاحة", bedrooms: "غرف النوم", bathrooms: "الحمامات", total_price: "السعر", down_payment: "المقدم", paid_amount: "المدفوع",
     remaining_amount: "المتبقي", monthly_installment: "القسط الشهري", remaining_installments: "الأقساط المتبقية", assignment_fee: "رسوم التنازل",
     discount_amount: "الخصم", developer_name: "المطور", project_name: "المشروع", contact_name: "اسم التواصل", contact_phone: "رقم التواصل",
     land_area_m2: "مساحة الأرض", land_zoning: "استخدام الأرض", description: "الوصف", image_urls: "الصور", category: "القسم", listing_type: "نوع الخدمة",
