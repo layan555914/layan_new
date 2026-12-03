@@ -1,19 +1,22 @@
 -- ASYUT AQAR: descriptive property details and moderated MP4 video links.
 -- Additive only: existing numeric values and published offers remain unchanged.
 
--- Match Storage policy with the 15 MiB MP4 limits enforced by the browser and Edge Function.
--- Keep the public/private access model unchanged: owner videos become public only for their own offers;
--- visitor videos stay in the private moderation bucket until an administrator approves the listing.
+-- Keep the existing public image bucket at its current 5 MiB limit.
+-- Owner videos use a dedicated public MP4-only bucket; guest videos remain private until approval.
 DO $video_bucket_check$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM storage.buckets WHERE id = 'layan_real_estat') THEN
-    RAISE EXCEPTION 'Required property media bucket layan_real_estat is missing';
-  END IF;
   IF NOT EXISTS (SELECT 1 FROM storage.buckets WHERE id = 'asyut-guest-intake') THEN
     RAISE EXCEPTION 'Required private guest bucket asyut-guest-intake is missing';
   END IF;
 END;
 $video_bucket_check$;
+
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES ('layan_property_videos', 'layan_property_videos', true, 15728640, ARRAY['video/mp4']::text[])
+ON CONFLICT (id) DO UPDATE
+SET public = true,
+    file_size_limit = 15728640,
+    allowed_mime_types = ARRAY['video/mp4']::text[];
 
 UPDATE storage.buckets
 SET file_size_limit = 15728640,
@@ -21,15 +24,29 @@ SET file_size_limit = 15728640,
       SELECT array_agg(DISTINCT allowed.mime ORDER BY allowed.mime)
       FROM unnest(COALESCE(allowed_mime_types, ARRAY[]::text[]) || ARRAY['video/mp4']::text[]) AS allowed(mime)
     )
-WHERE id = 'layan_real_estat';
-
-UPDATE storage.buckets
-SET file_size_limit = 15728640,
-    allowed_mime_types = (
-      SELECT array_agg(DISTINCT mime ORDER BY mime)
-      FROM unnest(COALESCE(allowed_mime_types, ARRAY[]::text[]) || ARRAY['video/mp4']::text[]) AS mime
-    )
 WHERE id = 'asyut-guest-intake';
+
+DROP POLICY IF EXISTS "Owners upload own LAYAN property videos" ON storage.objects;
+CREATE POLICY "Owners upload own LAYAN property videos"
+ON storage.objects FOR INSERT TO authenticated
+WITH CHECK (
+  bucket_id = 'layan_property_videos'
+  AND (storage.foldername(name))[1] = 'offers'
+  AND (storage.foldername(name))[2] = (SELECT auth.uid())::text
+  AND (storage.foldername(name))[3] = 'videos'
+  AND storage.extension(name) = 'mp4'
+);
+
+DROP POLICY IF EXISTS "Owners delete own LAYAN property videos" ON storage.objects;
+CREATE POLICY "Owners delete own LAYAN property videos"
+ON storage.objects FOR DELETE TO authenticated
+USING (
+  bucket_id = 'layan_property_videos'
+  AND (storage.foldername(name))[1] = 'offers'
+  AND (storage.foldername(name))[2] = (SELECT auth.uid())::text
+  AND (storage.foldername(name))[3] = 'videos'
+  AND storage.extension(name) = 'mp4'
+);
 
 ALTER TABLE public.property_offers
   ADD COLUMN IF NOT EXISTS area_details text,
@@ -58,13 +75,13 @@ ALTER TABLE public.property_offers
     OR (
       owner_id IS NOT NULL
       AND video_url ~ (
-        '^https://ebyhwqkmhxbgocngpqfe\.supabase\.co/storage/v1/object/public/layan_real_estat/offers/'
+        '^https://ebyhwqkmhxbgocngpqfe\.supabase\.co/storage/v1/object/public/layan_property_videos/offers/'
         || owner_id::text || '/videos/[0-9a-f-]{36}\.mp4$'
       )
     )
     OR (
       owner_id IS NULL
-      AND video_url ~ '^https://ebyhwqkmhxbgocngpqfe\.supabase\.co/storage/v1/object/public/layan_real_estat/offers/guest/[0-9a-f-]{36}/[0-9a-f-]{36}\.mp4$'
+      AND video_url ~ '^https://ebyhwqkmhxbgocngpqfe\.supabase\.co/storage/v1/object/public/layan_property_videos/offers/guest/[0-9a-f-]{36}/[0-9a-f-]{36}\.mp4$'
     )
   );
 
@@ -124,7 +141,7 @@ BEGIN
     END IF;
     FOR url IN SELECT jsonb_array_elements_text(v -> 'image_urls') LOOP
       IF (
-          starts_with(url, 'https://ebyhwqkmhxbgocngpqfe.supabase.co/storage/v1/object/public/layan_real_estat/offers/' || p_old.owner_id::text || '/')
+          starts_with(url, 'https://ebyhwqkmhxbgocngpqfe.supabase.co/storage/v1/object/public/layan_property_videos/offers/' || p_old.owner_id::text || '/')
           AND position('..' in url) = 0 AND url !~ '[\s\"''<>]'
         )
         OR (p_old.image_urls IS NOT NULL AND p_old.image_urls ? url) THEN
@@ -143,7 +160,7 @@ BEGIN
        AND url !~ '^https://youtu\.be/[A-Za-z0-9_-]{11}([?][A-Za-z0-9_=%-]+)*$'
        AND url !~ '^https://www\.youtube-nocookie\.com/embed/[A-Za-z0-9_-]{11}([?][A-Za-z0-9_=%-]+)*$'
        AND url !~ (
-         '^https://ebyhwqkmhxbgocngpqfe\.supabase\.co/storage/v1/object/public/layan_real_estat/offers/'
+         '^https://ebyhwqkmhxbgocngpqfe\.supabase\.co/storage/v1/object/public/layan_property_videos/offers/'
          || p_old.owner_id::text || '/videos/[0-9a-f-]{36}\.mp4$'
        ) THEN
       RAISE EXCEPTION 'رابط الفيديو يجب أن يكون يوتيوب أو فيديو MP4 مرفوعًا من حسابك' USING ERRCODE = '22023';
