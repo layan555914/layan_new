@@ -1099,8 +1099,12 @@ BEGIN
   IF v_count <> 1 THEN
     RAISE EXCEPTION 'Sponsored-ad company links require exactly one admin-only SELECT policy';
   END IF;
-  IF has_column_privilege('anon','public.supplier_ads','company_profile_id','SELECT')
-     OR has_column_privilege('anon','public.supplier_ads','directory_entity_id','SELECT') THEN
+  IF EXISTS (
+    SELECT 1 FROM pg_attribute
+    WHERE attrelid='public.supplier_ads'::regclass
+      AND attname IN ('company_profile_id','directory_entity_id')
+      AND attnum > 0 AND NOT attisdropped
+  ) THEN
     RAISE EXCEPTION 'Company link identifiers must not be added to the public supplier_ads table';
   END IF;
   SELECT prosecdef INTO v_security_definer
