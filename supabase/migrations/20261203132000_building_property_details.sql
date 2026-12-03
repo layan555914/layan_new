@@ -10,7 +10,8 @@ ALTER TABLE public.property_offers
   DROP CONSTRAINT IF EXISTS property_offers_building_floors_check,
   DROP CONSTRAINT IF EXISTS property_offers_building_units_count_check,
   DROP CONSTRAINT IF EXISTS property_offers_building_available_units_count_check,
-  DROP CONSTRAINT IF EXISTS property_offers_building_available_le_total_check;
+  DROP CONSTRAINT IF EXISTS property_offers_building_available_le_total_check,
+  DROP CONSTRAINT IF EXISTS property_offers_building_details_type_check;
 
 ALTER TABLE public.property_offers
   ADD CONSTRAINT property_offers_building_floors_check
@@ -24,6 +25,15 @@ ALTER TABLE public.property_offers
       building_available_units_count IS NULL
       OR building_units_count IS NULL
       OR building_available_units_count <= building_units_count
+    ),
+  ADD CONSTRAINT property_offers_building_details_type_check
+    CHECK (
+      property_type IN ('عمارة','برج')
+      OR (
+        building_floors IS NULL
+        AND building_units_count IS NULL
+        AND building_available_units_count IS NULL
+      )
     );
 
 -- Keep the owner edit allowlist aligned with the new columns.
