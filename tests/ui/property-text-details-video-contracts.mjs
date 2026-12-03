@@ -19,17 +19,20 @@ const [
   read("listing-form.js"),
 ]);
 
-// Arabic descriptive notes are separate from the numeric values used for search and filtering.
+// Arabic descriptions are entered in the same visible field as the number;
+// the client extracts a numeric value and stores the remaining words separately.
 for (const form of [home, offers]) {
-  assert.match(form, /name="area_m2" type="number"/, "Area must remain numeric.");
-  assert.match(form, /name="area_details" type="text"/, "Area must have an optional Arabic text details field.");
-  assert.match(form, /name="bedrooms_details" type="text"/, "Bedrooms must have an optional Arabic text details field.");
-  assert.match(form, /name="price_details" type="text"/, "Price must have an optional Arabic text details field.");
-  assert.match(form, /name="total_price" type="number"/, "Total price must remain numeric.");
+  assert.match(form, /name="area_m2" type="text" inputmode="decimal"/, "Area must accept text in the same field.");
+  assert.match(form, /name="bedrooms" type="text" inputmode="numeric"/, "Bedrooms must accept text in the same field.");
+  assert.match(form, /name="total_price" type="text" inputmode="decimal"/, "Price must accept text in the same field.");
+  assert.doesNotMatch(form, /name="area_details"|name="bedrooms_details"|name="price_details"/, "Separate detail inputs must not be shown.");
 }
-assert.match(app, /area_details:\s*value\("area_details"\)/);
-assert.match(app, /bedrooms_details:\s*value\("bedrooms_details"\)/);
-assert.match(app, /price_details:\s*value\("price_details"\)/);
+assert.match(app, /parseNumericText/);
+assert.match(app, /area_details:\s*parsedArea\.details/);
+assert.match(app, /bedrooms_details:\s*parsedBedrooms\.details/);
+assert.match(app, /price_details:\s*parsedPrice\.details/);
+assert.match(ownerListings, /type === "numericText"/);
+assert.match(ownerListings, /splitNumericText/);
 assert.match(client, /area_details:\s*String\(offer\.area_details/);
 assert.match(client, /bedrooms_details:\s*String\(offer\.bedrooms_details/);
 assert.match(client, /price_details:\s*String\(offer\.price_details/);
