@@ -498,13 +498,13 @@
   }
   async function getOffers() {
     const fields = [
-      "id","title","governorate","listing_purpose","land_ownership_authority","land_permit_details","land_utilities","land_zoning","city","area","area_m2","building_floors","building_units_count","building_available_units_count","bedrooms","bathrooms","monthly_installment","property_type","rental_period","rental_furnishing","rental_security_deposit","rental_minimum_months","description","total_price","price_on_request",
+      "id","title","governorate","listing_purpose","land_ownership_authority","land_permit_details","land_utilities","land_zoning","city","area","area_m2","area_details","bedrooms_details","price_details","video_url","building_floors","building_units_count","building_available_units_count","bedrooms","bathrooms","monthly_installment","property_type","rental_period","rental_furnishing","rental_security_deposit","rental_minimum_months","description","total_price","price_on_request",
       "down_payment","paid_amount","remaining_amount","remaining_installments","assignment_fee","project_name",
       "assignment_fee_percentage","discount_amount","developer_name","company_ad_id","image_urls",
       "status","featured_requested","is_featured","featured_until","promotion_status","contact_phone","contact_name","owner_id","latitude","longitude","created_at","updated_at"
     ].join(",");
     const legacyFields = fields.split(",").filter(name =>
-      !["rental_period", "rental_furnishing", "rental_security_deposit", "rental_minimum_months", "building_floors", "building_units_count", "building_available_units_count"].includes(name)
+      !["rental_period", "rental_furnishing", "rental_security_deposit", "rental_minimum_months", "building_floors", "building_units_count", "building_available_units_count", "area_details", "bedrooms_details", "price_details", "video_url"].includes(name)
     ).join(",");
     const query = selected => "property_offers?select=" + selected + "&status=eq.available&order=created_at.desc";
     let rows, lastError;
@@ -709,6 +709,34 @@
     }
   }
 
+  async function uploadPropertyVideo(file) {
+    if (!isAuthenticated()) throw new Error("سجّل الدخول أولًا قبل رفع فيديو العقار.");
+    if (!file || file.type !== "video/mp4" || file.size < 12 || file.size > 15 * 1024 * 1024) {
+      throw new Error("الفيديو يجب أن يكون MP4 ولا يتجاوز 15 ميجابايت.");
+    }
+    const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+    if (String.fromCharCode(...head.slice(4, 8)) !== "ftyp") throw new Error("محتوى الملف لا يبدو فيديو MP4 سليمًا.");
+    const uid = typeof crypto.randomUUID === "function" ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2);
+    const path = "offers/" + session.user.id + "/videos/" + uid + ".mp4";
+    const response = await authedFetch(url + "/storage/v1/object/" + bucket + "/" + path.split("/").map(encodeURIComponent).join("/"), {
+      method: "POST", headers: { "Content-Type": "video/mp4", "x-upsert": "false" }, body: file
+    });
+    if (!response.ok) throw new Error("فشل رفع الفيديو. " + String(await response.text()).slice(0, 180));
+    return url + "/storage/v1/object/public/" + bucket + "/" + path.split("/").map(encodeURIComponent).join("/");
+  }
+  async function deleteUploadedPropertyVideo(publicUrl) {
+    if (!isAuthenticated() || typeof publicUrl !== "string") return;
+    const prefix = url + "/storage/v1/object/public/" + bucket + "/offers/" + session.user.id + "/videos/";
+    if (!publicUrl.startsWith(prefix) || !publicUrl.endsWith(".mp4")) return;
+    const objectPath = publicUrl.slice((url + "/storage/v1/object/public/" + bucket + "/").length);
+    try {
+      const response = await fetch(url + "/storage/v1/object/" + bucket + "/" + objectPath.split("/").map(encodeURIComponent).join("/"), {
+        method: "DELETE", headers: authHeaders()
+      });
+      if (!response.ok) console.warn("تعذر تنظيف فيديو مؤقت:", await response.text());
+    } catch (error) { console.warn("تعذر تنظيف فيديو مؤقت:", error); }
+  }
+
   async function uploadPropertyDocuments(files) {
     if (!isAuthenticated()) throw new Error("سجّل الدخول أولًا قبل رفع مستندات العقار.");
     const uploaded = [];
@@ -795,18 +823,20 @@
   async function uploadGuestFiles(submissionId, files, kind, honeypot = "") {
     const uploaded = [];
     for (const file of files || []) {
-      const isImage = kind === "images";
-      const allowedMime = isImage ? ["image/jpeg"] : ["application/pdf", "image/jpeg", "image/png"];
-      const maxSize = 5 * 1024 * 1024;
-      if (!allowedMime.includes(file.type) || file.size < (isImage ? 4 : 8) || file.size > maxSize) {
-        throw new Error(isImage ? "صور الزائر يجب أن تكون JPG/JPEG ولا تتجاوز 5 ميجابايت للصورة." : "مستندات الزائر المسموحة PDF أو JPG أو PNG وبحد أقصى 5 ميجابايت.");
+      const isImage = kind === "images", isVideo = kind === "videos";
+      const allowedMime = isImage ? ["image/jpeg"] : isVideo ? ["video/mp4"] : ["application/pdf", "image/jpeg", "image/png"];
+      const maxSize = isVideo ? 15 * 1024 * 1024 : 5 * 1024 * 1024;
+      if (!allowedMime.includes(file.type) || file.size < (isImage ? 4 : isVideo ? 12 : 8) || file.size > maxSize) {
+        throw new Error(isImage ? "صور الزائر يجب أن تكون JPG/JPEG ولا تتجاوز 5 ميجابايت للصورة." : isVideo ? "فيديو الزائر يجب أن يكون MP4 ولا يتجاوز 15 ميجابايت." : "مستندات الزائر المسموحة PDF أو JPG أو PNG وبحد أقصى 5 ميجابايت.");
       }
-      const head = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+      const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
       const valid = file.type === "image/jpeg"
         ? head[0] === 0xFF && head[1] === 0xD8 && head[2] === 0xFF
         : file.type === "image/png"
           ? head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4E && head[3] === 0x47
-          : head[0] === 0x25 && head[1] === 0x50 && head[2] === 0x44 && head[3] === 0x46;
+          : file.type === "application/pdf"
+            ? head[0] === 0x25 && head[1] === 0x50 && head[2] === 0x44 && head[3] === 0x46
+            : isVideo && String.fromCharCode(...head.slice(4, 8)) === "ftyp";
       if (!valid) throw new Error("محتوى أحد الملفات لا يطابق نوعه الحقيقي.");
       const endpoint = url.replace(/\/$/, "") + "/functions/v1/guest-intake?action=upload-file&submission_id="
         + encodeURIComponent(submissionId) + "&kind=" + encodeURIComponent(kind) + "&honeypot=" + encodeURIComponent(honeypot);
@@ -837,24 +867,25 @@
 
   const guestUploadCache = new Map();
 
-  async function submitGuestProperty(offer, imageFiles, documentFiles, honeypot = "", submissionId = crypto.randomUUID()) {
+  async function submitGuestProperty(offer, imageFiles, documentFiles, videoFile = null, honeypot = "", submissionId = crypto.randomUUID()) {
     let cached = guestUploadCache.get(submissionId);
     if (!cached) {
-      let imagePaths = [], documentPaths = [];
+      let imagePaths = [], documentPaths = [], videoPaths = [];
       try {
         imagePaths = await uploadGuestFiles(submissionId, imageFiles, "images", honeypot);
         documentPaths = await uploadGuestFiles(submissionId, documentFiles, "documents", honeypot);
+        videoPaths = videoFile ? await uploadGuestFiles(submissionId, [videoFile], "videos", honeypot) : [];
       } catch (error) {
-        await cleanupGuestUploads(submissionId, imagePaths, documentPaths);
+        await cleanupGuestUploads(submissionId, imagePaths, documentPaths, videoPaths);
         throw error;
       }
-      cached = { imagePaths, documentPaths };
+      cached = { imagePaths, documentPaths, videoPaths };
       guestUploadCache.set(submissionId, cached);
     }
     try {
       const result = await guestIntakeRequest({
         action: "submit-property", submission_id: submissionId,
-        payload: { ...offer, contact_consent: offer.contact_consent === true },
+        payload: { ...offer, video_path: cached.videoPaths[0] || null, contact_consent: offer.contact_consent === true },
         image_paths: cached.imagePaths, document_paths: cached.documentPaths, honeypot
       });
       guestUploadCache.delete(submissionId);
@@ -906,6 +937,10 @@
       description: offer.description || null,
       price_on_request: offer.price_on_request === true,
       total_price: offer.price_on_request === true ? null : Number(offer.total_price || 0),
+      area_details: String(offer.area_details || "").trim() || null,
+      bedrooms_details: String(offer.bedrooms_details || "").trim() || null,
+      price_details: String(offer.price_details || "").trim() || null,
+      video_url: String(offer.video_url || "").trim() || null,
       down_payment: Number(offer.down_payment || 0),
       paid_amount: Number(offer.paid_amount || 0),
       remaining_amount: Number(offer.remaining_amount ?? offer.remaining_installments ?? 0),
@@ -934,13 +969,16 @@
     } catch (error) {
       const message = String(error?.message || error);
       const missingBuildingSchema = /building_floors|building_units_count|building_available_units_count/i.test(message);
+      const missingMediaDetailsSchema = /area_details|bedrooms_details|price_details|video_url/i.test(message);
       const genericMissingColumn = /schema cache|PGRST204|column .* does not exist/i.test(message);
       const missingRentalSchema = /rental_period|rental_furnishing|rental_security_deposit|rental_minimum_months/i.test(message)
         || (genericMissingColumn && !missingBuildingSchema);
       const isBuilding = ["عمارة", "برج"].includes(String(offer.property_type || ""));
-      if ((!missingRentalSchema && !missingBuildingSchema)
+      const hasNewMediaDetails = Boolean(offer.area_details || offer.bedrooms_details || offer.price_details || offer.video_url);
+      if ((!missingRentalSchema && !missingBuildingSchema && !missingMediaDetailsSchema)
           || (missingRentalSchema && offer.listing_purpose === "إيجار")
-          || (missingBuildingSchema && isBuilding)) {
+          || (missingBuildingSchema && isBuilding)
+          || (missingMediaDetailsSchema && hasNewMediaDetails)) {
         if (missingRentalSchema && offer.listing_purpose === "إيجار") {
           throw new Error("تفاصيل الإيجار الجديدة لم تُفعّل في قاعدة البيانات بعد. لم يتم حفظ الإعلان؛ حاول بعد اكتمال تحديث النظام.");
         }
@@ -956,6 +994,12 @@
         delete legacyPayload.rental_furnishing;
         delete legacyPayload.rental_security_deposit;
         delete legacyPayload.rental_minimum_months;
+      }
+      if (missingMediaDetailsSchema) {
+        delete legacyPayload.area_details;
+        delete legacyPayload.bedrooms_details;
+        delete legacyPayload.price_details;
+        delete legacyPayload.video_url;
       }
       if (missingBuildingSchema) {
         delete legacyPayload.building_floors;
@@ -1032,6 +1076,6 @@
   }
 
   function getSession() { return session; }
-  window.LAYAN_SUPABASE = { signUp, signIn, requestEmailOtp, verifyEmailOtp, updateUserMetadata, markNewAccountProfilePending, syncEmailNotificationSubscription, signOut, getUser, getSession, isAuthenticated, authedFetch, requireAuthenticated, getMyOffers, getOffers, getPriceGuideOffers, uploadImages, deleteUploadedImages, uploadPropertyDocuments, deleteUploadedPropertyDocuments, submitGuestProperty, submitGuestBuyer, createOffer, getOrCreateCompanyAd, resendConfirmation, resetPasswordForEmail, getFavoriteOfferIds, addFavoriteOffer, removeFavoriteOffer, syncFavoriteOffers, getBuyerAlerts, addBuyerAlerts, markBuyerAlertsRead };
+  window.LAYAN_SUPABASE = { signUp, signIn, requestEmailOtp, verifyEmailOtp, updateUserMetadata, markNewAccountProfilePending, syncEmailNotificationSubscription, signOut, getUser, getSession, isAuthenticated, authedFetch, requireAuthenticated, getMyOffers, getOffers, getPriceGuideOffers, uploadImages, deleteUploadedImages, uploadPropertyVideo, deleteUploadedPropertyVideo, uploadPropertyDocuments, deleteUploadedPropertyDocuments, submitGuestProperty, submitGuestBuyer, createOffer, getOrCreateCompanyAd, resendConfirmation, resetPasswordForEmail, getFavoriteOfferIds, addFavoriteOffer, removeFavoriteOffer, syncFavoriteOffers, getBuyerAlerts, addBuyerAlerts, markBuyerAlertsRead };
   console.log("LAYAN: اتصال Supabase جاهز.");
 })();
