@@ -1671,7 +1671,45 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const data = new FormData(form);
     const value = (name) => String(data.get(name) || "").trim();
-    const amount = (name) => num(data.get(name));
+    const parseNumericText = (raw) => {
+      const original = String(raw || "").trim();
+      if (!original) return { value: null, details: "" };
+      const normalized = original.replace(/[٠-٩]/g, digit => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+        .replace(/[۰-۹]/g, digit => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+        .replace(/[٬،]/g, ",").replace(/٫/g, ".");
+      const match = normalized.match(/\d[\d,]*(?:\.\d+)?/);
+      if (!match) return { value: null, details: original };
+      let amount = Number(match[0].replace(/,/g, ""));
+      let suffix = normalized.slice(match.index + match[0].length);
+      const multiplier = suffix.match(/^\s*(ألف|الاف|آلاف|مليون|ملايين|مليار)/);
+      if (multiplier) {
+        amount *= /^\s*مليار/.test(multiplier[0]) ? 1000000000 : /^\s*مليون/.test(multiplier[0]) ? 1000000 : 1000;
+        suffix = suffix.slice(multiplier[0].length);
+      }
+      const details = suffix.replace(/^\s*جنيه(?:ًا)?/,"")
+        .replace(/^\s*(?:متر(?:\s+مربع)?|م²|غرف(?:ة)?|غرفة)\b/,"")
+        .replace(/^[\s،,؛;:-]+/,"").trim();
+      return { value: Number.isFinite(amount) ? amount : null, details: details.slice(0, 240) };
+    };
+    const parsedArea = parseNumericText(value("area_m2"));
+    const parsedBedrooms = parseNumericText(value("bedrooms"));
+    const parsedPrice = parseNumericText(value("total_price"));
+    const amount = (name) => {
+      if (name === "area_m2") return parsedArea.value ?? 0;
+      if (name === "bedrooms") return parsedBedrooms.value ?? 0;
+      if (name === "total_price") return parsedPrice.value ?? 0;
+      return num(data.get(name));
+    };
+    for (const [name, label, parsed] of [
+      ["area_m2", "المساحة", parsedArea], ["bedrooms", "عدد الغرف", parsedBedrooms],
+      ["total_price", "السعر", parsedPrice]
+    ]) {
+      if (value(name) && parsed.value === null) {
+        setStatus("اكتب رقمًا واضحًا داخل خانة " + label + "، ويمكنك إضافة الوصف بعد الرقم.");
+        form.querySelector('[name="' + name + '"]')?.focus();
+        return;
+      }
+    }
 
     // Keep new property offers searchable by requiring a real city/center and area.
     const city = value("city");
@@ -1695,9 +1733,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       latitude: value("latitude") === "" ? null : Number(value("latitude")),
       longitude: value("longitude") === "" ? null : Number(value("longitude")),
       area_m2: amount("area_m2"),
-      area_details: value("area_details"),
-      bedrooms_details: value("bedrooms_details"),
-      price_details: value("price_details"),
+      area_details: parsedArea.details,
+      bedrooms_details: parsedBedrooms.details,
+      price_details: parsedPrice.details,
       building_floors: kindOf(value("property_type")) === "building" && value("building_floors") !== "" ? Math.floor(amount("building_floors")) : null,
       building_units_count: kindOf(value("property_type")) === "building" && value("building_units_count") !== "" ? Math.floor(amount("building_units_count")) : null,
       building_available_units_count: kindOf(value("property_type")) === "building" && value("building_available_units_count") !== "" ? Math.floor(amount("building_available_units_count")) : null,
