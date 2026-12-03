@@ -107,6 +107,7 @@ assert.ok(migration.includes("ADD COLUMN IF NOT EXISTS area_details text") &&
 
 assert.ok(storageSetup.includes("Create a bucket named layan_property_videos") &&
   storageSetup.includes("Leave layan_real_estat unchanged at 5 MiB") &&
+  storageSetup.includes("**SELECT — Owners read own LAYAN property videos**") &&
   storageSetup.includes("asyut-guest-intake") &&
   storageSetup.includes("video/mp4") &&
   storageSetup.includes("Do not create or update Storage buckets or policies by running the application migration as SQL"),
