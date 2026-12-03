@@ -1,0 +1,9 @@
+/* Property video and descriptive field presentation; kept outside generated bundles. */
+.property-video-card video{display:block;width:100%;max-height:520px;border-radius:12px;background:#17120f}
+.property-video-frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#17120f}
+.property-video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.property-price-details,.listing-price-details{margin:7px 0 0;color:#6B5445;font-size:12px;line-height:1.8;overflow-wrap:anywhere}
+.my-listing-video{display:block;width:min(100%,420px);max-height:240px;margin:10px 0;border-radius:10px;background:#17120f}
+.my-listing-video-link{display:inline-block;margin:8px 0;color:#8A4C2E;font-weight:700}
+.agi-video-review video{display:block;width:min(100%,520px);max-height:280px;margin:12px 0;border-radius:10px;background:#17120f}
+@media(max-width:520px){.property-video-card video{max-height:320px}}
