@@ -108,9 +108,9 @@ assert.ok(adminOnly.includes("revoke execute on function public.company_project_
 assert.ok(adminOnly.includes("revoke execute on function public.company_project_unit_request_submit("), "migration must revoke unit self-submission RPC");
 assert.ok(adminOnly.includes("revoke execute on function public.layan_submit_company_profile(jsonb) from public, anon, authenticated"), "migration must revoke profile submission from PUBLIC and client roles");
 assert.doesNotMatch(companiesHtml, /companyRegisterForm|companyRegisterDialog|companyRegisterOpen/, "public companies page must not offer self-registration or editing");
-assert.ok(!companiesHtml.includes("company-join") && !companiesHtml.includes("تواصل مع الإدارة") && !companiesHtml.includes("wa.me/201007044265"), "company listing page must not show an administration-contact CTA");
+assert.ok(!companiesHtml.includes("company-join") && !companiesHtml.includes("تواصل مع الإدارة") && !companiesHtml.includes("wa.me/201024334156"), "company listing page must not show an administration-contact CTA");
 assert.ok(company.includes("تواصل مع الإدارة"), "each company and service-provider profile must show the administration contact button");
-assert.ok(company.includes("wa.me/201007044265"), "company profile administration button must use the platform contact channel");
+assert.ok(company.includes("wa.me/201024334156"), "company profile administration button must use the platform contact channel");
 assert.ok(!companiesJs.includes('form?.addEventListener("submit"'), "companies page must not submit owner profile edits");
 assert.ok(!companyDashboardHtml.includes("company-dashboard.js") && !companyDashboardHtml.includes("company-project-management.js") && !companyDashboardHtml.includes("company-project-units.js"), "legacy company workspace must not load self-service tools");
 assert.match(companyDashboardHtml, /إدارة ملفات الشركات من خلال إدارة أسيوط عقار/, "legacy company workspace must explain that profile management is admin-only");
