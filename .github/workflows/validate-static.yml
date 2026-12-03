@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feat/building-tower-property-type-20261203
       - feat/unified-email-auth-notifications-20261116
       - fix/property-location-and-admin-feedback-20261115
       - feat/buyer-notifications-all-and-matched
@@ -101,6 +102,9 @@ jobs:
 
       - name: Validate buyer preference property types against database constraint
         run: node tests/ui/buyer-preference-property-types.mjs
+      
+      - name: Validate whole-building apartment count flow
+        run: node tests/ui/building-apartment-count.mjs
 
       - name: Validate pages, local assets, PWA shell and auth UI contracts
         run: |
