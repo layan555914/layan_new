@@ -1825,7 +1825,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       let parsed;
       try { parsed = new URL(raw); } catch { throw new Error("رابط الفيديو غير صحيح."); }
       if (parsed.protocol !== "https:") throw new Error("رابط الفيديو يجب أن يبدأ بـ https.");
-      const host = parsed.hostname.toLowerCase().replace(/^www\\./, "");
+      const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
       let videoId = "";
       if (host === "youtu.be") videoId = parsed.pathname.split("/").filter(Boolean)[0] || "";
       else if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
