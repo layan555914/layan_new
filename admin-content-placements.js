@@ -85,7 +85,8 @@
     return field ? placements.filter(row => String(row[field]) === String(id)) : [];
   }
 
-  function isPlacementCurrent(row, now = Date.now()) {
+  function isPlacementCurrent(row) {
+    const now = Date.now();
     if (row?.is_active !== true) return false;
     const start = row.starts_at ? Date.parse(row.starts_at) : NaN;
     const end = row.ends_at ? Date.parse(row.ends_at) : NaN;
