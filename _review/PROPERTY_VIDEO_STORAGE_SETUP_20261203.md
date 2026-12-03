@@ -38,9 +38,13 @@ AND (storage.foldername(name))[2] = (select auth.uid())::text
 AND (storage.foldername(name))[3] = 'videos'
 AND storage.extension(name) = 'mp4'
 
+**SELECT — Owners read own LAYAN property videos**
+
+Use the same folder and extension condition above as a USING expression for SELECT. This is scoped to the owner's own video folder; public playback of approved video files remains available through the public bucket URL.
+
 **DELETE — Owners delete own LAYAN property videos**
 
-Use the same condition as the USING expression for DELETE. Public reads are provided by the public bucket; no broad authenticated write policy is needed. Guest promotion uses the service-role Edge Function after approval.
+Use the same folder and extension condition above as a USING expression for DELETE. Keep INSERT and DELETE owner-scoped; do not grant broad authenticated writes. Guest promotion uses the service-role Edge Function after approval.
 
 Do not create or update Storage buckets or policies by running the application migration as SQL. Use the Storage Dashboard/API. The code branch and local CI may configure disposable local buckets through the Storage API only.
 
