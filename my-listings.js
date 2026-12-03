@@ -119,16 +119,13 @@ document.addEventListener("DOMContentLoaded", () => {
     ["property_type", "نوع العقار", "select", { options: ["شقة", "عمارة", "برج", "منزل", "فيلا", "محل", "مكتب إداري", "عيادة طبية", "مخزن", "معرض", "مشروع عقاري", "أرض مطروحة للبناء", "أرض تنازل"].map(v => [v, v === "منزل" ? "منزل / بيت" : v]) }],
     ["city", "المدينة / المركز", "text", { list: "asyut-centers" }],
     ["area", "الحي / المنطقة", "text"],
-    ["area_m2", "المساحة (م²)", "number"],
-    ["area_details", "تفاصيل المساحة", "text", { maxlength: 240 }],
+    ["area_m2", "المساحة (م²) — اكتب الرقم والوصف في نفس الخانة", "numericText"],
     ["building_floors", "عدد الأدوار", "int"],
     ["building_units_count", "إجمالي عدد الشقق والوحدات", "int"],
     ["building_available_units_count", "عدد الشقق والوحدات المتاحة", "int"],
-    ["bedrooms", "غرف النوم", "int"],
-    ["bedrooms_details", "تفاصيل الغرف", "text", { maxlength: 240 }],
+    ["bedrooms", "عدد الغرف — اكتب الرقم والوصف في نفس الخانة", "numericText"],
     ["bathrooms", "الحمامات", "int"],
-    ["total_price", "السعر / قيمة الإيجار (جنيه)", "number"],
-    ["price_details", "تفاصيل السعر", "text", { maxlength: 240 }],
+    ["total_price", "السعر / قيمة الإيجار — اكتب الرقم والوصف في نفس الخانة", "numericText"],
     ["video_url", "رابط فيديو يوتيوب (اختياري)", "text", { maxlength: 2048, wide: true }],
     ["price_on_request", "عرض السعر عند التواصل بدلًا من كتابة مبلغ", "checkbox"],
     ["rental_period", "دورية الإيجار", "select", { options: [["شهري", "شهري"], ["سنوي", "سنوي"], ["يومي", "يومي"]] }],
@@ -188,6 +185,8 @@ document.addEventListener("DOMContentLoaded", () => {
       control = '<select name="' + name + '"' + req + ">" + opts.map(([v, t]) => '<option value="' + esc(v) + '"' + (v === value ? " selected" : "") + ">" + esc(t) + "</option>").join("") + "</select>";
     } else if (type === "textarea") {
       control = '<textarea name="' + name + '" rows="4"' + req + max + ">" + esc(value) + "</textarea>";
+    } else if (type === "numericText") {
+      control = '<input name="' + name + '" type="text" inputmode="decimal" autocomplete="off"' + req + ' value="' + esc(value) + '">';
     } else {
       const inputType = type === "int" || type === "number" ? "number" : type;
       const step = type === "int" ? ' step="1" min="0"' : type === "number" ? ' step="any" min="0" inputmode="decimal"' : "";
@@ -216,7 +215,7 @@ document.addEventListener("DOMContentLoaded", () => {
       : /مشروع|كمبوند|طرح/.test(t) ? "project" : /أرض|ارض/.test(t) ? "land"
       : /عمارة|برج/.test(t) ? "building"
       : /شقة|فيلا|دوبلكس|دوبليكس|روف|استوديو|ستوديو|منزل|بيت|شاليه|سكني/.test(t) ? "residential" : "commercial";
-    const beds = fieldsBox.querySelectorAll('[data-field="bedrooms"], [data-field="bedrooms_details"]'), bath = fieldsBox.querySelector('[data-field="bathrooms"]');
+    const beds = fieldsBox.querySelectorAll('[data-field="bedrooms"]'), bath = fieldsBox.querySelector('[data-field="bathrooms"]');
     beds.forEach(bed => { bed.hidden = kind !== "residential"; if (bed.hidden) { const input = bed.querySelector("input"); if (input) input.value = ""; } });
     if (bath) bath.hidden = kind === "land" || kind === "project" || kind === "building";
     const building = fieldsBox.querySelectorAll('[data-field="building_floors"], [data-field="building_units_count"], [data-field="building_available_units_count"]');
@@ -259,7 +258,11 @@ document.addEventListener("DOMContentLoaded", () => {
     $("myEditIntro").textContent = published
       ? "إعلانك منشور. التعديل هيتبعت للإدارة للمراجعة، والنسخة الحالية هتفضل ظاهرة للناس لحد ما يتم الاعتماد."
       : "إعلانك لسه في المراجعة. التعديل هيتحفظ في نفس الطلب قبل النشر.";
-    fieldsBox.innerHTML = fields.map(f => fieldHtml(f, source[f[0]] ?? "")).join("");
+    fieldsBox.innerHTML = fields.map(f => {
+      const name = f[0], detailKey = ({ area_m2: "area_details", bedrooms: "bedrooms_details", total_price: "price_details" })[name];
+      const combined = detailKey ? [source[name], source[detailKey]].filter(v => v !== null && v !== undefined && String(v).trim() !== "").join(" ") : source[name];
+      return fieldHtml(f, combined ?? "");
+    }).join("");
     editStatus.textContent = "";
     filesInput.value = "";
     if (videoInput) videoInput.value = "";
@@ -329,6 +332,27 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   dialog.addEventListener("click", e => { if (e.target.closest("[data-close]")) dialog.close(); });
 
+  function splitNumericText(raw) {
+    const original = String(raw || "").trim();
+    if (!original) return { value: null, details: null };
+    const normalized = original.replace(/[٠-٩]/g, digit => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+      .replace(/[۰-۹]/g, digit => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+      .replace(/[٬،]/g, ",").replace(/٫/g, ".");
+    const match = normalized.match(/\d[\d,]*(?:\.\d+)?/);
+    if (!match) return { value: null, details: original };
+    let value = Number(match[0].replace(/,/g, ""));
+    let suffix = normalized.slice(match.index + match[0].length);
+    const multiplier = suffix.match(/^\s*(ألف|الاف|آلاف|مليون|ملايين|مليار)/);
+    if (multiplier) {
+      value *= /^\s*مليار/.test(multiplier[0]) ? 1000000000 : /^\s*مليون/.test(multiplier[0]) ? 1000000 : 1000;
+      suffix = suffix.slice(multiplier[0].length);
+    }
+    const details = suffix.replace(/^\s*جنيه(?:ًا)?/,"")
+      .replace(/^\s*(?:متر(?:\s+مربع)?|م²|غرف(?:ة)?|غرفة)\b/,"")
+      .replace(/^[\s،,؛;:-]+/,"").trim();
+    return { value: Number.isFinite(value) ? value : null, details: details ? details.slice(0, 240) : null };
+  }
+
   function readChanges() {
     const fd = new FormData(form), changes = {};
     for (const [name, label, type, opt = {}] of editing.fields) {
@@ -336,7 +360,14 @@ document.addEventListener("DOMContentLoaded", () => {
         ? Boolean(form.elements.namedItem(name)?.checked)
         : String(fd.get(name) ?? "").trim();
       if (type !== "checkbox" && opt.required && !v) throw Error("املأ خانة «" + label + "».");
-      if (type === "number" || type === "int") {
+      if (type === "numericText") {
+        const parsed = splitNumericText(v);
+        if (v && parsed.value === null) throw Error("اكتب رقمًا واضحًا في «" + label + "»، ويمكنك إضافة الوصف بعد الرقم.");
+        v = parsed.value;
+        if (name === "bedrooms" && v !== null) v = Math.round(v);
+        const detailKey = ({ area_m2: "area_details", bedrooms: "bedrooms_details", total_price: "price_details" })[name];
+        if (detailKey && String(editing.row[detailKey] || "") !== String(parsed.details || "")) changes[detailKey] = parsed.details;
+      } else if (type === "number" || type === "int") {
         if (v === "") v = null;
         else { const n = Number(v); if (!Number.isFinite(n) || n < 0) throw Error("قيمة غير صحيحة في «" + label + "»."); v = type === "int" ? Math.round(n) : n; }
       } else if (type !== "checkbox" && v === "" && !opt.required) v = null;
