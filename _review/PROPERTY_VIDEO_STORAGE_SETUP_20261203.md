@@ -3,53 +3,65 @@
 Date: 2026-12-03
 
 ## Scope
-This feature adds:
-- Optional free-text details alongside numeric area, bedroom count, and price.
-- One optional MP4 file per property (up to 15 MiB).
-- An optional YouTube URL.
-- Private temporary MP4 storage for guest submissions, with publication only after owner approval.
+This feature adds optional text details beside numeric area, room count and price, plus one MP4 video or a YouTube link per property. Guest MP4 files remain private until administrator approval.
 
-This branch does not change the hosted Supabase project, production database, Storage buckets, Edge Functions, authentication, RLS, or the public domain. Do not apply the migration or deploy the Edge Function until the owner has reviewed the preview and approved the rollout.
+No production Storage settings, Edge Functions, database, Auth, RLS, secrets, domain or deployment have been changed by this branch. The migration intentionally does not write to the Supabase-managed storage.buckets or storage.objects tables.
 
-## Existing bucket settings found by read-only inspection
-- `layan_real_estat`: public bucket, 5 MiB per-file limit, image/jpeg, image/png, image/webp.
-- `asyut-guest-intake`: private bucket, 15 MiB per-file limit, image/jpeg, image/png, application/pdf.
-- The public property bucket needs the MP4 MIME type and 15 MiB cap before direct MP4 uploads can work.
-- The guest bucket needs video/mp4 added to its allowed MIME types. Its 15 MiB cap is already sufficient.
+## Existing Storage settings observed read-only
+- layan_real_estat: public image bucket, 5 MiB per file, image/jpeg, image/png and image/webp.
+- asyut-guest-intake: private intake bucket, 15 MiB per file, image/jpeg, image/png and application/pdf.
 
-## Required Storage dashboard change — only after approval
+The existing image bucket must remain unchanged. MP4 files use a dedicated public bucket so video support does not raise image limits or change image MIME types.
+
+## Required dashboard setup — only after owner approval
 In Supabase Dashboard → Storage → Buckets:
 
-1. Edit `layan_real_estat`.
-   - Keep it public.
-   - Set the per-file size limit to 15 MiB.
-   - Keep existing image MIME types and add `video/mp4`.
-2. Edit `asyut-guest-intake`.
+1. Create a bucket named layan_property_videos.
+   - Public: on (only approved property videos are copied there).
+   - File size limit: 15 MiB.
+   - Allowed MIME types: video/mp4 only.
+2. Edit asyut-guest-intake.
    - Keep it private.
    - Keep the 15 MiB per-file limit.
-   - Keep existing image/PDF MIME types and add `video/mp4`.
-3. In Storage Settings, confirm the project-wide upload limit is at least 15 MiB. Do not upgrade the plan or enable any paid feature for this rollout.
+   - Preserve current MIME types and add video/mp4.
+3. Leave layan_real_estat unchanged at 5 MiB with its existing image MIME types.
+4. In Storage Settings, confirm the project-wide upload limit is at least 15 MiB. Do not upgrade the plan or enable paid features.
 
-Do not update `storage.buckets` or `storage.objects` through SQL. Use the Storage Dashboard or Storage API. Existing RLS policies continue to control who can upload and delete; the public bucket means public file reads are possible for a published video URL.
+In Storage → Policies, add these owner-only policies on storage.objects for layan_property_videos:
 
-## Publication and privacy
-- Authenticated owners upload to `offers/{owner_id}/videos/{uuid}.mp4`.
-- Guest uploads go to the private `asyut-guest-intake` bucket under `pending/{submission_id}/videos/`.
-- Guest video receives a short-lived signed preview in the admin review queue.
-- On approval, the Edge Function copies the guest MP4 into the public property bucket and attaches the resulting URL to the newly published offer.
-- On rejection, the private guest video is removed with the rest of the temporary submission files.
-- YouTube links are validated and stored without a file upload.
+**INSERT — Owners upload own LAYAN property videos**
+
+Condition:
+bucket_id = 'layan_property_videos'
+AND (storage.foldername(name))[1] = 'offers'
+AND (storage.foldername(name))[2] = (select auth.uid())::text
+AND (storage.foldername(name))[3] = 'videos'
+AND storage.extension(name) = 'mp4'
+
+**DELETE — Owners delete own LAYAN property videos**
+
+Use the same condition as the USING expression for DELETE. Public reads are provided by the public bucket; no broad authenticated write policy is needed. Guest promotion uses the service-role Edge Function after approval.
+
+Do not create or update Storage buckets or policies by running the application migration as SQL. Use the Storage Dashboard/API. The code branch and local CI may configure disposable local buckets through the Storage API only.
+
+## Paths and moderation
+- Owner uploads: layan_property_videos/offers/{owner_id}/videos/{uuid}.mp4.
+- Guest uploads: private asyut-guest-intake/pending/{submission_id}/videos/{uuid}.mp4.
+- Admin receives a short-lived signed preview of the private guest video.
+- On approval, the Edge Function copies it into layan_property_videos/offers/guest/{submission_id}/{uuid}.mp4 and links that URL to the published offer.
+- On rejection, the private guest video is deleted with the other temporary submission files.
+- YouTube links are validated and stored without uploading a file.
 
 ## Limits and cost guardrails
-- One MP4 file per property submission/edit, up to 15 MiB.
-- Existing photo and private-document limits remain unchanged in the UI.
-- Supabase Free plan upload limits must be respected; confirm global file size and total storage quota before enabling uploads. No paid plan, paid sandbox, or extra service is part of this change.
-- The client validates MP4 MIME type, MP4 `ftyp` signature, and size; this is a basic format check, not full media transcoding or malware scanning.
+- One MP4 file per property submission/edit, max 15 MiB.
+- Existing photo and private-document limits are unchanged.
+- All files still count toward the project's existing Storage quota. No additional paid service, plan upgrade, paid sandbox or transcoding service is part of this change.
+- The browser and Edge Function validate MP4 MIME type, ftyp signature and size; this is a basic format check, not full media transcoding or malware scanning.
 
 ## Rollout order
-1. Review and pass the preview/CI checks.
-2. Owner approves the Storage Dashboard bucket edits.
-3. Apply the additive SQL migration and deploy the updated `guest-intake` Edge Function in the approved rollout window.
-4. Run authenticated upload, guest-private preview, approval/promotion, rejection cleanup, public playback, and owner-edit tests.
-5. Only then consider merging and production publication.
-
+1. Review the draft PR and pass CI.
+2. Obtain owner approval for the two Storage Dashboard changes and the two owner-only policies.
+3. Create/update the buckets and policies using the Dashboard/API.
+4. Apply the additive property metadata migration and deploy the updated guest-intake Edge Function in an approved rollout window.
+5. Test authenticated upload/delete, guest private preview, approval/promotion, rejection cleanup, public playback and owner edits.
+6. Only then consider merge and production publication.
