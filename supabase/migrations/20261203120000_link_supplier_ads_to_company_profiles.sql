@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS public.supplier_ad_company_links (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT supplier_ad_company_links_one_company
-    CHECK (num_nonnulls(company_profile_id, directory_entity_id) = 1)
+    CHECK (num_nonnulls(company_profile_id, directory_entity_id) <= 1)
 );
 
 CREATE INDEX IF NOT EXISTS supplier_ad_company_links_profile_idx
