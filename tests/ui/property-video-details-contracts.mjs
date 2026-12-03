@@ -39,7 +39,8 @@ assert.ok(app.includes("String.fromCharCode(...head.slice(4, 8)) === \"ftyp\"") 
   app.includes("15 * 1024 * 1024"),
   "The client must validate MP4 signatures and cap direct property videos at 15 MiB.");
 
-assert.ok(client.includes("async function uploadPropertyVideo") &&
+assert.ok(client.includes("const videoBucket = \"layan_property_videos\"") &&
+  client.includes("async function uploadPropertyVideo") &&
   client.includes("offers/\" + session.user.id + \"/videos/") &&
   client.includes("async function deleteUploadedPropertyVideo") &&
   client.includes('videoPaths = videoFile ? await uploadGuestFiles(submissionId, [videoFile], "videos"'),
@@ -49,7 +50,8 @@ assert.ok(client.includes("video_path: cached.videoPaths[0] || null") &&
   client.includes("video_url: String(offer.video_url"),
   "Guest payloads must carry temporary video path and property descriptive fields.");
 
-assert.ok(propertyPage.includes("youtube-nocookie.com/embed/") &&
+assert.ok(propertyPage.includes("layan_property_videos") &&
+  propertyPage.includes("youtube-nocookie.com/embed/") &&
   propertyPage.includes("<video controls playsinline") &&
   propertyPage.includes("makeFact(\"تفاصيل المساحة\", row.area_details)") &&
   propertyPage.includes("row.price_details"),
@@ -57,7 +59,8 @@ assert.ok(propertyPage.includes("youtube-nocookie.com/embed/") &&
 assert.ok(propertyHtml.includes("property-video-details.css"),
   "Property details page must load the standalone video presentation stylesheet.");
 
-assert.ok(myListings.includes("videoPreview(x.video_url)") &&
+assert.ok(myListings.includes("layan_property_videos") &&
+  myListings.includes("videoPreview(x.video_url)") &&
   myListings.includes("auth.uploadPropertyVideo(editing.videoFile)") &&
   myListings.includes("changes.video_url = uploadedVideo") &&
   myListings.includes("auth.deleteUploadedPropertyVideo"),
@@ -79,7 +82,8 @@ assert.ok(guestAdmin.includes("video_preview_url") &&
   guestAdmin.includes("agi-video-review"),
   "Guest moderation must show a signed preview of the private uploaded video.");
 
-assert.ok(edge.includes('["images", "documents", "videos"]') &&
+assert.ok(edge.includes('const PUBLIC_VIDEO_BUCKET = "layan_property_videos"') &&
+  edge.includes('["images", "documents", "videos"]') &&
   edge.includes('mime === "video/mp4"') &&
   edge.includes('15 * 1024 * 1024') &&
   edge.includes("createSignedUrl(videoPath, 300)") &&
@@ -101,10 +105,10 @@ assert.ok(migration.includes("ADD COLUMN IF NOT EXISTS area_details text") &&
   !/ALTER\s+TABLE\s+storage\.(?:buckets|objects)/i.test(migration),
   "The database migration must be additive, preserve numeric fields, copy guest details only on approval, and avoid direct Storage catalog mutations.");
 
-assert.ok(storageSetup.includes("layan_real_estat") &&
+assert.ok(storageSetup.includes("Create a bucket named layan_property_videos") &&
+  storageSetup.includes("Leave layan_real_estat unchanged at 5 MiB") &&
   storageSetup.includes("asyut-guest-intake") &&
   storageSetup.includes("video/mp4") &&
-  storageSetup.includes("Do not update `storage.buckets` or `storage.objects` through SQL") &&
-  storageSetup.includes("preview/CI checks"),
+  storageSetup.includes("Do not create or update Storage buckets or policies by running the application migration as SQL"),
   "The rollout guide must document the two bucket settings, public/private boundary and approval-first rollout.");
 console.log("PASS: property numeric-plus-text details, YouTube/MP4 paths, guest moderation/privacy, owner editing, admin review, additive migration and Storage rollout contracts.");
