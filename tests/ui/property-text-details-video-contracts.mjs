@@ -48,6 +48,7 @@ assert.match(ownerListings, /price_details/);
 assert.match(migration, /VALUES \('layan_property_videos', 'layan_property_videos', true, 15728640, ARRAY\['video\/mp4'\]/);
 assert.match(migration, /UPDATE storage\.buckets[\s\S]*?WHERE id = 'asyut-guest-intake'/);
 assert.doesNotMatch(migration, /WHERE id = 'layan_real_estat'/, "The existing image bucket must retain its current limit and MIME types.");
+assert.match(migration, /starts_with\(url, 'https:\/\/ebyhwqkmhxbgocngpqfe\.supabase\.co\/storage\/v1\/object\/public\/layan_real_estat\/offers\//, "Existing property image URLs must continue to use the image bucket.");
 assert.equal((migration.match(/'video\/mp4'/g) || []).length >= 2, true, "MP4 must be allowed in the dedicated video and private guest buckets.");
 assert.equal((migration.match(/file_size_limit = 15728640/g) || []).length, 2, "The video and private guest buckets must match the 15 MiB application cap.");
 assert.match(migration, /CREATE POLICY "Owners upload own LAYAN property videos"/);
