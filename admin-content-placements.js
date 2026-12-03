@@ -85,6 +85,14 @@
     return field ? placements.filter(row => String(row[field]) === String(id)) : [];
   }
 
+  function isPlacementCurrent(row, now = Date.now()) {
+    if (row?.is_active !== true) return false;
+    const start = row.starts_at ? Date.parse(row.starts_at) : NaN;
+    const end = row.ends_at ? Date.parse(row.ends_at) : NaN;
+    return (!Number.isFinite(start) || start <= now) &&
+      (!Number.isFinite(end) || end > now);
+  }
+
   function allowedSlots(item) {
     if (item.type === "property_offer") return ["home_properties", "offers", "featured_properties"];
     if (item.type === "marketplace_listing") return ["marketplace", "featured_services"];
@@ -141,7 +149,7 @@
   function renderOrganicCard(item) {
     const slots = allowedSlots(item);
     const current = placementsFor(item.type, item.id);
-    const active = current.filter(row => row.is_active && (!row.ends_at || new Date(row.ends_at) > new Date())).length;
+    const active = current.filter(isPlacementCurrent).length;
     return '<article class="cp-card" data-cp-card data-kind="' + esc(item.type) + '" data-id="' + esc(item.id) + '">' +
       '<div class="cp-card-head"><div><span class="cp-kind">' + esc(item.label) + '</span><h3>' + esc(titleOf(item)) + '</h3><p>' + esc(subtitleOf(item)) + '</p></div>' +
       '<span class="cp-state ' + (active ? "is-live" : current.length ? "is-hidden" : "is-empty") + '">' +
@@ -205,11 +213,11 @@
     if (item.type === "supplier_ad") return item.status !== "active";
     if (item.type === "platform_sponsor") return !item.is_active;
     const rows = placementsFor(item.type, item.id);
-    return rows.length > 0 && rows.every(row => !row.is_active || (row.ends_at && new Date(row.ends_at) <= new Date()));
+    return rows.length > 0 && rows.every(row => !isPlacementCurrent(row));
   }
 
   function renderSummary() {
-    const total = organic.reduce((sum, item) => sum + placementsFor(item.type, item.id).filter(row => row.is_active).length, 0);
+    const total = organic.reduce((sum, item) => sum + placementsFor(item.type, item.id).filter(isPlacementCurrent).length, 0);
     const properties = organic.filter(x => x.type === "property_offer").length;
     const services = organic.filter(x => x.type === "marketplace_listing").length;
     const profiles = organic.filter(x => ["company_profile", "directory_entity", "directory_project", "directory_area", "directory_opportunity"].includes(x.type)).length;
