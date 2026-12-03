@@ -326,8 +326,18 @@
     if (!A) return;
     panel.innerHTML = '<p class="admin-empty">جارٍ تحميل جميع الإعلانات...</p>';
     try {
+      const propertyFields = "id,owner_id,title,property_type,listing_purpose,city,area,area_m2,area_details,bedrooms,bedrooms_details,price_details,video_url,total_price,down_payment,paid_amount,remaining_amount,monthly_installment,contact_name,contact_phone,description,image_urls,status,verification_status,featured_requested,promotion_status,is_featured,featured_until,created_at";
+      const propertyLegacyFields = propertyFields.split(",").filter(name => !["area_details","bedrooms_details","price_details","video_url"].includes(name)).join(",");
+      const loadPropertyRows = async () => {
+        try {
+          return await A.request("/rest/v1/property_offers?select=" + propertyFields + "&order=created_at.desc&limit=200");
+        } catch (error) {
+          if (!/area_details|bedrooms_details|price_details|video_url|column .* does not exist|schema cache|PGRST204|HTTP 400/i.test(String(error?.message || error))) throw error;
+          return A.request("/rest/v1/property_offers?select=" + propertyLegacyFields + "&order=created_at.desc&limit=200");
+        }
+      };
       const requests = [
-        A.request("/rest/v1/property_offers?select=id,owner_id,title,property_type,listing_purpose,city,area,area_m2,area_details,bedrooms,bedrooms_details,price_details,video_url,total_price,down_payment,paid_amount,remaining_amount,monthly_installment,contact_name,contact_phone,description,image_urls,status,verification_status,featured_requested,promotion_status,is_featured,featured_until,created_at&order=created_at.desc&limit=200"),
+        loadPropertyRows(),
         A.request("/rest/v1/marketplace_listings?select=id,owner_id,category,listing_type,title,description,city,area,price,price_period,contact_phone,whatsapp,image_urls,status,is_featured,featured_until,created_at&order=created_at.desc&limit=200"),
         A.request("/rest/v1/supplier_ads?select=id,owner_id,business_name,category,title,description,image_url,target_url,contact_phone,status,price,requested_days,requested_price,created_at&order=created_at.desc&limit=200"),
         A.request("/rest/v1/company_property_ads?select=id,owner_id,business_name,plan_code,status,starts_at,ends_at,created_at&order=created_at.desc&limit=200")
