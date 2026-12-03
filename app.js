@@ -1249,12 +1249,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         ${o.land_utilities ? `<p><span>المرافق</span><strong>${esc(o.land_utilities)}</strong></p>` : ""}
         ${o.land_zoning ? `<p><span>استخدام الأرض</span><strong>${esc(o.land_zoning)}</strong></p>` : ""}
         ${o.area_m2 ? `<p><span>المساحة</span><strong>${esc(o.area_m2)} م²</strong></p>` : ""}
+        ${o.area_details ? `<p><span>تفاصيل المساحة</span><strong>${esc(o.area_details)}</strong></p>` : ""}
         ${kindOf(o.property_type) === "building" && o.building_floors ? `<p><span>عدد الأدوار</span><strong>${esc(o.building_floors)}</strong></p>` : ""}
         ${kindOf(o.property_type) === "building" && o.building_units_count ? `<p><span>إجمالي الشقق والوحدات</span><strong>${esc(o.building_units_count)}</strong></p>` : ""}
         ${kindOf(o.property_type) === "building" && o.building_available_units_count != null ? `<p><span>الوحدات المتاحة للبيع أو الإيجار</span><strong>${esc(o.building_available_units_count)}</strong></p>` : ""}
         ${o.bedrooms && showsBedrooms(o) ? `<p><span>غرف النوم</span><strong>${esc(o.bedrooms)}</strong></p>` : ""}
+        ${o.bedrooms_details && showsBedrooms(o) ? `<p><span>تفاصيل الغرف</span><strong>${esc(o.bedrooms_details)}</strong></p>` : ""}
         ${o.bathrooms && kindOf(o.property_type) !== "building" ? `<p><span>الحمامات</span><strong>${esc(o.bathrooms)}</strong></p>` : ""}
         <p><span>${displayedPriceLabel}</span><strong>${o.price_on_request ? "السعر عند التواصل" : money(o.total_price) + rentalUnit}</strong></p>
+        ${o.price_details ? `<p><span>تفاصيل السعر</span><strong>${esc(o.price_details)}</strong></p>` : ""}
         ${isAssignment ? `
           ${num(o.down_payment) > 0 ? `<p><span>المقدم عند التعاقد</span><strong>${money(o.down_payment)}</strong></p>` : ""}
           ${num(o.paid_amount) > 0 ? `<p><span>إجمالي المدفوع حتى الآن (شامل المقدم)</span><strong>${money(o.paid_amount)}</strong></p>` : ""}
