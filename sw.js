@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v203-building-property-details-20261203";
+const CACHE_NAME = "asyut-aqar-shell-v204-property-video-details-20261203";
 const APP_SHELL = [
   "./",
   "./index.html",
