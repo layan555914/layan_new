@@ -41,7 +41,9 @@ assert.ok(buildingMigration.includes("building_floors integer") &&
   buildingMigration.includes("building_available_units_count <= building_units_count") &&
   edge.includes("buildingIntegersOk") &&
   edge.includes("buildingCountsConsistent") &&
-  app.includes('id="buildingDetailsFields"') === false,
+  app.includes("building_available_units_count") &&
+  offers.includes('id="buildingDetailsFields"') &&
+  index.includes('id="buildingDetailsFields"'),
   "Building details must be stored additively, copied from private guest submissions only on owner publication, and validated.");
 assert.ok(edge.includes('requestUrl.searchParams.get("action") === "upload-file"') &&
   edge.includes('service.storage.from(BUCKET).upload') &&
