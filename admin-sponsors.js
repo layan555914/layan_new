@@ -178,6 +178,10 @@
   let ads = [];
   let placementsSchemaReady = false;
   let placementOrderSchemaReady = false;
+  let companyLinksSchemaReady = false;
+  let sponsoredCompanies = [];
+  let sponsoredCompaniesLoaded = false;
+  let sponsoredCompaniesLoadError = "";
   const PLACEMENT_OPTIONS = [
     { key: "home", label: "الصفحة الرئيسية" },
     { key: "offers", label: "صفحة العقارات" },
@@ -196,6 +200,73 @@
     if (a.status === "active" && a.ends_at && new Date(a.ends_at) <= new Date()) return "expired";
     return a.status;
   }
+  const companyRecordValue = (type, id) => type && id ? type + ":" + id : "";
+  const companyRecordParts = value => {
+    const split = String(value || "").split(":");
+    return split.length === 2 && ["company_profile", "directory_entity"].includes(split[0]) && split[1]
+      ? { type: split[0], id: split[1] }
+      : { type: "", id: "" };
+  };
+  const normalizeCompanyName = value => String(value || "").normalize("NFKC").toLocaleLowerCase("ar")
+    .replace(/[\\u064B-\\u065F\\u0670\\u0640]/g, "")
+    .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/[^\\p{L}\\p{N}]/gu, "");
+  async function loadSponsoredCompanies(force = false) {
+    if (!companyLinksSchemaReady) return [];
+    if (sponsoredCompaniesLoaded && !force) return sponsoredCompanies;
+    sponsoredCompaniesLoadError = "";
+    try {
+      const rows = await rpc("layan_admin_companies_for_sponsored_ads", {}) || [];
+      const priority = row => row.source_type === "company_profile" ? 0 : 1;
+      const seen = new Set();
+      sponsoredCompanies = rows.slice().sort((a, b) => priority(a) - priority(b))
+        .filter(row => {
+          const nameKey = normalizeCompanyName(row.company_name);
+          if (!row.id || !row.source_type || !nameKey || seen.has(nameKey)) return false;
+          seen.add(nameKey);
+          return true;
+        });
+      sponsoredCompaniesLoaded = true;
+    } catch (error) {
+      sponsoredCompaniesLoadError = error?.message || "تعذر تحميل ملفات الشركات.";
+      sponsoredCompaniesLoaded = false;
+      throw error;
+    }
+    return sponsoredCompanies;
+  }
+  function renderSponsoredCompanyOptions(selectedValue = "") {
+    const select = aForm.company_record;
+    if (!select) return;
+    const options = ['<option value="">إعلان مستقل — بدون ربط بملف</option>'];
+    sponsoredCompanies.forEach(company => {
+      const value = companyRecordValue(company.source_type, company.id);
+      const kind = company.source_type === "directory_entity" ? "ملف الدليل" : "ملف الشركة";
+      options.push('<option value="' + esc(value) + '">' + esc(company.company_name) + " — " + kind + '</option>');
+    });
+    select.innerHTML = options.join("");
+    select.value = selectedValue;
+  }
+  function fillFromSponsoredCompany(company) {
+    if (!company) return;
+    aForm.business_name.value = company.company_name || "";
+    if (company.category) {
+      if (![...aForm.category.options].some(option => option.value === company.category)) {
+        aForm.category.add(new Option(company.category, company.category));
+      }
+      aForm.category.value = company.category;
+    }
+    if (company.description) aForm.description.value = String(company.description).slice(0, 500);
+    if (company.contact_phone) aForm.contact_phone.value = company.contact_phone;
+    const recordUrl = company.source_type === "directory_entity"
+      ? new URL("./company.html?entity_id=" + encodeURIComponent(company.id), window.location.href).href
+      : new URL("./company.html?id=" + encodeURIComponent(company.id), window.location.href).href;
+    aForm.target_url.value = recordUrl;
+    if (company.image_url && httpUrl(company.image_url)) {
+      aForm.image_url.value = company.image_url;
+      pendingAdFile = null;
+      paintAd(company.image_url);
+    }
+    if (!aForm.title.value.trim()) aForm.title.value = company.company_name || "";
+  }
   function adRow(a) {
     const st = adState(a), [label, cls] = STATUS[st] || [st, ""];
     const img = httpUrl(a.image_url);
@@ -210,7 +281,8 @@
       '<div class="as-info"><strong>' + esc(a.title) + '</strong><span class="as-chips"><b class="as-chip ' + cls + '">' + esc(label) + '</b><b class="as-chip">' + esc(a.category) + '</b></span>' +
         '<small>' + esc(a.business_name) + ' · <span dir="ltr">' + esc(a.contact_phone) + '</span></small>' +
         '<small>' + (a.starts_at ? "من " + fmtDate(a.starts_at) : "أُرسل " + fmtDate(a.created_at)) + (a.ends_at ? " حتى " + fmtDate(a.ends_at) : "") + (Number(a.price) ? " · " + Number(a.price).toLocaleString("ar-EG") + " جنيه" : "") + '</small>' +
-        '<small class="as-ad-placements">أماكن الظهور: ' + esc(placementLabel(a.placement_keys) || "غير محدد") + '</small></div>' +
+        '<small class="as-ad-placements">أماكن الظهور: ' + esc(placementLabel(a.placement_keys) || "غير محدد") + '</small>' +
+        (a.company_profile_id || a.directory_entity_id ? '<small class="as-ad-company-link">مرتبط بملف شركة موجود</small>' : '') + '</div>' +
       '<div class="as-actions">' + buttons.join("") + '</div></article>';
   }
   function orderedAdsForPlacement(key) {
@@ -286,6 +358,16 @@
         }
       }
       const order = { active: 0, pending: 1, paused: 2, expired: 3, rejected: 4 };
+      // Link columns are optional until the additive migration is applied; keep older deployments usable.
+      try {
+        const links = await req("supplier_ads?select=id,company_profile_id,directory_entity_id");
+        const byId = new Map((links || []).map(row => [row.id, row]));
+        ads = ads.map(ad => ({ ...ad, ...(byId.get(ad.id) || {}) }));
+        companyLinksSchemaReady = true;
+      } catch (_) {
+        companyLinksSchemaReady = false;
+        ads = ads.map(ad => ({ ...ad, company_profile_id: null, directory_entity_id: null }));
+      }
       ads.sort((x, y) => (order[adState(x)] ?? 9) - (order[adState(y)] ?? 9));
       box.innerHTML = ads.length ? ads.map(adRow).join("") : '<p class="admin-empty">لا توجد إعلانات ممولة بعد. أضف إعلانًا من الزر أعلاه.</p>';
       renderAdsOrderPanel();
@@ -332,6 +414,7 @@
     '<div class="as-dialog-head"><h2 data-title>إضافة إعلان ممول</h2><button type="button" class="as-close" data-close aria-label="إغلاق">×</button></div>' +
     '<div class="as-grid">' +
       '<label>اسم النشاط *<input name="business_name" required minlength="2" maxlength="120"></label>' +
+      '<label class="is-wide">ربط بملف شركة موجود (اختياري)<select name="company_record"><option value="">إعلان مستقل — بدون ربط بملف</option></select><small data-company-help>اختيار ملف موجود يسحب بيانات النشاط ويربط الإعلان به دون إنشاء ملف جديد.</small></label>' +
       '<label data-new-only>بريد العميل (اختياري)<input name="owner_email" type="email" maxlength="255" placeholder="اتركه فارغًا لحساب الإدارة"><small>اكتب بريد العميل لربط الإعلان بحسابه، أو اتركه فارغًا لو الإعلان تابع لحساب الإدارة.</small></label>' +
       '<label>المجال *<select name="category" required>' + CATEGORIES.map(c => "<option>" + c + "</option>").join("") + '</select></label>' +
       '<fieldset class="as-placement-field is-wide" data-placement-set>' +
@@ -362,8 +445,13 @@
   adDialog.addEventListener("click", e => { if (e.target.closest("[data-close]") || e.target === adDialog) adDialog.close(); });
   adDialog.querySelector("[data-ad-file]").addEventListener("change", e => { pendingAdFile = e.target.files?.[0] || null; if (pendingAdFile) paintAd(URL.createObjectURL(pendingAdFile)); });
   aForm.image_url.addEventListener("input", () => { if (!pendingAdFile) paintAd(httpUrl(aForm.image_url.value)); });
+  aForm.company_record.addEventListener("change", () => {
+    const selected = companyRecordParts(aForm.company_record.value);
+    const company = sponsoredCompanies.find(row => row.id === selected.id && row.source_type === selected.type);
+    if (company) fillFromSponsoredCompany(company);
+  });
 
-  function openAd(a) {
+  async function openAd(a) {
     editingAd = a || null; pendingAdFile = null; aForm.reset();
     adDialog.querySelector("[data-title]").textContent = a ? "تعديل إعلان: " + a.title : "إضافة إعلان ممول";
     adDialog.querySelectorAll("[data-new-only]").forEach(n => { n.hidden = !!a; });
@@ -373,6 +461,29 @@
       aForm.category.value = a.category;
     }
     if (!a) aForm.owner_email.value = "";
+    const selectedCompanyValue = a?.company_profile_id
+      ? companyRecordValue("company_profile", a.company_profile_id)
+      : a?.directory_entity_id ? companyRecordValue("directory_entity", a.directory_entity_id) : "";
+    const companySelect = aForm.company_record;
+    const companyHelp = adDialog.querySelector("[data-company-help]");
+    companySelect.disabled = !companyLinksSchemaReady;
+    if (companyLinksSchemaReady) {
+      try {
+        await loadSponsoredCompanies();
+        renderSponsoredCompanyOptions(selectedCompanyValue);
+        companyHelp.textContent = sponsoredCompanies.length
+          ? "اختيار ملف موجود يسحب بيانات النشاط ويربط الإعلان به دون إنشاء ملف جديد."
+          : "لا توجد ملفات شركات منشورة/نشطة متاحة للربط حاليًا.";
+      } catch (_) {
+        renderSponsoredCompanyOptions("");
+        companySelect.disabled = true;
+        companyHelp.textContent = sponsoredCompaniesLoadError || "تعذر تحميل ملفات الشركات. يمكنك إنشاء إعلان مستقل.";
+      }
+    } else {
+      renderSponsoredCompanyOptions("");
+      companySelect.disabled = true;
+      companyHelp.textContent = "ربط ملفات الشركات يحتاج تحديث قاعدة البيانات أولًا. يمكنك استخدام الإعلان المستقل مؤقتًا.";
+    }
     const selectedPlacements = Array.isArray(a?.placement_keys) ? a.placement_keys : (placementsSchemaReady ? [] : DEFAULT_PLACEMENTS);
     aForm.querySelectorAll("input[name='placement_keys']").forEach(input => {
       input.checked = selectedPlacements.includes(input.value);
@@ -419,6 +530,11 @@
         target_url: target || null, image_url: image || null,
         ...(placementsSchemaReady ? { placement_keys: selectedPlacements } : {})
       };
+      if (companyLinksSchemaReady) {
+        const linkedCompany = companyRecordParts(aForm.company_record.value);
+        row.company_profile_id = linkedCompany.type === "company_profile" ? linkedCompany.id : null;
+        row.directory_entity_id = linkedCompany.type === "directory_entity" ? linkedCompany.id : null;
+      }
       if (editingAd) {
         await req("supplier_ads?id=eq." + editingAd.id, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ ...row, updated_at: new Date().toISOString() }) });
         say("تم تحديث الإعلان الممول.");
