@@ -1090,7 +1090,8 @@ BEGIN
       'property_offers_building_floors_check',
       'property_offers_building_units_count_check',
       'property_offers_building_available_units_count_check',
-      'property_offers_building_available_le_total_check'
+      'property_offers_building_available_le_total_check',
+      'property_offers_building_details_type_check'
     );
   IF v_count <> 4 THEN
     RAISE EXCEPTION 'All four building detail constraints must be installed; found % of 4', v_count;
