@@ -73,6 +73,7 @@ RETURNS text[] LANGUAGE sql IMMUTABLE SET search_path = '' AS $f$
     'title','governorate','city','area','property_type','listing_purpose',
     'bedrooms','bathrooms','area_m2','land_area_m2',
     'building_floors','building_units_count','building_available_units_count',
+    'price_on_request','rental_period','rental_furnishing','rental_security_deposit','rental_minimum_months',
     'land_ownership_authority','land_permit_details','land_utilities','land_zoning',
     'total_price','down_payment','paid_amount','remaining_amount','remaining_installments',
     'monthly_installment','assignment_fee','assignment_fee_percentage','transfer_fee',
@@ -113,6 +114,7 @@ BEGIN
     land_utilities = r.land_utilities,
     land_zoning = r.land_zoning,
     total_price = r.total_price,
+    price_on_request = r.price_on_request,
     down_payment = r.down_payment,
     paid_amount = r.paid_amount,
     remaining_amount = r.remaining_amount,
@@ -131,6 +133,10 @@ BEGIN
     contact_phone = r.contact_phone,
     latitude = r.latitude,
     longitude = r.longitude,
+    rental_period = r.rental_period,
+    rental_furnishing = r.rental_furnishing,
+    rental_security_deposit = r.rental_security_deposit,
+    rental_minimum_months = r.rental_minimum_months,
     updated_at = now()
   WHERE o.id = p_id;
 END
