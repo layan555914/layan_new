@@ -39,6 +39,7 @@ assert.ok(buildingMigration.includes("building_floors integer") &&
   buildingMigration.includes("building_available_units_count integer") &&
   buildingMigration.includes("layan_copy_guest_building_details_to_offer") &&
   buildingMigration.includes("building_available_units_count <= building_units_count") &&
+  buildingMigration.includes("property_offers_building_details_type_check") &&
   edge.includes("buildingIntegersOk") &&
   edge.includes("buildingCountsConsistent") &&
   app.includes("building_available_units_count") &&
