@@ -28,6 +28,8 @@ for (const form of [home, offers]) {
   assert.doesNotMatch(form, /name="area_details"|name="bedrooms_details"|name="price_details"/, "Separate detail inputs must not be shown.");
 }
 assert.match(app, /parseNumericText/);
+assert.match(app, /const compound = normalized\.match/ , "New listings must parse compound Arabic amounts such as مليون و٥٠٠ ألف.");
+assert.match(ownerListings, /const compound = normalized\.match/, "Listing edits must parse compound Arabic amounts the same way.");
 assert.match(app, /area_details:\s*parsedArea\.details/);
 assert.match(app, /bedrooms_details:\s*parsedBedrooms\.details/);
 assert.match(app, /price_details:\s*parsedPrice\.details/);
