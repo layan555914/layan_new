@@ -41,6 +41,7 @@ async function localFetch(target, options = {}, expectedOrigin = parsedUrl.origi
 }
 
 const bucketPhotos = 'layan_real_estat';
+const bucketVideos = 'layan_property_videos';
 const bucketDocuments = 'layan-property-documents';
 const bucketGuestIntake = 'asyut-guest-intake';
 const runId = randomUUID();
@@ -166,24 +167,56 @@ function runLocalSql(sql) {
 }
 
 async function configureLocalVideoBuckets() {
-  const publicOptions = {
-    id: bucketPhotos, name: bucketPhotos, public: true,
+  const videoOptions = {
+    id: bucketVideos, name: bucketVideos, public: true,
     file_size_limit: 15 * 1024 * 1024,
-    allowed_mime_types: ['image/jpeg', 'image/png', 'image/webp', 'video/mp4'],
+    allowed_mime_types: ['video/mp4'],
   };
-  const privateOptions = {
+  const guestOptions = {
     id: bucketGuestIntake, name: bucketGuestIntake, public: false,
     file_size_limit: 15 * 1024 * 1024,
     allowed_mime_types: ['image/jpeg', 'application/pdf', 'image/png', 'video/mp4'],
   };
-  for (const options of [publicOptions, privateOptions]) {
-    const { response, body } = await request('/storage/v1/bucket/' + options.id, {
-      method: 'PUT',
-      headers: headers(serviceRoleKey, serviceRoleKey, { 'content-type': 'application/json' }),
-      body: JSON.stringify(options),
-    });
-    assert(response.ok, `Could not configure disposable local bucket ${options.id} for MP4 tests (HTTP ${response.status}): ${JSON.stringify(body)}`);
-  }
+  const created = await request('/storage/v1/bucket', {
+    method: 'POST',
+    headers: headers(serviceRoleKey, serviceRoleKey, { 'content-type': 'application/json' }),
+    body: JSON.stringify(videoOptions),
+  });
+  assert(created.response.ok || created.response.status === 409,
+    `Could not create disposable video bucket (HTTP ${created.response.status}): ${JSON.stringify(created.body)}`);
+
+  const updated = await request('/storage/v1/bucket/' + bucketGuestIntake, {
+    method: 'PUT',
+    headers: headers(serviceRoleKey, serviceRoleKey, { 'content-type': 'application/json' }),
+    body: JSON.stringify(guestOptions),
+  });
+  assert(updated.response.ok,
+    `Could not configure disposable guest bucket for MP4 tests (HTTP ${updated.response.status}): ${JSON.stringify(updated.body)}`);
+
+  // These policies are installed only into the disposable local CI database.
+  // The hosted production policies are created later through Storage Dashboard review.
+  runLocalSql(`
+    DROP POLICY IF EXISTS "CI owners upload own LAYAN property videos" ON storage.objects;
+    CREATE POLICY "CI owners upload own LAYAN property videos"
+      ON storage.objects FOR INSERT TO authenticated
+      WITH CHECK (
+        bucket_id = 'layan_property_videos'
+        AND (storage.foldername(name))[1] = 'offers'
+        AND (storage.foldername(name))[2] = (SELECT auth.uid())::text
+        AND (storage.foldername(name))[3] = 'videos'
+        AND storage.extension(name) = 'mp4'
+      );
+    DROP POLICY IF EXISTS "CI owners delete own LAYAN property videos" ON storage.objects;
+    CREATE POLICY "CI owners delete own LAYAN property videos"
+      ON storage.objects FOR DELETE TO authenticated
+      USING (
+        bucket_id = 'layan_property_videos'
+        AND (storage.foldername(name))[1] = 'offers'
+        AND (storage.foldername(name))[2] = (SELECT auth.uid())::text
+        AND (storage.foldername(name))[3] = 'videos'
+        AND storage.extension(name) = 'mp4'
+      );
+  `);
 }
 
 function setLocalAdmin(userId, enabled) {
@@ -730,23 +763,23 @@ async function main() {
   videoBytes.writeUInt32BE(0, 12);
   videoBytes.write('isom', 16, 'ascii');
   videoBytes.write('mp42', 20, 'ascii');
-  const videoUpload = await upload(bucketPhotos, videoA, tokenA, 'video/mp4', videoBytes);
+  const videoUpload = await upload(bucketVideos, videoA, tokenA, 'video/mp4', videoBytes);
   assert(videoUpload.ok, `Owner upload to own property-video folder failed (HTTP ${videoUpload.status}).`);
-  createdObjects.push({ bucket: bucketPhotos, name: videoA, token: tokenA });
+  createdObjects.push({ bucket: bucketVideos, name: videoA, token: tokenA });
 
-  const videoUrl = `${apiUrl}/storage/v1/object/public/${bucketPhotos}/${videoA.split('/').map(encodeURIComponent).join('/')}`;
+  const videoUrl = `${apiUrl}/storage/v1/object/public/${bucketVideos}/${videoA.split('/').map(encodeURIComponent).join('/')}`;
   const publicVideo = await localFetch(videoUrl, {}, parsedUrl.origin);
   assert(publicVideo.ok, `Public video URL was not readable from the public property bucket (HTTP ${publicVideo.status}).`);
 
   const stolenVideo = `offers/${userB.id}/videos/${randomUUID()}.mp4`;
-  const crossOwnerVideoUpload = await upload(bucketPhotos, stolenVideo, tokenA, 'video/mp4', videoBytes);
+  const crossOwnerVideoUpload = await upload(bucketVideos, stolenVideo, tokenA, 'video/mp4', videoBytes);
   assert(!crossOwnerVideoUpload.ok, 'An owner uploaded a property video into another account folder.');
 
-  const ownerVideoDelete = await remove(bucketPhotos, [videoA], tokenA);
+  const ownerVideoDelete = await remove(bucketVideos, [videoA], tokenA);
   assert(ownerVideoDelete.response.ok, `Owner could not delete their own property MP4 (HTTP ${ownerVideoDelete.response.status}).`);
   const deletedPublicVideo = await localFetch(videoUrl, {}, parsedUrl.origin);
   assert(!deletedPublicVideo.ok, 'The owner MP4 remained publicly readable after deletion.');
-  const ownerVideoIndex = createdObjects.findIndex(item => item.bucket === bucketPhotos && item.name === videoA);
+  const ownerVideoIndex = createdObjects.findIndex(item => item.bucket === bucketVideos && item.name === videoA);
   if (ownerVideoIndex >= 0) createdObjects.splice(ownerVideoIndex, 1);
 
   const guestVideo = `pending/${randomUUID()}/videos/${randomUUID()}.mp4`;
