@@ -92,6 +92,8 @@ jobs:
 
       - name: Validate directory media upload, review and gallery contracts
         run: node tests/ui/directory-media-contracts.mjs
+      - name: Validate Arabic property details and moderated MP4 video flow
+        run: node tests/ui/property-text-details-video-contracts.mjs
 
       - name: Validate unified admin content placement contracts
         run: node tests/ui/content-placements-contracts.mjs
