@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL("../../" + path, import.meta.url), "utf8");
 const [
-  home, offers, app, databaseClient, details, ownerListings, admin, guestReview, migration
+  home, offers, app, databaseClient, details, ownerListings, admin, guestReview, migration, guestIntake
 ] = await Promise.all([
   read("index.html"),
   read("offers.html"),
@@ -13,7 +13,8 @@ const [
   read("my-listings.js"),
   read("admin.js"),
   read("admin-guest-intake.js"),
-  read("supabase/migrations/20261203140000_add_building_apartment_count.sql")
+  read("supabase/migrations/20261203140000_add_building_apartment_count.sql"),
+  read("supabase/functions/guest-intake/index.ts")
 ]);
 
 for (const [page, html] of [["home", home], ["offers", offers]]) {
@@ -37,6 +38,9 @@ assert.match(ownerListings, /\["building_apartment_count", "عدد الشقق د
 assert.match(ownerListings, /Object\.prototype\.hasOwnProperty\.call\(changes, "building_apartment_count"\)/);
 assert.match(admin, /building_apartment_count/);
 assert.match(guestReview, /\["عدد الشقق داخل العمارة \/ البرج","building_apartment_count"\]/);
+assert.match(guestIntake, /buildingCountOk/);
+assert.match(guestIntake, /Number\.isInteger\(buildingApartmentCount\)/);
+assert.match(guestIntake, /buildingApartmentCount <= 10000/);
 
 assert.match(migration, /ADD COLUMN IF NOT EXISTS building_apartment_count integer/);
 assert.match(migration, /building_apartment_count BETWEEN 1 AND 10000/);
