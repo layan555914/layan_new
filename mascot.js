@@ -5,7 +5,7 @@
   if (window.__asyutMascot || document.body.classList.contains("no-mascot")) return;
   window.__asyutMascot = true;
 
-  const WA = "https://wa.me/201007044265?text=" + encodeURIComponent("مرحبًا، عندي استفسار عن منصة أسيوط عقار.");
+  const WA = "https://wa.me/201024334156?text=" + encodeURIComponent("مرحبًا، عندي استفسار عن منصة أسيوط عقار.");
   const SEEN_KEY = "asyutMascotWelcomed";
   const read = key => { try { return localStorage.getItem(key); } catch (_) { return null; } };
   const write = (key, value) => { try { localStorage.setItem(key, value); } catch (_) {} };
