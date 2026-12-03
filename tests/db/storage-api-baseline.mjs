@@ -196,6 +196,16 @@ async function configureLocalVideoBuckets() {
   // These policies are installed only into the disposable local CI database.
   // The hosted production policies are created later through Storage Dashboard review.
   runLocalSql(`
+    DROP POLICY IF EXISTS "CI owners read own LAYAN property videos" ON storage.objects;
+    CREATE POLICY "CI owners read own LAYAN property videos"
+      ON storage.objects FOR SELECT TO authenticated
+      USING (
+        bucket_id = 'layan_property_videos'
+        AND (storage.foldername(name))[1] = 'offers'
+        AND (storage.foldername(name))[2] = (SELECT auth.uid())::text
+        AND (storage.foldername(name))[3] = 'videos'
+        AND storage.extension(name) = 'mp4'
+      );
     DROP POLICY IF EXISTS "CI owners upload own LAYAN property videos" ON storage.objects;
     CREATE POLICY "CI owners upload own LAYAN property videos"
       ON storage.objects FOR INSERT TO authenticated
@@ -770,6 +780,8 @@ async function main() {
   const videoUrl = `${apiUrl}/storage/v1/object/public/${bucketVideos}/${videoA.split('/').map(encodeURIComponent).join('/')}`;
   const publicVideo = await localFetch(videoUrl, {}, parsedUrl.origin);
   assert(publicVideo.ok, `Public video URL was not readable from the public property bucket (HTTP ${publicVideo.status}).`);
+  const ownerVideoRead = await download(bucketVideos, videoA, tokenA);
+  assert(ownerVideoRead.ok, `Owner could not read their own property MP4 through the authenticated Storage API (HTTP ${ownerVideoRead.status}).`);
 
   const stolenVideo = `offers/${userB.id}/videos/${randomUUID()}.mp4`;
   const crossOwnerVideoUpload = await upload(bucketVideos, stolenVideo, tokenA, 'video/mp4', videoBytes);
