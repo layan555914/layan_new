@@ -933,6 +933,10 @@ try {
       (SELECT count(*) FROM public.marketplace_listings WHERE id IN (${listingIdList})) +
       (SELECT count(*) FROM storage.objects WHERE ${storagePredicate});
   `));
-  assert(remaining === 0, `Temporary directory fixtures/audits, Auth users/identities, admin rows, property offers, marketplace listings or Storage objects remained after cleanup (count=${remaining}).`);
+  const remainingStorage = runLocalSql(`
+    SELECT coalesce(string_agg(bucket_id || ':' || name, ', ' ORDER BY bucket_id, name), 'none')
+    FROM storage.objects WHERE ${storagePredicate};
+  `);
+  assert(remaining === 0, `Temporary directory fixtures/audits, Auth users/identities, admin rows, property offers, marketplace listings or Storage objects remained after cleanup (count=${remaining}; files=${remainingStorage}).`);
   console.log('PASS: local test cleanup verified zero remaining directory fixtures/audits, Auth users/identities, admin rows, property offers, marketplace listings and Storage objects.');
 }
