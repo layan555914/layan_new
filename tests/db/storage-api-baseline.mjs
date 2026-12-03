@@ -742,12 +742,25 @@ async function main() {
   const crossOwnerVideoUpload = await upload(bucketPhotos, stolenVideo, tokenA, 'video/mp4', videoBytes);
   assert(!crossOwnerVideoUpload.ok, 'An owner uploaded a property video into another account folder.');
 
+  const ownerVideoDelete = await remove(bucketPhotos, [videoA], tokenA);
+  assert(ownerVideoDelete.response.ok, `Owner could not delete their own property MP4 (HTTP ${ownerVideoDelete.response.status}).`);
+  const deletedPublicVideo = await localFetch(videoUrl, {}, parsedUrl.origin);
+  assert(!deletedPublicVideo.ok, 'The owner MP4 remained publicly readable after deletion.');
+  const ownerVideoIndex = createdObjects.findIndex(item => item.bucket === bucketPhotos && item.name === videoA);
+  if (ownerVideoIndex >= 0) createdObjects.splice(ownerVideoIndex, 1);
+
   const guestVideo = `pending/${randomUUID()}/videos/${randomUUID()}.mp4`;
   const guestVideoUpload = await upload(bucketGuestIntake, guestVideo, serviceRoleKey, 'video/mp4', videoBytes);
   assert(guestVideoUpload.ok, `Guest intake service could not upload a private MP4 (HTTP ${guestVideoUpload.status}).`);
   createdObjects.push({ bucket: bucketGuestIntake, name: guestVideo, token: serviceRoleKey });
   const anonymousGuestVideo = await download(bucketGuestIntake, guestVideo, anonKey);
   assert(!anonymousGuestVideo.ok, 'Anonymous visitor read a private pending guest video.');
+  const guestVideoDelete = await remove(bucketGuestIntake, [guestVideo], serviceRoleKey);
+  assert(guestVideoDelete.response.ok, `Service role could not clean up a rejected guest MP4 (HTTP ${guestVideoDelete.response.status}).`);
+  const deletedGuestVideo = await download(bucketGuestIntake, guestVideo, serviceRoleKey);
+  assert(!deletedGuestVideo.ok, 'The private guest MP4 remained readable after cleanup.');
+  const guestVideoIndex = createdObjects.findIndex(item => item.bucket === bucketGuestIntake && item.name === guestVideo);
+  if (guestVideoIndex >= 0) createdObjects.splice(guestVideoIndex, 1);
 
   const docUploadA = await upload(bucketDocuments, docA, tokenA, 'application/pdf', Buffer.from('%PDF-1.4 test owner A'));
   assert(docUploadA.ok, `Owner upload to own document folder failed (HTTP ${docUploadA.status}).`);
