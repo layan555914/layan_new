@@ -28,7 +28,7 @@
     const docs=(row.document_urls||[]).map((url,i)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">فتح المستند '+(i+1)+'</a>').join(" · ");
     const phone=esc(row.contact_phone||"");
     const fields=[
-      ["المساحة بالمتر","area_m2"],["غرف النوم","bedrooms"],["الحمامات","bathrooms"],
+      ["المساحة بالمتر","area_m2"],["عدد الأدوار","building_floors"],["إجمالي الشقق والوحدات","building_units_count"],["الشقق والوحدات المتاحة","building_available_units_count"],["غرف النوم","bedrooms"],["الحمامات","bathrooms"],
       ["فترة الإيجار","rental_period"],["التأثيث","rental_furnishing"],
       ["التأمين","rental_security_deposit"],["الحد الأدنى للإيجار بالشهور","rental_minimum_months"],
       ["المقدم","down_payment"],["إجمالي المدفوع","paid_amount"],["المتبقي","remaining_amount"],
