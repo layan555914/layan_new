@@ -113,7 +113,7 @@ document.addEventListener("DOMContentLoaded", () => {
           '<div class="offer-card-content"><h3>اعرض نشاطك هنا أمام الباحثين عن عقار في أسيوط</h3>' +
           '<p>شركات التشطيب والديكور والأثاث ومواد البناء والمطورون: إعلانك يظهر بين العقارات التي يتصفحها العملاء الآن.</p>' +
           '<div class="sponsor-actions"><a class="btn btn-gold" href="./advertise.html">تفاصيل الإعلان</a>' +
-          '<a class="btn btn-outline-dark" href="https://wa.me/201007044265?text=' + encodeURIComponent("مرحبًا، أرغب في الإعلان داخل صفحة العقارات على أسيوط عقار.") + '" target="_blank" rel="noopener noreferrer">تواصل واتساب</a></div></div></article>';
+          '<a class="btn btn-outline-dark" href="https://wa.me/201024334156?text=' + encodeURIComponent("مرحبًا، أرغب في الإعلان داخل صفحة العقارات على أسيوط عقار.") + '" target="_blank" rel="noopener noreferrer">تواصل واتساب</a></div></div></article>';
       listings[position - 1].insertAdjacentHTML("afterend", html);
     });
   }
@@ -277,7 +277,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "مدة الإعلان: يتم تحديدها بعد التواصل مع الإدارة",
         "أرجو إرسال مميزات الإعلان والسعر النهائي والمدة المقترحة عبر واتساب قبل تأكيد أي اتفاق أو دفع."
       ].join("\n");
-      const whatsappUrl = "https://wa.me/201007044265?text=" + encodeURIComponent(message);
+      const whatsappUrl = "https://wa.me/201024334156?text=" + encodeURIComponent(message);
       form.reset();
       status.innerHTML = "تم حفظ طلبك للمراجعة. تواصل مع إدارة أسيوط عقار لمعرفة مميزات الإعلان والسعر النهائي قبل تأكيد الحجز. <a class=\"sponsor-whatsapp-followup\" href=\"" + whatsappUrl + "\" target=\"_blank\" rel=\"noopener noreferrer\">متابعة الطلب عبر واتساب</a>";
     } catch (error) {

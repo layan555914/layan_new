@@ -141,7 +141,7 @@
 
     section.hidden = false;
     if (count) count.textContent = "المساحة متاحة";
-    const inquiryUrl = "https://wa.me/201007044265?text=" + encodeURIComponent(
+    const inquiryUrl = "https://wa.me/201024334156?text=" + encodeURIComponent(
       "مرحبًا، أرغب في طلب إعلان مميز داخل قسم «" + selected + "» في سوق الخدمات على منصة أسيوط عقار."
     );
     grid.innerHTML =

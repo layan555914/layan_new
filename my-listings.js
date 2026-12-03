@@ -65,7 +65,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const providerSection = providerId
       ? '<p class="my-provider-link-state">مرتبط بملف مقدم الخدمة: <strong>' + esc(providerId ? "ملف مقدم الخدمة" : "") + "</strong></p>" +
         '<a class="my-provider-link-open" href="./company.html?entity_id=' + encodeURIComponent(providerId) + '">عرض ملف مقدم الخدمة ←</a>'
-      : '<p class="my-provider-link-hint">ربط إعلان الخدمة بملف النشاط يتم من خلال إدارة أسيوط عقار. <a href="https://wa.me/201007044265?text=%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%B1%D8%A8%D8%B7%20%D8%A5%D8%B9%D9%84%D8%A7%D9%86%20%D8%AE%D8%AF%D9%85%D8%AA%D9%8A%20%D8%A8%D9%85%D9%84%D9%81%20%D8%A7%D9%84%D9%86%D8%B4%D8%A7%D8%B7" target="_blank" rel="noopener noreferrer">تواصل مع الإدارة</a></p>';
+      : '<p class="my-provider-link-hint">ربط إعلان الخدمة بملف النشاط يتم من خلال إدارة أسيوط عقار. <a href="https://wa.me/201024334156?text=%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%B1%D8%A8%D8%B7%20%D8%A5%D8%B9%D9%84%D8%A7%D9%86%20%D8%AE%D8%AF%D9%85%D8%AA%D9%8A%20%D8%A8%D9%85%D9%84%D9%81%20%D8%A7%D9%84%D9%86%D8%B4%D8%A7%D8%B7" target="_blank" rel="noopener noreferrer">تواصل مع الإدارة</a></p>';
     return '<article class="my-listing-card" data-kind="service" data-id="' + esc(x.id) + '">' +
       '<div class="my-listing-top"><span class="my-listing-status status-' + esc(x.status) + '">' + esc(SERVICE_STATUS[x.status] || x.status) + "</span><small>" + esc(x.category) + " · " + esc(x.listing_type) + "</small></div>" +
       "<h2>" + esc(x.title) + "</h2>" + photos(x.image_urls) + "<p>" + esc(x.description) + "</p>" +

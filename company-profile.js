@@ -279,7 +279,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
   const coverageMarkup=coverage.length
    ?'<section class="company-profile-section company-coverage-section"><h2>نطاق تقديم الخدمات</h2><div class="company-coverage-list">'+coverage.map(area=>'<span>'+esc(area)+'</span>').join('')+'</div></section>'
    :"";
-  const adminContactUrl="https://wa.me/201007044265?text="+encodeURIComponent("مرحبًا إدارة أسيوط عقار، أرغب في التواصل بخصوص ملف "+name+" ("+location.href+")");
+  const adminContactUrl="https://wa.me/201024334156?text="+encodeURIComponent("مرحبًا إدارة أسيوط عقار، أرغب في التواصل بخصوص ملف "+name+" ("+location.href+")");
   const claimPanelMarkup='<section class="company-claim-panel company-claim-panel--prominent"><a class="btn btn-gold" href="'+esc(adminContactUrl)+'" target="_blank" rel="noopener noreferrer">تواصل مع الإدارة</a></section>';
   root.innerHTML=
    '<section class="company-profile-hero company-directory-entity-hero"><div class="company-profile-logo company-directory-entity-monogram">'+(logo?'<img src="'+esc(logo)+'" alt="شعار '+esc(name)+'" loading="eager">':'<span class="company-logo-fallback"><strong>'+esc(name.trim().slice(0,1))+'</strong><small>شعار الشركة</small></span>')+'</div><div><span class="eyebrow">ملف تعريفي منشور في دليل أسيوط عقار</span>'+'<h1>'+esc(name)+'</h1><p>'+esc(description)+'</p><div class="company-card-meta"><span>'+esc(type)+'</span><span>محافظة أسيوط</span></div>'+serviceHighlightsMarkup+'<div class="company-contact-actions">'+contact.join("")+'</div></div></section>'+
@@ -341,7 +341,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
   if(phone)approvedContactDetails.push('<div class="company-detail-item"><strong>رقم الاتصال</strong><a href="tel:'+esc(phone)+'">'+esc(c.phone)+'</a></div>');
   if(wa)approvedContactDetails.push('<div class="company-detail-item"><strong>واتساب</strong><a href="https://wa.me/'+esc(wa)+'" target="_blank" rel="noopener noreferrer">مراسلة الشركة</a></div>');
   if(safeUrl(c.website))approvedContactDetails.push('<div class="company-detail-item"><strong>الموقع الإلكتروني</strong><a href="'+esc(safeUrl(c.website))+'" target="_blank" rel="noopener noreferrer">زيارة الموقع ↗</a></div>');
-  const adminContactUrl="https://wa.me/201007044265?text="+encodeURIComponent("مرحبًا إدارة أسيوط عقار، أرغب في التواصل بخصوص ملف "+c.company_name+" ("+profileUrl.href+")");
+  const adminContactUrl="https://wa.me/201024334156?text="+encodeURIComponent("مرحبًا إدارة أسيوط عقار، أرغب في التواصل بخصوص ملف "+c.company_name+" ("+profileUrl.href+")");
   root.innerHTML=
    '<section class="company-profile-hero"><div class="company-profile-logo">'+(logo?'<img src="'+esc(logo)+'" alt="شعار '+esc(c.company_name)+'" loading="eager">':'<span class="company-logo-fallback"><strong>'+esc(String(c.company_name||"ش").slice(0,1))+'</strong><small>شعار الشركة</small></span>')+'</div><div><span class="eyebrow">ملف تعريفي منشور في دليل أسيوط عقار</span>'+'<h1>'+esc(c.company_name)+'</h1><p>'+esc(description)+'</p><div class="company-card-meta"><span>'+esc(c.category)+'</span><span>'+esc(c.city||"أسيوط")+'</span></div><div class="company-contact-actions">'+actions.join("")+'</div></div></section>'+
    '<section class="company-claim-panel company-claim-panel--prominent"><a class="btn btn-gold" href="'+esc(adminContactUrl)+'" target="_blank" rel="noopener noreferrer">تواصل مع الإدارة</a></section>'+
