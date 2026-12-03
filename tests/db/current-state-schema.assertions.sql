@@ -1093,8 +1093,8 @@ BEGIN
       'property_offers_building_available_le_total_check',
       'property_offers_building_details_type_check'
     );
-  IF v_count <> 4 THEN
-    RAISE EXCEPTION 'All four building detail constraints must be installed; found % of 4', v_count;
+  IF v_count <> 5 THEN
+    RAISE EXCEPTION 'All five building detail constraints must be installed; found % of 5', v_count;
   END IF;
 
   SELECT count(*) INTO v_count
