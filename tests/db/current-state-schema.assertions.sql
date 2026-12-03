@@ -1068,4 +1068,53 @@ BEGIN
 END;
 $unified_content_placements_assertions$;
 
+DO $building_property_details_assertions$
+DECLARE
+  v_count integer;
+  v_hardened boolean;
+BEGIN
+  SELECT count(*) INTO v_count
+  FROM information_schema.columns
+  WHERE table_schema = 'public'
+    AND table_name = 'property_offers'
+    AND column_name IN ('building_floors','building_units_count','building_available_units_count')
+    AND data_type = 'integer';
+  IF v_count <> 3 THEN
+    RAISE EXCEPTION 'Building/tower listing columns are missing or have the wrong type; found % of 3', v_count;
+  END IF;
+
+  SELECT count(*) INTO v_count
+  FROM pg_constraint
+  WHERE conrelid = 'public.property_offers'::regclass
+    AND conname IN (
+      'property_offers_building_floors_check',
+      'property_offers_building_units_count_check',
+      'property_offers_building_available_units_count_check',
+      'property_offers_building_available_le_total_check'
+    );
+  IF v_count <> 4 THEN
+    RAISE EXCEPTION 'All four building detail constraints must be installed; found % of 4', v_count;
+  END IF;
+
+  SELECT count(*) INTO v_count
+  FROM pg_trigger
+  WHERE NOT tgisinternal
+    AND tgrelid = 'private.guest_property_submissions'::regclass
+    AND tgname = 'guest_property_copy_building_details_to_offer';
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'Guest publication must copy building details through its private submission trigger';
+  END IF;
+
+  SELECT coalesce(bool_and(p.prosecdef AND p.proconfig @> ARRAY['search_path=""']), false)
+  INTO v_hardened
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid = p.pronamespace
+  WHERE n.nspname = 'private'
+    AND p.proname = 'layan_copy_guest_building_details_to_offer';
+  IF v_hardened IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'The private guest building-details trigger function must be SECURITY DEFINER with an empty search_path';
+  END IF;
+END;
+$building_property_details_assertions$;
+
 ROLLBACK;
