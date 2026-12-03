@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS public.supplier_ad_company_links (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT supplier_ad_company_links_one_company
-    CHECK (num_nonnulls(company_profile_id, directory_entity_id) <= 1)
+    CHECK (num_nonnulls(company_profile_id, directory_entity_id) = 1)
 );
 
 CREATE INDEX IF NOT EXISTS supplier_ad_company_links_profile_idx
@@ -111,20 +111,27 @@ BEGIN
         USING ERRCODE = '22023';
     END IF;
 
-    INSERT INTO public.supplier_ad_company_links (
-      supplier_ad_id, company_profile_id, directory_entity_id, updated_at
-    )
-    VALUES (
-      v_ad_id, v_company_profile_id, v_directory_entity_id, now()
-    )
-    ON CONFLICT (supplier_ad_id) DO UPDATE SET
-      company_profile_id = EXCLUDED.company_profile_id,
-      directory_entity_id = EXCLUDED.directory_entity_id,
-      updated_at = now();
+    IF v_company_profile_id IS NULL AND v_directory_entity_id IS NULL THEN
+      DELETE FROM public.supplier_ad_company_links
+      WHERE supplier_ad_id = v_ad_id;
+    ELSE
+      INSERT INTO public.supplier_ad_company_links (
+        supplier_ad_id, company_profile_id, directory_entity_id, updated_at
+      )
+      VALUES (
+        v_ad_id, v_company_profile_id, v_directory_entity_id, now()
+      )
+      ON CONFLICT (supplier_ad_id) DO UPDATE SET
+        company_profile_id = EXCLUDED.company_profile_id,
+        directory_entity_id = EXCLUDED.directory_entity_id,
+        updated_at = now();
+    END IF;
   ELSE
     RAISE EXCEPTION 'إجراء غير معروف' USING ERRCODE = '22023';
   END IF;
-  IF NOT FOUND THEN RAISE EXCEPTION 'العنصر غير موجود أو حُذف بالفعل' USING ERRCODE = 'P0002'; END IF;
+  IF NOT FOUND AND p_action <> 'set_supplier_ad_company_link' THEN
+    RAISE EXCEPTION 'العنصر غير موجود أو حُذف بالفعل' USING ERRCODE = 'P0002';
+  END IF;
 END
 $function$;
 REVOKE ALL ON FUNCTION private.layan_admin_perform(text, text) FROM PUBLIC, anon, authenticated;
