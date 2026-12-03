@@ -41,7 +41,7 @@ function nonNegative(p: Record<string, unknown>, key: string, max = 1000000000) 
 }
 function validPropertyPayload(p: Record<string, unknown>) {
   const project = /مشروع/.test(String(p.property_type || ""));
-  const building = /عمارة|برج/.test(String(p.property_type || ""));
+  const building = String(p.property_type || "") === "عمارة / برج";
   const priceOnRequest = p.price_on_request === true;
   const buildingApartmentCount = p.building_apartment_count == null || p.building_apartment_count === ""
     ? null : Number(p.building_apartment_count);
