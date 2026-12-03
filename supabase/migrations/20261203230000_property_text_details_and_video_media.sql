@@ -28,13 +28,13 @@ ALTER TABLE public.property_offers
     OR (
       owner_id IS NOT NULL
       AND video_url ~ (
-        '^https://ebyhwqkmhxbgocngpqfe\.supabase\.co/storage/v1/object/public/layan_real_estat/offers/'
+        '^https://ebyhwqkmhxbgocngpqfe\.supabase\.co/storage/v1/object/public/layan_property_videos/offers/'
         || owner_id::text || '/videos/[0-9a-f-]{36}\.mp4$'
       )
     )
     OR (
       owner_id IS NULL
-      AND video_url ~ '^https://ebyhwqkmhxbgocngpqfe\.supabase\.co/storage/v1/object/public/layan_real_estat/offers/guest/[0-9a-f-]{36}/[0-9a-f-]{36}\.mp4$'
+      AND video_url ~ '^https://ebyhwqkmhxbgocngpqfe\.supabase\.co/storage/v1/object/public/layan_property_videos/offers/guest/[0-9a-f-]{36}/[0-9a-f-]{36}\.mp4$'
     )
   );
 
@@ -113,7 +113,7 @@ BEGIN
        AND url !~ '^https://youtu\.be/[A-Za-z0-9_-]{11}([?][A-Za-z0-9_=%-]+)*$'
        AND url !~ '^https://www\.youtube-nocookie\.com/embed/[A-Za-z0-9_-]{11}([?][A-Za-z0-9_=%-]+)*$'
        AND url !~ (
-         '^https://ebyhwqkmhxbgocngpqfe\.supabase\.co/storage/v1/object/public/layan_real_estat/offers/'
+         '^https://ebyhwqkmhxbgocngpqfe\.supabase\.co/storage/v1/object/public/layan_property_videos/offers/'
          || p_old.owner_id::text || '/videos/[0-9a-f-]{36}\.mp4$'
        ) THEN
       RAISE EXCEPTION 'رابط الفيديو يجب أن يكون يوتيوب أو فيديو MP4 مرفوعًا من حسابك' USING ERRCODE = '22023';
