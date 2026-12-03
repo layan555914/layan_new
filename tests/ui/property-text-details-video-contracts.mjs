@@ -95,6 +95,7 @@ assert.match(adminReview, /<video controls playsinline/);
 // Public property view and owner dashboard can play videos; edit flow keeps a
 // saved URL and details under the existing owner-review rules.
 assert.match(property, /property-video-card/);
+assert.match(property, /layan_property_videos/);
 assert.match(ownerListings, /<video class="my-listing-video" controls playsinline/);
 assert.match(ownerListings, /layan_property_videos/);
 assert.match(ownerListings, /\["video_url", "رابط فيديو يوتيوب/);
