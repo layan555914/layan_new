@@ -126,6 +126,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const formStatusBox = $("formStatusMessage");
   const photosInput = $("photosInput");
   const documentsInput = $("documentsInput");
+  const videoFileInput = $("videoFileInput");
 
   // Guest intake is protected by a 5 MiB server-side upload cap. Keep the
   // authenticated listing flow unchanged, but compress guest JPEGs below that cap.
@@ -1687,6 +1688,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       latitude: value("latitude") === "" ? null : Number(value("latitude")),
       longitude: value("longitude") === "" ? null : Number(value("longitude")),
       area_m2: amount("area_m2"),
+      area_details: value("area_details"),
+      bedrooms_details: value("bedrooms_details"),
+      price_details: value("price_details"),
       building_floors: kindOf(value("property_type")) === "building" && value("building_floors") !== "" ? Math.floor(amount("building_floors")) : null,
       building_units_count: kindOf(value("property_type")) === "building" && value("building_units_count") !== "" ? Math.floor(amount("building_units_count")) : null,
       building_available_units_count: kindOf(value("property_type")) === "building" && value("building_available_units_count") !== "" ? Math.floor(amount("building_available_units_count")) : null,
@@ -1701,6 +1705,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       description: value("description"),
       price_on_request: priceOnRequestToggle?.checked === true,
       total_price: amount("total_price"),
+      video_url: "",
       down_payment: value("listing_purpose") === "تنازل" ? amount("down_payment") : 0,
       paid_amount: value("listing_purpose") === "تنازل" ? amount("paid_amount") : 0,
       remaining_amount: value("listing_purpose") === "تنازل" ? amount("remaining_amount") : 0,
@@ -1806,6 +1811,34 @@ document.addEventListener("DOMContentLoaded", async () => {
     // PNG / HEIC / WebP photos from phones are converted to JPEG here instead of being rejected.
     const files = await Promise.all(Array.from(photosInput?.files || []).map(file => (window.LAYAN_TO_JPEG ? window.LAYAN_TO_JPEG(file) : file)));
     const documentFiles = Array.from(documentsInput?.files || []);
+    const selectedVideo = Array.from(videoFileInput?.files || [])[0] || null;
+    const youtubeUrl = value("video_url");
+    const normalizeYouTubeUrl = raw => {
+      if (!raw) return "";
+      let parsed;
+      try { parsed = new URL(raw); } catch { throw new Error("رابط الفيديو غير صحيح."); }
+      if (parsed.protocol !== "https:") throw new Error("رابط الفيديو يجب أن يبدأ بـ https.");
+      const host = parsed.hostname.toLowerCase().replace(/^www\\./, "");
+      let videoId = "";
+      if (host === "youtu.be") videoId = parsed.pathname.split("/").filter(Boolean)[0] || "";
+      else if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
+        const parts = parsed.pathname.split("/").filter(Boolean);
+        videoId = parsed.pathname === "/watch" ? parsed.searchParams.get("v") || "" :
+          ["shorts", "embed"].includes(parts[0]) ? parts[1] || "" : "";
+      }
+      if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) throw new Error("استخدم رابط فيديو يوتيوب عادي أو Shorts صالحًا.");
+      return "https://www.youtube.com/watch?v=" + videoId;
+    };
+    if (selectedVideo && youtubeUrl) { /* file takes precedence; link is ignored */ }
+    else if (!selectedVideo && youtubeUrl) offer.video_url = normalizeYouTubeUrl(youtubeUrl);
+    if (selectedVideo) {
+      const head = new Uint8Array(await selectedVideo.slice(0, 12).arrayBuffer());
+      const isMp4 = selectedVideo.type === "video/mp4" && head.length >= 12 && String.fromCharCode(...head.slice(4, 8)) === "ftyp";
+      if (!isMp4 || selectedVideo.size < 12 || selectedVideo.size > 15 * 1024 * 1024) {
+        setStatus("اختر فيديو MP4 سليمًا، بحجم لا يتجاوز 15 ميجابايت.");
+        return;
+      }
+    }
     if (files.some((file) => file.type !== "image/jpeg" || !/\.jpe?g$/i.test(file.name))) {
       setStatus("تعذر قراءة إحدى الصور. جرّب صورة أخرى أو التقطها بالكاميرا.");
       return;
@@ -1820,6 +1853,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     let uploadedImageUrls = [];
     let uploadedDocumentPaths = [];
+    let uploadedVideoUrl = "";
     let offerWasCreated = false;
     let guestSubmission = false;
     let apiForCleanup = null;
@@ -1839,7 +1873,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
         setStatus("جارٍ رفع الصور والمستندات إلى مساحة خاصة...");
         if (!pendingGuestSubmissionId) pendingGuestSubmissionId = crypto.randomUUID();
-        await api.submitGuestProperty(offer, guestImages, documentFiles, value("website"), pendingGuestSubmissionId);
+        await api.submitGuestProperty(offer, guestImages, documentFiles, selectedVideo, value("website"), pendingGuestSubmissionId);
         pendingGuestSubmissionId = null;
         guestSubmission = true;
       } else {
@@ -1850,6 +1884,12 @@ document.addEventListener("DOMContentLoaded", async () => {
           offer.image_urls = uploadedImageUrls;
         }
 
+        if (selectedVideo) {
+          if (!api.uploadPropertyVideo) throw new Error("رفع الفيديو غير جاهز. حدّث الصفحة وحاول مرة أخرى.");
+          setStatus("جارٍ رفع فيديو العقار...");
+          uploadedVideoUrl = await api.uploadPropertyVideo(selectedVideo);
+          offer.video_url = uploadedVideoUrl;
+        }
         setStatus(selectedAccountType === "company" ? "جارٍ ربط العقار بإعلان الشركة..." : "جارٍ حفظ العرض...");
         if (documentFiles.length) {
           if (!api.uploadPropertyDocuments) throw new Error("رفع مستندات العقار غير جاهز. حدّث الصفحة وحاول مرة أخرى.");
@@ -1882,6 +1922,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       console.error("فشل حفظ العرض:", error);
       if (!offerWasCreated && uploadedDocumentPaths.length && apiForCleanup?.deleteUploadedPropertyDocuments) {
         try { await apiForCleanup.deleteUploadedPropertyDocuments(uploadedDocumentPaths); } catch (cleanupError) { console.warn("تعذر تنظيف المستندات المؤقتة:", cleanupError); }
+      }
+      if (!offerWasCreated && uploadedVideoUrl && apiForCleanup?.deleteUploadedPropertyVideo) {
+        try { await apiForCleanup.deleteUploadedPropertyVideo(uploadedVideoUrl); uploadedVideoUrl = ""; } catch (cleanupError) { console.warn("تعذر تنظيف الفيديو المؤقت:", cleanupError); }
       }
       if (!offerWasCreated && uploadedImageUrls.length && apiForCleanup?.deleteUploadedImages) {
         setStatus("تعذر حفظ الإعلان. جارٍ حذف الصور التي رُفعت لهذا الإعلان غير المكتمل...");
