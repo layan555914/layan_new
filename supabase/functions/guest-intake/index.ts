@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const BUCKET = "asyut-guest-intake";
-const PUBLIC_BUCKET = "layan_real_estat";
+const PUBLIC_VIDEO_BUCKET = "layan_property_videos";
 const allowedOrigins = new Set(["https://asyutq.com", "https://www.asyutq.com", "https://layannew-git-fix-restore-public-buyer-reque-da74d5-mostafa-6511.vercel.app"]);
 const json = (body: unknown, status = 200, origin: string | null = null) => new Response(JSON.stringify(body), {
   status,
@@ -163,7 +163,7 @@ Deno.serve(async (req: Request) => {
     }
     const fileName = privatePath.split("/").pop() || "";
     const publicPath = "offers/guest/" + submissionId + "/" + fileName;
-    const publicUrl = service.storage.from(PUBLIC_BUCKET).getPublicUrl(publicPath).data.publicUrl;
+    const publicUrl = service.storage.from(PUBLIC_VIDEO_BUCKET).getPublicUrl(publicPath).data.publicUrl;
     const { data: currentOffer, error: currentError } = await service.from("property_offers")
       .select("video_url").eq("id", offerId).maybeSingle();
     if (currentError) throw new Error("تعذر التحقق من فيديو الإعلان المنشور.");
@@ -175,7 +175,7 @@ Deno.serve(async (req: Request) => {
     if (bytes.length < 12 || String.fromCharCode(...bytes.slice(4, 8)) !== "ftyp") {
       throw new Error("ملف الفيديو المرفوع ليس MP4 سليمًا.");
     }
-    const { error: uploadError } = await service.storage.from(PUBLIC_BUCKET).upload(publicPath, bytes, {
+    const { error: uploadError } = await service.storage.from(PUBLIC_VIDEO_BUCKET).upload(publicPath, bytes, {
       contentType: "video/mp4", upsert: true,
     });
     if (uploadError) throw new Error("تعذر نقل فيديو العقار إلى مساحة الإعلانات المنشورة.");
@@ -399,12 +399,12 @@ Deno.serve(async (req: Request) => {
             const bytes = new Uint8Array(await file.arrayBuffer());
             if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) throw new Error("إحدى الصور المرفوعة ليست JPEG سليمة.");
             const publicPath = "offers/guest/" + id + "/" + crypto.randomUUID() + ".jpg";
-            const { error: uploadError } = await service.storage.from(PUBLIC_BUCKET).upload(publicPath, bytes, {
+            const { error: uploadError } = await service.storage.from(PUBLIC_VIDEO_BUCKET).upload(publicPath, bytes, {
               contentType: "image/jpeg", upsert: false,
             });
             if (uploadError) throw new Error("تعذر تجهيز صورة الإعلان للنشر.");
             publicPaths.push(publicPath);
-            publicUrls.push(service.storage.from(PUBLIC_BUCKET).getPublicUrl(publicPath).data.publicUrl);
+            publicUrls.push(service.storage.from(PUBLIC_VIDEO_BUCKET).getPublicUrl(publicPath).data.publicUrl);
           }
           const { data: offerId, error: publishError } = await userClient.rpc("layan_admin_publish_guest_property_submission", {
             p_id: id, p_image_urls: publicUrls,
@@ -427,7 +427,7 @@ Deno.serve(async (req: Request) => {
                 : [];
               const thisRequestWon = publicUrls.every(url => storedUrls.includes(url));
               if (!thisRequestWon) {
-                const { error: orphanCleanupError } = await service.storage.from(PUBLIC_BUCKET).remove(publicPaths);
+                const { error: orphanCleanupError } = await service.storage.from(PUBLIC_VIDEO_BUCKET).remove(publicPaths);
                 if (!orphanCleanupError) publicPaths.length = 0;
               }
             }
@@ -449,7 +449,7 @@ Deno.serve(async (req: Request) => {
               return json({ error: String(recoveryError instanceof Error ? recoveryError.message : recoveryError) }, 500, origin);
             }
           }
-          if (publicPaths.length) await service.storage.from(PUBLIC_BUCKET).remove(publicPaths);
+          if (publicPaths.length) await service.storage.from(PUBLIC_VIDEO_BUCKET).remove(publicPaths);
           return json({ error: String(error instanceof Error ? error.message : error) }, 400, origin);
         }
       }
