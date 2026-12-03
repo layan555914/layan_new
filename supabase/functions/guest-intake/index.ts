@@ -3,7 +3,17 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const BUCKET = "asyut-guest-intake";
 const PUBLIC_BUCKET = "layan_real_estat";
 const PUBLIC_VIDEO_BUCKET = "layan_property_videos";
-const allowedOrigins = new Set(["https://asyutq.com", "https://www.asyutq.com", "https://layannew-git-fix-restore-public-buyer-reque-da74d5-mostafa-6511.vercel.app"]);
+const allowedOrigins = new Set(["https://asyutq.com", "https://www.asyutq.com"]);
+function isAllowedOrigin(origin: string | null) {
+  if (!origin || allowedOrigins.has(origin)) return true;
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === "https:" && parsed.origin === origin
+      && /^layannew-[a-z0-9-]+-mostafa-6511\.vercel\.app$/i.test(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
 const json = (body: unknown, status = 200, origin: string | null = null) => new Response(JSON.stringify(body), {
   status,
   headers: {
@@ -11,7 +21,7 @@ const json = (body: unknown, status = 200, origin: string | null = null) => new 
     "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
-    ...(origin && allowedOrigins.has(origin) ? { "Access-Control-Allow-Origin": origin } : {}),
+    ...(isAllowedOrigin(origin) && origin ? { "Access-Control-Allow-Origin": origin } : {}),
   },
 });
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -134,11 +144,11 @@ async function adminContext(req: Request, supabaseUrl: string, publicKey: string
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") {
-    if (origin && !allowedOrigins.has(origin)) return new Response("Origin not allowed", { status: 403 });
-    return new Response("ok", { headers: { "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin", ...(origin ? { "Access-Control-Allow-Origin": origin } : {}) } });
+    if (!isAllowedOrigin(origin)) return new Response("Origin not allowed", { status: 403 });
+    return new Response("ok", { headers: { "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin", ...(origin && isAllowedOrigin(origin) ? { "Access-Control-Allow-Origin": origin } : {}) } });
   }
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
-  if (origin && !allowedOrigins.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
+  if (!isAllowedOrigin(origin)) return json({ error: "Origin not allowed" }, 403, origin);
   const requestUrl = new URL(req.url);
   const isRawUpload = requestUrl.searchParams.get("action") === "upload-file";
   const uploadKind = requestUrl.searchParams.get("kind") || "";
