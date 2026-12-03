@@ -180,7 +180,11 @@ Deno.serve(async (req: Request) => {
     });
     if (uploadError) throw new Error("تعذر نقل فيديو العقار إلى مساحة الإعلانات المنشورة.");
     const { error: updateError } = await service.from("property_offers").update({ video_url: publicUrl }).eq("id", offerId);
-    if (updateError) throw new Error("تم تجهيز الفيديو، لكن تعذر ربطه بالإعلان. أعد المحاولة من شاشة المراجعة.");
+    if (updateError) {
+      const { error: cleanupError } = await service.storage.from(PUBLIC_BUCKET).remove([publicPath]);
+      if (cleanupError) console.error("تعذر تنظيف فيديو إعلان زائر لم يتم ربطه:", cleanupError.message);
+      throw new Error("تم تجهيز الفيديو، لكن تعذر ربطه بالإعلان. أعد المحاولة من شاشة المراجعة.");
+    }
     return publicUrl;
   }
 
