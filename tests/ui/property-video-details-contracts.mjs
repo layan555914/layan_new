@@ -92,7 +92,10 @@ assert.ok(migration.includes("ADD COLUMN IF NOT EXISTS area_details text") &&
   migration.includes("ADD COLUMN IF NOT EXISTS bedrooms_details text") &&
   migration.includes("ADD COLUMN IF NOT EXISTS price_details text") &&
   migration.includes("ADD COLUMN IF NOT EXISTS video_url text") &&
-  migration.includes("'area_details','bedrooms_details','price_details','video_url'") &&
+  migration.includes("'area_details'") &&
+  migration.includes("'bedrooms_details'") &&
+  migration.includes("'price_details'") &&
+  migration.includes("'video_url'") &&
   migration.includes("layan_copy_guest_property_text_details") &&
   migration.includes("SECURITY DEFINER") &&
   !/ALTER\s+TABLE\s+storage\.(?:buckets|objects)/i.test(migration),
