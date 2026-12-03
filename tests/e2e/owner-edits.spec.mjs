@@ -19,7 +19,7 @@ async function mockBackend(page, { admin = false } = {}) {
   const state = { rpc: [], uploads: 0, offerSelects: [] };
   const user = { id: USER_ID, email: "owner-edit@example.invalid", email_confirmed_at: "2026-11-01T00:00:00Z", app_metadata: {}, user_metadata: {} };
   const offers = [
-    { id: 501, title: "كمبوند أصايلة فيوز", property_type: "شقة", listing_purpose: "بيع", city: "أسيوط الجديدة", area: "", total_price: 1, price_on_request: false, contact_phone: "01000000000", description: "وصف قديم", image_urls: [IMG("a"), IMG("b")], status: "available", created_at: "2026-11-01T00:00:00Z" },
+    { id: 501, title: "برج أصايلة فيوز", property_type: "برج", listing_purpose: "بيع", city: "أسيوط الجديدة", area: "", building_floors: 11, building_units_count: 48, building_available_units_count: 12, total_price: 1, price_on_request: false, contact_phone: "01000000000", description: "وصف قديم", image_urls: [IMG("a"), IMG("b")], status: "available", created_at: "2026-11-01T00:00:00Z" },
     { id: 502, title: "شقة لسه في المراجعة", property_type: "شقة", listing_purpose: "إيجار", city: "مدينة أسيوط", total_price: 3000, price_on_request: true, contact_phone: "01000000001", image_urls: [], status: "pending", created_at: "2026-11-02T00:00:00Z" }
   ];
   const services = [{ id: "11111111-2222-4333-8444-555555555555", category: "تشطيبات", listing_type: "خدمة", title: "تشطيب شقق", description: "وصف", city: "أسيوط", price: null, contact_phone: "0111", status: "approved", image_urls: [], details: {}, created_at: "2026-11-01T00:00:00Z" }];
@@ -75,6 +75,10 @@ test("owner edits a published listing: all data, new photo and cover photo go to
   const dialog = page.locator(".my-edit-dialog");
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText("هتفضل ظاهرة");
+  await expect(dialog.locator("[name='building_floors']")).toHaveValue("11");
+  await expect(dialog.locator("[name='building_units_count']")).toHaveValue("48");
+  await expect(dialog.locator("[name='building_available_units_count']")).toHaveValue("12");
+  await dialog.locator("[name='building_available_units_count']").fill("10");
   await dialog.locator("[name='total_price']").fill("4500000");
   await expect(dialog.locator("[name='price_on_request']")).not.toBeChecked();
   await dialog.locator("[name='price_on_request']").check();
@@ -91,6 +95,9 @@ test("owner edits a published listing: all data, new photo and cover photo go to
   expect(call.body.p_changes.total_price).toBe(4500000);
   expect(call.body.p_changes.price_on_request).toBe(true);
   expect(call.body.p_changes.description).toBe("وصف جديد للفيلات");
+  expect(call.body.p_changes.building_available_units_count).toBe(10);
+  expect(call.body.p_changes.building_floors).toBeUndefined();
+  expect(call.body.p_changes.building_units_count).toBeUndefined();
   expect(call.body.p_changes.image_urls).toHaveLength(3);
   expect(call.body.p_changes.image_urls[0]).toBe(IMG("b"));
   expect(call.body.p_changes.image_urls[1]).toBe(IMG("a"));
