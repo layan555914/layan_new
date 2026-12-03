@@ -46,7 +46,10 @@ function validPropertyPayload(p: Record<string, unknown>) {
   const buildingApartmentCount = p.building_apartment_count == null || p.building_apartment_count === ""
     ? null : Number(p.building_apartment_count);
   const buildingCountOk = building
-    ? Number.isInteger(buildingApartmentCount) && buildingApartmentCount >= 1 && buildingApartmentCount <= 10000
+    ? buildingApartmentCount !== null
+      && Number.isInteger(buildingApartmentCount)
+      && buildingApartmentCount >= 1
+      && buildingApartmentCount <= 10000
     : buildingApartmentCount === null;
   const numericOk = ["area_m2","bedrooms","bathrooms","monthly_installment","rental_security_deposit",
     "rental_minimum_months","total_price","down_payment","paid_amount","remaining_amount",
