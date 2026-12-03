@@ -302,7 +302,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (changes.title !== undefined && String(changes.title).length < 3) throw Error("العنوان قصير جدًا.");
     const nextType = changes.property_type ?? editing.row.property_type;
     if (nextType === "عمارة / برج") {
-      const nextCount = changes.building_apartment_count ?? editing.row.building_apartment_count;
+      const nextCount = Object.prototype.hasOwnProperty.call(changes, "building_apartment_count") ? changes.building_apartment_count : editing.row.building_apartment_count;
       if (!Number.isInteger(Number(nextCount)) || Number(nextCount) < 1 || Number(nextCount) > 10000) {
         throw Error("اكتب عدد الشقق داخل العمارة / البرج، من 1 إلى 10000 شقة.");
       }
