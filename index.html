@@ -144,7 +144,7 @@
         <label>نوع العقار
           <select id="heroTypeFilter">
             <option value="">كل الوحدات</option>
-            <option value="شقة">شقة</option><option value="منزل">منزل / بيت</option><option value="فيلا">فيلا</option>
+            <option value="شقة">شقة</option><option value="منزل">منزل / بيت</option><option value="فيلا">فيلا</option><option value="عمارة / برج">عمارة / برج</option>
             <option value="محل">محل تجاري</option><option value="أرض مطروحة للبناء">أرض مطروحة للبناء</option><option value="أرض تنازل">أرض تنازل</option>
             <option value="مكتب إداري">مكتب إداري</option><option value="عيادة طبية">عيادة طبية</option>
           </select>
@@ -234,7 +234,7 @@
               <option value="">كل أنواع العقارات</option>
               <option value="شقة">شقة</option>
               <option value="منزل">منزل / بيت</option>
-              <option value="فيلا">فيلا</option>
+              <option value="فيلا">فيلا</option><option value="عمارة / برج">عمارة / برج</option>
               <option value="محل">محل تجاري</option>
               <option value="مكتب إداري">مكتب إداري</option>
               <option value="عيادة طبية">عيادة طبية</option>
@@ -646,7 +646,7 @@
           <option value="">اختر النوع</option>
           <option value="شقة">شقة</option>
           <option value="منزل">منزل / بيت</option>
-          <option value="فيلا">فيلا</option>
+          <option value="فيلا">فيلا</option><option value="عمارة / برج">عمارة / برج</option>
           <option value="محل">محل تجاري</option>
           <option value="مكتب إداري">مكتب إداري</option>
           <option value="عيادة طبية">عيادة طبية</option>
@@ -685,6 +685,11 @@
       <label>
         مساحة الوحدة (م²)
         <input name="area_m2" type="number" min="0" step="0.1" inputmode="decimal">
+      </label>
+      <label id="buildingApartmentCountField" hidden>
+        عدد الشقق داخل العمارة / البرج
+        <input name="building_apartment_count" type="number" min="1" max="10000" step="1" inputmode="numeric" placeholder="مثال: 12" disabled>
+        <small>اكتب إجمالي عدد الشقق الموجودة داخل المبنى.</small>
       </label>
 
       <fieldset class="land-details-fields" id="landDetailsFields" hidden><legend>بيانات الأرض (إن كان الإعلان عن أرض)</legend>
@@ -846,8 +851,8 @@
 
   <script src="config.js?v=20261105-7"></script>
   <script src="./content-placements.js?v=20261202-1"></script>
-  <script src="gubabase.js?v=20261123-guest-intake-2"></script>
-  <script src="app.js?v=20261123-guest-property-3"></script>
+  <script src="gubabase.js?v=20261203-building-apartment-count-1"></script>
+  <script src="app.js?v=20261203-building-apartment-count-1"></script>
   <script src="map.js?v=20261105-7"></script>
   <script src="buyer.js?v=20261201-private-admin-review-2"></script>
   <script src="./sponsored-ads.js?v=20261128-golden-ratio-profile-link-1"></script>
@@ -860,7 +865,7 @@
   <script src="./assistant.js?v=20261108-2" defer></script>
   <script src="./mascot.js?v=20261110-1" defer></script>
   <script src="./camera.js?v=20261108-1" defer></script>
-  <script src="./listing-form.js?v=20261120-separate-transaction-prices-1" defer></script>
+  <script src="./listing-form.js?v=20261203-building-apartment-count-1" defer></script>
   <script src="./tracking.js?v=20261108-3" defer></script>
   <script src="./app-shell.js?v=20261117-persistent-auth-session-1" defer></script>
 <script src="./site-nav.js?v=20261117-persistent-auth-session-1" defer></script>
