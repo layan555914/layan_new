@@ -1098,6 +1098,17 @@ BEGIN
   END IF;
 
   SELECT count(*) INTO v_count
+  FROM pg_constraint
+  WHERE conrelid = 'public.buyer_preferences'::regclass
+    AND conname = 'buyer_preferences_property_type_check'
+    AND pg_get_constraintdef(oid) LIKE '%عمارة%'
+    AND pg_get_constraintdef(oid) LIKE '%برج%'
+    AND pg_get_constraintdef(oid) LIKE '%عمارة سكنية%';
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'Buyer preferences must accept building and tower while preserving the legacy residential-building choice';
+  END IF;
+
+  SELECT count(*) INTO v_count
   FROM pg_trigger
   WHERE NOT tgisinternal
     AND tgrelid = 'private.guest_property_submissions'::regclass
