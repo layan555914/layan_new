@@ -6,13 +6,13 @@ CREATE TABLE IF NOT EXISTS public.supplier_ad_company_links (
   supplier_ad_id uuid PRIMARY KEY
     REFERENCES public.supplier_ads(id) ON DELETE CASCADE,
   company_profile_id uuid
-    REFERENCES public.company_profiles(id) ON DELETE SET NULL,
+    REFERENCES public.company_profiles(id) ON DELETE CASCADE,
   directory_entity_id uuid
-    REFERENCES public.directory_entities(id) ON DELETE SET NULL,
+    REFERENCES public.directory_entities(id) ON DELETE CASCADE,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT supplier_ad_company_links_one_company
-    CHECK (num_nonnulls(company_profile_id, directory_entity_id) <= 1)
+    CHECK (num_nonnulls(company_profile_id, directory_entity_id) = 1)
 );
 
 CREATE INDEX IF NOT EXISTS supplier_ad_company_links_profile_idx
