@@ -215,7 +215,7 @@ Deno.serve(async (req: Request) => {
         totalBytes += value.byteLength;
         if (totalBytes > maxSize) {
           await reader.cancel();
-          return json({ error: "حجم الملف يجب ألا يتجاوز 5 ميجابايت." }, 413, origin);
+          return json({ error: isVideo ? "حجم الفيديو يجب ألا يتجاوز 15 ميجابايت." : "حجم الملف يجب ألا يتجاوز 5 ميجابايت." }, 413, origin);
         }
         chunks.push(value);
       }
