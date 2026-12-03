@@ -691,6 +691,19 @@
         <input name="area_m2" type="number" min="0" step="0.1" inputmode="decimal">
       </label>
 
+      <fieldset class="land-details-fields building-details-fields" id="buildingDetailsFields" hidden>
+        <legend>بيانات العمارة / البرج (اختياري)</legend>
+        <p class="form-help">اكتب بيانات المبنى بالكامل، وليس بيانات شقة واحدة. يمكنك ترك أي حقل غير متاح فارغًا.</p>
+        <label>عدد الأدوار
+          <input name="building_floors" type="number" min="1" max="200" step="1" inputmode="numeric">
+        </label>
+        <label>إجمالي عدد الشقق والوحدات
+          <input name="building_units_count" type="number" min="1" max="10000" step="1" inputmode="numeric">
+        </label>
+        <label>عدد الشقق والوحدات المتاحة للبيع أو الإيجار
+          <input name="building_available_units_count" type="number" min="0" max="10000" step="1" inputmode="numeric">
+        </label>
+      </fieldset>
       <fieldset class="land-details-fields" id="landDetailsFields" hidden><legend>بيانات الأرض (إن كان الإعلان عن أرض)</legend>
         <label>جهة الولاية / التخصيص<input name="land_ownership_authority" maxlength="180" placeholder="مثال: جهاز مدينة / جمعية / هيئة"></label>
         <label>اشتراطات وتراخيص البناء<textarea name="land_permit_details" rows="2" maxlength="800"></textarea></label>
