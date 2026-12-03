@@ -41,10 +41,17 @@ function nonNegative(p: Record<string, unknown>, key: string, max = 1000000000) 
 }
 function validPropertyPayload(p: Record<string, unknown>) {
   const project = /مشروع/.test(String(p.property_type || ""));
+  const building = /عمارة|برج/.test(String(p.property_type || ""));
   const priceOnRequest = p.price_on_request === true;
+  const buildingApartmentCount = p.building_apartment_count == null || p.building_apartment_count === ""
+    ? null : Number(p.building_apartment_count);
+  const buildingCountOk = building
+    ? Number.isInteger(buildingApartmentCount) && buildingApartmentCount >= 1 && buildingApartmentCount <= 10000
+    : buildingApartmentCount === null;
   const numericOk = ["area_m2","bedrooms","bathrooms","monthly_installment","rental_security_deposit",
     "rental_minimum_months","total_price","down_payment","paid_amount","remaining_amount",
-    "remaining_installments","assignment_fee","assignment_fee_percentage","discount_amount","discount_percent"]
+    "remaining_installments","assignment_fee","assignment_fee_percentage","discount_amount","discount_percent",
+    "building_apartment_count"]
     .every(key => nonNegative(p,key));
   const lat = p.latitude == null || p.latitude === "" ? null : Number(p.latitude);
   const lng = p.longitude == null || p.longitude === "" ? null : Number(p.longitude);
@@ -59,6 +66,7 @@ function validPropertyPayload(p: Record<string, unknown>) {
     && typeof p.contact_consent === "boolean"
     && String(p.description || "").length <= 3000
     && numericOk
+    && buildingCountOk
     && (priceOnRequest || project || Number(p.total_price) > 0)
     && (p.listing_purpose !== "تنازل" || Number(p.paid_amount || 0) >= Number(p.down_payment || 0))
     && ((lat === null && lng === null) || (lat !== null && lng !== null && Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180));
