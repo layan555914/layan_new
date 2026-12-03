@@ -760,7 +760,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const selected=compareIds().map(id=>offers.find(o=>String(o.id)===id)).filter(Boolean); if(selected.length<2)return;
     const samePurpose = selected.every(o => normalizeListingPurpose(o.listing_purpose) === normalizeListingPurpose(selected[0].listing_purpose));
     const comparisonPurpose = normalizeListingPurpose(selected[0].listing_purpose);
-    const rows=[["نوع المعاملة",o=>compareValue(normalizeListingPurpose(o.listing_purpose))],["نوع العقار",o=>compareValue(o.property_type)],["المدينة / المركز",o=>compareValue(o.city)],["الحي / المنطقة",o=>compareValue(o.area)],["القيمة المعلنة",o=>o.price_on_request ? "السعر عند التواصل" : compareValue(o.total_price,"money")],["المساحة",o=>compareValue(o.area_m2,"area")],["غرف النوم",o=>showsBedrooms(o)?compareValue(o.bedrooms,"count"):"—"],["الحمامات",o=>compareValue(o.bathrooms,"count")]];
+    const rows=[["نوع المعاملة",o=>compareValue(normalizeListingPurpose(o.listing_purpose))],["نوع العقار",o=>compareValue(o.property_type)],["المدينة / المركز",o=>compareValue(o.city)],["الحي / المنطقة",o=>compareValue(o.area)],["القيمة المعلنة",o=>o.price_on_request ? "السعر عند التواصل" : compareValue(o.total_price,"money")],["المساحة",o=>compareValue(o.area_m2,"area")],["غرف النوم",o=>showsBedrooms(o)?compareValue(o.bedrooms,"count"):"—"],["الحمامات",o=>kindOf(o.property_type)==="building"?"—":compareValue(o.bathrooms,"count")]];
     if (samePurpose && comparisonPurpose === "تنازل") rows.push(["المقدم عند التعاقد",o=>compareValue(o.down_payment,"money")],["إجمالي المدفوع (شامل المقدم)",o=>compareValue(o.paid_amount,"money")],["المبلغ المتبقي",o=>compareValue(o.remaining_amount,"money")],["القسط الشهري",o=>compareValue(o.monthly_installment,"money")],["رسوم التنازل",o=>compareValue(o.assignment_fee,"money")]);
     rows.push(["المطور / الشركة",o=>compareValue(o.developer_name)],["كود الإعلان",o=>compareValue(offerCode(o))]);
     const wrap=$("compareTableWrap"); if(!wrap)return;
@@ -1245,7 +1245,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         ${kindOf(o.property_type) === "building" && o.building_units_count ? `<p><span>إجمالي الشقق والوحدات</span><strong>${esc(o.building_units_count)}</strong></p>` : ""}
         ${kindOf(o.property_type) === "building" && o.building_available_units_count != null ? `<p><span>الوحدات المتاحة للبيع أو الإيجار</span><strong>${esc(o.building_available_units_count)}</strong></p>` : ""}
         ${o.bedrooms && showsBedrooms(o) ? `<p><span>غرف النوم</span><strong>${esc(o.bedrooms)}</strong></p>` : ""}
-        ${o.bathrooms ? `<p><span>الحمامات</span><strong>${esc(o.bathrooms)}</strong></p>` : ""}
+        ${o.bathrooms && kindOf(o.property_type) !== "building" ? `<p><span>الحمامات</span><strong>${esc(o.bathrooms)}</strong></p>` : ""}
         <p><span>${displayedPriceLabel}</span><strong>${o.price_on_request ? "السعر عند التواصل" : money(o.total_price) + rentalUnit}</strong></p>
         ${isAssignment ? `
           ${num(o.down_payment) > 0 ? `<p><span>المقدم عند التعاقد</span><strong>${money(o.down_payment)}</strong></p>` : ""}
