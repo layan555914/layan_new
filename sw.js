@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v203-building-property-details-20261203";
+const CACHE_NAME = "asyut-aqar-shell-v204-property-video-details-20261204";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -7,7 +7,7 @@ const APP_SHELL = [
   "./buyer-requests.html",
   "./property.html",
   "./property.css",
-  "./property.js",
+  "./property.js?v=20261203-property-video-details-1",
   "./admin.html",
   "./admin-content-placements.js?v=20261202-1",
   "./admin-content-placements.css?v=20261202-1",
@@ -47,8 +47,8 @@ const APP_SHELL = [
   "./marketplace-page.css",
   "./marketplace.js?v=20261124-clean-public-copy-1",
   "./my-listings.html",
-  "./my-listings.css",
-  "./my-listings.js",
+  "./my-listings.css?v=20261203-property-video-details-1",
+  "./my-listings.js?v=20261203-property-video-details-1",
   "./reset-password.html",
   "./payment.html",
   "./company.html",
@@ -73,8 +73,8 @@ const APP_SHELL = [
   "./sponsor.css",
   "./ai.css",
   "./config.js",
-  "./gubabase.js?v=20261203-building-details-1",
-  "./app.js?v=20261203-building-details-1",
+  "./gubabase.js?v=20261203-property-video-details-1",
+  "./app.js?v=20261203-property-video-details-1",
   "./map.js",
   "./buyer.js?v=20261203-building-tower-1",
   "./buyer-requests.js?v=20261201-consent-only-1",
@@ -84,7 +84,7 @@ const APP_SHELL = [
   "./assistant.js",
   "./mascot.js",
   "./camera.js",
-  "./listing-form.js",
+  "./listing-form.js?v=20261203-property-video-details-1",
   "./tracking.js",
   "./app-shell.js",
   "./site-nav.js",
@@ -99,6 +99,7 @@ const APP_SHELL = [
   "./assets/build/home.min.css?v=324ba89cabdce679",
   "./assets/build/companies.min.css?v=d0d6846f715691ed",
   "./assets/build/property.min.css",
+  "./assets/theme/property-video-details.css?v=20261203-1",
   "./assets/build/base.min.css"
 ];
 
