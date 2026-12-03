@@ -7,6 +7,8 @@ const ADMIN_ID = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
 
 async function mockAdminContent(page) {
   const mockState = { companyRpcReads: 0, directCompanyReads: 0 };
+  const referenceNow = await page.evaluate(() => Date.now());
+  const oneDay = 24 * 60 * 60 * 1000;
   const company = [{
     id: "company-1", company_name: "البناء العربي استار", category: "مقاولات",
     status: "active", created_at: "2026-11-28T10:00:00Z"
@@ -35,8 +37,8 @@ async function mockAdminContent(page) {
   }];
   const placements = [
     { placement_key: "home_properties", property_offer_id: 1101, sort_order: 1, is_active: true, starts_at: null, ends_at: null, is_highlighted: false, highlight_until: null },
-    { placement_key: "featured_properties", property_offer_id: 1101, sort_order: 1, is_active: true, starts_at: null, ends_at: "2026-12-02T20:00:00.000Z", is_highlighted: true, highlight_until: null },
-    { placement_key: "offers", property_offer_id: 1101, sort_order: 2, is_active: true, starts_at: "2026-12-04T00:00:00.000Z", ends_at: null, is_highlighted: false, highlight_until: null },
+    { placement_key: "featured_properties", property_offer_id: 1101, sort_order: 1, is_active: true, starts_at: null, ends_at: new Date(referenceNow - oneDay).toISOString(), is_highlighted: true, highlight_until: null },
+    { placement_key: "offers", property_offer_id: 1101, sort_order: 2, is_active: true, starts_at: new Date(referenceNow + oneDay).toISOString(), ends_at: null, is_highlighted: false, highlight_until: null },
     { placement_key: "marketplace", marketplace_listing_id: 2101, sort_order: 2, is_active: true, starts_at: null, ends_at: null, is_highlighted: false, highlight_until: null },
     { placement_key: "featured_services", marketplace_listing_id: 2101, sort_order: 1, is_active: true, starts_at: null, ends_at: null, is_highlighted: true, highlight_until: null },
     { placement_key: "company_directory", company_profile_id: "company-1", sort_order: 1, is_active: true, starts_at: null, ends_at: null, is_highlighted: false, highlight_until: null },
