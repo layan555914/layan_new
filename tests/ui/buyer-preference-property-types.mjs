@@ -16,6 +16,9 @@ assert.ok(uiTypes.length > 0, "Buyer preference selector must contain options.")
 const arrayMatch = migration.match(/ADD CONSTRAINT buyer_preferences_property_type_check[\s\S]*?ARRAY\[([\s\S]*?)\]\)/);
 assert.ok(arrayMatch, "Migration must recreate the buyer property type check constraint.");
 const initialAllowedTypes = [...arrayMatch[1].matchAll(/'([^']+)'::text/g)].map(match => match[1]);
+const buildingBuyerConstraint = buildingMigration.match(/ADD CONSTRAINT buyer_preferences_property_type_check[\s\S]*?ARRAY\[([\s\S]*?)\]\)/);
+assert.ok(buildingBuyerConstraint, "Building details migration must update buyer preference property types.");
+const buildingBuyerTypes = [...buildingBuyerConstraint[1].matchAll(/'([^']+)'::text/g)].map(match => match[1]);
 const allowedTypes = new Set([...initialAllowedTypes, ...buildingBuyerTypes]);
 
 for (const type of uiTypes) {
@@ -24,9 +27,6 @@ for (const type of uiTypes) {
 assert.ok(allowedTypes.has("أرض"), "Legacy land preference value must remain valid.");
 assert.ok(allowedTypes.has("أي نوع"), "The broad any-type option must remain valid.");
 assert.match(migration, /DROP CONSTRAINT IF EXISTS buyer_preferences_property_type_check/);
-const buildingBuyerConstraint = buildingMigration.match(/ADD CONSTRAINT buyer_preferences_property_type_check[\s\S]*?ARRAY\[([\s\S]*?)\]\)/);
-assert.ok(buildingBuyerConstraint, "Building details migration must update buyer preference property types.");
-const buildingBuyerTypes = [...buildingBuyerConstraint[1].matchAll(/'([^']+)'::text/g)].map(match => match[1]);
 assert.ok(buyer.includes('<option value="عمارة">عمارة سكنية كاملة</option>') &&
   buyer.includes('<option value="برج">برج كامل</option>') &&
   buildingBuyerTypes.includes("عمارة") && buildingBuyerTypes.includes("برج") &&
