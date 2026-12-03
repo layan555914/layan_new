@@ -933,8 +933,10 @@
       });
     } catch (error) {
       const message = String(error?.message || error);
-      const missingRentalSchema = /rental_period|rental_furnishing|rental_security_deposit|rental_minimum_months|schema cache|PGRST204|column .* does not exist/i.test(message);
-      const missingBuildingSchema = /building_floors|building_units_count|building_available_units_count|schema cache|PGRST204|column .* does not exist/i.test(message);
+      const missingBuildingSchema = /building_floors|building_units_count|building_available_units_count/i.test(message);
+      const genericMissingColumn = /schema cache|PGRST204|column .* does not exist/i.test(message);
+      const missingRentalSchema = /rental_period|rental_furnishing|rental_security_deposit|rental_minimum_months/i.test(message)
+        || (genericMissingColumn && !missingBuildingSchema);
       const isBuilding = ["عمارة", "برج"].includes(String(offer.property_type || ""));
       if ((!missingRentalSchema && !missingBuildingSchema)
           || (missingRentalSchema && offer.listing_purpose === "إيجار")
