@@ -179,6 +179,7 @@
   let placementsSchemaReady = false;
   let placementOrderSchemaReady = false;
   let companyLinksSchemaReady = false;
+  let companyLinksSchemaChecked = false;
   let sponsoredCompanies = [];
   let sponsoredCompaniesLoaded = false;
   let sponsoredCompaniesLoadError = "";
@@ -363,8 +364,10 @@
         const byId = new Map((links || []).map(row => [row.supplier_ad_id, row]));
         ads = ads.map(ad => ({ ...ad, ...(byId.get(ad.id) || {}) }));
         companyLinksSchemaReady = true;
+        companyLinksSchemaChecked = true;
       } catch (_) {
         companyLinksSchemaReady = false;
+        companyLinksSchemaChecked = true;
         ads = ads.map(ad => ({ ...ad, company_profile_id: null, directory_entity_id: null }));
       }
       ads.sort((x, y) => (order[adState(x)] ?? 9) - (order[adState(y)] ?? 9));
@@ -465,6 +468,7 @@
       : a?.directory_entity_id ? companyRecordValue("directory_entity", a.directory_entity_id) : "";
     const companySelect = aForm.company_record;
     const companyHelp = adDialog.querySelector("[data-company-help]");
+    if (!companyLinksSchemaChecked) await loadAds();
     companySelect.disabled = !companyLinksSchemaReady;
     if (companyLinksSchemaReady) {
       try {
