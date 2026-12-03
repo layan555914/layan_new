@@ -6,6 +6,11 @@ const SUPABASE = "https://wisnmlbefdrkcbbqvdlg.supabase.co";
 const ADMIN_ID = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
 
 async function mockAdminContent(page) {
+  const mockState = { companyRpcReads: 0, directCompanyReads: 0 };
+  const company = [{
+    id: "company-1", company_name: "البناء العربي استار", category: "مقاولات",
+    status: "active", created_at: "2026-11-28T10:00:00Z"
+  }];
   const user = {
     id: ADMIN_ID,
     email: "visual-review@example.invalid",
@@ -30,10 +35,12 @@ async function mockAdminContent(page) {
   }];
   const placements = [
     { placement_key: "home_properties", property_offer_id: 1101, sort_order: 1, is_active: true, starts_at: null, ends_at: null, is_highlighted: false, highlight_until: null },
-    { placement_key: "featured_properties", property_offer_id: 1101, sort_order: 1, is_active: true, starts_at: null, ends_at: null, is_highlighted: true, highlight_until: null },
+    { placement_key: "featured_properties", property_offer_id: 1101, sort_order: 1, is_active: true, starts_at: null, ends_at: "2026-12-02T20:00:00.000Z", is_highlighted: true, highlight_until: null },
+    { placement_key: "offers", property_offer_id: 1101, sort_order: 2, is_active: true, starts_at: "2026-12-04T00:00:00.000Z", ends_at: null, is_highlighted: false, highlight_until: null },
     { placement_key: "marketplace", marketplace_listing_id: 2101, sort_order: 2, is_active: true, starts_at: null, ends_at: null, is_highlighted: false, highlight_until: null },
     { placement_key: "featured_services", marketplace_listing_id: 2101, sort_order: 1, is_active: true, starts_at: null, ends_at: null, is_highlighted: true, highlight_until: null },
-    { placement_key: "company_directory", directory_entity_id: "entity-1", sort_order: 1, is_active: true, starts_at: null, ends_at: null, is_highlighted: false, highlight_until: null }
+    { placement_key: "company_directory", company_profile_id: "company-1", sort_order: 1, is_active: true, starts_at: null, ends_at: null, is_highlighted: false, highlight_until: null },
+    { placement_key: "company_directory", directory_entity_id: "entity-1", sort_order: 2, is_active: true, starts_at: null, ends_at: null, is_highlighted: false, highlight_until: null }
   ];
 
   await page.route(SUPABASE + "/**", async route => {
@@ -60,13 +67,18 @@ async function mockAdminContent(page) {
       if (rpc === "layan_admin_activity_summary") {
         return reply(route, { visitors: 0, visits: 0, contacts: 0, new_users: 0, by_region: [], by_page: [], top_listings: [], by_day: [] });
       }
+      if (rpc === "layan_admin_company_profiles_for_placements") {
+        mockState.companyRpcReads += 1;
+        return reply(route, company);
+      }
       return reply(route, []);
     }
 
     if (pathname === "/rest/v1/property_offers" && method === "GET") return reply(route, property);
     if (pathname === "/rest/v1/marketplace_listings" && method === "GET") return reply(route, service);
     if (pathname === "/rest/v1/company_profiles" && method === "GET") {
-      return reply(route, [{ id: "company-1", company_name: "البناء العربي استار", category: "مقاولات", status: "active", created_at: "2026-11-28T10:00:00Z" }]);
+      mockState.directCompanyReads += 1;
+      return reply(route, { message: "Direct company profile reads are not allowed in the admin placement workspace." }, 403);
     }
     if (pathname === "/rest/v1/directory_entities" && method === "GET") {
       return reply(route, [{ id: "entity-1", name_ar: "شركة أسيوط العقارية", entity_type: "brokerage", service_category: "real_estate_marketing", marketplace_category: null, verification_status: "published", public_visible: true, created_at: "2026-11-27T10:00:00Z" }]);
@@ -91,10 +103,11 @@ async function mockAdminContent(page) {
     if (method === "GET") return reply(route, []);
     return route.fulfill({ status: 204, body: "" });
   });
+  return mockState;
 }
 
 test("capture unified content-control admin screen for visual review", async ({ page }, testInfo) => {
-  await mockAdminContent(page);
+  const mockState = await mockAdminContent(page);
   await page.goto("/admin.html");
   await expect(page.locator("#adminConsole")).toBeHidden();
 
@@ -111,6 +124,9 @@ test("capture unified content-control admin screen for visual review", async ({ 
   await expect(page.locator("#contentPlacementsList [data-cp-card]")).toHaveCount(7);
   await expect(page.locator("#contentPlacementsList [data-cp-supplier]")).toHaveCount(1);
   await expect(page.locator("#contentPlacementsList [data-cp-sponsor]")).toHaveCount(1);
+  await expect.poll(() => mockState.companyRpcReads).toBeGreaterThan(0);
+  expect(mockState.directCompanyReads).toBe(0);
+  await expect(page.locator("#contentPlacementsSummary > div").nth(3).locator("strong")).toHaveText("5");
 
   const output = path.join(process.cwd(), "test-results", "visual-review");
   await fs.mkdir(output, { recursive: true });
