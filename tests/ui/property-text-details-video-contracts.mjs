@@ -95,6 +95,7 @@ assert.match(adminReview, /<video controls playsinline/);
 // saved URL and details under the existing owner-review rules.
 assert.match(property, /property-video-card/);
 assert.match(ownerListings, /<video class="my-listing-video" controls playsinline/);
+assert.match(ownerListings, /layan_property_videos/);
 assert.match(ownerListings, /\["video_url", "رابط فيديو يوتيوب/);
 assert.match(ownerListings, /id="myEditVideoFile" accept="video\/mp4,.mp4"/);
 assert.match(ownerListings, /auth\.uploadPropertyVideo\(editing\.videoFile\)/);
