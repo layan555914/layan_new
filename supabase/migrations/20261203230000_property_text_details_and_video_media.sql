@@ -141,7 +141,7 @@ BEGIN
     END IF;
     FOR url IN SELECT jsonb_array_elements_text(v -> 'image_urls') LOOP
       IF (
-          starts_with(url, 'https://ebyhwqkmhxbgocngpqfe.supabase.co/storage/v1/object/public/layan_property_videos/offers/' || p_old.owner_id::text || '/')
+          starts_with(url, 'https://ebyhwqkmhxbgocngpqfe.supabase.co/storage/v1/object/public/layan_real_estat/offers/' || p_old.owner_id::text || '/')
           AND position('..' in url) = 0 AND url !~ '[\s\"''<>]'
         )
         OR (p_old.image_urls IS NOT NULL AND p_old.image_urls ? url) THEN
