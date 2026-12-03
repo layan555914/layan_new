@@ -208,8 +208,7 @@
       : { type: "", id: "" };
   };
   const normalizeCompanyName = value => String(value || "").normalize("NFKC").toLocaleLowerCase("ar")
-    .replace(/[\\u064B-\\u065F\\u0670\\u0640]/g, "")
-    .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/[^\\p{L}\\p{N}]/gu, "");
+    .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/[\\s._-]/g, "");
   async function loadSponsoredCompanies(force = false) {
     if (!companyLinksSchemaReady) return [];
     if (sponsoredCompaniesLoaded && !force) return sponsoredCompanies;
@@ -360,8 +359,8 @@
       const order = { active: 0, pending: 1, paused: 2, expired: 3, rejected: 4 };
       // Link columns are optional until the additive migration is applied; keep older deployments usable.
       try {
-        const links = await req("supplier_ads?select=id,company_profile_id,directory_entity_id");
-        const byId = new Map((links || []).map(row => [row.id, row]));
+        const links = await req("supplier_ad_company_links?select=supplier_ad_id,company_profile_id,directory_entity_id");
+        const byId = new Map((links || []).map(row => [row.supplier_ad_id, row]));
         ads = ads.map(ad => ({ ...ad, ...(byId.get(ad.id) || {}) }));
         companyLinksSchemaReady = true;
       } catch (_) {
@@ -530,14 +529,21 @@
         target_url: target || null, image_url: image || null,
         ...(placementsSchemaReady ? { placement_keys: selectedPlacements } : {})
       };
-      if (companyLinksSchemaReady) {
-        const linkedCompany = companyRecordParts(aForm.company_record.value);
-        row.company_profile_id = linkedCompany.type === "company_profile" ? linkedCompany.id : null;
-        row.directory_entity_id = linkedCompany.type === "directory_entity" ? linkedCompany.id : null;
-      }
+      const linkedCompany = companyRecordParts(aForm.company_record.value);
       if (editingAd) {
         await req("supplier_ads?id=eq." + editingAd.id, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ ...row, updated_at: new Date().toISOString() }) });
-        say("تم تحديث الإعلان الممول.");
+        if (companyLinksSchemaReady) {
+          const linkResult = await rpc("layan_admin_set_supplier_ad_company_link", {
+            p_supplier_ad_id: editingAd.id,
+            p_company_profile_id: linkedCompany.type === "company_profile" ? linkedCompany.id : null,
+            p_directory_entity_id: linkedCompany.type === "directory_entity" ? linkedCompany.id : null
+          });
+          say(linkResult === "pending"
+            ? "تم حفظ الإعلان، وربط ملف الشركة ينتظر اعتماد المدير."
+            : "تم تحديث الإعلان وربطه بملف الشركة المختار.");
+        } else {
+          say("تم تحديث الإعلان الممول.");
+        }
       } else {
         const days = Math.round(Number(aForm.days.value)), price = Math.max(0, Number(aForm.price.value) || 0);
         if (!(days >= 1 && days <= 365)) throw new Error("مدة النشر من يوم إلى 365 يومًا.");
@@ -545,11 +551,20 @@
         const created = await req("supplier_ads?select=id", { method: "POST", headers: { Prefer: "return=representation" },
           body: JSON.stringify({ ...row, owner_id: ownerId, status: "pending", plan_code: "custom", requested_days: days, requested_price: price, price: 0 }) });
         const id = Array.isArray(created) ? created[0]?.id : created?.id;
+        let linkNote = "";
+        if (companyLinksSchemaReady && (linkedCompany.type === "company_profile" || linkedCompany.type === "directory_entity")) {
+          const linkResult = await rpc("layan_admin_set_supplier_ad_company_link", {
+            p_supplier_ad_id: id,
+            p_company_profile_id: linkedCompany.type === "company_profile" ? linkedCompany.id : null,
+            p_directory_entity_id: linkedCompany.type === "directory_entity" ? linkedCompany.id : null
+          });
+          linkNote = linkResult === "pending" ? " وربط ملف الشركة ينتظر اعتماد المدير" : " وتم ربطه بملف الشركة الموجود";
+        }
         try {
           await rpc("layan_activate_supplier_ad", { p_ad_id: id, p_days: days, p_price: price });
-          say("تم نشر الإعلان الممول لمدة " + days + " يومًا، ويظهر للزوار الآن.");
+          say("تم نشر الإعلان الممول لمدة " + days + " يومًا، ويظهر للزوار الآن." + linkNote);
         } catch (err) {
-          say("تم حفظ الإعلان، وينتظر تفعيل أحد المُلّاك (" + (err.message || "") + ").");
+          say("تم حفظ الإعلان، وينتظر تفعيل أحد المُلّاك (" + (err.message || "") + ")." + linkNote);
         }
       }
       adDialog.close();
