@@ -102,6 +102,9 @@ jobs:
       - name: Validate buyer preference property types against database constraint
         run: node tests/ui/buyer-preference-property-types.mjs
 
+      - name: Validate property text details and moderated video contracts
+        run: node tests/ui/property-video-details-contracts.mjs
+
       - name: Validate pages, local assets, PWA shell and auth UI contracts
         run: |
           node --input-type=commonjs <<'NODE'
