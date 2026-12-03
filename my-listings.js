@@ -50,6 +50,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "<h2>" + esc(x.title) + "</h2>" + photos(x.image_urls) +
       '<p><strong>الموقع:</strong> ' + esc(x.city || "أسيوط") + (x.area ? " · " + esc(x.area) : "") + "</p>" +
       "<p><strong>" + (rent ? "الإيجار " + (x.rental_period || "شهري") : "السعر") + ":</strong> " + (x.price_on_request === true ? "السعر عند التواصل" : money(x.total_price)) + (x.area_m2 ? " · <strong>المساحة:</strong> " + esc(x.area_m2) + " م²" : "") + "</p>" +
+      (["عمارة", "برج"].includes(x.property_type) ? '<p><strong>بيانات المبنى:</strong> ' + (x.building_floors != null ? esc(x.building_floors) + " دور" : "عدد الأدوار غير محدد") + (x.building_units_count != null ? " · " + esc(x.building_units_count) + " وحدة إجمالًا" : "") + (x.building_available_units_count != null ? " · " + esc(x.building_available_units_count) + " وحدة متاحة" : "") + "</p>" : "") +
       (rent && (x.rental_furnishing || x.rental_security_deposit != null || x.rental_minimum_months != null) ? '<p><strong>تفاصيل الإيجار:</strong> ' + esc(x.rental_furnishing || "حالة التأثيث غير محددة") + (x.rental_security_deposit != null ? " · التأمين: " + money(x.rental_security_deposit) : "") + (x.rental_minimum_months != null ? " · الحد الأدنى: " + esc(x.rental_minimum_months) + " شهر" : "") + "</p>" : "") +
       (x.contact_phone ? '<p><strong>رقم التواصل:</strong> <span dir="ltr">' + esc(x.contact_phone) + "</span></p>" : "") +
       (x.verification_notes ? '<p class="my-listing-note"><strong>ملاحظة المراجعة:</strong> ' + esc(x.verification_notes) + "</p>" : "") +
@@ -93,10 +94,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const OFFER_FIELDS = [
     ["title", "عنوان الإعلان", "text", { required: true, maxlength: 160, wide: true }],
     ["listing_purpose", "نوع الإعلان", "select", { options: [["تنازل", "تنازل عقاري"], ["بيع", "بيع مباشر"], ["إيجار", "إيجار"]] }],
-    ["property_type", "نوع العقار", "select", { options: ["شقة", "منزل", "فيلا", "محل", "مكتب إداري", "عيادة طبية", "مخزن", "معرض", "مشروع عقاري", "أرض مطروحة للبناء", "أرض تنازل"].map(v => [v, v === "منزل" ? "منزل / بيت" : v]) }],
+    ["property_type", "نوع العقار", "select", { options: ["شقة", "عمارة", "برج", "منزل", "فيلا", "محل", "مكتب إداري", "عيادة طبية", "مخزن", "معرض", "مشروع عقاري", "أرض مطروحة للبناء", "أرض تنازل"].map(v => [v, v === "منزل" ? "منزل / بيت" : v]) }],
     ["city", "المدينة / المركز", "text", { list: "asyut-centers" }],
     ["area", "الحي / المنطقة", "text"],
     ["area_m2", "المساحة (م²)", "number"],
+    ["building_floors", "عدد الأدوار", "int"],
+    ["building_units_count", "إجمالي عدد الشقق والوحدات", "int"],
+    ["building_available_units_count", "عدد الشقق والوحدات المتاحة", "int"],
     ["bedrooms", "غرف النوم", "int"],
     ["bathrooms", "الحمامات", "int"],
     ["total_price", "السعر / قيمة الإيجار (جنيه)", "number"],
@@ -183,10 +187,20 @@ document.addEventListener("DOMContentLoaded", () => {
     const t = String(typeSel.value || "");
     const kind = window.LAYAN_PROPERTY_KIND ? window.LAYAN_PROPERTY_KIND(t)
       : /مشروع|كمبوند|طرح/.test(t) ? "project" : /أرض|ارض/.test(t) ? "land"
+      : /عمارة|برج/.test(t) ? "building"
       : /شقة|فيلا|دوبلكس|دوبليكس|روف|استوديو|ستوديو|منزل|بيت|شاليه|سكني/.test(t) ? "residential" : "commercial";
     const bed = fieldsBox.querySelector('[data-field="bedrooms"]'), bath = fieldsBox.querySelector('[data-field="bathrooms"]');
     if (bed) bed.hidden = kind !== "residential";
-    if (bath) bath.hidden = kind === "land" || kind === "project";
+    if (bath) bath.hidden = kind === "land" || kind === "project" || kind === "building";
+    const building = fieldsBox.querySelectorAll('[data-field="building_floors"], [data-field="building_units_count"], [data-field="building_available_units_count"]');
+    building.forEach(label => {
+      label.hidden = kind !== "building";
+      const control = label.querySelector("input, select, textarea");
+      if (control) {
+        control.disabled = kind !== "building";
+        if (kind !== "building") control.value = "";
+      }
+    });
     const land = fieldsBox.querySelectorAll('[data-field="land_area_m2"], [data-field="land_zoning"]');
     land.forEach(n => { n.hidden = kind !== "land"; });
   }
@@ -287,6 +301,20 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!same) changes[name] = v;
     }
     if (changes.title !== undefined && String(changes.title).length < 3) throw Error("العنوان قصير جدًا.");
+    const editedType = String(fieldsBox.querySelector('[name="property_type"]')?.value || "");
+    if (editedType === "عمارة" || editedType === "برج") {
+      const getInt = name => {
+        const raw = String(fd.get(name) ?? "").trim();
+        return raw === "" ? null : Number(raw);
+      };
+      const floors = getInt("building_floors");
+      const total = getInt("building_units_count");
+      const available = getInt("building_available_units_count");
+      if (floors !== null && (!Number.isInteger(floors) || floors < 1 || floors > 200)) throw Error("عدد الأدوار يجب أن يكون من 1 إلى 200.");
+      if (total !== null && (!Number.isInteger(total) || total < 1 || total > 10000)) throw Error("إجمالي عدد الوحدات يجب أن يكون من 1 إلى 10000.");
+      if (available !== null && (!Number.isInteger(available) || available < 0 || available > 10000)) throw Error("عدد الوحدات المتاحة يجب أن يكون رقمًا صحيحًا.");
+      if (available !== null && total !== null && available > total) throw Error("عدد الوحدات المتاحة لا يمكن أن يتجاوز إجمالي عدد الوحدات.");
+    }
     return changes;
   }
 
@@ -362,11 +390,11 @@ document.addEventListener("DOMContentLoaded", () => {
   // ---------- Loading ----------
   const EXTRA = ",pending_update,update_status,update_notes";
   const SERVICE_COLS = "id,category,listing_type,title,description,city,area,price,price_period,contact_phone,whatsapp,status,admin_notes,details,image_urls,created_at";
-  const OFFER_COLS = "id,title,property_type,listing_purpose,city,area,area_m2,bedrooms,bathrooms,total_price,price_on_request,down_payment,paid_amount,remaining_amount,monthly_installment,remaining_installments,assignment_fee,discount_amount,discount_percent,developer_name,project_name,contact_name,contact_phone,land_area_m2,land_zoning,rental_period,rental_furnishing,rental_security_deposit,rental_minimum_months,description,image_urls,status,verification_notes,created_at";
+  const OFFER_COLS = "id,title,property_type,listing_purpose,city,area,area_m2,building_floors,building_units_count,building_available_units_count,bedrooms,bathrooms,total_price,price_on_request,down_payment,paid_amount,remaining_amount,monthly_installment,remaining_installments,assignment_fee,discount_amount,discount_percent,developer_name,project_name,contact_name,contact_phone,land_area_m2,land_zoning,rental_period,rental_furnishing,rental_security_deposit,rental_minimum_months,description,image_urls,status,verification_notes,created_at";
   async function fetchMine(table, cols, owner) {
     const q = c => table + "?select=" + c + "&owner_id=eq." + owner + "&order=created_at.desc";
     const legacyCols = cols.split(",").filter(name =>
-      !["rental_period", "rental_furnishing", "rental_security_deposit", "rental_minimum_months"].includes(name)
+      !["rental_period", "rental_furnishing", "rental_security_deposit", "rental_minimum_months", "building_floors", "building_units_count", "building_available_units_count"].includes(name)
     ).join(",");
     let lastError;
     for (const selected of [cols + EXTRA, cols, legacyCols + EXTRA, legacyCols]) {
