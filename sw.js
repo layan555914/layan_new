@@ -75,6 +75,7 @@ const APP_SHELL = [
   "./config.js",
   "./gubabase.js?v=20261203-property-video-details-1",
   "./app.js?v=20261203-property-video-details-1",
+  "./assets/theme/property-video-details.css?v=20261203-1",
   "./map.js",
   "./buyer.js?v=20261203-building-tower-1",
   "./buyer-requests.js?v=20261201-consent-only-1",
