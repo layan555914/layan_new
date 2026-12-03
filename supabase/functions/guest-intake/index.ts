@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const BUCKET = "asyut-guest-intake";
 const PUBLIC_BUCKET = "layan_real_estat";
+const PUBLIC_VIDEO_BUCKET = "layan_property_videos";
 const allowedOrigins = new Set(["https://asyutq.com", "https://www.asyutq.com", "https://layannew-git-fix-restore-public-buyer-reque-da74d5-mostafa-6511.vercel.app"]);
 const json = (body: unknown, status = 200, origin: string | null = null) => new Response(JSON.stringify(body), {
   status,
@@ -163,7 +164,7 @@ Deno.serve(async (req: Request) => {
     }
     const fileName = privatePath.split("/").pop() || "";
     const publicPath = "offers/guest/" + submissionId + "/" + fileName;
-    const publicUrl = service.storage.from(PUBLIC_BUCKET).getPublicUrl(publicPath).data.publicUrl;
+    const publicUrl = service.storage.from(PUBLIC_VIDEO_BUCKET).getPublicUrl(publicPath).data.publicUrl;
     const { data: currentOffer, error: currentError } = await service.from("property_offers")
       .select("video_url").eq("id", offerId).maybeSingle();
     if (currentError) throw new Error("تعذر التحقق من فيديو الإعلان المنشور.");
@@ -175,13 +176,13 @@ Deno.serve(async (req: Request) => {
     if (bytes.length < 12 || String.fromCharCode(...bytes.slice(4, 8)) !== "ftyp") {
       throw new Error("ملف الفيديو المرفوع ليس MP4 سليمًا.");
     }
-    const { error: uploadError } = await service.storage.from(PUBLIC_BUCKET).upload(publicPath, bytes, {
+    const { error: uploadError } = await service.storage.from(PUBLIC_VIDEO_BUCKET).upload(publicPath, bytes, {
       contentType: "video/mp4", upsert: true,
     });
     if (uploadError) throw new Error("تعذر نقل فيديو العقار إلى مساحة الإعلانات المنشورة.");
     const { error: updateError } = await service.from("property_offers").update({ video_url: publicUrl }).eq("id", offerId);
     if (updateError) {
-      const { error: cleanupError } = await service.storage.from(PUBLIC_BUCKET).remove([publicPath]);
+      const { error: cleanupError } = await service.storage.from(PUBLIC_VIDEO_BUCKET).remove([publicPath]);
       if (cleanupError) console.error("تعذر تنظيف فيديو إعلان زائر لم يتم ربطه:", cleanupError.message);
       throw new Error("تم تجهيز الفيديو، لكن تعذر ربطه بالإعلان. أعد المحاولة من شاشة المراجعة.");
     }
