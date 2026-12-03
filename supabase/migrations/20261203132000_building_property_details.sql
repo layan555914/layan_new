@@ -14,11 +14,11 @@ ALTER TABLE public.property_offers
 
 ALTER TABLE public.property_offers
   ADD CONSTRAINT property_offers_building_floors_check
-    CHECK (building_floors IS NULL OR building_floors >= 1),
+    CHECK (building_floors IS NULL OR (building_floors >= 1 AND building_floors <= 200)),
   ADD CONSTRAINT property_offers_building_units_count_check
-    CHECK (building_units_count IS NULL OR building_units_count >= 1),
+    CHECK (building_units_count IS NULL OR (building_units_count >= 1 AND building_units_count <= 10000)),
   ADD CONSTRAINT property_offers_building_available_units_count_check
-    CHECK (building_available_units_count IS NULL OR building_available_units_count >= 0),
+    CHECK (building_available_units_count IS NULL OR (building_available_units_count >= 0 AND building_available_units_count <= 10000)),
   ADD CONSTRAINT property_offers_building_available_le_total_check
     CHECK (
       building_available_units_count IS NULL
@@ -28,7 +28,7 @@ ALTER TABLE public.property_offers
 
 -- Keep the owner edit allowlist aligned with the new columns.
 CREATE OR REPLACE FUNCTION private.layan_offer_editable_fields()
-RETURNS text[] LANGUAGE sql IMMUTABLE AS $f$
+RETURNS text[] LANGUAGE sql IMMUTABLE SET search_path = '' AS $f$
   SELECT ARRAY[
     'title','governorate','city','area','property_type','listing_purpose',
     'bedrooms','bathrooms','area_m2','land_area_m2',
@@ -40,6 +40,8 @@ RETURNS text[] LANGUAGE sql IMMUTABLE AS $f$
     'project_name','contact_name','contact_phone','latitude','longitude'
   ]
 $f$;
+
+REVOKE ALL ON FUNCTION private.layan_offer_editable_fields() FROM PUBLIC, anon, authenticated;
 
 -- Apply approved owner edits, including the new optional building details.
 CREATE OR REPLACE FUNCTION private.layan_apply_offer_changes(p_id bigint, p_changes jsonb)
