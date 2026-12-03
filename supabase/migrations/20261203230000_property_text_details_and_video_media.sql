@@ -12,14 +12,14 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM storage.buckets WHERE id = 'asyut-guest-intake') THEN
     RAISE EXCEPTION 'Required private guest bucket asyut-guest-intake is missing';
   END IF;
-END
+END;
 $video_bucket_check$;
 
 UPDATE storage.buckets
 SET file_size_limit = 15728640,
     allowed_mime_types = (
-      SELECT array_agg(DISTINCT mime ORDER BY mime)
-      FROM unnest(COALESCE(allowed_mime_types, ARRAY[]::text[]) || ARRAY['video/mp4']::text[]) AS mime
+      SELECT array_agg(DISTINCT allowed.mime ORDER BY allowed.mime)
+      FROM unnest(COALESCE(allowed_mime_types, ARRAY[]::text[]) || ARRAY['video/mp4']::text[]) AS allowed(mime)
     )
 WHERE id = 'layan_real_estat';
 
