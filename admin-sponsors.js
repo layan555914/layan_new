@@ -208,7 +208,7 @@
       : { type: "", id: "" };
   };
   const normalizeCompanyName = value => String(value || "").normalize("NFKC").toLocaleLowerCase("ar")
-    .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/[\\s._-]/g, "");
+    .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/[ ._-]/g, "");
   async function loadSponsoredCompanies(force = false) {
     if (!companyLinksSchemaReady) return [];
     if (sponsoredCompaniesLoaded && !force) return sponsoredCompanies;
