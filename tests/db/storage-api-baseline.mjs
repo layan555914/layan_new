@@ -42,6 +42,7 @@ async function localFetch(target, options = {}, expectedOrigin = parsedUrl.origi
 
 const bucketPhotos = 'layan_real_estat';
 const bucketDocuments = 'layan-property-documents';
+const bucketGuestIntake = 'asyut-guest-intake';
 const runId = randomUUID();
 const password = `Aa!9${randomBytes(24).toString('hex')}`;
 const emailA = `baseline-a-${runId}@example.com`;
@@ -162,6 +163,27 @@ function runLocalSql(sql) {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
   }).trim();
+}
+
+async function configureLocalVideoBuckets() {
+  const publicOptions = {
+    id: bucketPhotos, name: bucketPhotos, public: true,
+    file_size_limit: 15 * 1024 * 1024,
+    allowed_mime_types: ['image/jpeg', 'image/png', 'image/webp', 'video/mp4'],
+  };
+  const privateOptions = {
+    id: bucketGuestIntake, name: bucketGuestIntake, public: false,
+    file_size_limit: 15 * 1024 * 1024,
+    allowed_mime_types: ['image/jpeg', 'application/pdf', 'image/png', 'video/mp4'],
+  };
+  for (const options of [publicOptions, privateOptions]) {
+    const { response, body } = await request('/storage/v1/bucket/' + options.id, {
+      method: 'PUT',
+      headers: headers(serviceRoleKey, serviceRoleKey, { 'content-type': 'application/json' }),
+      body: JSON.stringify(options),
+    });
+    assert(response.ok, `Could not configure disposable local bucket ${options.id} for MP4 tests (HTTP ${response.status}): ${JSON.stringify(body)}`);
+  }
 }
 
 function setLocalAdmin(userId, enabled) {
@@ -670,6 +692,7 @@ async function testDirectoryAdminAtomicRpc() {
 }
 
 async function main() {
+  await configureLocalVideoBuckets();
   const ownerSignup = await signUp(emailA);
   userA = ownerSignup.user;
   tokenA = ownerSignup.token;
@@ -696,6 +719,35 @@ async function main() {
 
   const photoUrl = `${apiUrl}/storage/v1/object/public/${bucketPhotos}/${photoA.split('/').map(encodeURIComponent).join('/')}`;
   await testPropertyOfferLifecycle(photoUrl);
+
+  // A minimal ISO-BMFF/MP4 ftyp header is enough for the Storage MIME and RLS contract.
+  // This fixture is local-only and is never a playable/public production video.
+  const videoA = `offers/${userA.id}/videos/${randomUUID()}.mp4`;
+  const videoBytes = Buffer.alloc(24);
+  videoBytes.writeUInt32BE(videoBytes.length, 0);
+  videoBytes.write('ftyp', 4, 'ascii');
+  videoBytes.write('isom', 8, 'ascii');
+  videoBytes.writeUInt32BE(0, 12);
+  videoBytes.write('isom', 16, 'ascii');
+  videoBytes.write('mp42', 20, 'ascii');
+  const videoUpload = await upload(bucketPhotos, videoA, tokenA, 'video/mp4', videoBytes);
+  assert(videoUpload.ok, `Owner upload to own property-video folder failed (HTTP ${videoUpload.status}).`);
+  createdObjects.push({ bucket: bucketPhotos, name: videoA, token: tokenA });
+
+  const videoUrl = `${apiUrl}/storage/v1/object/public/${bucketPhotos}/${videoA.split('/').map(encodeURIComponent).join('/')}`;
+  const publicVideo = await localFetch(videoUrl, {}, parsedUrl.origin);
+  assert(publicVideo.ok, `Public video URL was not readable from the public property bucket (HTTP ${publicVideo.status}).`);
+
+  const stolenVideo = `offers/${userB.id}/videos/${randomUUID()}.mp4`;
+  const crossOwnerVideoUpload = await upload(bucketPhotos, stolenVideo, tokenA, 'video/mp4', videoBytes);
+  assert(!crossOwnerVideoUpload.ok, 'An owner uploaded a property video into another account folder.');
+
+  const guestVideo = `pending/${randomUUID()}/videos/${randomUUID()}.mp4`;
+  const guestVideoUpload = await upload(bucketGuestIntake, guestVideo, serviceRoleKey, 'video/mp4', videoBytes);
+  assert(guestVideoUpload.ok, `Guest intake service could not upload a private MP4 (HTTP ${guestVideoUpload.status}).`);
+  createdObjects.push({ bucket: bucketGuestIntake, name: guestVideo, token: serviceRoleKey });
+  const anonymousGuestVideo = await download(bucketGuestIntake, guestVideo, anonKey);
+  assert(!anonymousGuestVideo.ok, 'Anonymous visitor read a private pending guest video.');
 
   const docUploadA = await upload(bucketDocuments, docA, tokenA, 'application/pdf', Buffer.from('%PDF-1.4 test owner A'));
   assert(docUploadA.ok, `Owner upload to own document folder failed (HTTP ${docUploadA.status}).`);
