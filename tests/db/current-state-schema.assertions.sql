@@ -208,9 +208,15 @@ BEGIN
     RAISE EXCEPTION 'A public application table is missing RLS';
   END IF;
 
-  IF (SELECT count(*) FROM storage.buckets WHERE id IN ('layan_real_estat','layan-property-documents')) <> 2
-     OR (SELECT count(*) FROM pg_policies WHERE schemaname='storage' AND tablename='objects') <> 14 THEN
-    RAISE EXCEPTION 'Storage must contain the two existing app buckets and fourteen object policies (ten baseline plus four admin/public directory-media policies)';
+  IF (SELECT count(*) FROM storage.buckets WHERE id IN ('layan_real_estat','layan-property-documents','layan_property_videos')) <> 3
+     OR (SELECT count(*) FROM pg_policies WHERE schemaname='storage' AND tablename='objects') <> 16 THEN
+    RAISE EXCEPTION 'Storage must contain the two existing app buckets plus the dedicated property-video bucket, and sixteen object policies including owner video upload/delete';
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM storage.buckets WHERE id='layan_property_videos' AND public=true AND file_size_limit=15728640 AND allowed_mime_types=ARRAY['video/mp4']::text[])
+     OR NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='Owners upload own LAYAN property videos')
+     OR NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='Owners delete own LAYAN property videos') THEN
+    RAISE EXCEPTION 'Dedicated MP4-only public property video bucket or owner-scoped upload/delete policies are missing';
   END IF;
 
   IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='directory_media_storage_admin_insert')
