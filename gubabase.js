@@ -9,6 +9,7 @@
   const url = config.SUPABASE_URL.replace(/\/$/, "");
   const key = config.SUPABASE_PUBLISHABLE_KEY;
   const bucket = "layan_real_estat";
+  const videoBucket = "layan_property_videos";
   const SESSION_KEY = "layanSupabaseSession";
   // Production callbacks stay on the production domain; preview/local callbacks stay in TEST.
   const AUTH_REDIRECT_URL = config.ENVIRONMENT === "production"
@@ -718,19 +719,19 @@
     if (String.fromCharCode(...head.slice(4, 8)) !== "ftyp") throw new Error("محتوى الملف لا يبدو فيديو MP4 سليمًا.");
     const uid = typeof crypto.randomUUID === "function" ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2);
     const path = "offers/" + session.user.id + "/videos/" + uid + ".mp4";
-    const response = await authedFetch(url + "/storage/v1/object/" + bucket + "/" + path.split("/").map(encodeURIComponent).join("/"), {
+    const response = await authedFetch(url + "/storage/v1/object/" + videoBucket + "/" + path.split("/").map(encodeURIComponent).join("/"), {
       method: "POST", headers: { "Content-Type": "video/mp4", "x-upsert": "false" }, body: file
     });
     if (!response.ok) throw new Error("فشل رفع الفيديو. " + String(await response.text()).slice(0, 180));
-    return url + "/storage/v1/object/public/" + bucket + "/" + path.split("/").map(encodeURIComponent).join("/");
+    return url + "/storage/v1/object/public/" + videoBucket + "/" + path.split("/").map(encodeURIComponent).join("/");
   }
   async function deleteUploadedPropertyVideo(publicUrl) {
     if (!isAuthenticated() || typeof publicUrl !== "string") return;
-    const prefix = url + "/storage/v1/object/public/" + bucket + "/offers/" + session.user.id + "/videos/";
+    const prefix = url + "/storage/v1/object/public/" + videoBucket + "/offers/" + session.user.id + "/videos/";
     if (!publicUrl.startsWith(prefix) || !publicUrl.endsWith(".mp4")) return;
-    const objectPath = publicUrl.slice((url + "/storage/v1/object/public/" + bucket + "/").length);
+    const objectPath = publicUrl.slice((url + "/storage/v1/object/public/" + videoBucket + "/").length);
     try {
-      const response = await fetch(url + "/storage/v1/object/" + bucket + "/" + objectPath.split("/").map(encodeURIComponent).join("/"), {
+      const response = await fetch(url + "/storage/v1/object/" + videoBucket + "/" + objectPath.split("/").map(encodeURIComponent).join("/"), {
         method: "DELETE", headers: authHeaders()
       });
       if (!response.ok) console.warn("تعذر تنظيف فيديو مؤقت:", await response.text());
