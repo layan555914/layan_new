@@ -49,7 +49,7 @@ export const AREAS = [
 const AREAS_DIR = path.join(root, "areas");
 
 const FIELDS = [
-  "id", "title", "governorate", "listing_purpose", "city", "area", "area_m2", "bedrooms", "bathrooms",
+  "id", "title", "governorate", "listing_purpose", "city", "area", "area_m2", "building_apartment_count", "bedrooms", "bathrooms",
   "property_type", "description", "total_price", "down_payment", "remaining_amount", "monthly_installment",
   "rental_period", "rental_furnishing", "rental_security_deposit", "rental_minimum_months",
   "project_name", "developer_name", "image_urls", "created_at", "updated_at"
@@ -80,7 +80,7 @@ async function loadOffers() {
   const { url, key } = readConfig();
   const rows = [];
   const legacyFields = FIELDS.split(",").filter(name =>
-    !["rental_period", "rental_furnishing", "rental_security_deposit", "rental_minimum_months"].includes(name)
+    !["building_apartment_count", "rental_period", "rental_furnishing", "rental_security_deposit", "rental_minimum_months"].includes(name)
   ).join(",");
   let selectedFields = FIELDS;
   for (let from = 0; ; from += 1000) {
@@ -89,7 +89,7 @@ async function loadOffers() {
     let response = await fetch(endpoint, { headers });
     if (!response.ok && from === 0 && response.status === 400) {
       const detail = await response.text();
-      if (/rental_period|rental_furnishing|rental_security_deposit|rental_minimum_months|schema cache|PGRST204/i.test(detail)) {
+      if (/building_apartment_count|rental_period|rental_furnishing|rental_security_deposit|rental_minimum_months|schema cache|PGRST204/i.test(detail)) {
         selectedFields = legacyFields;
         response = await fetch(`${url}/rest/v1/property_offers?select=${selectedFields}&status=eq.available&order=id.asc`, { headers });
       } else {
@@ -119,6 +119,7 @@ function listingPage(template, row) {
   const specs = [
     row.property_type, purpose, place,
     row.area_m2 ? row.area_m2 + " م²" : "",
+    /عمارة|برج/.test(String(row.property_type || "")) && Number(row.building_apartment_count) > 0 ? row.building_apartment_count + " شقة داخل العمارة" : "",
     row.bedrooms && /شقة|فيلا|دوبلكس|دوبليكس|روف|استوديو|ستوديو|منزل|بيت|شاليه|سكني/.test(String(row.property_type || "")) ? row.bedrooms + " غرف" : "",
     purpose === "إيجار" && row.rental_furnishing ? row.rental_furnishing : "",
     purpose === "إيجار" && Number(row.rental_security_deposit) > 0 ? "التأمين " + money(row.rental_security_deposit) : "",
