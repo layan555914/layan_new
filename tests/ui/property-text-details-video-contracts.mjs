@@ -43,13 +43,15 @@ assert.match(ownerListings, /area_details/);
 assert.match(ownerListings, /bedrooms_details/);
 assert.match(ownerListings, /price_details/);
 
-// The public media bucket and private visitor-review bucket must both allow MP4,
-// while preserving their separate access models and a 15 MiB cap.
-assert.match(migration, /UPDATE storage\.buckets[\s\S]*?WHERE id = 'layan_real_estat'/);
+// Public owner videos use a dedicated MP4-only bucket; visitor videos stay private.
+// The existing public image bucket remains unchanged at its current 5 MiB limit.
+assert.match(migration, /VALUES \('layan_property_videos', 'layan_property_videos', true, 15728640, ARRAY\['video\/mp4'\]/);
 assert.match(migration, /UPDATE storage\.buckets[\s\S]*?WHERE id = 'asyut-guest-intake'/);
-assert.equal((migration.match(/'video\/mp4'/g) || []).length >= 2, true, "MP4 must be allowed in both media buckets.");
-assert.equal((migration.match(/file_size_limit = 15728640/g) || []).length, 2, "Both buckets must match the 15 MiB application cap.");
-assert.doesNotMatch(migration, /SET\s+public\s*=\s*true/i, "The private visitor bucket must not be made public.");
+assert.doesNotMatch(migration, /WHERE id = 'layan_real_estat'/, "The existing image bucket must retain its current limit and MIME types.");
+assert.equal((migration.match(/'video\/mp4'/g) || []).length >= 2, true, "MP4 must be allowed in the dedicated video and private guest buckets.");
+assert.equal((migration.match(/file_size_limit = 15728640/g) || []).length, 2, "The video and private guest buckets must match the 15 MiB application cap.");
+assert.match(migration, /CREATE POLICY "Owners upload own LAYAN property videos"/);
+assert.match(migration, /CREATE POLICY "Owners delete own LAYAN property videos"/);
 assert.match(migration, /owner_id IS NULL[\s\S]*offers\/guest\//, "Guest video URLs must be scoped to the approved guest namespace.");
 assert.match(migration, /owner_id IS NOT NULL[\s\S]*offers\//, "Owner video URLs must be scoped to the listing owner's namespace.");
 
@@ -61,6 +63,7 @@ assert.match(app, /selectedVideo\.size > 15 \* 1024 \* 1024/);
 assert.match(app, /api\.uploadPropertyVideo\(selectedVideo\)/);
 assert.match(app, /api\.submitGuestProperty\(offer, guestImages, documentFiles, selectedVideo/);
 assert.match(client, /async function uploadPropertyVideo/);
+assert.match(client, /const videoBucket = "layan_property_videos"/);
 assert.match(client, /const path = "offers\/" \+ session\.user\.id \+ "\/videos\//);
 assert.match(client, /async function uploadGuestFiles/);
 assert.match(client, /kind === "videos"/);
@@ -76,7 +79,7 @@ assert.match(edge, /kind === "videos" \? "mp4"/);
 assert.match(edge, /String\.fromCharCode\(\.\.\.bytes\.slice\(4, 8\)\) === "ftyp"/);
 assert.match(edge, /async function promoteGuestVideo/);
 assert.match(edge, /service\.storage\.from\(BUCKET\)\.download\(privatePath\)/);
-assert.match(edge, /service\.storage\.from\(PUBLIC_BUCKET\)\.upload\(publicPath/);
+assert.match(edge, /service\.storage\.from\(PUBLIC_VIDEO_BUCKET\)\.upload\(publicPath/);
 assert.match(edge, /await promoteGuestVideo\(submission/);
 assert.match(edge, /createSignedUrl\(videoPath, 300\)/);
 assert.match(edge, /payload\?\.video_path/);
