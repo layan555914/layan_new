@@ -216,8 +216,8 @@ document.addEventListener("DOMContentLoaded", () => {
       : /مشروع|كمبوند|طرح/.test(t) ? "project" : /أرض|ارض/.test(t) ? "land"
       : /عمارة|برج/.test(t) ? "building"
       : /شقة|فيلا|دوبلكس|دوبليكس|روف|استوديو|ستوديو|منزل|بيت|شاليه|سكني/.test(t) ? "residential" : "commercial";
-    const bed = fieldsBox.querySelector('[data-field="bedrooms"]'), bath = fieldsBox.querySelector('[data-field="bathrooms"]');
-    if (bed) bed.hidden = kind !== "residential";
+    const beds = fieldsBox.querySelectorAll('[data-field="bedrooms"], [data-field="bedrooms_details"]'), bath = fieldsBox.querySelector('[data-field="bathrooms"]');
+    beds.forEach(bed => { bed.hidden = kind !== "residential"; if (bed.hidden) { const input = bed.querySelector("input"); if (input) input.value = ""; } });
     if (bath) bath.hidden = kind === "land" || kind === "project" || kind === "building";
     const building = fieldsBox.querySelectorAll('[data-field="building_floors"], [data-field="building_units_count"], [data-field="building_available_units_count"]');
     building.forEach(label => {
