@@ -158,7 +158,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           escapeHTML(videoId) + '" title="فيديو العقار" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div></section>';
       }
       const expectedHost = new URL(base).hostname;
-      const expectedPath = /^\/storage\/v1\/object\/public\/layan_real_estat\/offers\/(?:[0-9a-f-]{36}\/videos\/[0-9a-f-]{36}|guest\/[0-9a-f-]{36}\/[0-9a-f-]{36})\.mp4$/i;
+      const expectedPath = /^\/storage\/v1\/object\/public\/layan_property_videos\/offers\/(?:[0-9a-f-]{36}\/videos\/[0-9a-f-]{36}|guest\/[0-9a-f-]{36}\/[0-9a-f-]{36})\.mp4$/i;
       if (parsed.protocol !== "https:" || parsed.hostname !== expectedHost || !expectedPath.test(parsed.pathname)) return "";
       return '<section class="property-section-card property-video-card"><h2>فيديو العقار</h2><video controls playsinline preload="metadata" src="' +
         escapeHTML(raw) + '">المتصفح لا يدعم تشغيل الفيديو.</video></section>';
