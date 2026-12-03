@@ -835,7 +835,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       city: row.city || "",
       area: row.area || "",
       area_m2: num(row.area_m2),
+      area_details: row.area_details || "",
       bedrooms: num(row.bedrooms),
+      bedrooms_details: row.bedrooms_details || "",
+      price_details: row.price_details || "",
+      video_url: row.video_url || "",
       bathrooms: num(row.bathrooms),
       monthly_installment: num(row.monthly_installment),
       property_type: row.property_type || "شقة",
@@ -1033,7 +1037,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       const isWholeBuilding = kindOf(o.property_type) === "building";
       const specs = [
         o.area_m2 ? `${esc(o.area_m2)} م²` : "",
+        o.area_details ? esc(o.area_details) : "",
         o.bedrooms && showsBedrooms(o) ? `${esc(o.bedrooms)} ${Number(o.bedrooms) === 2 ? "غرفتان" : "غرف"}` : "",
+        o.bedrooms_details && showsBedrooms(o) ? esc(o.bedrooms_details) : "",
         o.bathrooms && !["land", "project", "building"].includes(kindOf(o.property_type)) ? `${esc(o.bathrooms)} حمام` : "",
         isWholeBuilding && o.building_floors ? `${esc(o.building_floors)} دور` : "",
         isWholeBuilding && o.building_units_count ? `${esc(o.building_units_count)} وحدة إجمالًا` : "",
@@ -1070,6 +1076,7 @@ document.addEventListener("DOMContentLoaded", async () => {
               <h3><a href="${detailsHref}">${esc(o.title)}</a></h3>
               <strong class="listing-price" aria-label="${priceLabel}">${o.price_on_request ? "السعر عند التواصل" : money2(o.total_price)}${!o.price_on_request && isRent ? " / " + rentPeriod : ""}</strong>
             </div>
+            ${o.price_details ? `<p class="listing-price-details">${esc(o.price_details)}</p>` : ""}
             <p class="offer-location"><span aria-hidden="true">⌖</span> ${esc([o.city, o.area].filter(Boolean).join("، ") || "أسيوط")}</p>
             ${specs.length ? `<p class="listing-specs">${specs.join(" <i>•</i> ")}</p>` : ""}
             ${finance.length ? `<p class="listing-finance">${finance.join("")}</p>` : ""}
@@ -1541,8 +1548,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
     }
     // Bedrooms only for homes; bathrooms not for land, whole projects, or whole buildings.
-    const bed = form?.querySelector('[data-rooms-field="bedrooms"]'), bath = form?.querySelector('[data-rooms-field="bathrooms"]');
-    if (bed) { bed.hidden = kind !== "residential"; if (bed.hidden) bed.querySelector("input").value = ""; }
+    const beds = form?.querySelectorAll('[data-rooms-field="bedrooms"], [data-rooms-field="bedrooms-details"]'), bath = form?.querySelector('[data-rooms-field="bathrooms"]');
+    beds?.forEach(bed => { bed.hidden = kind !== "residential"; if (bed.hidden) bed.querySelector("input").value = ""; });
     if (bath) { bath.hidden = kind === "land" || kind === "project" || kind === "building"; if (bath.hidden) bath.querySelector("input").value = ""; }
     // A project ad may be published without a price ("السعر عند التواصل").
     updateTransactionFormFields();
