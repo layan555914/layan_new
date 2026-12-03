@@ -113,6 +113,7 @@
 .my-listing-photos{display:flex;gap:8px;overflow-x:auto;margin:10px 0;padding-bottom:4px}
 .my-listing-photos img{width:92px;height:70px;object-fit:cover;border-radius:9px;border:1px solid #E6DACB;flex:0 0 auto}
 .my-listing-photos img:first-child{outline:2px solid #C88762;outline-offset:1px}
+.my-listing-video{display:block;width:min(100%,420px);max-height:240px;margin:10px 0;border-radius:10px;background:#17120f}.my-listing-video-link{display:inline-block;margin:8px 0;color:#8A4C2E;font-weight:700}
 .my-listing-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #F1EAE2}
 .my-listing-actions .btn{min-height:42px;padding:8px 16px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
 .btn-danger-soft{background:#FBF3F1;color:#9A4227;border:1px solid #EBC9BD}
