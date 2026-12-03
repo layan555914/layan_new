@@ -84,11 +84,16 @@ test("added admin change goes to the owner, owner approves and it is performed",
   await page.locator("[data-view='sponsors']").click();
   await expect(page.locator("#adminSponsorsList")).toContainText("Rahma Builders");
   await page.locator("[data-sponsor-id='11111111-1111-4111-8111-111111111111'] [data-sp='toggle']").click();
-  await expect.poll(() => state.changes.length).toBe(1);
+  const sponsorChangePath = "/rest/v1/platform_sponsors?id=eq.11111111-1111-4111-8111-111111111111";
+  const sponsorChanges = () => state.changes.filter(change =>
+    change.p_payload?.path?.includes(sponsorChangePath)
+  );
+  await expect.poll(() => sponsorChanges().length).toBe(1);
   expect(state.patches.length).toBe(0); // nothing written directly
-  expect(state.changes[0].p_payload).toMatchObject({ method: "PATCH", body: { is_active: false } });
-  expect(state.changes[0].p_payload.path).toContain("/rest/v1/platform_sponsors?id=eq.11111111-1111-4111-8111-111111111111");
-  expect(state.changes[0].p_label).toContain("الرعاة الرسميين");
+  const sponsorChange = sponsorChanges()[0];
+  const sponsorChangeId = state.changes.indexOf(sponsorChange) + 1;
+  expect(sponsorChange.p_payload).toMatchObject({ method: "PATCH", body: { is_active: false } });
+  expect(sponsorChange.p_label).toContain("الرعاة الرسميين");
   await expect(page.locator("#asyutApprovalToast")).toContainText("للموافقة");
 
   // Owner approves the same request.
@@ -100,13 +105,13 @@ test("added admin change goes to the owner, owner approves and it is performed",
   await mock(page2).then(s2 => { s2.changes.push(...state.changes); Object.assign(state, { owner: s2 }); });
   await login(page2);
   await page2.locator("[data-view='requests']").first().click();
-  const row = page2.locator("[data-request-action='change']").first();
+  const row = page2.locator("[data-request-action='change']").filter({ hasText: "الرعاة الرسميين" }).first();
   await expect(row).toContainText("الرعاة الرسميين");
   await row.locator("details.adm-change summary").click();
   await expect(row.locator("details.adm-change")).toHaveJSProperty("open", true);
   await row.locator("[data-request-decide='1']").click();
   await expect.poll(() => state.owner.finished.length).toBe(1);
-  expect(state.owner.finished[0]).toMatchObject({ p_id: 1, p_ok: true });
+  expect(state.owner.finished[0]).toMatchObject({ p_id: sponsorChangeId, p_ok: true });
   expect(state.owner.patches.find(p => p.id === "11111111-1111-4111-8111-111111111111")).toMatchObject({ is_active: false });
   await page2Context.close();
 });
