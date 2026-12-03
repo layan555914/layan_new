@@ -1678,7 +1678,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         .replace(/[۰-۹]/g, digit => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
         .replace(/[٬،]/g, ",").replace(/٫/g, ".");
       const match = normalized.match(/\d[\d,]*(?:\.\d+)?/);
-      if (!match) return { value: null, details: original };
+      if (!match) {
+        const word = normalized.match(/(?:^|\s)(مليون ونصف|مليون ونص|مليون|ملايين|مليار|ألف|الاف|آلاف|صفر|واحد|واحدة|اثنان|اتنين|اثنين|ثلاث|ثلاثة|تلاتة|أربع|أربعة|اربعه|خمس|خمسة|ست|ستة|سبع|سبعة|ثمان|ثمانية|تسع|تسعة|عشر|عشرة|عشرين|ثلاثين|أربعين|خمسين|ستين|سبعين|ثمانين|تسعين)(?=\s|$)/);
+        if (!word) return { value: null, details: original };
+        const token = word[1];
+        const wordValues = { صفر: 0, واحد: 1, واحدة: 1, اثنان: 2, اتنين: 2, اثنين: 2, ثلاث: 3, ثلاثة: 3, تلاتة: 3, أربع: 4, أربعة: 4, اربعه: 4, خمس: 5, خمسة: 5, ست: 6, ستة: 6, سبع: 7, سبعة: 7, ثمان: 8, ثمانية: 8, تسع: 9, تسعة: 9, عشر: 10, عشرة: 10, عشرين: 20, ثلاثين: 30, أربعين: 40, خمسين: 50, ستين: 60, سبعين: 70, ثمانين: 80, تسعين: 90, ألف: 1000, الاف: 1000, آلاف: 1000, مليون: 1000000, ملايين: 1000000, مليار: 1000000000, "مليون ونصف": 1500000, "مليون ونص": 1500000 };
+        const suffix = normalized.replace(word[0], "").replace(/^\s*(?:متر(?:\s+مربع)?|م²|غرف(?:ة)?|غرفة|جنيه)(?:\s+|$)/, "").trim();
+        return { value: wordValues[token], details: suffix.slice(0, 240) };
+      }
       let amount = Number(match[0].replace(/,/g, ""));
       let suffix = normalized.slice(match.index + match[0].length);
       const multiplier = suffix.match(/^\s*(ألف|الاف|آلاف|مليون|ملايين|مليار)/);
@@ -1687,7 +1694,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         suffix = suffix.slice(multiplier[0].length);
       }
       const details = suffix.replace(/^\s*جنيه(?:ًا)?/,"")
-        .replace(/^\s*(?:متر(?:\s+مربع)?|م²|غرف(?:ة)?|غرفة)\b/,"")
+        .replace(/^\s*(?:متر(?:\s+مربع)?|م²|غرف(?:ة)?|غرفة)(?:\s+|$)/,"")
         .replace(/^[\s،,؛;:-]+/,"").trim();
       return { value: Number.isFinite(amount) ? amount : null, details: details.slice(0, 240) };
     };
