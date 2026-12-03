@@ -89,6 +89,9 @@ assert.match(adminReview, /<video controls playsinline/);
 assert.match(property, /property-video-card/);
 assert.match(ownerListings, /<video class="my-listing-video" controls playsinline/);
 assert.match(ownerListings, /\["video_url", "رابط فيديو يوتيوب/);
+assert.match(ownerListings, /id="myEditVideoFile" accept="video\\/mp4,.mp4"/);
+assert.match(ownerListings, /auth\\.uploadPropertyVideo\\(editing\\.videoFile\\)/);
+
 assert.match(listingForm, /field\("video_file"\)/);
 assert.match(listingForm, /field\("video_url"\)/);
 
