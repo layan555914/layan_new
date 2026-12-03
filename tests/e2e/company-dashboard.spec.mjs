@@ -7,7 +7,7 @@ test("company dashboard explains that company and service files are managed by A
   await expect(page.locator(".company-join")).toContainText("إضافة ملفات الشركات والأنشطة وتحديث بياناتها ورفع الصور وإضافة المشروعات والخدمات");
   const contact = page.getByRole("link", { name: "تواصل مع إدارة أسيوط عقار" });
   await expect(contact).toBeVisible();
-  await expect(contact).toHaveAttribute("href", /^https:\/\/wa\.me\/201007044265\?text=/);
+  await expect(contact).toHaveAttribute("href", /^https:\/\/wa\.me\/201024334156\?text=/);
   await expect(page.locator(".company-join a[href='./companies.html']")).toBeVisible();
 
   for (const selector of [

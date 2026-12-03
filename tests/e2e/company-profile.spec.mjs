@@ -109,7 +109,7 @@ test("directory entity profile clearly labels missing logo and all mobile action
   await expect(page.locator(".company-contact-actions a")).toHaveCount(3);
   const adminContact = page.locator(".company-claim-panel--prominent a");
   await expect(adminContact).toHaveText("تواصل مع الإدارة");
-  await expect(adminContact).toHaveAttribute("href", /^https:\/\/wa\.me\/201007044265\?text=/);
+  await expect(adminContact).toHaveAttribute("href", /^https:\/\/wa\.me\/201024334156\?text=/);
   await expect(page.locator("#companyClaimDialog, #companyClaimForm, #companyClaimOpen")).toHaveCount(0);
   await expect(page.locator("#companyManagerDirectForm, .directory-media-upload-form")).toHaveCount(0);
   await expect(page.locator(".company-contact-details")).toContainText("بيانات التواصل ومقر مقدم الخدمة");
