@@ -259,7 +259,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function openEdit(kind, row) {
     const fields = kind === "offer" ? OFFER_FIELDS : SERVICE_FIELDS;
     const source = row.update_status === "pending" && row.pending_update ? { ...row, ...row.pending_update } : row;
-    editing = { kind, row, fields, items: (Array.isArray(source.image_urls) ? source.image_urls : []).filter(v => typeof v === "string").map(u => ({ src: u, url: u })), videoFile: null };
+    editing = { kind, row, source, fields, items: (Array.isArray(source.image_urls) ? source.image_urls : []).filter(v => typeof v === "string").map(u => ({ src: u, url: u })), videoFile: null };
     $("myEditTitle").textContent = "تعديل: " + (row.title || "الإعلان");
     const published = kind === "offer" ? ["available", "reserved", "sold"].includes(row.status) : row.status === "approved";
     $("myEditIntro").textContent = published
@@ -374,6 +374,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const old = editing.row.price_on_request === true;
       if (old !== requested) changes.price_on_request = requested;
     }
+    if (editing.kind === "offer") {
+      if (changes.video_url !== undefined) changes.video_staging_path = null;
+      else if (editing.source?.video_staging_path) changes.video_staging_path = editing.source.video_staging_path;
+    }
     if (changes.title !== undefined && String(changes.title).length < 3) throw Error("العنوان قصير جدًا.");
     const editedType = String(fieldsBox.querySelector('[name="property_type"]')?.value || "");
     if (editedType === "عمارة" || editedType === "برج") {
@@ -404,7 +408,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (editing.videoFile) {
           editStatus.textContent = "جارٍ رفع فيديو العقار الجديد...";
           uploadedVideo = await auth.uploadPropertyVideo(editing.videoFile);
-          changes.video_url = uploadedVideo;
+          changes.video_staging_path = uploadedVideo;
+          changes.video_url = null;
         }
         const fresh = editing.items.filter(it => it.file);
         if (fresh.length) {

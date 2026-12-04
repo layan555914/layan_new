@@ -717,22 +717,19 @@
     }
     const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
     if (String.fromCharCode(...head.slice(4, 8)) !== "ftyp") throw new Error("محتوى الملف لا يبدو فيديو MP4 سليمًا.");
-    const uid = typeof crypto.randomUUID === "function" ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2);
-    const path = "offers/" + session.user.id + "/videos/" + uid + ".mp4";
-    const response = await authedFetch(url + "/storage/v1/object/" + videoBucket + "/" + path.split("/").map(encodeURIComponent).join("/"), {
-      method: "POST", headers: { "Content-Type": "video/mp4", "x-upsert": "false" }, body: file
+    const response = await authedFetch(url + "/functions/v1/guest-intake?action=owner-upload-video", {
+      method: "POST", headers: { "Content-Type": "video/mp4" }, body: file
     });
-    if (!response.ok) throw new Error("فشل رفع الفيديو. " + String(await response.text()).slice(0, 180));
-    return url + "/storage/v1/object/public/" + videoBucket + "/" + path.split("/").map(encodeURIComponent).join("/");
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || typeof result.path !== "string") throw new Error(result.error || "تعذر حفظ الفيديو في المساحة الخاصة.");
+    return result.path;
   }
-  async function deleteUploadedPropertyVideo(publicUrl) {
-    if (!isAuthenticated() || typeof publicUrl !== "string") return;
-    const prefix = url + "/storage/v1/object/public/" + videoBucket + "/offers/" + session.user.id + "/videos/";
-    if (!publicUrl.startsWith(prefix) || !publicUrl.endsWith(".mp4")) return;
-    const objectPath = publicUrl.slice((url + "/storage/v1/object/public/" + videoBucket + "/").length);
+  async function deleteUploadedPropertyVideo(stagingPath) {
+    if (!isAuthenticated() || typeof stagingPath !== "string" ||
+        !stagingPath.startsWith("owner-pending/" + session.user.id + "/videos/") || !stagingPath.endsWith(".mp4")) return;
     try {
-      const response = await fetch(url + "/storage/v1/object/" + videoBucket + "/" + objectPath.split("/").map(encodeURIComponent).join("/"), {
-        method: "DELETE", headers: authHeaders()
+      const response = await authedFetch(url + "/functions/v1/guest-intake", {
+        method: "POST", body: JSON.stringify({ action: "owner-delete-video", path: stagingPath })
       });
       if (!response.ok) console.warn("تعذر تنظيف فيديو مؤقت:", await response.text());
     } catch (error) { console.warn("تعذر تنظيف فيديو مؤقت:", error); }
@@ -944,6 +941,7 @@
       bedrooms_details: String(offer.bedrooms_details || "").trim() || null,
       price_details: String(offer.price_details || "").trim() || null,
       video_url: String(offer.video_url || "").trim() || null,
+      video_staging_path: String(offer.video_staging_path || "").trim() || null,
       down_payment: Number(offer.down_payment || 0),
       paid_amount: Number(offer.paid_amount || 0),
       remaining_amount: Number(offer.remaining_amount ?? offer.remaining_installments ?? 0),
@@ -972,12 +970,12 @@
     } catch (error) {
       const message = String(error?.message || error);
       const missingBuildingSchema = /building_floors|building_units_count|building_available_units_count/i.test(message);
-      const missingMediaDetailsSchema = /area_details|bedrooms_details|price_details|video_url/i.test(message);
+      const missingMediaDetailsSchema = /area_details|bedrooms_details|price_details|video_url|video_staging_path/i.test(message);
       const genericMissingColumn = /schema cache|PGRST204|column .* does not exist/i.test(message);
       const missingRentalSchema = /rental_period|rental_furnishing|rental_security_deposit|rental_minimum_months/i.test(message)
         || (genericMissingColumn && !missingBuildingSchema && !missingMediaDetailsSchema);
       const isBuilding = ["عمارة", "برج"].includes(String(offer.property_type || ""));
-      const hasNewMediaDetails = Boolean(offer.area_details || offer.bedrooms_details || offer.price_details || offer.video_url);
+      const hasNewMediaDetails = Boolean(offer.area_details || offer.bedrooms_details || offer.price_details || offer.video_url || offer.video_staging_path);
       if ((!missingRentalSchema && !missingBuildingSchema && !missingMediaDetailsSchema)
           || (missingRentalSchema && offer.listing_purpose === "إيجار")
           || (missingBuildingSchema && isBuilding)
@@ -1003,6 +1001,7 @@
         delete legacyPayload.bedrooms_details;
         delete legacyPayload.price_details;
         delete legacyPayload.video_url;
+        delete legacyPayload.video_staging_path;
       }
       if (missingBuildingSchema) {
         delete legacyPayload.building_floors;

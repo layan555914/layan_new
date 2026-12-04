@@ -46,6 +46,7 @@ assert.ok(app.includes('parsePropertyField("area_m2", "area")') &&
   app.includes("price_details: priceEntry.details || \"\"") &&
   app.includes("normalizeYouTubeUrl") &&
   app.includes("api.uploadPropertyVideo(selectedVideo)") &&
+  app.includes("offer.video_staging_path = uploadedVideoPath") &&
   app.includes("api.submitGuestProperty(offer, guestImages, documentFiles, selectedVideo"),
   "Both signed-in and guest property submissions must carry details and their selected video source.");
 assert.ok(app.includes("offerCreationAttempted = true;") &&
@@ -60,7 +61,8 @@ assert.ok(app.includes("String.fromCharCode(...head.slice(4, 8)) === \"ftyp\"") 
 
 assert.ok(client.includes("const videoBucket = \"layan_property_videos\"") &&
   client.includes("async function uploadPropertyVideo") &&
-  client.includes("offers/\" + session.user.id + \"/videos/") &&
+  client.includes("owner-upload-video") &&
+  client.includes("owner-delete-video") &&
   client.includes("async function deleteUploadedPropertyVideo") &&
   client.includes('videoPaths = videoFile ? await uploadGuestFiles(submissionId, [videoFile], "videos"') &&
   client.includes("const definiteRejection = status >= 400 && status < 500 && ![408, 409, 425, 429].includes(status)") &&
@@ -84,10 +86,9 @@ assert.ok(myListings.includes("withoutRepeatedUnit(x.area_details") && myListing
 assert.ok(propertyHtml.includes("property-video-details.css"),
   "Property details page must load the standalone video presentation stylesheet.");
 
-assert.ok(myListings.includes("layan_property_videos") &&
-  myListings.includes("videoPreview(x.video_url)") &&
+assert.ok(myListings.includes("videoPreview(x.video_url)") &&
   myListings.includes("auth.uploadPropertyVideo(editing.videoFile)") &&
-  myListings.includes("changes.video_url = uploadedVideo") &&
+  myListings.includes("changes.video_staging_path = uploadedVideo") &&
   myListings.includes("auth.deleteUploadedPropertyVideo"),
   "Owners must be able to view, replace and clean up their uploaded video during listing edits.");
 assert.ok(myListings.includes('"property-area"') &&
@@ -118,6 +119,10 @@ assert.ok(guestAdmin.includes("video_preview_url") &&
 assert.ok(edge.includes("https://layannew-git-feat-property-text-details-vid-0e5316-mostafa-6511.vercel.app") &&
   edge.includes('const PUBLIC_VIDEO_BUCKET = "layan_property_videos"') &&
   edge.includes('["images", "documents", "videos"]') &&
+  edge.includes('requestUrl.searchParams.get("action") === "owner-upload-video"') &&
+  edge.includes('action === "owner-delete-video"') &&
+  edge.includes('action === "admin-review-owner-video"') &&
+  edge.includes('action === "admin-preview-owner-video"') &&
   edge.includes('mime === "video/mp4"') &&
   edge.includes('15 * 1024 * 1024') &&
   edge.includes("createSignedUrl(videoPath, 300)") &&
@@ -130,6 +135,8 @@ assert.ok(migration.includes("ADD COLUMN IF NOT EXISTS area_details text") &&
   migration.includes("ADD COLUMN IF NOT EXISTS bedrooms_details text") &&
   migration.includes("ADD COLUMN IF NOT EXISTS price_details text") &&
   migration.includes("ADD COLUMN IF NOT EXISTS video_url text") &&
+  migration.includes("ADD COLUMN IF NOT EXISTS video_staging_path text") &&
+  migration.includes("layan_admin_review_owner_video") &&
   migration.includes("'area_details'") &&
   migration.includes("'bedrooms_details'") &&
   migration.includes("'price_details'") &&
@@ -143,7 +150,8 @@ assert.ok(migration.includes("ADD COLUMN IF NOT EXISTS area_details text") &&
 
 assert.ok(storageSetup.includes("Create a bucket named layan_property_videos") &&
   storageSetup.includes("Leave layan_real_estat unchanged at 5 MiB") &&
-  storageSetup.includes("**SELECT — Owners read own LAYAN property videos**") &&
+  storageSetup.includes("owner-pending/{owner_id}/videos/{uuid}.mp4") &&
+  storageSetup.includes("signed URL") &&
   storageSetup.includes("asyut-guest-intake") &&
   storageSetup.includes("video/mp4") &&
   storageSetup.includes("Do not create or update Storage buckets or policies by running the application migration as SQL"),

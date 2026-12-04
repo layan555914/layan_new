@@ -1885,7 +1885,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     let uploadedImageUrls = [];
     let uploadedDocumentPaths = [];
-    let uploadedVideoUrl = "";
+    let uploadedVideoPath = "";
     let offerWasCreated = false;
     let offerCreationAttempted = false;
     let guestSubmission = false;
@@ -1920,8 +1920,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (selectedVideo) {
           if (!api.uploadPropertyVideo) throw new Error("رفع الفيديو غير جاهز. حدّث الصفحة وحاول مرة أخرى.");
           setStatus("جارٍ رفع فيديو العقار...");
-          uploadedVideoUrl = await api.uploadPropertyVideo(selectedVideo);
-          offer.video_url = uploadedVideoUrl;
+          uploadedVideoPath = await api.uploadPropertyVideo(selectedVideo);
+          offer.video_staging_path = uploadedVideoPath;
+          offer.video_url = null;
         }
         setStatus(selectedAccountType === "company" ? "جارٍ ربط العقار بإعلان الشركة..." : "جارٍ حفظ العرض...");
         if (documentFiles.length) {
@@ -1961,8 +1962,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (!offerWasCreated && mediaCanBeCleaned && uploadedDocumentPaths.length && apiForCleanup?.deleteUploadedPropertyDocuments) {
         try { await apiForCleanup.deleteUploadedPropertyDocuments(uploadedDocumentPaths); } catch (cleanupError) { console.warn("تعذر تنظيف المستندات المؤقتة:", cleanupError); }
       }
-      if (!offerWasCreated && mediaCanBeCleaned && uploadedVideoUrl && apiForCleanup?.deleteUploadedPropertyVideo) {
-        try { await apiForCleanup.deleteUploadedPropertyVideo(uploadedVideoUrl); uploadedVideoUrl = ""; } catch (cleanupError) { console.warn("تعذر تنظيف الفيديو المؤقت:", cleanupError); }
+      if (!offerWasCreated && mediaCanBeCleaned && uploadedVideoPath && apiForCleanup?.deleteUploadedPropertyVideo) {
+        try { await apiForCleanup.deleteUploadedPropertyVideo(uploadedVideoPath); uploadedVideoPath = ""; } catch (cleanupError) { console.warn("تعذر تنظيف الفيديو المؤقت:", cleanupError); }
       }
       if (!offerWasCreated && mediaCanBeCleaned && uploadedImageUrls.length && apiForCleanup?.deleteUploadedImages) {
         setStatus("تعذر حفظ الإعلان. جارٍ حذف الصور التي رُفعت لهذا الإعلان غير المكتمل...");

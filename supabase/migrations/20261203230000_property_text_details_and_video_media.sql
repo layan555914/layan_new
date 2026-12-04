@@ -5,13 +5,15 @@ ALTER TABLE public.property_offers
   ADD COLUMN IF NOT EXISTS area_details text,
   ADD COLUMN IF NOT EXISTS bedrooms_details text,
   ADD COLUMN IF NOT EXISTS price_details text,
-  ADD COLUMN IF NOT EXISTS video_url text;
+  ADD COLUMN IF NOT EXISTS video_url text,
+  ADD COLUMN IF NOT EXISTS video_staging_path text;
 
 ALTER TABLE public.property_offers
   DROP CONSTRAINT IF EXISTS property_offers_area_details_length_check,
   DROP CONSTRAINT IF EXISTS property_offers_bedrooms_details_length_check,
   DROP CONSTRAINT IF EXISTS property_offers_price_details_length_check,
-  DROP CONSTRAINT IF EXISTS property_offers_video_url_check;
+  DROP CONSTRAINT IF EXISTS property_offers_video_url_check,
+  DROP CONSTRAINT IF EXISTS property_offers_video_staging_path_check;
 
 ALTER TABLE public.property_offers
   ADD CONSTRAINT property_offers_area_details_length_check
@@ -20,6 +22,10 @@ ALTER TABLE public.property_offers
     CHECK (bedrooms_details IS NULL OR char_length(bedrooms_details) <= 240),
   ADD CONSTRAINT property_offers_price_details_length_check
     CHECK (price_details IS NULL OR char_length(price_details) <= 240),
+  ADD CONSTRAINT property_offers_video_staging_path_check CHECK (
+    video_staging_path IS NULL OR (owner_id IS NOT NULL
+      AND video_staging_path ~ ('^owner-pending/' || owner_id::text || '/videos/[0-9a-f-]{36}\\.mp4$'))
+  ),
   ADD CONSTRAINT property_offers_video_url_check CHECK (
     video_url IS NULL
     OR video_url ~ '^https://(www\.)?youtube\.com/(watch\?v=|shorts/|embed/)[A-Za-z0-9_-]{11}([&?][A-Za-z0-9_=%-]+)*$'
@@ -52,7 +58,7 @@ AS $function$
     'land_ownership_authority','land_permit_details','land_utilities','land_zoning',
     'total_price','price_details','down_payment','paid_amount','remaining_amount','remaining_installments',
     'monthly_installment','assignment_fee','assignment_fee_percentage','transfer_fee',
-    'discount_amount','discount_percent','description','image_urls','video_url','developer_name',
+    'discount_amount','discount_percent','description','image_urls','video_url','video_staging_path','developer_name',
     'project_name','contact_name','contact_phone','latitude','longitude'
   ]
 $function$;
@@ -69,6 +75,7 @@ DECLARE
   v jsonb := '{}'::jsonb;
   k text;
   url text;
+  stage_path text;
   imgs jsonb := '[]'::jsonb;
 BEGIN
   IF jsonb_typeof(p_changes) IS DISTINCT FROM 'object' THEN
@@ -121,6 +128,17 @@ BEGIN
     v := jsonb_set(v, '{video_url}', CASE WHEN url IS NULL THEN 'null'::jsonb ELSE to_jsonb(url) END, true);
   END IF;
 
+  IF v ? 'video_staging_path' THEN
+    stage_path := nullif(btrim(v ->> 'video_staging_path'), '');
+    IF stage_path IS NOT NULL AND (
+      p_old.owner_id IS NULL
+      OR stage_path !~ ('^owner-pending/' || p_old.owner_id::text || '/videos/[0-9a-f-]{36}\\.mp4$')
+    ) THEN
+      RAISE EXCEPTION 'ملف الفيديو المؤقت لا يخص حسابك' USING ERRCODE = '22023';
+    END IF;
+    v := jsonb_set(v, '{video_staging_path}', CASE WHEN stage_path IS NULL THEN 'null'::jsonb ELSE to_jsonb(stage_path) END, true);
+  END IF;
+
   IF v ? 'title' AND char_length(trim(v ->> 'title')) < 3 THEN
     RAISE EXCEPTION 'العنوان قصير جدًا' USING ERRCODE = '22023';
   END IF;
@@ -171,6 +189,7 @@ BEGIN
     total_price = r.total_price,
     price_details = r.price_details,
     video_url = r.video_url,
+    video_staging_path = r.video_staging_path,
     price_on_request = r.price_on_request,
     down_payment = r.down_payment,
     paid_amount = r.paid_amount,
@@ -239,4 +258,79 @@ WHEN (
 )
 EXECUTE FUNCTION private.layan_copy_guest_property_text_details();
 
+NOTIFY pgrst, 'reload schema';
+
+
+-- Promote a private owner MP4 only at the same transaction that completes moderation.
+CREATE OR REPLACE FUNCTION public.layan_admin_review_owner_video(
+  p_kind text, p_id bigint, p_staging_path text, p_public_url text,
+  p_decision text, p_notes text DEFAULT NULL
+)
+RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $function$
+DECLARE o public.property_offers; v jsonb; expected_public_prefix text;
+BEGIN
+  IF auth.uid() IS NULL OR NOT private.layan_is_owner() THEN
+    RAISE EXCEPTION 'اعتماد فيديوهات العقارات متاح لمالك المنصة فقط' USING ERRCODE = '42501';
+  END IF;
+  IF p_kind NOT IN ('new','edit') OR p_decision NOT IN ('approve','reject') THEN
+    RAISE EXCEPTION 'طلب مراجعة غير صالح' USING ERRCODE = '22023';
+  END IF;
+  IF p_decision = 'reject' AND char_length(trim(coalesce(p_notes,''))) < 3 THEN
+    RAISE EXCEPTION 'اكتب سببًا واضحًا للرفض' USING ERRCODE = '22023';
+  END IF;
+
+  SELECT * INTO o FROM public.property_offers WHERE id = p_id FOR UPDATE;
+  IF NOT FOUND OR o.owner_id IS NULL THEN RAISE EXCEPTION 'الإعلان غير موجود' USING ERRCODE = 'P0002'; END IF;
+
+  IF p_kind = 'new' THEN
+    IF o.status <> 'pending' OR o.verification_status NOT IN ('pending','under_review')
+       OR o.video_staging_path IS DISTINCT FROM p_staging_path
+       OR p_staging_path !~ ('^owner-pending/' || o.owner_id::text || '/videos/[0-9a-f-]{36}\\.mp4$') THEN
+      RAISE EXCEPTION 'الفيديو لم يعد مرتبطًا بإعلان ينتظر المراجعة' USING ERRCODE = 'P0002';
+    END IF;
+    IF p_decision = 'approve' THEN
+      expected_public_prefix := '^https://ebyhwqkmhxbgocngpqfe\\.supabase\\.co/storage/v1/object/public/layan_property_videos/offers/' || o.owner_id::text || '/videos/';
+      IF p_public_url IS NULL OR p_public_url !~ (expected_public_prefix || '[0-9a-f-]{36}\\.mp4$') THEN
+        RAISE EXCEPTION 'رابط الفيديو المنشور غير صالح' USING ERRCODE = '22023';
+      END IF;
+      UPDATE public.property_offers SET video_url = p_public_url, video_staging_path = NULL WHERE id = p_id;
+      PERFORM private.layan_admin_review_property_offer(p_id, 'approve', NULL);
+    ELSE
+      UPDATE public.property_offers SET video_staging_path = NULL WHERE id = p_id;
+      PERFORM private.layan_admin_review_property_offer(p_id, 'reject', p_notes);
+    END IF;
+    RETURN p_decision || 'd';
+  END IF;
+
+  IF o.update_status IS DISTINCT FROM 'pending' OR jsonb_typeof(o.pending_update) IS DISTINCT FROM 'object' THEN
+    RAISE EXCEPTION 'لا يوجد تعديل معلّق' USING ERRCODE = 'P0002';
+  END IF;
+  v := o.pending_update;
+  IF v ->> 'video_staging_path' IS DISTINCT FROM p_staging_path
+     OR p_staging_path !~ ('^owner-pending/' || o.owner_id::text || '/videos/[0-9a-f-]{36}\\.mp4$') THEN
+    RAISE EXCEPTION 'الفيديو لم يعد مرتبطًا بالتعديل المعلّق' USING ERRCODE = 'P0002';
+  END IF;
+
+  IF p_decision = 'approve' THEN
+    expected_public_prefix := '^https://ebyhwqkmhxbgocngpqfe\\.supabase\\.co/storage/v1/object/public/layan_property_videos/offers/' || o.owner_id::text || '/videos/';
+    IF p_public_url IS NULL OR p_public_url !~ (expected_public_prefix || '[0-9a-f-]{36}\\.mp4$') THEN
+      RAISE EXCEPTION 'رابط الفيديو المنشور غير صالح' USING ERRCODE = '22023';
+    END IF;
+    v := jsonb_set(v, '{video_url}', to_jsonb(p_public_url), true) - 'video_staging_path';
+    PERFORM private.layan_apply_offer_changes(p_id, v);
+    UPDATE public.property_offers
+    SET pending_update = NULL, update_status = NULL, update_notes = NULL, update_requested_at = NULL
+    WHERE id = p_id;
+  ELSE
+    UPDATE public.property_offers
+    SET pending_update = pending_update - 'video_staging_path',
+        update_status = 'rejected', update_notes = left(trim(p_notes), 500)
+    WHERE id = p_id;
+  END IF;
+  RETURN p_decision || 'd';
+END
+$function$;
+
+REVOKE ALL ON FUNCTION public.layan_admin_review_owner_video(text,bigint,text,text,text,text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.layan_admin_review_owner_video(text,bigint,text,text,text,text) TO authenticated;
 NOTIFY pgrst, 'reload schema';
