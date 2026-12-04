@@ -66,7 +66,7 @@ assert.ok(client.includes("video_path: cached.videoPaths[0] || null") &&
 assert.ok(propertyPage.includes("layan_property_videos") &&
   propertyPage.includes("youtube-nocookie.com/embed/") &&
   propertyPage.includes("<video controls playsinline") &&
-  propertyPage.includes("makeFact(\"تفاصيل المساحة\", row.area_details)") &&
+  propertyPage.includes('makeFact("المساحة", [row.area_m2 ? row.area_m2 + " م²" : "", withoutRepeatedUnit(row.area_details') &&
   propertyPage.includes("row.price_details"),
   "Published property details must render descriptive fields and YouTube/MP4 playback.");
 assert.ok(propertyPage.includes("withoutRepeatedUnit(row.area_details") && propertyPage.includes("withoutRepeatedUnit(row.price_details"),
