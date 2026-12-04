@@ -324,12 +324,37 @@ test("customer can search, open, save, submit, track and admin-review a property
   expect(state.createdPayload).toBeNull();
 
   await form.locator("[name='building_available_units_count']").fill("15");
-  await form.locator("button[type='submit']").click();
+
+  // Simulate a slower private MP4 upload and verify visible feedback while
+  // duplicate submission and closing the form are temporarily disabled.
+  await page.route(SUPABASE + "/functions/v1/guest-intake?action=owner-upload-video", async route => {
+    await new Promise(resolve => setTimeout(resolve, 700));
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ path: "owner-pending/" + USER_ID + "/videos/11111111-1111-4111-8111-111111111111.mp4" })
+    });
+  });
+  await form.locator("[name='video_file']").setInputFiles({
+    name: "submission-test.mp4",
+    mimeType: "video/mp4",
+    buffer: Buffer.from([0, 0, 0, 12, 102, 116, 121, 112, 0, 0, 0, 0])
+  });
+  const submitButton = form.locator("button[type='submit']");
+  await submitButton.click();
+  await expect(submitButton).toBeDisabled();
+  await expect(submitButton).toContainText("جارٍ الإرسال...");
+  await expect(page.locator("#closeDialog")).toBeDisabled();
+  await expect(form.locator("#formStatusMessage")).toContainText("جارٍ رفع فيديو العقار");
+  await expect(form.locator("#formStatusMessage")).toContainText("ميجابايت");
+  await expect(submitButton).toBeEnabled();
+
   await expect(page.locator("#statusMessage")).toContainText("تم إرسال العرض للمراجعة");
   expect(state.createdPayload).toBeTruthy();
   expect(state.createdPayload.status).toBe("pending");
   expect(state.createdPayload.owner_id).toBe(USER_ID);
   expect(state.createdPayload.total_price).toBe(1200000);
+  expect(state.createdPayload.video_staging_path).toContain("owner-pending/" + USER_ID + "/videos/");
   expect(state.createdPayload.paid_amount + state.createdPayload.remaining_amount).toBe(1200000);
   expect(state.createdPayload.remaining_amount).toBe(800000);
   expect(state.createdPayload.remaining_installments).toBe(80);
