@@ -894,7 +894,7 @@
     } catch (error) {
       // A transport failure may happen after commit. Keep the same ID and file paths for a safe retry.
       if (Number.isFinite(error?.status)) {
-        await cleanupGuestUploads(submissionId, cached.imagePaths, cached.documentPaths);
+        await cleanupGuestUploads(submissionId, cached.imagePaths, cached.documentPaths, cached.videoPaths);
         guestUploadCache.delete(submissionId);
       }
       throw error;
