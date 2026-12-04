@@ -102,7 +102,8 @@ assert.ok(myListings.includes("saveAttempted = true;") &&
   myListings.includes("if (preserveOnError)"),
   "A possibly committed edit must retain uploaded media, and a failed refresh must preserve the saved status and listing view.");
 assert.ok(ownerEdit.includes("video_url: \"فيديو العقار\"") &&
-  adminEdit.includes('["video_url","رابط فيديو يوتيوب","url",false]'),
+  adminEdit.includes('["video_url","رابط فيديو يوتيوب","url",false]') &&
+  adminEdit.includes('key === "video_url" ? (el.value.trim() || null)'),
   "Admin edit surfaces must identify the new fields and allow YouTube links.");
 
 assert.ok(adminReview.includes("area_details") &&
