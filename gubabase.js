@@ -893,7 +893,8 @@
       return result;
     } catch (error) {
       // A transport failure may happen after commit. Keep the same ID and file paths for a safe retry.
-      if (Number.isFinite(error?.status)) {
+      const definiteRejection = Number(error?.status) >= 400 && Number(error?.status) < 500;
+      if (definiteRejection) {
         await cleanupGuestUploads(submissionId, cached.imagePaths, cached.documentPaths, cached.videoPaths);
         guestUploadCache.delete(submissionId);
       }
