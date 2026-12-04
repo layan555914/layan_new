@@ -17,9 +17,12 @@ The existing image bucket must remain unchanged. MP4 files use a dedicated publi
 In Supabase Dashboard → Storage → Buckets:
 
 1. Create a bucket named layan_property_videos.
-   - Public: on (only approved property videos are copied there).
+   - Public: on, because the current playback implementation uses public URLs.
    - File size limit: 15 MiB.
    - Allowed MIME types: video/mp4 only.
+   - Important: owner uploads go directly into this public bucket before an ad or edit is approved. The ad itself remains pending, but anyone who obtains the exact MP4 URL can read that file. Owner-folder SELECT policies do not make objects private in a public bucket.
+   - Guest uploads are different: they stay in the private asyut-guest-intake bucket until approval, then are copied here.
+   - If owner videos must also remain inaccessible until approval, this implementation is not sufficient; owner uploads need a private staging bucket and an approval-time promotion step. That redesign is not included yet.
 2. Edit asyut-guest-intake.
    - Keep it private.
    - Keep the 15 MiB per-file limit.
@@ -49,10 +52,10 @@ Use the same folder and extension condition above as a USING expression for DELE
 Do not create or update Storage buckets or policies by running the application migration as SQL. Use the Storage Dashboard/API. The code branch and local CI may configure disposable local buckets through the Storage API only.
 
 ## Paths and moderation
-- Owner uploads: layan_property_videos/offers/{owner_id}/videos/{uuid}.mp4.
+- Owner uploads: layan_property_videos/offers/{owner_id}/videos/{uuid}.mp4. These files are publicly retrievable by their exact URL immediately after upload, including while a new listing or edit is pending review.
 - Guest uploads: private asyut-guest-intake/pending/{submission_id}/videos/{uuid}.mp4.
 - Admin receives a short-lived signed preview of the private guest video.
-- On approval, the Edge Function copies it into layan_property_videos/offers/guest/{submission_id}/{uuid}.mp4 and links that URL to the published offer.
+- On guest approval, the Edge Function copies it into layan_property_videos/offers/guest/{submission_id}/{uuid}.mp4 and links that URL to the published offer.
 - On rejection, the private guest video is deleted with the other temporary submission files.
 - YouTube links are validated and stored without uploading a file.
 
