@@ -56,6 +56,12 @@ Do not create or update Storage buckets or policies by running the application m
 - On rejection, the private guest video is deleted with the other temporary submission files.
 - YouTube links are validated and stored without uploading a file.
 
+## Existing guest listings later claimed by an account
+
+A guest-approved MP4 remains in its public `offers/guest/{submission_id}/{uuid}.mp4` path if the published offer is later linked to an owner account. The existing URL is preserved when unrelated fields are edited; the owner-folder Storage policies do not grant that account delete access to the guest folder. Do not move or delete this file automatically during claim or while an owner edit is pending. A future cleanup must first verify that the published offer no longer references the old URL, the replacement is approved, and no other row references the same object.
+
+For owner edits, retain the currently published video while the replacement is pending. If the edit is approved, cleanup may be considered only after the published row points to the replacement and reference checks pass. If rejected, the pending upload can be removed only when it is not referenced by the published row or another pending record.
+
 ## Limits and cost guardrails
 - One MP4 file per property submission/edit, max 15 MiB.
 - Existing photo and private-document limits are unchanged.
