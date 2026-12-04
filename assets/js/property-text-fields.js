@@ -31,7 +31,7 @@
     const normalized = normalize(original);
     const matches = normalized.match(/\d+(?:[.,]\d+)*/g) || [];
     const multiplier = kind === "price" && /(ألف|الف|مليون|مليار|للمتر|للمتر المربع)/i.test(normalized);
-    const negative = /(?:^|[^\\d])-\\s*\\d/.test(normalized);
+    const negative = /(?:^|\D)-\s*\d/.test(normalized);
     if (matches.length !== 1 || multiplier || negative) {
       return { number: null, details: original.slice(0, 240), hasDetails: true };
     }
@@ -63,7 +63,9 @@
     if (!text) return String(number);
     const normalizedDetails = normalize(text);
     const expected = String(number);
-    const hasSameNumber = new RegExp("(^|\\D)" + expected.replace(/[.*+?^()|[\]\\$]/g, "\\$&") + "(?!\\d)").test(normalizedDetails);
+    const escaped = expected.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\    const hasSameNumber = new RegExp("(^|\\D)" + expected.replace(/[.*+?^()|[\]\\$]/g, "\\$&") + "(?!\\d)").test(normalizedDetails);
+");
+    const hasSameNumber = new RegExp("(^|\\D)" + escaped + "(?!\\d)").test(normalizedDetails);
     return hasSameNumber ? text : String(number) + " — " + text;
   }
 
