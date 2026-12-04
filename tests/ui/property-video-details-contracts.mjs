@@ -51,7 +51,7 @@ assert.ok(app.includes('parsePropertyField("area_m2", "area")') &&
   "Both signed-in and guest property submissions must carry details and their selected video source.");
 assert.ok(app.includes("offerCreationAttempted = true;") &&
   app.includes("!offerCreationAttempted || definiteOfferRejection") &&
-  app.includes("mediaCanBeCleaned && uploadedVideoUrl"),
+  app.includes("mediaCanBeCleaned && uploadedVideoPath"),
   "A possibly committed property creation must retain its uploaded media until the result is known.");
 assert.ok(app.includes("bedroomsEntry.details ? null : 0"),
   "Text-only bedroom descriptions must not be saved with a misleading numeric zero.");
@@ -87,6 +87,7 @@ assert.ok(propertyHtml.includes("property-video-details.css"),
   "Property details page must load the standalone video presentation stylesheet.");
 
 assert.ok(myListings.includes("videoPreview(x.video_url)") &&
+  myListings.includes("video_staging_path,building_floors") &&
   myListings.includes("auth.uploadPropertyVideo(editing.videoFile)") &&
   myListings.includes("changes.video_staging_path = uploadedVideo") &&
   myListings.includes("auth.deleteUploadedPropertyVideo"),

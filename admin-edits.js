@@ -21,7 +21,7 @@
       if (!auth?.requireAuthenticated) throw new Error("انتهت جلسة الإدارة. سجّل الدخول مرة أخرى.");
       session = await auth.requireAuthenticated();
     }
-    const base = String(config.SUPABASE_URL || "").replace(/\\/$/, "");
+    const base = String(config.SUPABASE_URL || "").replace(/\/$/, "");
     const response = await fetch(base + "/functions/v1/guest-intake", {
       method: "POST",
       headers: { apikey: config.SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + session.access_token, "Content-Type": "application/json" },
