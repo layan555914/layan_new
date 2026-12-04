@@ -194,9 +194,20 @@ Deno.serve(async (req: Request) => {
     if (uploadError) throw new Error("تعذر نقل فيديو العقار إلى مساحة الإعلانات المنشورة.");
     const { error: updateError } = await service.from("property_offers").update({ video_url: publicUrl }).eq("id", offerId);
     if (updateError) {
-      const { error: cleanupError } = await service.storage.from(PUBLIC_VIDEO_BUCKET).remove([publicPath]);
-      if (cleanupError) console.error("تعذر تنظيف فيديو إعلان زائر لم يتم ربطه:", cleanupError.message);
-      throw new Error("تم تجهيز الفيديو، لكن تعذر ربطه بالإعلان. أعد المحاولة من شاشة المراجعة.");
+      // The database may have committed the update even when the HTTP response was lost.
+      // Confirm the stored URL before deciding the operation failed. Never delete the
+      // public object on an uncertain result: a concurrent/retried approval may already
+      // reference this deterministic path, and deleting it would break the published ad.
+      const { data: confirmedOffer, error: confirmationError } = await service
+        .from("property_offers").select("video_url").eq("id", offerId).maybeSingle();
+      if (!confirmationError && confirmedOffer?.video_url === publicUrl) return publicUrl;
+
+      console.error(
+        "تعذر تأكيد ربط فيديو زائر؛ تم الاحتفاظ بالملف العام لإعادة المحاولة.",
+        updateError.message,
+        confirmationError?.message || "رابط الفيديو لم يظهر بعد في الإعلان."
+      );
+      throw new Error("تعذر تأكيد ربط فيديو الزائر بالإعلان. تم الاحتفاظ بالملف لإعادة المحاولة من شاشة المراجعة.");
     }
     return publicUrl;
   }
@@ -274,7 +285,7 @@ Deno.serve(async (req: Request) => {
         totalBytes += value.byteLength;
         if (totalBytes > maxSize) {
           await reader.cancel();
-          return json({ error: "حجم الملف يجب ألا يتجاوز 5 ميجابايت." }, 413, origin);
+          return json({ error: isVideo ? "حجم الفيديو يجب ألا يتجاوز 15 ميجابايت." : "حجم الملف يجب ألا يتجاوز 5 ميجابايت." }, 413, origin);
         }
         chunks.push(value);
       }
