@@ -114,7 +114,8 @@ assert.ok(guestAdmin.includes("video_preview_url") &&
   guestAdmin.includes("agi-video-review"),
   "Guest moderation must show a signed preview of the private uploaded video.");
 
-assert.ok(edge.includes('const PUBLIC_VIDEO_BUCKET = "layan_property_videos"') &&
+assert.ok(edge.includes("https://layannew-git-feat-property-text-details-vid-0e5316-mostafa-6511.vercel.app") &&
+  edge.includes('const PUBLIC_VIDEO_BUCKET = "layan_property_videos"') &&
   edge.includes('["images", "documents", "videos"]') &&
   edge.includes('mime === "video/mp4"') &&
   edge.includes('15 * 1024 * 1024') &&
