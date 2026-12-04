@@ -24,7 +24,7 @@ ALTER TABLE public.property_offers
     CHECK (price_details IS NULL OR char_length(price_details) <= 240),
   ADD CONSTRAINT property_offers_video_staging_path_check CHECK (
     video_staging_path IS NULL OR (owner_id IS NOT NULL
-      AND video_staging_path ~ ('^owner-pending/' || owner_id::text || '/videos/[0-9a-f-]{36}\\.mp4$'))
+      AND video_staging_path ~ ('^owner-pending/' || owner_id::text || '/videos/[0-9a-f-]{36}\.mp4$'))
   ),
   ADD CONSTRAINT property_offers_video_url_check CHECK (
     video_url IS NULL
@@ -132,7 +132,7 @@ BEGIN
     stage_path := nullif(btrim(v ->> 'video_staging_path'), '');
     IF stage_path IS NOT NULL AND (
       p_old.owner_id IS NULL
-      OR stage_path !~ ('^owner-pending/' || p_old.owner_id::text || '/videos/[0-9a-f-]{36}\\.mp4$')
+      OR stage_path !~ ('^owner-pending/' || p_old.owner_id::text || '/videos/[0-9a-f-]{36}\.mp4$')
     ) THEN
       RAISE EXCEPTION 'ملف الفيديو المؤقت لا يخص حسابك' USING ERRCODE = '22023';
     END IF;
@@ -285,12 +285,12 @@ BEGIN
   IF p_kind = 'new' THEN
     IF o.status <> 'pending' OR o.verification_status NOT IN ('pending','under_review')
        OR o.video_staging_path IS DISTINCT FROM p_staging_path
-       OR p_staging_path !~ ('^owner-pending/' || o.owner_id::text || '/videos/[0-9a-f-]{36}\\.mp4$') THEN
+       OR p_staging_path !~ ('^owner-pending/' || o.owner_id::text || '/videos/[0-9a-f-]{36}\.mp4$') THEN
       RAISE EXCEPTION 'الفيديو لم يعد مرتبطًا بإعلان ينتظر المراجعة' USING ERRCODE = 'P0002';
     END IF;
     IF p_decision = 'approve' THEN
-      expected_public_prefix := '^https://ebyhwqkmhxbgocngpqfe\\.supabase\\.co/storage/v1/object/public/layan_property_videos/offers/' || o.owner_id::text || '/videos/';
-      IF p_public_url IS NULL OR p_public_url !~ (expected_public_prefix || '[0-9a-f-]{36}\\.mp4$') THEN
+      expected_public_prefix := '^https://ebyhwqkmhxbgocngpqfe\.supabase\.co/storage/v1/object/public/layan_property_videos/offers/' || o.owner_id::text || '/videos/';
+      IF p_public_url IS NULL OR p_public_url !~ (expected_public_prefix || '[0-9a-f-]{36}\.mp4$') THEN
         RAISE EXCEPTION 'رابط الفيديو المنشور غير صالح' USING ERRCODE = '22023';
       END IF;
       UPDATE public.property_offers SET video_url = p_public_url, video_staging_path = NULL WHERE id = p_id;
@@ -307,13 +307,13 @@ BEGIN
   END IF;
   v := o.pending_update;
   IF v ->> 'video_staging_path' IS DISTINCT FROM p_staging_path
-     OR p_staging_path !~ ('^owner-pending/' || o.owner_id::text || '/videos/[0-9a-f-]{36}\\.mp4$') THEN
+     OR p_staging_path !~ ('^owner-pending/' || o.owner_id::text || '/videos/[0-9a-f-]{36}\.mp4$') THEN
     RAISE EXCEPTION 'الفيديو لم يعد مرتبطًا بالتعديل المعلّق' USING ERRCODE = 'P0002';
   END IF;
 
   IF p_decision = 'approve' THEN
-    expected_public_prefix := '^https://ebyhwqkmhxbgocngpqfe\\.supabase\\.co/storage/v1/object/public/layan_property_videos/offers/' || o.owner_id::text || '/videos/';
-    IF p_public_url IS NULL OR p_public_url !~ (expected_public_prefix || '[0-9a-f-]{36}\\.mp4$') THEN
+    expected_public_prefix := '^https://ebyhwqkmhxbgocngpqfe\.supabase\.co/storage/v1/object/public/layan_property_videos/offers/' || o.owner_id::text || '/videos/';
+    IF p_public_url IS NULL OR p_public_url !~ (expected_public_prefix || '[0-9a-f-]{36}\.mp4$') THEN
       RAISE EXCEPTION 'رابط الفيديو المنشور غير صالح' USING ERRCODE = '22023';
     END IF;
     v := jsonb_set(v, '{video_url}', to_jsonb(p_public_url), true) - 'video_staging_path';
