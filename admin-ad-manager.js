@@ -202,7 +202,7 @@
         if (kind === "price" && parsed.number === null && el.value.trim()) data.price_on_request = true;
       } else if (type === "number") data[key] = el.value.trim() === "" ? (["down_payment","price","requested_days","requested_price","assignment_fee","assignment_fee_percentage","discount_amount","discount_percent"].includes(key) ? 0 : null) : Number(el.value);
       else if (type === "checkbox") data[key] = el.checked;
-      else data[key] = el.value.trim();
+      else data[key] = key === "video_url" ? (el.value.trim() || null) : el.value.trim();
     }
     if (kind === "property_offer") {
       const priceInput = form.querySelector('[data-field="total_price"]');
