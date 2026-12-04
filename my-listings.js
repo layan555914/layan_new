@@ -192,7 +192,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const propertyKind = type.startsWith("property-") ? type.slice("property-".length) : "";
       const inputType = propertyKind ? "text" : type === "int" || type === "number" ? "number" : type;
       const step = type === "int" ? ' step="1" min="0"' : type === "number" ? ' step="any" min="0" inputmode="decimal"' : "";
-      const inputmode = propertyKind === "bedrooms" ? ' inputmode="numeric"' : propertyKind ? ' inputmode="decimal"' : "";
+      const inputmode = propertyKind ? ' inputmode="text"' : "";
       const detailsTarget = propertyKind === "area" ? "area_details" : propertyKind === "bedrooms" ? "bedrooms_details" : propertyKind === "price" ? "price_details" : "";
       const propertyAttrs = propertyKind ? ' data-property-text-field="' + propertyKind + '" data-details-target="' + detailsTarget + '"' : "";
       const placeholder = opt.placeholder ? ' placeholder="' + esc(opt.placeholder) + '"' : "";
