@@ -396,7 +396,7 @@ document.addEventListener("DOMContentLoaded", () => {
     e.preventDefault();
     if (!editing) return;
     const button = $("myEditSave");
-    let uploaded = [], uploadedVideo = null;
+    let uploaded = [], uploadedVideo = null, updateSaved = false;
     try {
       const changes = readChanges();
       button.disabled = true;
@@ -423,14 +423,17 @@ document.addEventListener("DOMContentLoaded", () => {
       const result = editing.kind === "offer"
         ? await rpc("layan_owner_update_offer", { p_id: Number(editing.row.id), p_changes: changes })
         : await rpc("layan_owner_update_service", { p_id: editing.row.id, p_changes: changes });
+      // Once the server confirms the update, uploaded media may be referenced by
+      // the pending edit. A later UI refresh failure must never delete that media.
+      updateSaved = true;
       dialog.close();
       say(result === "pending"
         ? "تم إرسال التعديل للإدارة ✓ — النسخة المنشورة هتفضل ظاهرة لحد ما يتم الاعتماد."
         : result === "unchanged" ? "لم تتغير أي بيانات." : "تم حفظ التعديل ✓ — الإعلان في انتظار المراجعة قبل النشر.");
       await load();
     } catch (err) {
-      if (uploadedVideo) auth.deleteUploadedPropertyVideo?.(uploadedVideo).catch(() => {});
-      if (uploaded.length) auth.deleteUploadedImages?.(uploaded).catch(() => {});
+      if (!updateSaved && uploadedVideo) auth.deleteUploadedPropertyVideo?.(uploadedVideo).catch(() => {});
+      if (!updateSaved && uploaded.length) auth.deleteUploadedImages?.(uploaded).catch(() => {});
       editStatus.textContent = notReady(err) ? "خاصية التعديل قيد التفعيل الآن — جرّب بعد قليل." : (err.message || "تعذر حفظ التعديل.");
       button.disabled = false;
     }
