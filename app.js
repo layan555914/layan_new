@@ -306,6 +306,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
     photosPreview.appendChild(grid);
   });
+  videoFileInput?.addEventListener("change", () => {
+    const file = Array.from(videoFileInput.files || [])[0] || null;
+    if (!file) {
+      setStatus("");
+      return;
+    }
+    const sizeLabel = (file.size / (1024 * 1024)).toLocaleString("ar-EG-u-nu-latn", { maximumFractionDigits: 1 });
+    setStatus(`تم اختيار فيديو العقار (${sizeLabel} ميجابايت). سيتم رفعه عند إرسال العرض، وسيظهر التأكيد بعد اكتمال الرفع.`);
+  });
   const areaFilter = $("areaFilter");
   const cityFilter = $("cityFilter");
   const purposeFilter = $("purposeFilter");
@@ -799,8 +808,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function setStatus(message) {
-    if (statusBox) statusBox.textContent = message;
-    if (formStatusBox) formStatusBox.textContent = message;
+    const text = String(message || "");
+    const isBusy = /^جارٍ/.test(text.trim());
+    [statusBox, formStatusBox].filter(Boolean).forEach(box => {
+      box.textContent = text;
+      box.setAttribute("aria-busy", isBusy ? "true" : "false");
+    });
+    if (formStatusBox) formStatusBox.dataset.state = isBusy ? "busy" : text ? "message" : "idle";
   }
 
   function normalize(row = {}) {
@@ -1671,10 +1685,45 @@ document.addEventListener("DOMContentLoaded", async () => {
   updateCalculator();
 
   let pendingGuestSubmissionId = null;
+  let offerSubmissionInProgress = false;
+  dialog?.addEventListener("cancel", event => {
+    if (!offerSubmissionInProgress) return;
+    event.preventDefault();
+    setStatus("جارٍ إرسال الإعلان ورفع ملفاته. اترك النموذج مفتوحًا حتى تظهر رسالة التأكيد.");
+  });
   form?.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (!form.reportValidity()) return;
+    if (offerSubmissionInProgress || !form.reportValidity()) return;
 
+    offerSubmissionInProgress = true;
+    const submitButton = form.querySelector('[type="submit"]');
+    const submitButtonLabel = submitButton?.textContent || "إرسال العرض";
+    const closeButton = $("closeDialog");
+    const closeButtonWasDisabled = Boolean(closeButton?.disabled);
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = "جارٍ الإرسال...";
+      submitButton.setAttribute("aria-busy", "true");
+    }
+    if (closeButton) closeButton.disabled = true;
+    setStatus("جارٍ تجهيز الإعلان والتحقق من الملفات...");
+    try {
+      await submitPropertyOffer(submitButton);
+    } catch (error) {
+      console.error("فشل تجهيز العرض:", error);
+      setStatus("لم يتم إرسال الإعلان. " + (error?.message || "تعذر تجهيز الملفات. حاول مرة أخرى."));
+    } finally {
+      offerSubmissionInProgress = false;
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = submitButtonLabel;
+        submitButton.removeAttribute("aria-busy");
+      }
+      if (closeButton) closeButton.disabled = closeButtonWasDisabled;
+    }
+  });
+
+  async function submitPropertyOffer(submitButton) {
     window.ASYUT_PROPERTY_TEXT_FIELDS?.syncForm(form);
     const data = new FormData(form);
     const value = (name) => String(data.get(name) || "").trim();
@@ -1880,9 +1929,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
-    const submitButton = form.querySelector('[type="submit"]');
-    if (submitButton) submitButton.disabled = true;
-
     let uploadedImageUrls = [];
     let uploadedDocumentPaths = [];
     let uploadedVideoPath = "";
@@ -1904,7 +1950,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (documentFiles.some(file => file.size > guestDocumentMaxBytes)) {
           throw new Error("حجم كل مستند عند الإرسال كزائر يجب ألا يتجاوز 5 ميجابايت. احذف المستند الكبير أو قلّل حجمه.");
         }
-        setStatus("جارٍ رفع الصور والمستندات إلى مساحة خاصة...");
+        if (selectedVideo) {
+          const sizeLabel = (selectedVideo.size / (1024 * 1024)).toLocaleString("ar-EG-u-nu-latn", { maximumFractionDigits: 1 });
+          setStatus(`جارٍ رفع ملفات الإعلان والفيديو (${sizeLabel} ميجابايت) إلى مساحة خاصة. اترك النموذج مفتوحًا حتى يظهر تأكيد الاستلام.`);
+        } else {
+          setStatus("جارٍ رفع الصور والمستندات إلى مساحة خاصة...");
+        }
         if (!pendingGuestSubmissionId) pendingGuestSubmissionId = crypto.randomUUID();
         await api.submitGuestProperty(offer, guestImages, documentFiles, selectedVideo, value("website"), pendingGuestSubmissionId);
         pendingGuestSubmissionId = null;
@@ -1919,7 +1970,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (selectedVideo) {
           if (!api.uploadPropertyVideo) throw new Error("رفع الفيديو غير جاهز. حدّث الصفحة وحاول مرة أخرى.");
-          setStatus("جارٍ رفع فيديو العقار...");
+          const sizeLabel = (selectedVideo.size / (1024 * 1024)).toLocaleString("ar-EG-u-nu-latn", { maximumFractionDigits: 1 });
+          setStatus(`جارٍ رفع فيديو العقار (${sizeLabel} ميجابايت) إلى مساحة خاصة. اترك النموذج مفتوحًا حتى يكتمل الرفع.`);
           uploadedVideoPath = await api.uploadPropertyVideo(selectedVideo);
           offer.video_staging_path = uploadedVideoPath;
           offer.video_url = null;
@@ -1981,10 +2033,8 @@ document.addEventListener("DOMContentLoaded", async () => {
           ? "تعذر إكمال العملية بسبب سجل موجود بالفعل. حدّث الصفحة وحاول مرة أخرى."
           : rawMessage || "لم يتم حفظ الإعلان. حاول مرة أخرى بعد مراجعة البيانات.";
       setStatus("لم يتم إرسال الإعلان. " + friendlyMessage);
-    } finally {
-      if (submitButton) submitButton.disabled = false;
     }
-  });
+  }
 
   async function loadPartnerAdSlots() {
     const section = $("partner-ads");
