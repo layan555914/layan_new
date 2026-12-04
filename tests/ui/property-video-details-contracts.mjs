@@ -134,6 +134,25 @@ assert.ok(edge.includes("https://layannew-git-feat-property-text-details-vid-0e5
   edge.includes("...(submission.payload?.video_path ? [String(submission.payload.video_path)] : [])"),
   "Guest videos must remain private for moderation, be signed for admin preview, promote on approval and be cleaned up after a decision.");
 
+const guestVideoPromotionStart = edge.indexOf("async function promoteGuestVideo");
+const guestVideoPromotionEnd = edge.indexOf("\n  try {", guestVideoPromotionStart);
+const guestVideoPromotion = edge.slice(guestVideoPromotionStart, guestVideoPromotionEnd);
+assert.ok(
+  guestVideoPromotion.includes("const { data: confirmedOffer, error: confirmationError }") &&
+  guestVideoPromotion.includes("confirmedOffer?.video_url === publicUrl") &&
+  guestVideoPromotion.includes("تم الاحتفاظ بالملف العام لإعادة المحاولة"),
+  "Guest video promotion must verify an uncertain database update and preserve the public file for safe retries."
+);
+assert.doesNotMatch(
+  guestVideoPromotion,
+  /storage\.from\(PUBLIC_VIDEO_BUCKET\)\.remove/,
+  "An uncertain guest-video database update must never delete a potentially linked public object."
+);
+assert.ok(
+  edge.includes('isVideo ? "حجم الفيديو يجب ألا يتجاوز 15 ميجابايت." : "حجم الملف يجب ألا يتجاوز 5 ميجابايت."'),
+  "Guest MP4 upload errors must report the 15 MiB video limit instead of the image/document limit."
+);
+
 assert.ok(migration.includes("ADD COLUMN IF NOT EXISTS area_details text") &&
   migration.includes("ADD COLUMN IF NOT EXISTS bedrooms_details text") &&
   migration.includes("ADD COLUMN IF NOT EXISTS price_details text") &&
