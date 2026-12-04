@@ -49,8 +49,8 @@
     if (!text) return String(number);
     const normalizedDetails = normalize(text);
     const expected = String(number);
-    const escaped = expected.replace(/[.*+?^{}()|[\]\\]/g, "\\$&");
-    const hasSameNumber = new RegExp("(^|\\D)" + escaped + "(?!\\d)").test(normalizedDetails);
+    const numberTokens = normalizedDetails.match(/\d+(?:[.,]\d+)*/g) || [];
+    const hasSameNumber = numberTokens.some(token => numberFromToken(token) === Number(number));
     return hasSameNumber ? text : String(number) + " — " + text;
   }
 
