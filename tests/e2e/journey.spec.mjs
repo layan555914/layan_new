@@ -36,7 +36,7 @@ function makeOffer(overrides = {}) {
 
 async function installBackendMocks(page) {
   const offers = [makeOffer()];
-  const state = { createdPayload: null, adminReviews: [], otpRequests: [] };
+  const state = { createdPayload: null, adminReviews: [], ownerVideoReviews: [], otpRequests: [] };
   const user = {
     id: USER_ID,
     email: EMAIL,
@@ -88,6 +88,20 @@ async function installBackendMocks(page) {
     if (path === "/auth/v1/logout" && method === "POST") return empty(route);
     if (path.startsWith("/auth/v1/")) return reply(route, {});
 
+    if (path.startsWith("/functions/v1/guest-intake") && method === "POST") {
+      const body = request.postDataJSON();
+      if (body.action === "admin-preview-owner-video") {
+        return reply(route, { url: "https://example.invalid/test-owner-video.mp4" });
+      }
+      if (body.action === "admin-review-owner-video") {
+        state.ownerVideoReviews.push(body);
+        const offer = offers.find(item => String(item.id) === String(body.id));
+        if (offer && body.decision === "approve") offer.status = "available";
+        if (offer && body.decision === "reject") offer.status = "rejected";
+        return reply(route, { status: offer?.status || "pending" });
+      }
+      return reply(route, {});
+    }
     if (path.startsWith("/functions/v1/asyut-admin")) return reply(route, { users: [] });
     if (path.startsWith("/functions/v1/asyut-push")) return reply(route, { sent: 0 });
 
@@ -387,8 +401,8 @@ test("customer can search, open, save, submit, track and admin-review a property
   page.once("dialog", dialog => dialog.accept());
   await pendingCard.locator("[data-property-action='approve']").click();
   await expect(page.locator("[data-property-offer-id='202']")).toHaveCount(0);
-  expect(state.adminReviews).toHaveLength(1);
-  expect(state.adminReviews[0].p_id).toBe(202);
+  expect(state.ownerVideoReviews).toHaveLength(1);
+  expect(state.ownerVideoReviews[0]).toMatchObject({ action: "admin-review-owner-video", kind: "new", id: 202, decision: "approve" });
   expect(offers.find(item => String(item.id) === CREATED_ID).status).toBe("available");
 
   // 7. A newly published listing can now be opened from its public details URL.
