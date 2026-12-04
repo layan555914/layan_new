@@ -50,9 +50,16 @@
   if (status) chooser.after(status);
   let anchor = status || chooser;
   sections.forEach(box => { anchor.after(box); anchor = box; });
-  // Anything not placed above (future fields) stays at the end, before the submit button.
-  if (submit) form.appendChild(submit);
-  submit?.classList.add("lf-submit");
+  // Keep the live status beside the submit action so it remains visible
+  // while the long form is scrolled on both desktop and mobile.
+  const submitDock = document.createElement("div");
+  submitDock.className = "lf-submit-dock";
+  if (status) submitDock.appendChild(status);
+  if (submit) {
+    submit.classList.add("lf-submit");
+    submitDock.appendChild(submit);
+  }
+  if (submitDock.childElementCount) form.appendChild(submitDock);
 
   // Keep each transaction's fields inside its own fieldset. In particular, never
   // move assignment inputs out of #assignmentFields: app.js uses that fieldset
