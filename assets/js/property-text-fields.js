@@ -28,13 +28,17 @@
     const number = numberFromToken(matches[0]);
     if (number === null) return { number: null, details: original.slice(0, 240), hasDetails: true };
 
+    // Remove the one clearly parsed number, retaining the unit or explanatory text.
+    const tokenPattern = /[0-9٠-٩۰-۹]+(?:[.,٫٬][0-9٠-٩۰-۹]+)*/;
     const combined = normalized.match(/^\s*\d+(?:[.,]\d+)*\s*[—–-]\s*(.+)$/);
     let details;
     if (combined) {
       details = original.replace(/^\s*[^—–-]+\s*[—–-]\s*/, "").trim();
     } else {
-      const remainder = normalized.replace(matches[0], "").replace(/[\s.,،؛:()\[\]{}]/g, "");
-      details = remainder ? original : "";
+      const token = original.match(tokenPattern);
+      const index = token ? token.index : -1;
+      details = index < 0 ? original : (original.slice(0, index) + " " + original.slice(index + token[0].length))
+        .replace(/^[\s—–-]+|[\s—–-]+$/g, "").trim();
     }
     return { number, details: details ? details.slice(0, 240) : null, hasDetails: Boolean(details) };
   }
