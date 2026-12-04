@@ -48,6 +48,8 @@ assert.ok(app.includes('parsePropertyField("area_m2", "area")') &&
   app.includes("api.uploadPropertyVideo(selectedVideo)") &&
   app.includes("api.submitGuestProperty(offer, guestImages, documentFiles, selectedVideo"),
   "Both signed-in and guest property submissions must carry details and their selected video source.");
+assert.ok(app.includes("bedroomsEntry.details ? null : 0"),
+  "Text-only bedroom descriptions must not be saved with a misleading numeric zero.");
 assert.ok(app.includes("String.fromCharCode(...head.slice(4, 8)) === \"ftyp\"") &&
   app.includes("15 * 1024 * 1024"),
   "The client must validate MP4 signatures and cap direct property videos at 15 MiB.");
