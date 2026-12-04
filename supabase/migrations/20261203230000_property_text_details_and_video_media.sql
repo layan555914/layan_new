@@ -33,8 +33,7 @@ ALTER TABLE public.property_offers
       )
     )
     OR (
-      owner_id IS NULL
-      AND video_url ~ '^https://ebyhwqkmhxbgocngpqfe\.supabase\.co/storage/v1/object/public/layan_property_videos/offers/guest/[0-9a-f-]{36}/[0-9a-f-]{36}\.mp4$'
+      video_url ~ '^https://ebyhwqkmhxbgocngpqfe\.supabase\.co/storage/v1/object/public/layan_property_videos/offers/guest/[0-9a-f-]{36}/[0-9a-f-]{36}\.mp4$'
     )
   );
 
@@ -115,7 +114,8 @@ BEGIN
        AND url !~ (
          '^https://ebyhwqkmhxbgocngpqfe\.supabase\.co/storage/v1/object/public/layan_property_videos/offers/'
          || p_old.owner_id::text || '/videos/[0-9a-f-]{36}\.mp4$'
-       ) THEN
+       )
+       AND url IS DISTINCT FROM p_old.video_url THEN
       RAISE EXCEPTION 'رابط الفيديو يجب أن يكون يوتيوب أو فيديو MP4 مرفوعًا من حسابك' USING ERRCODE = '22023';
     END IF;
     v := jsonb_set(v, '{video_url}', CASE WHEN url IS NULL THEN 'null'::jsonb ELSE to_jsonb(url) END, true);
