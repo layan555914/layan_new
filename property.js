@@ -55,6 +55,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     else if (number.length === 10 && number.startsWith("1")) number = "20" + number;
     return number;
   };
+  const withoutRepeatedUnit = (value, unitPattern) => String(value ?? "").replace(new RegExp("^\\s*(?:" + unitPattern + ")\\s*[,،—–-]?\\s*", "i"), "").trim();
   const makeFact = (label, value) => value === null || value === undefined || value === ""
     ? "" : '<div class="property-fact"><span>' + escapeHTML(label) + '</span><strong>' + escapeHTML(value) + '</strong></div>';
 
@@ -174,8 +175,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       makeFact("المنطقة", row.area),
       makeFact("المشروع / الكمبوند", row.project_name),
       makeFact("المطور العقاري", row.developer_name),
-      makeFact("المساحة", row.area_m2 ? row.area_m2 + " م²" : ""),
-      makeFact("تفاصيل المساحة", row.area_details),
+      makeFact("المساحة", [row.area_m2 ? row.area_m2 + " م²" : "", withoutRepeatedUnit(row.area_details, "(?:م\\s*²|متر(?:\\s*مربع)?)")].filter(Boolean).join("، ")),
       makeFact("عدد الأدوار", ["عمارة", "برج"].includes(row.property_type) ? row.building_floors : ""),
       makeFact("إجمالي الشقق والوحدات", ["عمارة", "برج"].includes(row.property_type) ? row.building_units_count : ""),
       makeFact("الشقق والوحدات المتاحة للبيع أو الإيجار", ["عمارة", "برج"].includes(row.property_type) ? row.building_available_units_count : ""),
@@ -183,8 +183,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       makeFact("حالة التأثيث", isRent ? row.rental_furnishing : ""),
       makeFact("تأمين الإيجار", isRent && Number(row.rental_security_deposit) > 0 ? money(row.rental_security_deposit) : ""),
       makeFact("الحد الأدنى لمدة الإيجار", isRent && Number(row.rental_minimum_months) > 0 ? row.rental_minimum_months + " شهر" : ""),
-      makeFact("غرف النوم", /شقة|فيلا|دوبلكس|دوبليكس|روف|استوديو|ستوديو|منزل|بيت|شاليه|سكني/.test(String(row.property_type || "")) ? row.bedrooms : ""),
-      makeFact("تفاصيل الغرف", row.bedrooms_details),
+      makeFact("غرف النوم", /شقة|فيلا|دوبلكس|دوبليكس|روف|استوديو|ستوديو|منزل|بيت|شاليه|سكني/.test(String(row.property_type || ""))
+        ? [row.bedrooms, row.bedrooms_details].filter(value => value !== null && value !== undefined && String(value).trim() !== "").join(" ")
+        : row.bedrooms_details),
       makeFact("الحمامات", /أرض|ارض|مشروع|عمارة|برج/.test(String(row.property_type || "")) ? "" : row.bathrooms),
       makeFact("المقدم عند التعاقد", isAssignment && Number(row.down_payment) > 0 ? money(row.down_payment) : ""),
       makeFact("إجمالي المدفوع (شامل المقدم)", isAssignment && Number(row.paid_amount) > 0 ? money(row.paid_amount) : ""),
@@ -242,7 +243,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <h1>${escapeHTML(title)}</h1>
           <p class="property-location">⌖ ${escapeHTML(locationText)} ${mapURL ? ' · <a href="' + escapeHTML(mapURL) + '" target="_blank" rel="noopener noreferrer">عرض الموقع</a>' : ""}</p>
           <div class="property-price-highlight"><span>${displayedPriceLabel}</span><strong>${row.price_on_request === true ? "السعر عند التواصل" : money(row.total_price) + (isRent ? " / " + rentPeriod : "")}</strong></div>
-          ${row.price_details ? '<p class="property-price-details">' + escapeHTML(row.price_details) + '</p>' : ""}
+          ${row.price_details && withoutRepeatedUnit(row.price_details, "(?:جنيه(?:\\s*مصري)?|جنيهًا)") ? '<p class="property-price-details">' + escapeHTML(withoutRepeatedUnit(row.price_details, "(?:جنيه(?:\\s*مصري)?|جنيهًا)")) + '</p>' : ""}
           ${isAssignment && (Number(row.down_payment) > 0 || Number(row.remaining_amount) > 0) ? `<div class="property-key-figures">
             ${Number(row.down_payment) > 0 ? `<div class="property-key-figure"><span>المقدم عند التعاقد</span><strong>${money(row.down_payment)}</strong></div>` : ""}
             ${Number(row.remaining_amount) > 0 ? `<div class="property-key-figure"><span>المبلغ المتبقي</span><strong>${money(row.remaining_amount)}</strong></div>` : ""}
