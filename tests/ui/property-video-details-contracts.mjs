@@ -48,6 +48,10 @@ assert.ok(app.includes('parsePropertyField("area_m2", "area")') &&
   app.includes("api.uploadPropertyVideo(selectedVideo)") &&
   app.includes("api.submitGuestProperty(offer, guestImages, documentFiles, selectedVideo"),
   "Both signed-in and guest property submissions must carry details and their selected video source.");
+assert.ok(app.includes("offerCreationAttempted = true;") &&
+  app.includes("!offerCreationAttempted || definiteOfferRejection") &&
+  app.includes("mediaCanBeCleaned && uploadedVideoUrl"),
+  "A possibly committed property creation must retain its uploaded media until the result is known.");
 assert.ok(app.includes("bedroomsEntry.details ? null : 0"),
   "Text-only bedroom descriptions must not be saved with a misleading numeric zero.");
 assert.ok(app.includes("String.fromCharCode(...head.slice(4, 8)) === \"ftyp\"") &&
@@ -58,7 +62,8 @@ assert.ok(client.includes("const videoBucket = \"layan_property_videos\"") &&
   client.includes("async function uploadPropertyVideo") &&
   client.includes("offers/\" + session.user.id + \"/videos/") &&
   client.includes("async function deleteUploadedPropertyVideo") &&
-  client.includes('videoPaths = videoFile ? await uploadGuestFiles(submissionId, [videoFile], "videos"'),
+  client.includes('videoPaths = videoFile ? await uploadGuestFiles(submissionId, [videoFile], "videos"') &&
+  client.includes("cleanupGuestUploads(submissionId, cached.imagePaths, cached.documentPaths, cached.videoPaths)"),
   "Authenticated owner uploads and private guest MP4 uploads must use their respective account/submission paths.");
 assert.ok(client.includes("video_path: cached.videoPaths[0] || null") &&
   client.includes("area_details: String(offer.area_details") &&
