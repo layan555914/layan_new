@@ -126,6 +126,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const formStatusBox = $("formStatusMessage");
   const photosInput = $("photosInput");
   const documentsInput = $("documentsInput");
+  const videoFileInput = $("videoFileInput");
 
   // Guest intake is protected by a 5 MiB server-side upload cap. Keep the
   // authenticated listing flow unchanged, but compress guest JPEGs below that cap.
@@ -192,15 +193,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     financeNote.hidden = false;
     const raw = name => String(form.querySelector('[name="' + name + '"]')?.value || "").trim();
-    const read = name => Number(raw(name) || 0);
-    const total = read("total_price"), down = read("down_payment"), paid = read("paid_amount"), remaining = read("remaining_amount");
+    const parsedTotal = window.ASYUT_PROPERTY_TEXT_FIELDS?.parse(raw("total_price"), "price");
+    const total = parsedTotal?.number ?? Number(raw("total_price") || 0);
+    const down = Number(raw("down_payment") || 0), paid = Number(raw("paid_amount") || 0), remaining = Number(raw("remaining_amount") || 0);
     if (raw("down_payment") !== "" && raw("paid_amount") !== "" && paid + 0.01 < down) {
       financeNote.textContent = "تنبيه: إجمالي المدفوع (شامل المقدم) لا يمكن أن يكون أقل من المقدم.";
       financeNote.dataset.state = "warning";
       return;
     }
-    if (priceOnRequestToggle?.checked) {
-      financeNote.textContent = "قيمة العرض عند التواصل؛ أدخل تفاصيل المقدم والمدفوع والمتبقي فقط إذا كانت متاحة لديك.";
+    if (priceOnRequestToggle?.checked || (raw("total_price") !== "" && parsedTotal?.number == null)) {
+      financeNote.textContent = raw("total_price") && parsedTotal?.number == null
+        ? "تم حفظ تفاصيل القيمة كتابةً؛ سيظهر السعر عند التواصل مع إظهار التفاصيل."
+        : "قيمة العرض عند التواصل؛ أدخل تفاصيل المقدم والمدفوع والمتبقي فقط إذا كانت متاحة لديك.";
       financeNote.dataset.state = "neutral";
       return;
     }
@@ -834,7 +838,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       city: row.city || "",
       area: row.area || "",
       area_m2: num(row.area_m2),
+      area_details: row.area_details || "",
       bedrooms: num(row.bedrooms),
+      bedrooms_details: row.bedrooms_details || "",
+      price_details: row.price_details || "",
+      video_url: row.video_url || "",
       bathrooms: num(row.bathrooms),
       monthly_installment: num(row.monthly_installment),
       property_type: row.property_type || "شقة",
@@ -1032,7 +1040,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       const isWholeBuilding = kindOf(o.property_type) === "building";
       const specs = [
         o.area_m2 ? `${esc(o.area_m2)} م²` : "",
+        o.area_details ? esc(o.area_details) : "",
         o.bedrooms && showsBedrooms(o) ? `${esc(o.bedrooms)} ${Number(o.bedrooms) === 2 ? "غرفتان" : "غرف"}` : "",
+        o.bedrooms_details && showsBedrooms(o) ? esc(o.bedrooms_details) : "",
         o.bathrooms && !["land", "project", "building"].includes(kindOf(o.property_type)) ? `${esc(o.bathrooms)} حمام` : "",
         isWholeBuilding && o.building_floors ? `${esc(o.building_floors)} دور` : "",
         isWholeBuilding && o.building_units_count ? `${esc(o.building_units_count)} وحدة إجمالًا` : "",
@@ -1069,6 +1079,7 @@ document.addEventListener("DOMContentLoaded", async () => {
               <h3><a href="${detailsHref}">${esc(o.title)}</a></h3>
               <strong class="listing-price" aria-label="${priceLabel}">${o.price_on_request ? "السعر عند التواصل" : money2(o.total_price)}${!o.price_on_request && isRent ? " / " + rentPeriod : ""}</strong>
             </div>
+            ${o.price_details ? `<p class="listing-price-details">${esc(o.price_details)}</p>` : ""}
             <p class="offer-location"><span aria-hidden="true">⌖</span> ${esc([o.city, o.area].filter(Boolean).join("، ") || "أسيوط")}</p>
             ${specs.length ? `<p class="listing-specs">${specs.join(" <i>•</i> ")}</p>` : ""}
             ${finance.length ? `<p class="listing-finance">${finance.join("")}</p>` : ""}
@@ -1241,12 +1252,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         ${o.land_utilities ? `<p><span>المرافق</span><strong>${esc(o.land_utilities)}</strong></p>` : ""}
         ${o.land_zoning ? `<p><span>استخدام الأرض</span><strong>${esc(o.land_zoning)}</strong></p>` : ""}
         ${o.area_m2 ? `<p><span>المساحة</span><strong>${esc(o.area_m2)} م²</strong></p>` : ""}
+        ${o.area_details ? `<p><span>تفاصيل المساحة</span><strong>${esc(o.area_details)}</strong></p>` : ""}
         ${kindOf(o.property_type) === "building" && o.building_floors ? `<p><span>عدد الأدوار</span><strong>${esc(o.building_floors)}</strong></p>` : ""}
         ${kindOf(o.property_type) === "building" && o.building_units_count ? `<p><span>إجمالي الشقق والوحدات</span><strong>${esc(o.building_units_count)}</strong></p>` : ""}
         ${kindOf(o.property_type) === "building" && o.building_available_units_count != null ? `<p><span>الوحدات المتاحة للبيع أو الإيجار</span><strong>${esc(o.building_available_units_count)}</strong></p>` : ""}
         ${o.bedrooms && showsBedrooms(o) ? `<p><span>غرف النوم</span><strong>${esc(o.bedrooms)}</strong></p>` : ""}
+        ${o.bedrooms_details && showsBedrooms(o) ? `<p><span>تفاصيل الغرف</span><strong>${esc(o.bedrooms_details)}</strong></p>` : ""}
         ${o.bathrooms && kindOf(o.property_type) !== "building" ? `<p><span>الحمامات</span><strong>${esc(o.bathrooms)}</strong></p>` : ""}
         <p><span>${displayedPriceLabel}</span><strong>${o.price_on_request ? "السعر عند التواصل" : money(o.total_price) + rentalUnit}</strong></p>
+        ${o.price_details ? `<p><span>تفاصيل السعر</span><strong>${esc(o.price_details)}</strong></p>` : ""}
         ${isAssignment ? `
           ${num(o.down_payment) > 0 ? `<p><span>المقدم عند التعاقد</span><strong>${money(o.down_payment)}</strong></p>` : ""}
           ${num(o.paid_amount) > 0 ? `<p><span>إجمالي المدفوع حتى الآن (شامل المقدم)</span><strong>${money(o.paid_amount)}</strong></p>` : ""}
@@ -1540,8 +1554,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
     }
     // Bedrooms only for homes; bathrooms not for land, whole projects, or whole buildings.
-    const bed = form?.querySelector('[data-rooms-field="bedrooms"]'), bath = form?.querySelector('[data-rooms-field="bathrooms"]');
-    if (bed) { bed.hidden = kind !== "residential"; if (bed.hidden) bed.querySelector("input").value = ""; }
+    const beds = form?.querySelectorAll('[data-rooms-field="bedrooms"], [data-rooms-field="bedrooms-details"]'), bath = form?.querySelector('[data-rooms-field="bathrooms"]');
+    beds?.forEach(bed => { bed.hidden = kind !== "residential"; if (bed.hidden) bed.querySelector("input").value = ""; });
     if (bath) { bath.hidden = kind === "land" || kind === "project" || kind === "building"; if (bath.hidden) bath.querySelector("input").value = ""; }
     // A project ad may be published without a price ("السعر عند التواصل").
     updateTransactionFormFields();
@@ -1661,9 +1675,26 @@ document.addEventListener("DOMContentLoaded", async () => {
     event.preventDefault();
     if (!form.reportValidity()) return;
 
+    window.ASYUT_PROPERTY_TEXT_FIELDS?.syncForm(form);
     const data = new FormData(form);
     const value = (name) => String(data.get(name) || "").trim();
     const amount = (name) => num(data.get(name));
+    const parsePropertyField = (name, kind) => {
+      const raw = String(form.querySelector('[name="' + name + '"]')?.value ?? data.get(name) ?? "").trim();
+      return window.ASYUT_PROPERTY_TEXT_FIELDS?.parse(raw, kind) || {
+        number: raw === "" ? null : num(raw),
+        details: null
+      };
+    };
+    const areaEntry = parsePropertyField("area_m2", "area");
+    const bedroomsEntry = parsePropertyField("bedrooms", "bedrooms");
+    const priceEntry = parsePropertyField("total_price", "price");
+    if (bedroomsEntry.number !== null &&
+        (!Number.isInteger(bedroomsEntry.number) || bedroomsEntry.number < 0 || bedroomsEntry.number > 20)) {
+      setStatus("عدد غرف النوم يجب أن يكون رقمًا صحيحًا من 0 إلى 20، أو اكتب التفاصيل بدلًا منه.");
+      form.querySelector('[name="bedrooms"]')?.focus();
+      return;
+    }
 
     // Keep new property offers searchable by requiring a real city/center and area.
     const city = value("city");
@@ -1686,11 +1717,16 @@ document.addEventListener("DOMContentLoaded", async () => {
       area: value("area"),
       latitude: value("latitude") === "" ? null : Number(value("latitude")),
       longitude: value("longitude") === "" ? null : Number(value("longitude")),
-      area_m2: amount("area_m2"),
+      area_m2: areaEntry.number,
+      area_details: areaEntry.details || "",
+      bedrooms_details: bedroomsEntry.details || "",
+      price_details: priceEntry.details || "",
       building_floors: kindOf(value("property_type")) === "building" && value("building_floors") !== "" ? Math.floor(amount("building_floors")) : null,
       building_units_count: kindOf(value("property_type")) === "building" && value("building_units_count") !== "" ? Math.floor(amount("building_units_count")) : null,
       building_available_units_count: kindOf(value("property_type")) === "building" && value("building_available_units_count") !== "" ? Math.floor(amount("building_available_units_count")) : null,
-      bedrooms: Math.floor(amount("bedrooms")),
+      bedrooms: bedroomsEntry.number === null
+        ? (bedroomsEntry.details ? null : 0)
+        : Math.floor(bedroomsEntry.number),
       bathrooms: Math.floor(amount("bathrooms")),
       monthly_installment: value("listing_purpose") === "تنازل" ? amount("monthly_installment") : 0,
       rental_period: value("listing_purpose") === "إيجار" ? (["يومي", "شهري", "سنوي"].includes(value("rental_period")) ? value("rental_period") : "شهري") : null,
@@ -1699,8 +1735,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       rental_minimum_months: value("listing_purpose") === "إيجار" && value("rental_minimum_months") !== "" ? Math.floor(amount("rental_minimum_months")) : null,
       property_type: value("property_type") || "شقة",
       description: value("description"),
-      price_on_request: priceOnRequestToggle?.checked === true,
-      total_price: amount("total_price"),
+      price_on_request: priceOnRequestToggle?.checked === true || priceEntry.number === null,
+      total_price: priceEntry.number ?? 0,
+      video_url: "",
       down_payment: value("listing_purpose") === "تنازل" ? amount("down_payment") : 0,
       paid_amount: value("listing_purpose") === "تنازل" ? amount("paid_amount") : 0,
       remaining_amount: value("listing_purpose") === "تنازل" ? amount("remaining_amount") : 0,
@@ -1806,6 +1843,34 @@ document.addEventListener("DOMContentLoaded", async () => {
     // PNG / HEIC / WebP photos from phones are converted to JPEG here instead of being rejected.
     const files = await Promise.all(Array.from(photosInput?.files || []).map(file => (window.LAYAN_TO_JPEG ? window.LAYAN_TO_JPEG(file) : file)));
     const documentFiles = Array.from(documentsInput?.files || []);
+    const selectedVideo = Array.from(videoFileInput?.files || [])[0] || null;
+    const youtubeUrl = value("video_url");
+    const normalizeYouTubeUrl = raw => {
+      if (!raw) return "";
+      let parsed;
+      try { parsed = new URL(raw); } catch { throw new Error("رابط الفيديو غير صحيح."); }
+      if (parsed.protocol !== "https:") throw new Error("رابط الفيديو يجب أن يبدأ بـ https.");
+      const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+      let videoId = "";
+      if (host === "youtu.be") videoId = parsed.pathname.split("/").filter(Boolean)[0] || "";
+      else if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
+        const parts = parsed.pathname.split("/").filter(Boolean);
+        videoId = parsed.pathname === "/watch" ? parsed.searchParams.get("v") || "" :
+          ["shorts", "embed"].includes(parts[0]) ? parts[1] || "" : "";
+      }
+      if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) throw new Error("استخدم رابط فيديو يوتيوب عادي أو Shorts صالحًا.");
+      return "https://www.youtube.com/watch?v=" + videoId;
+    };
+    if (selectedVideo && youtubeUrl) { /* file takes precedence; link is ignored */ }
+    else if (!selectedVideo && youtubeUrl) offer.video_url = normalizeYouTubeUrl(youtubeUrl);
+    if (selectedVideo) {
+      const head = new Uint8Array(await selectedVideo.slice(0, 12).arrayBuffer());
+      const isMp4 = selectedVideo.type === "video/mp4" && head.length >= 12 && String.fromCharCode(...head.slice(4, 8)) === "ftyp";
+      if (!isMp4 || selectedVideo.size < 12 || selectedVideo.size > 15 * 1024 * 1024) {
+        setStatus("اختر فيديو MP4 سليمًا، بحجم لا يتجاوز 15 ميجابايت.");
+        return;
+      }
+    }
     if (files.some((file) => file.type !== "image/jpeg" || !/\.jpe?g$/i.test(file.name))) {
       setStatus("تعذر قراءة إحدى الصور. جرّب صورة أخرى أو التقطها بالكاميرا.");
       return;
@@ -1820,7 +1885,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     let uploadedImageUrls = [];
     let uploadedDocumentPaths = [];
+    let uploadedVideoPath = "";
     let offerWasCreated = false;
+    let offerCreationAttempted = false;
     let guestSubmission = false;
     let apiForCleanup = null;
     try {
@@ -1839,7 +1906,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
         setStatus("جارٍ رفع الصور والمستندات إلى مساحة خاصة...");
         if (!pendingGuestSubmissionId) pendingGuestSubmissionId = crypto.randomUUID();
-        await api.submitGuestProperty(offer, guestImages, documentFiles, value("website"), pendingGuestSubmissionId);
+        await api.submitGuestProperty(offer, guestImages, documentFiles, selectedVideo, value("website"), pendingGuestSubmissionId);
         pendingGuestSubmissionId = null;
         guestSubmission = true;
       } else {
@@ -1850,6 +1917,13 @@ document.addEventListener("DOMContentLoaded", async () => {
           offer.image_urls = uploadedImageUrls;
         }
 
+        if (selectedVideo) {
+          if (!api.uploadPropertyVideo) throw new Error("رفع الفيديو غير جاهز. حدّث الصفحة وحاول مرة أخرى.");
+          setStatus("جارٍ رفع فيديو العقار...");
+          uploadedVideoPath = await api.uploadPropertyVideo(selectedVideo);
+          offer.video_staging_path = uploadedVideoPath;
+          offer.video_url = null;
+        }
         setStatus(selectedAccountType === "company" ? "جارٍ ربط العقار بإعلان الشركة..." : "جارٍ حفظ العرض...");
         if (documentFiles.length) {
           if (!api.uploadPropertyDocuments) throw new Error("رفع مستندات العقار غير جاهز. حدّث الصفحة وحاول مرة أخرى.");
@@ -1862,6 +1936,9 @@ document.addEventListener("DOMContentLoaded", async () => {
           if (!api.getOrCreateCompanyAd) throw new Error("ميزة إعلانات الشركات غير جاهزة. حدّث الصفحة وحاول مرة أخرى.");
           offer.company_ad_id = await api.getOrCreateCompanyAd(offer.company_business_name);
         }
+        // A dropped response can occur after the database has committed the offer.
+        // Do not delete its uploaded media unless the server clearly rejected the request.
+        offerCreationAttempted = true;
         await api.createOffer(offer);
       }
       offerWasCreated = true;
@@ -1880,10 +1957,15 @@ document.addEventListener("DOMContentLoaded", async () => {
             : "تم إرسال العرض للمراجعة، وسيظهر بعد الموافقة.");
     } catch (error) {
       console.error("فشل حفظ العرض:", error);
-      if (!offerWasCreated && uploadedDocumentPaths.length && apiForCleanup?.deleteUploadedPropertyDocuments) {
+      const definiteOfferRejection = Number(error?.status) >= 400 && Number(error?.status) < 500;
+      const mediaCanBeCleaned = !offerCreationAttempted || definiteOfferRejection;
+      if (!offerWasCreated && mediaCanBeCleaned && uploadedDocumentPaths.length && apiForCleanup?.deleteUploadedPropertyDocuments) {
         try { await apiForCleanup.deleteUploadedPropertyDocuments(uploadedDocumentPaths); } catch (cleanupError) { console.warn("تعذر تنظيف المستندات المؤقتة:", cleanupError); }
       }
-      if (!offerWasCreated && uploadedImageUrls.length && apiForCleanup?.deleteUploadedImages) {
+      if (!offerWasCreated && mediaCanBeCleaned && uploadedVideoPath && apiForCleanup?.deleteUploadedPropertyVideo) {
+        try { await apiForCleanup.deleteUploadedPropertyVideo(uploadedVideoPath); uploadedVideoPath = ""; } catch (cleanupError) { console.warn("تعذر تنظيف الفيديو المؤقت:", cleanupError); }
+      }
+      if (!offerWasCreated && mediaCanBeCleaned && uploadedImageUrls.length && apiForCleanup?.deleteUploadedImages) {
         setStatus("تعذر حفظ الإعلان. جارٍ حذف الصور التي رُفعت لهذا الإعلان غير المكتمل...");
         try {
           await apiForCleanup.deleteUploadedImages(uploadedImageUrls);

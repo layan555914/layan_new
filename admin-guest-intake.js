@@ -26,9 +26,10 @@
     const p=row.payload||{};
     const images=(row.image_urls||[]).map((url,i)=>'<a class="agi-image" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(url)+'" alt="صورة العقار '+(i+1)+'" loading="lazy"></a>').join("");
     const docs=(row.document_urls||[]).map((url,i)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">فتح المستند '+(i+1)+'</a>').join(" · ");
+    const video=row.video_preview_url ? '<video controls playsinline preload="metadata" style="display:block;width:min(100%,520px);max-height:280px;margin:12px 0;border-radius:10px;background:#17120f" src="'+esc(row.video_preview_url)+'"></video>' : p.video_url ? '<a href="'+esc(p.video_url)+'" target="_blank" rel="noopener noreferrer">فتح رابط فيديو يوتيوب</a>' : '<span>لا يوجد فيديو مرفق</span>';
     const phone=esc(row.contact_phone||"");
     const fields=[
-      ["المساحة بالمتر","area_m2"],["عدد الأدوار","building_floors"],["إجمالي الشقق والوحدات","building_units_count"],["الشقق والوحدات المتاحة","building_available_units_count"],["غرف النوم","bedrooms"],["الحمامات","bathrooms"],
+      ["المساحة بالمتر","area_m2"],["تفاصيل المساحة","area_details"],["تفاصيل الغرف","bedrooms_details"],["تفاصيل السعر","price_details"],["عدد الأدوار","building_floors"],["إجمالي الشقق والوحدات","building_units_count"],["الشقق والوحدات المتاحة","building_available_units_count"],["غرف النوم","bedrooms"],["الحمامات","bathrooms"],
       ["فترة الإيجار","rental_period"],["التأثيث","rental_furnishing"],
       ["التأمين","rental_security_deposit"],["الحد الأدنى للإيجار بالشهور","rental_minimum_months"],
       ["المقدم","down_payment"],["إجمالي المدفوع","paid_amount"],["المتبقي","remaining_amount"],
@@ -49,7 +50,7 @@
       +'<p>'+esc(p.description||"لا يوجد وصف إضافي.")+'</p><div class="agi-details">'+detailHtml+'</div>'
       +'<p>المعلن: '+esc(row.contact_name)+' · <a href="tel:'+phone+'">'+phone+'</a> · موافقة نشر الرقم: '+(row.contact_consent?"نعم":"لا؛ سيظل الرقم خاصًا")+'</p>'
       +'<p>السعر: '+esc(p.price_on_request?"عند التواصل":p.total_price||"—")+'</p>'
-      +'<div class="agi-images">'+(images||"<span>لا توجد صور مرفقة</span>")+'</div><p class="agi-docs">'+(docs||"لا توجد مستندات مرفقة")+'</p>'
+      +'<div class="agi-images">'+(images||"<span>لا توجد صور مرفقة</span>")+'</div><div class="agi-video-review">'+video+'</div><p class="agi-docs">'+(docs||"لا توجد مستندات مرفقة")+'</p>'
       +'</div></details>'+actions+'</article>';
   }
   function buyerCard(row) {
@@ -98,7 +99,7 @@
     if(!button||busy)return;
     const id=button.dataset.id, pd=button.dataset.guestPropertyDecision, bd=button.dataset.guestBuyerDecision;
     if(pd&&!button.closest(".agi-card")?.querySelector("details.agi-review-details")?.open){status("افتح التفاصيل الكاملة وراجع البيانات والصور والمستندات قبل اتخاذ القرار.");return;}
-    if(pd&&!confirm(pd==="approve"?"اعتماد إعلان الزائر ونشره؟ ستُنقل الصور من التخزين الخاص إلى صور الإعلانات العامة.":"رفض طلب الإعلان وحذف ملفاته المؤقتة؟"))return;
+    if(pd&&!confirm(pd==="approve"?"اعتماد إعلان الزائر ونشره؟ ستُنقل الصور والفيديو من التخزين الخاص إلى مساحة الإعلانات العامة.":"رفض طلب الإعلان وحذف ملفاته المؤقتة؟"))return;
     if(bd&&!confirm(bd==="contacted"?"تأكيد أنه تم التواصل مع الباحث؟":"إغلاق طلب الباحث؟"))return;
     busy=true; button.disabled=true; status("جارٍ تنفيذ قرار المراجعة...");
     try {

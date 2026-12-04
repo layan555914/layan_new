@@ -41,7 +41,9 @@ async function localFetch(target, options = {}, expectedOrigin = parsedUrl.origi
 }
 
 const bucketPhotos = 'layan_real_estat';
+const bucketVideos = 'layan_property_videos';
 const bucketDocuments = 'layan-property-documents';
+const bucketGuestIntake = 'asyut-guest-intake';
 const runId = randomUUID();
 const password = `Aa!9${randomBytes(24).toString('hex')}`;
 const emailA = `baseline-a-${runId}@example.com`;
@@ -162,6 +164,69 @@ function runLocalSql(sql) {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
   }).trim();
+}
+
+async function configureLocalVideoBuckets() {
+  const videoOptions = {
+    id: bucketVideos, name: bucketVideos, public: true,
+    file_size_limit: 15 * 1024 * 1024,
+    allowed_mime_types: ['video/mp4'],
+  };
+  const guestOptions = {
+    id: bucketGuestIntake, name: bucketGuestIntake, public: false,
+    file_size_limit: 15 * 1024 * 1024,
+    allowed_mime_types: ['image/jpeg', 'application/pdf', 'image/png', 'video/mp4'],
+  };
+  const created = await request('/storage/v1/bucket', {
+    method: 'POST',
+    headers: headers(serviceRoleKey, serviceRoleKey, { 'content-type': 'application/json' }),
+    body: JSON.stringify(videoOptions),
+  });
+  assert(created.response.ok || created.response.status === 409,
+    `Could not create disposable video bucket (HTTP ${created.response.status}): ${JSON.stringify(created.body)}`);
+
+  const updated = await request('/storage/v1/bucket/' + bucketGuestIntake, {
+    method: 'PUT',
+    headers: headers(serviceRoleKey, serviceRoleKey, { 'content-type': 'application/json' }),
+    body: JSON.stringify(guestOptions),
+  });
+  assert(updated.response.ok,
+    `Could not configure disposable guest bucket for MP4 tests (HTTP ${updated.response.status}): ${JSON.stringify(updated.body)}`);
+
+  // These policies are installed only into the disposable local CI database.
+  // The hosted production policies are created later through Storage Dashboard review.
+  runLocalSql(`
+    DROP POLICY IF EXISTS "CI owners read own LAYAN property videos" ON storage.objects;
+    CREATE POLICY "CI owners read own LAYAN property videos"
+      ON storage.objects FOR SELECT TO authenticated
+      USING (
+        bucket_id = 'layan_property_videos'
+        AND (storage.foldername(name))[1] = 'offers'
+        AND (storage.foldername(name))[2] = (SELECT auth.uid())::text
+        AND (storage.foldername(name))[3] = 'videos'
+        AND storage.extension(name) = 'mp4'
+      );
+    DROP POLICY IF EXISTS "CI owners upload own LAYAN property videos" ON storage.objects;
+    CREATE POLICY "CI owners upload own LAYAN property videos"
+      ON storage.objects FOR INSERT TO authenticated
+      WITH CHECK (
+        bucket_id = 'layan_property_videos'
+        AND (storage.foldername(name))[1] = 'offers'
+        AND (storage.foldername(name))[2] = (SELECT auth.uid())::text
+        AND (storage.foldername(name))[3] = 'videos'
+        AND storage.extension(name) = 'mp4'
+      );
+    DROP POLICY IF EXISTS "CI owners delete own LAYAN property videos" ON storage.objects;
+    CREATE POLICY "CI owners delete own LAYAN property videos"
+      ON storage.objects FOR DELETE TO authenticated
+      USING (
+        bucket_id = 'layan_property_videos'
+        AND (storage.foldername(name))[1] = 'offers'
+        AND (storage.foldername(name))[2] = (SELECT auth.uid())::text
+        AND (storage.foldername(name))[3] = 'videos'
+        AND storage.extension(name) = 'mp4'
+      );
+  `);
 }
 
 function setLocalAdmin(userId, enabled) {
@@ -670,6 +735,7 @@ async function testDirectoryAdminAtomicRpc() {
 }
 
 async function main() {
+  await configureLocalVideoBuckets();
   const ownerSignup = await signUp(emailA);
   userA = ownerSignup.user;
   tokenA = ownerSignup.token;
@@ -696,6 +762,50 @@ async function main() {
 
   const photoUrl = `${apiUrl}/storage/v1/object/public/${bucketPhotos}/${photoA.split('/').map(encodeURIComponent).join('/')}`;
   await testPropertyOfferLifecycle(photoUrl);
+
+  // A minimal ISO-BMFF/MP4 ftyp header is enough for the Storage MIME and RLS contract.
+  // This fixture is local-only and is never a playable/public production video.
+  const videoA = `offers/${userA.id}/videos/${randomUUID()}.mp4`;
+  const videoBytes = Buffer.alloc(24);
+  videoBytes.writeUInt32BE(videoBytes.length, 0);
+  videoBytes.write('ftyp', 4, 'ascii');
+  videoBytes.write('isom', 8, 'ascii');
+  videoBytes.writeUInt32BE(0, 12);
+  videoBytes.write('isom', 16, 'ascii');
+  videoBytes.write('mp42', 20, 'ascii');
+  const videoUpload = await upload(bucketVideos, videoA, tokenA, 'video/mp4', videoBytes);
+  assert(videoUpload.ok, `Owner upload to own property-video folder failed (HTTP ${videoUpload.status}).`);
+  createdObjects.push({ bucket: bucketVideos, name: videoA, token: tokenA });
+
+  const videoUrl = `${apiUrl}/storage/v1/object/public/${bucketVideos}/${videoA.split('/').map(encodeURIComponent).join('/')}`;
+  const publicVideo = await localFetch(videoUrl, {}, parsedUrl.origin);
+  assert(publicVideo.ok, `Public video URL was not readable from the public property bucket (HTTP ${publicVideo.status}).`);
+  const ownerVideoRead = await download(bucketVideos, videoA, tokenA);
+  assert(ownerVideoRead.ok, `Owner could not read their own property MP4 through the authenticated Storage API (HTTP ${ownerVideoRead.status}).`);
+
+  const stolenVideo = `offers/${userB.id}/videos/${randomUUID()}.mp4`;
+  const crossOwnerVideoUpload = await upload(bucketVideos, stolenVideo, tokenA, 'video/mp4', videoBytes);
+  assert(!crossOwnerVideoUpload.ok, 'An owner uploaded a property video into another account folder.');
+
+  const ownerVideoDelete = await remove(bucketVideos, [videoA], tokenA);
+  assert(ownerVideoDelete.response.ok, `Owner could not delete their own property MP4 (HTTP ${ownerVideoDelete.response.status}).`);
+  const deletedPublicVideo = await localFetch(videoUrl, {}, parsedUrl.origin);
+  assert(!deletedPublicVideo.ok, 'The owner MP4 remained publicly readable after deletion.');
+  const ownerVideoIndex = createdObjects.findIndex(item => item.bucket === bucketVideos && item.name === videoA);
+  if (ownerVideoIndex >= 0) createdObjects.splice(ownerVideoIndex, 1);
+
+  const guestVideo = `pending/${randomUUID()}/videos/${randomUUID()}.mp4`;
+  const guestVideoUpload = await upload(bucketGuestIntake, guestVideo, serviceRoleKey, 'video/mp4', videoBytes);
+  assert(guestVideoUpload.ok, `Guest intake service could not upload a private MP4 (HTTP ${guestVideoUpload.status}).`);
+  createdObjects.push({ bucket: bucketGuestIntake, name: guestVideo, token: serviceRoleKey });
+  const anonymousGuestVideo = await download(bucketGuestIntake, guestVideo, anonKey);
+  assert(!anonymousGuestVideo.ok, 'Anonymous visitor read a private pending guest video.');
+  const guestVideoDelete = await remove(bucketGuestIntake, [guestVideo], serviceRoleKey);
+  assert(guestVideoDelete.response.ok, `Service role could not clean up a rejected guest MP4 (HTTP ${guestVideoDelete.response.status}).`);
+  const deletedGuestVideo = await download(bucketGuestIntake, guestVideo, serviceRoleKey);
+  assert(!deletedGuestVideo.ok, 'The private guest MP4 remained readable after cleanup.');
+  const guestVideoIndex = createdObjects.findIndex(item => item.bucket === bucketGuestIntake && item.name === guestVideo);
+  if (guestVideoIndex >= 0) createdObjects.splice(guestVideoIndex, 1);
 
   const docUploadA = await upload(bucketDocuments, docA, tokenA, 'application/pdf', Buffer.from('%PDF-1.4 test owner A'));
   assert(docUploadA.ok, `Owner upload to own document folder failed (HTTP ${docUploadA.status}).`);
@@ -835,6 +945,10 @@ try {
       (SELECT count(*) FROM public.marketplace_listings WHERE id IN (${listingIdList})) +
       (SELECT count(*) FROM storage.objects WHERE ${storagePredicate});
   `));
-  assert(remaining === 0, `Temporary directory fixtures/audits, Auth users/identities, admin rows, property offers, marketplace listings or Storage objects remained after cleanup (count=${remaining}).`);
+  const remainingStorage = runLocalSql(`
+    SELECT coalesce(string_agg(bucket_id || ':' || name, ', ' ORDER BY bucket_id, name), 'none')
+    FROM storage.objects WHERE ${storagePredicate};
+  `);
+  assert(remaining === 0, `Temporary directory fixtures/audits, Auth users/identities, admin rows, property offers, marketplace listings or Storage objects remained after cleanup (count=${remaining}; files=${remainingStorage}).`);
   console.log('PASS: local test cleanup verified zero remaining directory fixtures/audits, Auth users/identities, admin rows, property offers, marketplace listings and Storage objects.');
 }

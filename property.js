@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const params = new URLSearchParams(window.location.search);
   const id = String(params.get("id") || window.ASYUT_PROPERTY_ID || "").trim();
   const fields = [
-    "id","title","governorate","listing_purpose","land_ownership_authority",
+    "id","title","governorate","listing_purpose","area_details","bedrooms_details","price_details","video_url","land_ownership_authority",
     "land_permit_details","land_utilities","land_zoning","city","area","area_m2",
     "building_floors","building_units_count","building_available_units_count",
     "bedrooms","bathrooms","monthly_installment","property_type","rental_period","rental_furnishing",
@@ -55,6 +55,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     else if (number.length === 10 && number.startsWith("1")) number = "20" + number;
     return number;
   };
+  const withoutRepeatedUnit = (value, unitPattern) => String(value ?? "").replace(new RegExp("^\\s*(?:" + unitPattern + ")\\s*[,،—–-]?\\s*", "i"), "").trim();
   const makeFact = (label, value) => value === null || value === undefined || value === ""
     ? "" : '<div class="property-fact"><span>' + escapeHTML(label) + '</span><strong>' + escapeHTML(value) + '</strong></div>';
 
@@ -140,6 +141,29 @@ document.addEventListener("DOMContentLoaded", async () => {
           '<button type="button" data-property-image="' + index + '" aria-label="عرض الصورة ' + (index + 1) + '" aria-pressed="' + (index === 0 ? "true" : "false") + '">' +
           '<img src="' + escapeHTML(url) + '" alt="" loading="lazy"></button>'
         ).join("") + '</div>' : "";
+    const videoMarkup = (() => {
+      const raw = safeURL(row.video_url);
+      if (!raw) return "";
+      let parsed;
+      try { parsed = new URL(raw); } catch (_) { return ""; }
+      const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+      let videoId = "";
+      if (host === "youtu.be") videoId = parsed.pathname.split("/").filter(Boolean)[0] || "";
+      else if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
+        const parts = parsed.pathname.split("/").filter(Boolean);
+        videoId = parsed.pathname === "/watch" ? parsed.searchParams.get("v") || "" :
+          ["shorts", "embed"].includes(parts[0]) ? parts[1] || "" : "";
+      }
+      if (/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+        return '<section class="property-section-card property-video-card"><h2>فيديو العقار</h2><div class="property-video-frame"><iframe src="https://www.youtube-nocookie.com/embed/' +
+          escapeHTML(videoId) + '" title="فيديو العقار" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div></section>';
+      }
+      const expectedHost = new URL(base).hostname;
+      const expectedPath = /^\/storage\/v1\/object\/public\/layan_property_videos\/offers\/(?:[0-9a-f-]{36}\/videos\/[0-9a-f-]{36}|guest\/[0-9a-f-]{36}\/[0-9a-f-]{36})\.mp4$/i;
+      if (parsed.protocol !== "https:" || parsed.hostname !== expectedHost || !expectedPath.test(parsed.pathname)) return "";
+      return '<section class="property-section-card property-video-card"><h2>فيديو العقار</h2><video controls playsinline preload="metadata" src="' +
+        escapeHTML(raw) + '">المتصفح لا يدعم تشغيل الفيديو.</video></section>';
+    })();
     const contactActions = phone
       ? '<div class="property-contact-actions"><a class="property-action property-action-gold" href="tel:' + escapeHTML(tel) + '">اتصال بصاحب الإعلان</a>' +
         (whatsapp ? '<a class="property-action" href="https://wa.me/' + escapeHTML(whatsapp) + '?text=' + encodeURIComponent("مرحبًا، أنا مهتم بإعلانك: " + title + " — كود " + offerCode(row) + " من منصة أسيوط عقار. " + shareHref) + '" target="_blank" rel="noopener noreferrer">واتساب صاحب الإعلان</a>' : '') +
@@ -151,7 +175,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       makeFact("المنطقة", row.area),
       makeFact("المشروع / الكمبوند", row.project_name),
       makeFact("المطور العقاري", row.developer_name),
-      makeFact("المساحة", row.area_m2 ? row.area_m2 + " م²" : ""),
+      makeFact("المساحة", [row.area_m2 ? row.area_m2 + " م²" : "", withoutRepeatedUnit(row.area_details, "(?:م\\s*²|متر(?:\\s*مربع)?)")].filter(Boolean).join("، ")),
       makeFact("عدد الأدوار", ["عمارة", "برج"].includes(row.property_type) ? row.building_floors : ""),
       makeFact("إجمالي الشقق والوحدات", ["عمارة", "برج"].includes(row.property_type) ? row.building_units_count : ""),
       makeFact("الشقق والوحدات المتاحة للبيع أو الإيجار", ["عمارة", "برج"].includes(row.property_type) ? row.building_available_units_count : ""),
@@ -159,7 +183,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       makeFact("حالة التأثيث", isRent ? row.rental_furnishing : ""),
       makeFact("تأمين الإيجار", isRent && Number(row.rental_security_deposit) > 0 ? money(row.rental_security_deposit) : ""),
       makeFact("الحد الأدنى لمدة الإيجار", isRent && Number(row.rental_minimum_months) > 0 ? row.rental_minimum_months + " شهر" : ""),
-      makeFact("غرف النوم", /شقة|فيلا|دوبلكس|دوبليكس|روف|استوديو|ستوديو|منزل|بيت|شاليه|سكني/.test(String(row.property_type || "")) ? row.bedrooms : ""),
+      makeFact("غرف النوم", /شقة|فيلا|دوبلكس|دوبليكس|روف|استوديو|ستوديو|منزل|بيت|شاليه|سكني/.test(String(row.property_type || ""))
+        ? [row.bedrooms, row.bedrooms_details].filter(value => value !== null && value !== undefined && String(value).trim() !== "").join(" ")
+        : row.bedrooms_details),
       makeFact("الحمامات", /أرض|ارض|مشروع|عمارة|برج/.test(String(row.property_type || "")) ? "" : row.bathrooms),
       makeFact("المقدم عند التعاقد", isAssignment && Number(row.down_payment) > 0 ? money(row.down_payment) : ""),
       makeFact("إجمالي المدفوع (شامل المقدم)", isAssignment && Number(row.paid_amount) > 0 ? money(row.paid_amount) : ""),
@@ -182,6 +208,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             <div class="property-gallery-main">${mainImage}</div>
             ${thumbs}
           </section>
+          ${videoMarkup}
           <section class="property-section-card">
             <h2>تفاصيل ومواصفات العقار</h2>
             <div class="property-facts-grid">${facts || '<p>لم يضف المعلن تفاصيل إضافية.</p>'}</div>
@@ -216,6 +243,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <h1>${escapeHTML(title)}</h1>
           <p class="property-location">⌖ ${escapeHTML(locationText)} ${mapURL ? ' · <a href="' + escapeHTML(mapURL) + '" target="_blank" rel="noopener noreferrer">عرض الموقع</a>' : ""}</p>
           <div class="property-price-highlight"><span>${displayedPriceLabel}</span><strong>${row.price_on_request === true ? "السعر عند التواصل" : money(row.total_price) + (isRent ? " / " + rentPeriod : "")}</strong></div>
+          ${row.price_details && withoutRepeatedUnit(row.price_details, "(?:جنيه(?:\\s*مصري)?|جنيهًا)") ? '<p class="property-price-details">' + escapeHTML(withoutRepeatedUnit(row.price_details, "(?:جنيه(?:\\s*مصري)?|جنيهًا)")) + '</p>' : ""}
           ${isAssignment && (Number(row.down_payment) > 0 || Number(row.remaining_amount) > 0) ? `<div class="property-key-figures">
             ${Number(row.down_payment) > 0 ? `<div class="property-key-figure"><span>المقدم عند التعاقد</span><strong>${money(row.down_payment)}</strong></div>` : ""}
             ${Number(row.remaining_amount) > 0 ? `<div class="property-key-figure"><span>المبلغ المتبقي</span><strong>${money(row.remaining_amount)}</strong></div>` : ""}
@@ -357,7 +385,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const endpointFor = list => base + "/rest/v1/property_offers?select=" + list + "&id=eq." + encodeURIComponent(id) + "&status=eq.available&limit=1";
       const headers = {headers:{apikey:key,Authorization:"Bearer " + key},cache:"no-store"};
       const legacyFields = fields.split(",").filter(name =>
-        !["rental_period", "rental_furnishing", "rental_security_deposit", "rental_minimum_months", "building_floors", "building_units_count", "building_available_units_count"].includes(name)
+        !["rental_period", "rental_furnishing", "rental_security_deposit", "rental_minimum_months", "building_floors", "building_units_count", "building_available_units_count", "area_details", "bedrooms_details", "price_details", "video_url"].includes(name)
       ).join(",");
       let response = await fetch(endpointFor(fields + ",trust_badge"), headers);
       if (response.status === 400) response = await fetch(endpointFor(fields), headers);

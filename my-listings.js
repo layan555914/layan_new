@@ -11,6 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const auth = window.LAYAN_SUPABASE;
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const money = v => v == null || v === "" ? "—" : Number(v).toLocaleString("ar-EG-u-nu-latn") + " جنيه";
+  const withoutRepeatedUnit = (value, unitPattern) => String(value ?? "").replace(new RegExp("^\\s*(?:" + unitPattern + ")\\s*[,،—–-]?\\s*", "i"), "").trim();
   const MAX_OFFER_PHOTOS = 10, MAX_SERVICE_PHOTOS = 5;
   let offers = [], services = [];
 
@@ -38,6 +39,28 @@ document.addEventListener("DOMContentLoaded", () => {
     return imgs.length ? '<div class="my-listing-photos">' + imgs.map(src => '<img src="' + esc(src) + '" alt="" loading="lazy">').join("") + "</div>" : "";
   }
 
+  function videoPreview(value) {
+    if (typeof value !== "string" || !value) return "";
+    let parsed;
+    try { parsed = new URL(value); } catch (_) { return ""; }
+    if (parsed.protocol !== "https:") return "";
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+    let id = "";
+    if (host === "youtu.be") id = parsed.pathname.split("/").filter(Boolean)[0] || "";
+    else if (["youtube.com", "m.youtube.com", "youtube-nocookie.com"].includes(host)) {
+      const parts = parsed.pathname.split("/").filter(Boolean);
+      id = parsed.pathname === "/watch" ? parsed.searchParams.get("v") || "" :
+        ["shorts", "embed"].includes(parts[0]) ? parts[1] || "" : "";
+    }
+    if (/^[A-Za-z0-9_-]{11}$/.test(id)) {
+      return '<a class="my-listing-video-link" href="https://www.youtube.com/watch?v=' + id + '" target="_blank" rel="noopener noreferrer">▶ مشاهدة فيديو العقار على يوتيوب</a>';
+    }
+    if (parsed.hostname === new URL(base).hostname &&
+        /^\/storage\/v1\/object\/public\/layan_property_videos\/offers\/(?:[0-9a-f-]{36}\/videos\/[0-9a-f-]{36}|guest\/[0-9a-f-]{36}\/[0-9a-f-]{36})\.mp4$/i.test(parsed.pathname)) {
+      return '<video class="my-listing-video" controls playsinline preload="metadata" src="' + esc(value) + '"></video>';
+    }
+    return "";
+  }
   function offerCard(x) {
     const published = ["available", "reserved", "sold"].includes(x.status);
     const rent = String(x.listing_purpose || "").includes("إيجار");
@@ -47,9 +70,11 @@ document.addEventListener("DOMContentLoaded", () => {
     actions.push('<button type="button" class="btn btn-danger-soft" data-act="delete">حذف</button>');
     return '<article class="my-listing-card" data-kind="offer" data-id="' + esc(x.id) + '">' +
       '<div class="my-listing-top"><span class="my-listing-status status-' + esc(x.status) + '">' + esc(OFFER_STATUS[x.status] || x.status || "غير محدد") + "</span><small>" + esc(x.property_type || "عقار") + " · " + esc(x.listing_purpose || "تنازل") + "</small></div>" +
-      "<h2>" + esc(x.title) + "</h2>" + photos(x.image_urls) +
+      "<h2>" + esc(x.title) + "</h2>" + photos(x.image_urls) + videoPreview(x.video_url) +
       '<p><strong>الموقع:</strong> ' + esc(x.city || "أسيوط") + (x.area ? " · " + esc(x.area) : "") + "</p>" +
-      "<p><strong>" + (rent ? "الإيجار " + (x.rental_period || "شهري") : "السعر") + ":</strong> " + (x.price_on_request === true ? "السعر عند التواصل" : money(x.total_price)) + (x.area_m2 ? " · <strong>المساحة:</strong> " + esc(x.area_m2) + " م²" : "") + "</p>" +
+      "<p><strong>" + (rent ? "الإيجار " + (x.rental_period || "شهري") : "السعر") + ":</strong> " + (x.price_on_request === true ? "السعر عند التواصل" : money(x.total_price)) + (x.area_m2 ? " · <strong>المساحة:</strong> " + esc(x.area_m2) + " م²" : "") + ((x.area_details && withoutRepeatedUnit(x.area_details, "(?:م\\s*²|متر(?:\\s*مربع)?)")) ? " · " + esc(withoutRepeatedUnit(x.area_details, "(?:م\\s*²|متر(?:\\s*مربع)?)")) : "") + "</p>" +
+      ((x.bedrooms != null || x.bedrooms_details) ? '<p><strong>غرف النوم:</strong> ' + esc([x.bedrooms, x.bedrooms_details].filter(value => value !== null && value !== undefined && String(value).trim() !== "").join(" ")) + "</p>" : "") +
+      ((x.price_details && withoutRepeatedUnit(x.price_details, "(?:جنيه(?:\\s*مصري)?|جنيهًا)")) ? '<p><strong>تفاصيل السعر:</strong> ' + esc(withoutRepeatedUnit(x.price_details, "(?:جنيه(?:\\s*مصري)?|جنيهًا)")) + "</p>" : "") +
       (["عمارة", "برج"].includes(x.property_type) ? '<p><strong>بيانات المبنى:</strong> ' + (x.building_floors != null ? esc(x.building_floors) + " دور" : "عدد الأدوار غير محدد") + (x.building_units_count != null ? " · " + esc(x.building_units_count) + " وحدة إجمالًا" : "") + (x.building_available_units_count != null ? " · " + esc(x.building_available_units_count) + " وحدة متاحة" : "") + "</p>" : "") +
       (rent && (x.rental_furnishing || x.rental_security_deposit != null || x.rental_minimum_months != null) ? '<p><strong>تفاصيل الإيجار:</strong> ' + esc(x.rental_furnishing || "حالة التأثيث غير محددة") + (x.rental_security_deposit != null ? " · التأمين: " + money(x.rental_security_deposit) : "") + (x.rental_minimum_months != null ? " · الحد الأدنى: " + esc(x.rental_minimum_months) + " شهر" : "") + "</p>" : "") +
       (x.contact_phone ? '<p><strong>رقم التواصل:</strong> <span dir="ltr">' + esc(x.contact_phone) + "</span></p>" : "") +
@@ -97,13 +122,14 @@ document.addEventListener("DOMContentLoaded", () => {
     ["property_type", "نوع العقار", "select", { options: ["شقة", "عمارة", "برج", "منزل", "فيلا", "محل", "مكتب إداري", "عيادة طبية", "مخزن", "معرض", "مشروع عقاري", "أرض مطروحة للبناء", "أرض تنازل"].map(v => [v, v === "منزل" ? "منزل / بيت" : v]) }],
     ["city", "المدينة / المركز", "text", { list: "asyut-centers" }],
     ["area", "الحي / المنطقة", "text"],
-    ["area_m2", "المساحة (م²)", "number"],
+    ["area_m2", "المساحة وتفاصيلها (م²)", "property-area", { maxlength: 240, placeholder: "مثال: ٢٢٠ م²، صافي أو شامل المناور" }],
     ["building_floors", "عدد الأدوار", "int"],
     ["building_units_count", "إجمالي عدد الشقق والوحدات", "int"],
     ["building_available_units_count", "عدد الشقق والوحدات المتاحة", "int"],
-    ["bedrooms", "غرف النوم", "int"],
+    ["bedrooms", "عدد الغرف وتفاصيلها", "property-bedrooms", { maxlength: 240, placeholder: "مثال: ٣ غرف نوم + ريسبشن" }],
     ["bathrooms", "الحمامات", "int"],
-    ["total_price", "السعر / قيمة الإيجار (جنيه)", "number"],
+    ["total_price", "السعر أو تفاصيله (جنيه)", "property-price", { maxlength: 240, placeholder: "مثال: ١٣٠٠٠٠٠ جنيه أو ١٣ ألف للمتر" }],
+    ["video_url", "رابط فيديو يوتيوب (اختياري)", "text", { maxlength: 2048, wide: true }],
     ["price_on_request", "عرض السعر عند التواصل بدلًا من كتابة مبلغ", "checkbox"],
     ["rental_period", "دورية الإيجار", "select", { options: [["شهري", "شهري"], ["سنوي", "سنوي"], ["يومي", "يومي"]] }],
     ["rental_furnishing", "حالة التأثيث", "select", { options: [["", "غير محدد"], ["مفروش", "مفروش"], ["نصف مفروش", "نصف مفروش"], ["غير مفروش", "غير مفروش"]] }],
@@ -142,11 +168,12 @@ document.addEventListener("DOMContentLoaded", () => {
     '<p class="my-edit-intro" id="myEditIntro"></p><div class="my-edit-fields" id="myEditFields"></div>' +
     '<fieldset class="my-edit-photos"><legend>الصور</legend><div class="my-edit-photo-list" id="myEditPhotos"></div>' +
     '<label class="my-edit-add">＋ إضافة صور جديدة<input type="file" id="myEditFiles" accept="image/*" multiple data-camera-ready="1"></label><small id="myEditPhotoHint"></small></fieldset>' +
+    '<fieldset class="my-edit-photos"><legend>فيديو العقار</legend><label class="my-edit-add">＋ اختيار فيديو MP4<input type="file" id="myEditVideoFile" accept="video/mp4,.mp4"></label><small>MP4 بحد أقصى 15 ميجابايت. اختيار ملف جديد يستبدل رابط الفيديو.</small></fieldset>' +
     '<p class="my-edit-status" id="myEditStatus" role="status" aria-live="polite"></p>' +
     '<div class="my-edit-foot"><button type="submit" class="btn btn-gold" id="myEditSave">حفظ التعديل</button><button type="button" class="btn btn-outline" data-close>إلغاء</button></div></form>' +
     '<datalist id="asyut-centers">' + ["مدينة أسيوط", "أسيوط الجديدة", "ديروط", "القوصية", "منفلوط", "أبنوب", "الفتح", "ساحل سليم", "البداري", "أبو تيج", "صدفا", "الغنايم"].map(v => '<option value="' + v + '">').join("") + "</datalist>";
   document.body.appendChild(dialog);
-  const form = dialog.querySelector("form"), fieldsBox = $("myEditFields"), photoBox = $("myEditPhotos"), filesInput = $("myEditFiles"), editStatus = $("myEditStatus");
+  const form = dialog.querySelector("form"), fieldsBox = $("myEditFields"), photoBox = $("myEditPhotos"), filesInput = $("myEditFiles"), videoInput = $("myEditVideoFile"), editStatus = $("myEditStatus");
   let editing = null; // { kind, row, fields, items:[{src, url?|file?|data?}] } — items[0] is the cover photo
 
   function fieldHtml([name, label, type, opt = {}], value) {
@@ -162,9 +189,15 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (type === "textarea") {
       control = '<textarea name="' + name + '" rows="4"' + req + max + ">" + esc(value) + "</textarea>";
     } else {
-      const inputType = type === "int" || type === "number" ? "number" : type;
+      const propertyKind = type.startsWith("property-") ? type.slice("property-".length) : "";
+      const inputType = propertyKind ? "text" : type === "int" || type === "number" ? "number" : type;
       const step = type === "int" ? ' step="1" min="0"' : type === "number" ? ' step="any" min="0" inputmode="decimal"' : "";
-      control = '<input name="' + name + '" type="' + inputType + '"' + step + req + max + (opt.list ? ' list="' + opt.list + '"' : "") + (type === "tel" ? ' dir="ltr" inputmode="tel"' : "") + ' value="' + esc(value) + '">';
+      const inputmode = propertyKind === "bedrooms" ? ' inputmode="numeric"' : propertyKind ? ' inputmode="decimal"' : "";
+      const detailsTarget = propertyKind === "area" ? "area_details" : propertyKind === "bedrooms" ? "bedrooms_details" : propertyKind === "price" ? "price_details" : "";
+      const propertyAttrs = propertyKind ? ' data-property-text-field="' + propertyKind + '" data-details-target="' + detailsTarget + '"' : "";
+      const placeholder = opt.placeholder ? ' placeholder="' + esc(opt.placeholder) + '"' : "";
+      const hiddenDetails = detailsTarget ? '<input type="hidden" name="' + detailsTarget + '">' : "";
+      control = '<input name="' + name + '" type="' + inputType + '"' + step + inputmode + propertyAttrs + placeholder + req + max + (opt.list ? ' list="' + opt.list + '"' : "") + (type === "tel" ? ' dir="ltr" inputmode="tel"' : "") + ' value="' + esc(value) + '">' + hiddenDetails;
     }
     return '<label class="' + (opt.wide ? "is-wide" : "") + '" data-field="' + name + '">' + esc(label) + control + "</label>";
   }
@@ -189,8 +222,8 @@ document.addEventListener("DOMContentLoaded", () => {
       : /مشروع|كمبوند|طرح/.test(t) ? "project" : /أرض|ارض/.test(t) ? "land"
       : /عمارة|برج/.test(t) ? "building"
       : /شقة|فيلا|دوبلكس|دوبليكس|روف|استوديو|ستوديو|منزل|بيت|شاليه|سكني/.test(t) ? "residential" : "commercial";
-    const bed = fieldsBox.querySelector('[data-field="bedrooms"]'), bath = fieldsBox.querySelector('[data-field="bathrooms"]');
-    if (bed) bed.hidden = kind !== "residential";
+    const beds = fieldsBox.querySelectorAll('[data-field="bedrooms"], [data-field="bedrooms_details"]'), bath = fieldsBox.querySelector('[data-field="bathrooms"]');
+    beds.forEach(bed => { bed.hidden = kind !== "residential"; if (bed.hidden) { const input = bed.querySelector("input"); if (input) input.value = ""; } });
     if (bath) bath.hidden = kind === "land" || kind === "project" || kind === "building";
     const building = fieldsBox.querySelectorAll('[data-field="building_floors"], [data-field="building_units_count"], [data-field="building_available_units_count"]');
     building.forEach(label => {
@@ -226,15 +259,22 @@ document.addEventListener("DOMContentLoaded", () => {
   function openEdit(kind, row) {
     const fields = kind === "offer" ? OFFER_FIELDS : SERVICE_FIELDS;
     const source = row.update_status === "pending" && row.pending_update ? { ...row, ...row.pending_update } : row;
-    editing = { kind, row, fields, items: (Array.isArray(source.image_urls) ? source.image_urls : []).filter(v => typeof v === "string").map(u => ({ src: u, url: u })) };
+    editing = { kind, row, source, fields, items: (Array.isArray(source.image_urls) ? source.image_urls : []).filter(v => typeof v === "string").map(u => ({ src: u, url: u })), videoFile: null };
     $("myEditTitle").textContent = "تعديل: " + (row.title || "الإعلان");
     const published = kind === "offer" ? ["available", "reserved", "sold"].includes(row.status) : row.status === "approved";
     $("myEditIntro").textContent = published
       ? "إعلانك منشور. التعديل هيتبعت للإدارة للمراجعة، والنسخة الحالية هتفضل ظاهرة للناس لحد ما يتم الاعتماد."
       : "إعلانك لسه في المراجعة. التعديل هيتحفظ في نفس الطلب قبل النشر.";
-    fieldsBox.innerHTML = fields.map(f => fieldHtml(f, source[f[0]] ?? "")).join("");
+    const propertyText = window.ASYUT_PROPERTY_TEXT_FIELDS;
+    const editValue = name => name === "area_m2" ? (propertyText?.compose(source.area_m2, source.area_details) ?? source.area_m2 ?? "")
+      : name === "bedrooms" ? (propertyText?.compose(source.bedrooms, source.bedrooms_details) ?? source.bedrooms ?? "")
+      : name === "total_price" ? (propertyText?.compose(source.total_price, source.price_details) ?? source.total_price ?? "")
+      : source[name] ?? "";
+    fieldsBox.innerHTML = fields.map(f => fieldHtml(f, editValue(f[0]))).join("");
     editStatus.textContent = "";
     filesInput.value = "";
+    if (videoInput) videoInput.value = "";
+    editStatus.textContent = "";
     renderPhotos();
     syncTypeFields();
     syncPurposeFields();
@@ -275,6 +315,21 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     renderPhotos();
   });
+  videoInput?.addEventListener("change", async () => {
+    if (!editing || editing.kind !== "offer") return;
+    const file = videoInput.files?.[0] || null;
+    editing.videoFile = null;
+    if (!file) return;
+    const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+    if (file.type !== "video/mp4" || file.size < 12 || file.size > 15 * 1024 * 1024 ||
+        String.fromCharCode(...head.slice(4, 8)) !== "ftyp") {
+      videoInput.value = "";
+      editStatus.textContent = "اختر فيديو MP4 سليمًا لا يتجاوز 15 ميجابايت.";
+      return;
+    }
+    editing.videoFile = file;
+    editStatus.textContent = "سيُرفع الفيديو الجديد عند حفظ التعديل، ويستبدل الرابط الحالي.";
+  });
   photoBox.addEventListener("click", e => {
     if (!editing) return;
     const rm = e.target.closest("[data-remove]"), cv = e.target.closest("[data-cover]");
@@ -287,18 +342,41 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function readChanges() {
     const fd = new FormData(form), changes = {};
+    const propertyDetails = {};
+    let parsedPrice = null;
     for (const [name, label, type, opt = {}] of editing.fields) {
       let v = type === "checkbox"
         ? Boolean(form.elements.namedItem(name)?.checked)
         : String(fd.get(name) ?? "").trim();
       if (type !== "checkbox" && opt.required && !v) throw Error("املأ خانة «" + label + "».");
-      if (type === "number" || type === "int") {
+      if (type.startsWith("property-")) {
+        const kind = type.slice("property-".length);
+        const parsed = window.ASYUT_PROPERTY_TEXT_FIELDS?.parse(v, kind) || { number: v === "" ? null : Number(v), details: null };
+        const detailsName = kind === "area" ? "area_details" : kind === "bedrooms" ? "bedrooms_details" : "price_details";
+        propertyDetails[detailsName] = parsed.details || null;
+        if (kind === "price") parsedPrice = parsed;
+        v = kind === "price" ? (parsed.number ?? 0) : parsed.number;
+      } else if (type === "number" || type === "int") {
         if (v === "") v = null;
         else { const n = Number(v); if (!Number.isFinite(n) || n < 0) throw Error("قيمة غير صحيحة في «" + label + "»."); v = type === "int" ? Math.round(n) : n; }
       } else if (type !== "checkbox" && v === "" && !opt.required) v = null;
       const old = editing.row[name] ?? (type === "checkbox" ? false : null);
       const same = old === v || (old != null && v != null && String(old) === String(v));
       if (!same) changes[name] = v;
+    }
+    Object.entries(propertyDetails).forEach(([name, value]) => {
+      const old = editing.row[name] ?? null;
+      const same = old === value || (old != null && value != null && String(old) === String(value));
+      if (!same) changes[name] = value;
+    });
+    if (parsedPrice) {
+      const requested = parsedPrice.number === null || Boolean(form.elements.namedItem("price_on_request")?.checked);
+      const old = editing.row.price_on_request === true;
+      if (old !== requested) changes.price_on_request = requested;
+    }
+    if (editing.kind === "offer") {
+      if (changes.video_url !== undefined) changes.video_staging_path = null;
+      else if (editing.source?.video_staging_path) changes.video_staging_path = editing.source.video_staging_path;
     }
     if (changes.title !== undefined && String(changes.title).length < 3) throw Error("العنوان قصير جدًا.");
     const editedType = String(fieldsBox.querySelector('[name="property_type"]')?.value || "");
@@ -322,11 +400,17 @@ document.addEventListener("DOMContentLoaded", () => {
     e.preventDefault();
     if (!editing) return;
     const button = $("myEditSave");
-    let uploaded = [];
+    let uploaded = [], uploadedVideo = null, saveAttempted = false, updateSaved = false;
     try {
       const changes = readChanges();
       button.disabled = true;
       if (editing.kind === "offer") {
+        if (editing.videoFile) {
+          editStatus.textContent = "جارٍ رفع فيديو العقار الجديد...";
+          uploadedVideo = await auth.uploadPropertyVideo(editing.videoFile);
+          changes.video_staging_path = uploadedVideo;
+          changes.video_url = null;
+        }
         const fresh = editing.items.filter(it => it.file);
         if (fresh.length) {
           editStatus.textContent = "جارٍ رفع الصور الجديدة...";
@@ -341,17 +425,30 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (!Object.keys(changes).length) { editStatus.textContent = "لم تغيّر أي بيانات."; button.disabled = false; return; }
       editStatus.textContent = "جارٍ حفظ التعديل...";
+      // A lost network response can leave the server-side update committed.
+      // From this point, retain newly uploaded media unless the server confirms
+      // a definite HTTP rejection; never risk deleting a file a pending edit uses.
+      saveAttempted = true;
       const result = editing.kind === "offer"
         ? await rpc("layan_owner_update_offer", { p_id: Number(editing.row.id), p_changes: changes })
         : await rpc("layan_owner_update_service", { p_id: editing.row.id, p_changes: changes });
+      // Once the server confirms the update, uploaded media may be referenced by
+      // the pending edit. A later UI refresh failure must never delete that media.
+      updateSaved = true;
       dialog.close();
       say(result === "pending"
         ? "تم إرسال التعديل للإدارة ✓ — النسخة المنشورة هتفضل ظاهرة لحد ما يتم الاعتماد."
         : result === "unchanged" ? "لم تتغير أي بيانات." : "تم حفظ التعديل ✓ — الإعلان في انتظار المراجعة قبل النشر.");
-      await load();
+      await load({ preserveOnError: true });
     } catch (err) {
-      if (uploaded.length) auth.deleteUploadedImages?.(uploaded).catch(() => {});
-      editStatus.textContent = notReady(err) ? "خاصية التعديل قيد التفعيل الآن — جرّب بعد قليل." : (err.message || "تعذر حفظ التعديل.");
+      const definiteRejection = Number(err?.status) >= 400 && Number(err?.status) < 500;
+      if ((!saveAttempted || definiteRejection) && !updateSaved && uploadedVideo) auth.deleteUploadedPropertyVideo?.(uploadedVideo).catch(() => {});
+      if ((!saveAttempted || definiteRejection) && !updateSaved && uploaded.length) auth.deleteUploadedImages?.(uploaded).catch(() => {});
+      if (updateSaved) {
+        say("تم حفظ التعديل بالفعل، لكن تعذر تحديث الشاشة. حدّث الصفحة لمشاهدة البيانات الجديدة.");
+      } else {
+        editStatus.textContent = notReady(err) ? "خاصية التعديل قيد التفعيل الآن — جرّب بعد قليل." : (err.message || "تعذر حفظ التعديل.");
+      }
       button.disabled = false;
     }
   });
@@ -390,11 +487,11 @@ document.addEventListener("DOMContentLoaded", () => {
   // ---------- Loading ----------
   const EXTRA = ",pending_update,update_status,update_notes";
   const SERVICE_COLS = "id,category,listing_type,title,description,city,area,price,price_period,contact_phone,whatsapp,status,admin_notes,details,image_urls,created_at";
-  const OFFER_COLS = "id,title,property_type,listing_purpose,city,area,area_m2,building_floors,building_units_count,building_available_units_count,bedrooms,bathrooms,total_price,price_on_request,down_payment,paid_amount,remaining_amount,monthly_installment,remaining_installments,assignment_fee,discount_amount,discount_percent,developer_name,project_name,contact_name,contact_phone,land_area_m2,land_zoning,rental_period,rental_furnishing,rental_security_deposit,rental_minimum_months,description,image_urls,status,verification_notes,created_at";
+  const OFFER_COLS = "id,title,property_type,listing_purpose,city,area,area_m2,area_details,bedrooms_details,price_details,video_url,video_staging_path,building_floors,building_units_count,building_available_units_count,bedrooms,bathrooms,total_price,price_on_request,down_payment,paid_amount,remaining_amount,monthly_installment,remaining_installments,assignment_fee,discount_amount,discount_percent,developer_name,project_name,contact_name,contact_phone,land_area_m2,land_zoning,rental_period,rental_furnishing,rental_security_deposit,rental_minimum_months,description,image_urls,status,verification_notes,created_at";
   async function fetchMine(table, cols, owner) {
     const q = c => table + "?select=" + c + "&owner_id=eq." + owner + "&order=created_at.desc";
     const legacyCols = cols.split(",").filter(name =>
-      !["rental_period", "rental_furnishing", "rental_security_deposit", "rental_minimum_months", "building_floors", "building_units_count", "building_available_units_count"].includes(name)
+      !["rental_period", "rental_furnishing", "rental_security_deposit", "rental_minimum_months", "building_floors", "building_units_count", "building_available_units_count", "area_details", "bedrooms_details", "price_details", "video_url", "video_staging_path"].includes(name)
     ).join(",");
     let lastError;
     for (const selected of [cols + EXTRA, cols, legacyCols + EXTRA, legacyCols]) {
@@ -406,7 +503,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     throw lastError;
   }
-  async function load() {
+  async function load(options = {}) {
+    const preserveOnError = options.preserveOnError === true;
     try {
       const session = await auth.requireAuthenticated();
       const owner = encodeURIComponent(session.user.id);
@@ -416,6 +514,10 @@ document.addEventListener("DOMContentLoaded", () => {
       if (propertyGrid) propertyGrid.innerHTML = offers.length ? offers.map(offerCard).join("") : '<p class="my-listings-empty">لا توجد إعلانات عقارية مرتبطة بحسابك حتى الآن. <a href="./?add=1">أضف عقارك</a></p>';
       if (!/✓|تم /.test(status.textContent)) status.textContent = "دي إعلاناتك أنت بس — تقدر تعدّلها أو تحذفها في أي وقت.";
     } catch (e) {
+      if (preserveOnError) {
+        say("تم حفظ التعديل، لكن تعذر تحديث القائمة الآن. حدّث الصفحة لمشاهدة النسخة المحدّثة.");
+        return;
+      }
       status.textContent = e.message || "سجّل الدخول من الصفحة الرئيسية ثم افتح إعلاناتي مرة أخرى.";
       grid.innerHTML = '<a class="btn btn-gold" href="./">تسجيل الدخول</a>';
       if (propertyGrid) propertyGrid.innerHTML = "";

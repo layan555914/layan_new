@@ -2,7 +2,19 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const BUCKET = "asyut-guest-intake";
 const PUBLIC_BUCKET = "layan_real_estat";
-const allowedOrigins = new Set(["https://asyutq.com", "https://www.asyutq.com", "https://layannew-git-fix-restore-public-buyer-reque-da74d5-mostafa-6511.vercel.app"]);
+const PUBLIC_VIDEO_BUCKET = "layan_property_videos";
+const allowedOrigins = new Set([
+  "https://asyutq.com",
+  "https://www.asyutq.com",
+  "https://layannew-git-fix-restore-public-buyer-reque-da74d5-mostafa-6511.vercel.app",
+  "https://layannew-git-feat-property-text-details-vid-0e5316-mostafa-6511.vercel.app",
+  "https://layan-mdfd2oc5w-mostafa-6511.vercel.app",
+]);
+const originAllowed = (origin: string | null) => !origin || allowedOrigins.has(origin)
+  || /^https:\/\/layan[a-z0-9-]*-mostafa-6511\.vercel\.app$/i.test(origin);
+function allowedOwnerVideoPath(path: string, ownerId: string) {
+  return new RegExp("^owner-pending/" + ownerId + "/videos/[0-9a-f-]{36}\\.mp4$", "i").test(path);
+}
 const json = (body: unknown, status = 200, origin: string | null = null) => new Response(JSON.stringify(body), {
   status,
   headers: {
@@ -10,13 +22,13 @@ const json = (body: unknown, status = 200, origin: string | null = null) => new 
     "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
-    ...(origin && allowedOrigins.has(origin) ? { "Access-Control-Allow-Origin": origin } : {}),
+    ...(origin && originAllowed(origin) ? { "Access-Control-Allow-Origin": origin } : {}),
   },
 });
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const phonePattern = /^[0-9+() -]{7,20}$/;
 const cleanString = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
-const extFor = (mime: string) => mime === "image/jpeg" ? "jpg" : mime === "image/png" ? "png" : mime === "application/pdf" ? "pdf" : "";
+const extFor = (mime: string) => mime === "image/jpeg" ? "jpg" : mime === "image/png" ? "png" : mime === "application/pdf" ? "pdf" : mime === "video/mp4" ? "mp4" : "";
 
 function serviceKeyFromEnv() {
   try {
@@ -39,9 +51,29 @@ function nonNegative(p: Record<string, unknown>, key: string, max = 1000000000) 
   const n = Number(p[key]);
   return Number.isFinite(n) && n >= 0 && n <= max;
 }
+function youtubeVideoId(raw: unknown) {
+  const value = cleanString(raw, 2048);
+  if (!value) return "";
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== "https:") return "";
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+    const parts = parsed.pathname.split("/").filter(Boolean);
+    const id = host === "youtu.be" ? parts[0] || ""
+      : ["youtube.com", "m.youtube.com", "youtube-nocookie.com"].includes(host)
+        ? (parsed.pathname === "/watch" ? parsed.searchParams.get("v") || ""
+          : ["shorts", "embed"].includes(parts[0]) ? parts[1] || "" : "")
+        : "";
+    return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : "";
+  } catch {
+    return "";
+  }
+}
 function validPropertyPayload(p: Record<string, unknown>) {
   const project = /مشروع/.test(String(p.property_type || ""));
   const priceOnRequest = p.price_on_request === true;
+  const textDetailsOk = ["area_details", "bedrooms_details", "price_details"].every(key => String(p[key] || "").length <= 240);
+  const videoUrlOk = !p.video_url || Boolean(youtubeVideoId(p.video_url));
   const numericOk = ["area_m2","bedrooms","bathrooms","monthly_installment","rental_security_deposit",
     "rental_minimum_months","total_price","down_payment","paid_amount","remaining_amount",
     "remaining_installments","assignment_fee","assignment_fee_percentage","discount_amount","discount_percent"]
@@ -72,6 +104,8 @@ function validPropertyPayload(p: Record<string, unknown>) {
     && phonePattern.test(cleanString(p.contact_phone, 20))
     && typeof p.contact_consent === "boolean"
     && String(p.description || "").length <= 3000
+    && textDetailsOk
+    && videoUrlOk
     && numericOk
     && buildingIntegersOk
     && buildingCountsConsistent
@@ -89,8 +123,8 @@ function validBuyerPayload(p: Record<string, unknown>) {
     && (p.public_listing_consent === undefined || typeof p.public_listing_consent === "boolean")
     && ["max_total_price","max_upfront","max_monthly_installment","min_bedrooms"].every(key => nonNegative(p,key,1000000000));
 }
-function allowedPath(path: string, id: string, kind: "images" | "documents") {
-  const ext = kind === "images" ? "jpg" : "(pdf|jpg|png)";
+function allowedPath(path: string, id: string, kind: "images" | "documents" | "videos") {
+  const ext = kind === "images" ? "jpg" : kind === "videos" ? "mp4" : "(pdf|jpg|png)";
   return new RegExp("^pending/" + id + "/" + kind + "/[0-9a-f-]{36}\\." + ext + "$", "i").test(path);
 }
 async function adminContext(req: Request, supabaseUrl: string, publicKey: string) {
@@ -111,14 +145,17 @@ async function adminContext(req: Request, supabaseUrl: string, publicKey: string
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") {
-    if (origin && !allowedOrigins.has(origin)) return new Response("Origin not allowed", { status: 403 });
+    if (origin && !originAllowed(origin)) return new Response("Origin not allowed", { status: 403 });
     return new Response("ok", { headers: { "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin", ...(origin ? { "Access-Control-Allow-Origin": origin } : {}) } });
   }
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
-  if (origin && !allowedOrigins.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
+  if (origin && !originAllowed(origin)) return json({ error: "Origin not allowed" }, 403, origin);
   const requestUrl = new URL(req.url);
   const isRawUpload = requestUrl.searchParams.get("action") === "upload-file";
-  if (Number(req.headers.get("content-length") || 0) > (isRawUpload ? 5 * 1024 * 1024 : 1024 * 1024)) {
+  const isOwnerVideoUpload = requestUrl.searchParams.get("action") === "owner-upload-video";
+  const uploadKind = requestUrl.searchParams.get("kind") || "";
+  const rawUploadLimit = uploadKind === "videos" || isOwnerVideoUpload ? 15 * 1024 * 1024 : 5 * 1024 * 1024;
+  if (Number(req.headers.get("content-length") || 0) > (isRawUpload || isOwnerVideoUpload ? rawUploadLimit : 1024 * 1024)) {
     return json({ error: "حجم الطلب أكبر من المسموح." }, 413, origin);
   }
 
@@ -130,18 +167,106 @@ Deno.serve(async (req: Request) => {
   }
   const service = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
 
+  async function promoteGuestVideo(submission: Record<string, any>, offerId: number) {
+    const privatePath = String(submission?.payload?.video_path || "");
+    if (!privatePath) return null;
+    const submissionId = String(submission.id || "");
+    if (!uuidPattern.test(submissionId) || !allowedPath(privatePath, submissionId, "videos")) {
+      throw new Error("مسار فيديو الزائر غير صالح.");
+    }
+    const fileName = privatePath.split("/").pop() || "";
+    const publicPath = "offers/guest/" + submissionId + "/" + fileName;
+    const publicUrl = service.storage.from(PUBLIC_VIDEO_BUCKET).getPublicUrl(publicPath).data.publicUrl;
+    const { data: currentOffer, error: currentError } = await service.from("property_offers")
+      .select("video_url").eq("id", offerId).maybeSingle();
+    if (currentError) throw new Error("تعذر التحقق من فيديو الإعلان المنشور.");
+    if (currentOffer?.video_url === publicUrl) return publicUrl;
+
+    const { data: file, error: downloadError } = await service.storage.from(BUCKET).download(privatePath);
+    if (downloadError || !file) throw new Error("تعذر قراءة فيديو الزائر المحفوظ للمراجعة.");
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (bytes.length < 12 || String.fromCharCode(...bytes.slice(4, 8)) !== "ftyp") {
+      throw new Error("ملف الفيديو المرفوع ليس MP4 سليمًا.");
+    }
+    const { error: uploadError } = await service.storage.from(PUBLIC_VIDEO_BUCKET).upload(publicPath, bytes, {
+      contentType: "video/mp4", upsert: true,
+    });
+    if (uploadError) throw new Error("تعذر نقل فيديو العقار إلى مساحة الإعلانات المنشورة.");
+    const { error: updateError } = await service.from("property_offers").update({ video_url: publicUrl }).eq("id", offerId);
+    if (updateError) {
+      // The database may have committed the update even when the HTTP response was lost.
+      // Confirm the stored URL before deciding the operation failed. Never delete the
+      // public object on an uncertain result: a concurrent/retried approval may already
+      // reference this deterministic path, and deleting it would break the published ad.
+      const { data: confirmedOffer, error: confirmationError } = await service
+        .from("property_offers").select("video_url").eq("id", offerId).maybeSingle();
+      if (!confirmationError && confirmedOffer?.video_url === publicUrl) return publicUrl;
+
+      console.error(
+        "تعذر تأكيد ربط فيديو زائر؛ تم الاحتفاظ بالملف العام لإعادة المحاولة.",
+        updateError.message,
+        confirmationError?.message || "رابط الفيديو لم يظهر بعد في الإعلان."
+      );
+      throw new Error("تعذر تأكيد ربط فيديو الزائر بالإعلان. تم الاحتفاظ بالملف لإعادة المحاولة من شاشة المراجعة.");
+    }
+    return publicUrl;
+  }
+
   try {
+    if (isOwnerVideoUpload) {
+      const authorization = req.headers.get("Authorization") || "";
+      if (!authorization.startsWith("Bearer ")) return json({ error: "سجّل الدخول أولًا قبل رفع فيديو العقار." }, 401, origin);
+      const ownerClient = createClient(supabaseUrl, publicKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: { headers: { Authorization: authorization } },
+      });
+      const { data: ownerData, error: ownerError } = await ownerClient.auth.getUser(authorization.slice(7));
+      if (ownerError || !ownerData.user) return json({ error: "جلسة الحساب غير صالحة. سجّل الدخول من جديد." }, 401, origin);
+      const mime = String(req.headers.get("content-type") || "").split(";")[0].trim();
+      if (mime !== "video/mp4") return json({ error: "ارفع فيديو MP4 فقط." }, 400, origin);
+      const fp = await fingerprint(req, serviceKey);
+      const { data: allowed, error: limitError } = await service.rpc("layan_guest_take_rate_slot", {
+        p_kind: "upload", p_fingerprint_hash: fp, p_limit: 15, p_window_minutes: 60,
+      });
+      if (limitError || allowed !== true) return json({ error: "تم تجاوز عدد محاولات رفع الملفات. حاول لاحقًا." }, 429, origin);
+      const reader = req.body?.getReader();
+      if (!reader) return json({ error: "ملف الفيديو غير موجود." }, 400, origin);
+      const chunks: Uint8Array[] = []; let totalBytes = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        totalBytes += value.byteLength;
+        if (totalBytes > 15 * 1024 * 1024) {
+          await reader.cancel();
+          return json({ error: "حجم الفيديو يجب ألا يتجاوز 15 ميجابايت." }, 413, origin);
+        }
+        chunks.push(value);
+      }
+      reader.releaseLock();
+      if (totalBytes < 12) return json({ error: "ملف الفيديو غير صالح." }, 400, origin);
+      const bytes = new Uint8Array(totalBytes); let offset = 0;
+      for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+      if (String.fromCharCode(...bytes.slice(4, 8)) !== "ftyp") return json({ error: "محتوى الملف لا يبدو فيديو MP4 سليمًا." }, 400, origin);
+      const path = "owner-pending/" + ownerData.user.id + "/videos/" + crypto.randomUUID() + ".mp4";
+      const { error: uploadError } = await service.storage.from(BUCKET).upload(path, bytes, {
+        contentType: "video/mp4", upsert: false,
+      });
+      if (uploadError) return json({ error: "تعذر حفظ الفيديو في المساحة الخاصة." }, 500, origin);
+      return json({ path }, 201, origin);
+    }
+
     if (requestUrl.searchParams.get("action") === "upload-file") {
       const submissionId = String(requestUrl.searchParams.get("submission_id") || "");
       const kind = String(requestUrl.searchParams.get("kind") || "");
       if (cleanString(requestUrl.searchParams.get("honeypot"), 200) !== "") return json({ error: "تعذر التحقق من الطلب." }, 400, origin);
       const mime = String(req.headers.get("content-type") || "").split(";")[0].trim();
       const ext = extFor(mime);
-      if (!uuidPattern.test(submissionId) || !["images", "documents"].includes(kind)) {
+      if (!uuidPattern.test(submissionId) || !["images", "documents", "videos"].includes(kind)) {
         return json({ error: "بيانات رفع الملف غير صالحة." }, 400, origin);
       }
       const isImage = kind === "images";
-      if (!ext || (isImage && mime !== "image/jpeg") || (!isImage && !["application/pdf","image/jpeg","image/png"].includes(mime))) {
+      const isVideo = kind === "videos";
+      if (!ext || (isImage && mime !== "image/jpeg") || (isVideo && mime !== "video/mp4") || (!isImage && !isVideo && !["application/pdf","image/jpeg","image/png"].includes(mime))) {
         return json({ error: "نوع الملف غير مسموح." }, 400, origin);
       }
       const fp = await fingerprint(req, serviceKey);
@@ -149,7 +274,7 @@ Deno.serve(async (req: Request) => {
         p_kind: "upload", p_fingerprint_hash: fp, p_limit: 15, p_window_minutes: 60,
       });
       if (limitError || allowed !== true) return json({ error: "تم تجاوز عدد محاولات رفع الملفات. حاول لاحقًا." }, 429, origin);
-      const maxSize = 5 * 1024 * 1024;
+      const maxSize = isVideo ? 15 * 1024 * 1024 : 5 * 1024 * 1024;
       const reader = req.body?.getReader();
       if (!reader) return json({ error: "ملف الرفع غير موجود." }, 400, origin);
       const chunks: Uint8Array[] = [];
@@ -160,13 +285,13 @@ Deno.serve(async (req: Request) => {
         totalBytes += value.byteLength;
         if (totalBytes > maxSize) {
           await reader.cancel();
-          return json({ error: "حجم الملف يجب ألا يتجاوز 5 ميجابايت." }, 413, origin);
+          return json({ error: isVideo ? "حجم الفيديو يجب ألا يتجاوز 15 ميجابايت." : "حجم الملف يجب ألا يتجاوز 5 ميجابايت." }, 413, origin);
         }
         chunks.push(value);
       }
       reader.releaseLock();
-      if (totalBytes < (isImage ? 4 : 8)) {
-        return json({ error: "حجم الملف يجب ألا يتجاوز 5 ميجابايت." }, 413, origin);
+      if (totalBytes < (isImage ? 4 : isVideo ? 12 : 8)) {
+        return json({ error: isVideo ? "حجم الفيديو غير صالح." : "حجم الملف يجب ألا يتجاوز 5 ميجابايت." }, 413, origin);
       }
       const bytes = new Uint8Array(totalBytes);
       let offset = 0;
@@ -178,7 +303,9 @@ Deno.serve(async (req: Request) => {
         ? bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
         : mime === "image/png"
           ? bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47
-          : bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46;
+          : mime === "video/mp4"
+            ? String.fromCharCode(...bytes.slice(4, 8)) === "ftyp"
+            : bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46;
       if (!validSignature) return json({ error: "محتوى الملف لا يطابق نوعه الحقيقي." }, 400, origin);
       const objectPath = "pending/" + submissionId + "/" + kind + "/" + crypto.randomUUID() + "." + ext;
       const { error: uploadError } = await service.storage.from(BUCKET).upload(objectPath, bytes, {
@@ -193,19 +320,129 @@ Deno.serve(async (req: Request) => {
     const id = String(input?.submission_id || input?.id || "");
     const fp = await fingerprint(req, serviceKey);
 
+    if (action === "owner-delete-video") {
+      const authorization = req.headers.get("Authorization") || "";
+      if (!authorization.startsWith("Bearer ")) return json({ error: "سجّل الدخول أولًا." }, 401, origin);
+      const ownerClient = createClient(supabaseUrl, publicKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: { headers: { Authorization: authorization } },
+      });
+      const { data: ownerData, error: ownerError } = await ownerClient.auth.getUser(authorization.slice(7));
+      const path = String(input.path || "");
+      if (ownerError || !ownerData.user) return json({ error: "جلسة الحساب غير صالحة." }, 401, origin);
+      if (!allowedOwnerVideoPath(path, ownerData.user.id)) return json({ error: "لا يمكنك حذف ملف لا يخص حسابك." }, 403, origin);
+      const [directRefs, pendingRefs] = await Promise.all([
+        service.from("property_offers").select("id").eq("owner_id", ownerData.user.id).eq("video_staging_path", path).limit(1),
+        service.from("property_offers").select("id").eq("owner_id", ownerData.user.id).contains("pending_update", { video_staging_path: path }).limit(1),
+      ]);
+      if (directRefs.error || pendingRefs.error) return json({ error: "تعذر التأكد من ارتباط الفيديو بإعلان قبل الحذف." }, 500, origin);
+      if ((directRefs.data || []).length || (pendingRefs.data || []).length) {
+        return json({ error: "لا يمكن حذف فيديو ما زال مرتبطًا بإعلان أو تعديل قيد المراجعة." }, 409, origin);
+      }
+      const { error } = await service.storage.from(BUCKET).remove([path]);
+      if (error) return json({ error: "تعذر حذف الفيديو المؤقت." }, 500, origin);
+      return json({ deleted: true }, 200, origin);
+    }
+
+    if (action === "admin-preview-owner-video") {
+      const { role } = await adminContext(req, supabaseUrl, publicKey);
+      if (!["owner","admin"].includes(role)) return json({ error: "معاينة فيديو المراجعة غير متاحة لهذا الحساب." }, 403, origin);
+      const kind = String(input.kind || ""), offerId = Number(input.id);
+      if (!Number.isSafeInteger(offerId) || offerId < 1 || !["new","edit"].includes(kind)) return json({ error: "بيانات المعاينة غير صالحة." }, 400, origin);
+      let row: any = null;
+      if (kind === "new") {
+        const result = await service.from("property_offers").select("owner_id,video_staging_path,status").eq("id", offerId).maybeSingle();
+        if (result.error) return json({ error: "تعذر قراءة بيانات الفيديو المعلّق." }, 500, origin);
+        row = result.data;
+      } else {
+        const result = await service.from("property_offers").select("owner_id,pending_update,update_status").eq("id", offerId).maybeSingle();
+        if (result.error) return json({ error: "تعذر قراءة بيانات تعديل الفيديو." }, 500, origin);
+        row = result.data;
+      }
+      const stagedPath = kind === "new" ? String(row?.video_staging_path || "") : String(row?.pending_update?.video_staging_path || "");
+      if (!row?.owner_id || !allowedOwnerVideoPath(stagedPath, String(row.owner_id))) return json({ error: "لا يوجد فيديو خاص ينتظر المعاينة." }, 404, origin);
+      const { data, error } = await service.storage.from(BUCKET).createSignedUrl(stagedPath, 300);
+      if (error || !data?.signedUrl) return json({ error: "تعذر إنشاء معاينة مؤقتة للفيديو." }, 500, origin);
+      return json({ preview_url: data.signedUrl, expires_in: 300 }, 200, origin);
+    }
+
+    if (action === "admin-review-owner-video") {
+      const { userClient, role } = await adminContext(req, supabaseUrl, publicKey);
+      const kind = String(input.kind || ""), decision = String(input.decision || ""), offerId = Number(input.id);
+      if (role !== "owner" || !Number.isSafeInteger(offerId) || offerId < 1
+          || !["new","edit"].includes(kind) || !["approve","reject"].includes(decision)) {
+        return json({ error: "اعتماد أو رفض فيديوهات العقارات متاح لمالك المنصة فقط." }, 403, origin);
+      }
+      let row: any = null;
+      if (kind === "new") {
+        const result = await service.from("property_offers").select("owner_id,video_staging_path,status,verification_status,video_url").eq("id", offerId).maybeSingle();
+        if (result.error) return json({ error: "تعذر قراءة الإعلان." }, 500, origin);
+        row = result.data;
+        if (row?.status === "available" && !row?.video_staging_path) return json({ status: "approved", already_processed: true }, 200, origin);
+      } else {
+        const result = await service.from("property_offers").select("owner_id,pending_update,update_status").eq("id", offerId).maybeSingle();
+        if (result.error) return json({ error: "تعذر قراءة التعديل." }, 500, origin);
+        row = result.data;
+        if (row?.update_status !== "pending" && !row?.pending_update?.video_staging_path) return json({ status: "approved", already_processed: true }, 200, origin);
+      }
+      const stagedPath = kind === "new" ? String(row?.video_staging_path || "") : String(row?.pending_update?.video_staging_path || "");
+      const ownerId = String(row?.owner_id || "");
+      if (!ownerId || !allowedOwnerVideoPath(stagedPath, ownerId)) return json({ error: "الفيديو الخاص غير موجود أو لم يعد مرتبطًا بهذا الطلب." }, 409, origin);
+
+      if (decision === "reject") {
+        const { error } = await userClient.rpc("layan_admin_review_owner_video", {
+          p_kind: kind, p_id: offerId, p_staging_path: stagedPath,
+          p_public_url: null, p_decision: "reject", p_notes: cleanString(input.note, 500),
+        });
+        if (error) return json({ error: error.message || "تعذر رفض الفيديو." }, 400, origin);
+        const { error: cleanupError } = await service.storage.from(BUCKET).remove([stagedPath]);
+        return json({ status: "rejected", temporary_file_cleanup_pending: Boolean(cleanupError) }, 200, origin);
+      }
+
+      const { data: privateFile, error: downloadError } = await service.storage.from(BUCKET).download(stagedPath);
+      if (downloadError || !privateFile) return json({ error: "تعذر قراءة فيديو MP4 الخاص." }, 500, origin);
+      const bytes = new Uint8Array(await privateFile.arrayBuffer());
+      if (bytes.length < 12 || String.fromCharCode(...bytes.slice(4, 8)) !== "ftyp") return json({ error: "ملف الفيديو الخاص ليس MP4 سليمًا." }, 400, origin);
+      const publicPath = "offers/" + ownerId + "/videos/" + crypto.randomUUID() + ".mp4";
+      const { error: uploadError } = await service.storage.from(PUBLIC_VIDEO_BUCKET).upload(publicPath, bytes, { contentType: "video/mp4", upsert: false });
+      if (uploadError) return json({ error: "تعذر تجهيز الفيديو للنشر." }, 500, origin);
+      const publicUrl = service.storage.from(PUBLIC_VIDEO_BUCKET).getPublicUrl(publicPath).data.publicUrl;
+      const { error: reviewError } = await userClient.rpc("layan_admin_review_owner_video", {
+        p_kind: kind, p_id: offerId, p_staging_path: stagedPath,
+        p_public_url: publicUrl, p_decision: "approve", p_notes: null,
+      });
+      if (reviewError) {
+        const check = await service.from("property_offers").select("video_url,status,update_status").eq("id", offerId).maybeSingle();
+        let linked = false;
+        if (!check.error && check.data?.video_url === publicUrl) linked = kind === "new" ? check.data?.status === "available" : check.data?.update_status !== "pending";
+        if (!linked) {
+          if (!check.error && check.data?.video_url !== publicUrl) {
+            const { error: orphanError } = await service.storage.from(PUBLIC_VIDEO_BUCKET).remove([publicPath]);
+            if (orphanError) console.warn("تعذر تنظيف فيديو عام لم يرتبط بإعلان:", orphanError.message);
+          }
+          return json({ error: reviewError.message || "تعذر اعتماد الفيديو. لم يتغير الإعلان المنشور." }, 400, origin);
+        }
+      }
+      const { error: cleanupError } = await service.storage.from(BUCKET).remove([stagedPath]);
+      return json({ status: "approved", temporary_file_cleanup_pending: Boolean(cleanupError) }, 200, origin);
+    }
+
     if (action === "submit-property") {
       if (!uuidPattern.test(id) || cleanString(input.honeypot, 200) !== "" || !input.payload || typeof input.payload !== "object" || Array.isArray(input.payload) || !validPropertyPayload(input.payload)) {
         return json({ error: "راجع بيانات العقار وبيانات التواصل قبل الإرسال." }, 400, origin);
       }
       const imagePaths = Array.isArray(input.image_paths) ? input.image_paths.map(String) : [];
       const documentPaths = Array.isArray(input.document_paths) ? input.document_paths.map(String) : [];
+      const videoPath = String(input.payload.video_path || "");
       if (imagePaths.length > 8 || documentPaths.length > 5
           || new Set(imagePaths).size !== imagePaths.length || new Set(documentPaths).size !== documentPaths.length
           || imagePaths.some((p: string) => !allowedPath(p, id, "images"))
-          || documentPaths.some((p: string) => !allowedPath(p, id, "documents"))) {
+          || documentPaths.some((p: string) => !allowedPath(p, id, "documents"))
+          || (videoPath !== "" && !allowedPath(videoPath, id, "videos"))) {
         return json({ error: "قائمة الصور أو المستندات غير صالحة." }, 400, origin);
       }
-      for (const [kind, paths] of [["images", imagePaths], ["documents", documentPaths]] as const) {
+      const mediaLists = [["images", imagePaths], ["documents", documentPaths], ["videos", videoPath ? [videoPath] : []] ] as const;
+      for (const [kind, paths] of mediaLists) {
         if (!paths.length) continue;
         const { data: files, error } = await service.storage.from(BUCKET).list("pending/" + id + "/" + kind, { limit: 20 });
         if (error) return json({ error: "تعذر التحقق من الملفات المرفوعة." }, 500, origin);
@@ -256,7 +493,7 @@ Deno.serve(async (req: Request) => {
       let removed = 0;
       for (const folder of folders) {
         if (!uuidPattern.test(String(folder.name || "")) || pendingIds.has(String(folder.name))) continue;
-        for (const kind of ["images", "documents"]) {
+        for (const kind of ["images", "documents", "videos"]) {
           const prefix = "pending/" + folder.name + "/" + kind;
           const files: { name: string; created_at?: string | null; updated_at?: string | null }[] = [];
           for (let offset = 0; ; offset += 100) {
@@ -300,7 +537,9 @@ Deno.serve(async (req: Request) => {
             return data?.signedUrl || null;
           })),
         ]);
-        return { ...row, image_urls: images.filter(Boolean), document_urls: documents.filter(Boolean) };
+        const videoPath = String(((row.payload || {}) as Record<string, unknown>).video_path || "");
+        const { data: videoData } = videoPath ? await service.storage.from(BUCKET).createSignedUrl(videoPath, 300) : { data: null };
+        return { ...row, image_urls: images.filter(Boolean), document_urls: documents.filter(Boolean), video_preview_url: videoData?.signedUrl || null };
       }));
       return json({ role, properties: propertyRows, buyers: buyers.data || [], buyerPublicationCandidates: buyerPublicationCandidates.data || [], buyerOffers: buyerOffers.data || [] }, 200, origin);
     }
@@ -314,7 +553,14 @@ Deno.serve(async (req: Request) => {
       const submission = Array.isArray(rows) ? rows[0] : null;
       if (getError || !submission) return json({ error: "الطلب غير موجود." }, 404, origin);
       if (submission.status === "approved" && submission.published_offer_id) {
-        return json({ status: "approved", offer_id: submission.published_offer_id, already_processed: true }, 200, origin);
+        try {
+          await promoteGuestVideo(submission, Number(submission.published_offer_id));
+          const approvedPaths = [...(submission.image_paths || []), ...(submission.document_paths || []), ...(submission.payload?.video_path ? [String(submission.payload.video_path)] : [])] as string[];
+          const { error: cleanupError } = approvedPaths.length ? await service.storage.from(BUCKET).remove(approvedPaths) : { error: null };
+          return json({ status: "approved", offer_id: submission.published_offer_id, already_processed: true, temporary_file_cleanup_pending: Boolean(cleanupError) }, 200, origin);
+        } catch (error) {
+          return json({ error: String(error instanceof Error ? error.message : error) }, 500, origin);
+        }
       }
       if (submission.status !== "pending") return json({ error: "الطلب تمت مراجعته بالفعل." }, 409, origin);
       if (input.decision === "reject") {
@@ -341,6 +587,7 @@ Deno.serve(async (req: Request) => {
             p_id: id, p_image_urls: publicUrls,
           });
           if (publishError) throw new Error(publishError.message || "تعذر نشر إعلان الزائر.");
+          await promoteGuestVideo(submission, Number(offerId));
 
           // Concurrent approvals are serialized by the publish RPC. If another
           // request won the race, this call returns the existing offer ID; remove
@@ -363,7 +610,7 @@ Deno.serve(async (req: Request) => {
             }
           }
 
-          const approvedTempPaths = [...(submission.image_paths || []), ...(submission.document_paths || [])] as string[];
+          const approvedTempPaths = [...(submission.image_paths || []), ...(submission.document_paths || []), ...(submission.payload?.video_path ? [String(submission.payload.video_path)] : [])] as string[];
           const { error: cleanupError } = approvedTempPaths.length
             ? await service.storage.from(BUCKET).remove(approvedTempPaths)
             : { error: null };
@@ -372,13 +619,18 @@ Deno.serve(async (req: Request) => {
           const { data: latestRows } = await service.rpc("layan_guest_get_property_submission", { p_id: id });
           const latest = Array.isArray(latestRows) ? latestRows[0] : null;
           if (latest?.status === "approved" && latest?.published_offer_id) {
-            return json({ status: "approved", offer_id: latest.published_offer_id, recovered_after_connection_error: true }, 200, origin);
+            try {
+              await promoteGuestVideo(latest, Number(latest.published_offer_id));
+              return json({ status: "approved", offer_id: latest.published_offer_id, recovered_after_connection_error: true }, 200, origin);
+            } catch (recoveryError) {
+              return json({ error: String(recoveryError instanceof Error ? recoveryError.message : recoveryError) }, 500, origin);
+            }
           }
           if (publicPaths.length) await service.storage.from(PUBLIC_BUCKET).remove(publicPaths);
           return json({ error: String(error instanceof Error ? error.message : error) }, 400, origin);
         }
       }
-      const paths = [...(submission.image_paths || []), ...(submission.document_paths || [])] as string[];
+      const paths = [...(submission.image_paths || []), ...(submission.document_paths || []), ...(submission.payload?.video_path ? [String(submission.payload.video_path)] : [])] as string[];
       const { error: cleanupError } = paths.length
         ? await service.storage.from(BUCKET).remove(paths)
         : { error: null };

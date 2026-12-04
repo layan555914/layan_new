@@ -149,16 +149,16 @@ assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requ
   sw.includes('"./buyer-requests.js?v=20261201-consent-only-1"') &&
   sw.includes('"./admin-buyer-board.js?v=20261201-consent-review-1"'),
   "The public buyer board must be linked from navigation/forms and included in the PWA shell.");
-assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261203-building-details-1"),
+assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261203-property-video-details-1"),
   "The Edge Function and admin moderation PWA assets must be configured.");
 assert.ok(requests.includes("اعتمدتها الإدارة") && requests.includes("لا يظهر طلب العميل للعامة إلا بموافقته وبعد مراجعة الإدارة"),
   "The buyer request page must explain admin-only intake and consent-gated public summaries.");
-assert.ok(offers.includes("gubabase.js?v=20261203-building-details-1") &&
-  offers.includes("app.js?v=20261203-building-details-1") &&
+assert.ok(offers.includes("gubabase.js?v=20261203-property-video-details-1") &&
+  offers.includes("app.js?v=20261203-property-video-details-1") &&
   offers.includes("buyer.js?v=20261203-building-tower-1") &&
   index.includes("buyer.js?v=20261203-building-tower-1") &&
-  sw.includes("./gubabase.js?v=20261203-building-details-1") &&
-  sw.includes("./app.js?v=20261203-building-details-1") &&
+  sw.includes("./gubabase.js?v=20261203-property-video-details-1") &&
+  sw.includes("./app.js?v=20261203-property-video-details-1") &&
   sw.includes("./buyer.js?v=20261203-building-tower-1"),
   "Guest submission helpers and forms must use matching versioned PWA assets.");
 

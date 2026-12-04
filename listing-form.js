@@ -42,7 +42,7 @@
     section(4, "بيانات المعاملة والسعر", "تظهر هنا الحقول المناسبة لنوع المعاملة الذي اخترته: البيع أو الإيجار أو التنازل.",
       [byId("transactionPricePlaceholder"), byId("saleFields"), byId("rentalFields"), byId("assignmentFields")], "lf-money"),
     section(5, "الصور والمستندات", "صور واضحة نهارًا. يمكنك التصوير مباشرة بالكاميرا. المستندات خاصة للإدارة فقط.",
-      [field("photos"), field("documents")]),
+      [field("photos"), field("video_file"), field("video_url"), field("documents")]),
     section(6, "التواصل والوصف", "",
       [field("contact_name"), field("contact_phone"), field("contact_consent"), field("description"), field("promotion_plan")])
   ];

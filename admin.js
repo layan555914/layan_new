@@ -31,6 +31,32 @@ document.addEventListener("DOMContentLoaded", () => {
   const auth = window.LAYAN_SUPABASE;
   let session = auth?.getSession?.() || null;
   const setStatus = message => { status.textContent = message || ""; };
+  async function ownerVideoAction(payload) {
+    await ensureFreshSession();
+    const response = await fetch(base + "/functions/v1/guest-intake", {
+      method: "POST",
+      headers: { apikey: key, Authorization: "Bearer " + session.access_token, "Content-Type": "application/json" },
+      body: JSON.stringify(payload), redirect: "error"
+    });
+    const raw = await response.text(); let data = null;
+    try { data = raw ? JSON.parse(raw) : null; } catch (_) {}
+    if (!response.ok) throw new Error(data?.error || "تعذر تنفيذ إجراء فيديو العقار.");
+    return data;
+  }
+  async function loadOwnerVideoPreviews(rows) {
+    await Promise.all((rows || []).filter(row => row.video_staging_path).map(async row => {
+      const card = Array.from(document.querySelectorAll("#pendingPropertyOffers [data-property-offer-id]")).find(node => node.dataset.propertyOfferId === String(row.id));
+      const target = card?.querySelector("[data-owner-video-preview]");
+      if (!target) return;
+      try {
+        const preview = await ownerVideoAction({ action: "admin-preview-owner-video", kind: "new", id: row.id });
+        const video = document.createElement("video");
+        video.controls = true; video.playsInline = true; video.preload = "metadata";
+        video.style.cssText = "display:block;width:min(100%,520px);max-height:260px;margin:10px 0;background:#17120f";
+        video.src = preview.preview_url; target.replaceChildren(video);
+      } catch (error) { target.textContent = error.message || "تعذرت معاينة الفيديو الخاص."; }
+    }));
+  }
   async function ensureFreshSession() {
     if (!session?.access_token) session = auth?.getSession?.() || null;
     if (!session?.access_token) throw new Error("سجّل الدخول إلى حساب الإدارة أولًا.");
@@ -181,19 +207,20 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!target) return;
     target.innerHTML = '<p class="admin-empty">جارٍ تحميل تفاصيل التنازلات والعقارات...</p>';
     try {
-      const baseColumns = "id,title,property_type,listing_purpose,city,area,area_m2,building_floors,building_units_count,building_available_units_count,total_price,price_on_request,rental_period,rental_furnishing,rental_security_deposit,rental_minimum_months,down_payment,paid_amount,remaining_amount,monthly_installment,assignment_fee,discount_amount,developer_name,project_name,contact_name,contact_phone,description,verification_status,developer_approval_status,verification_notes,created_at";
+      const baseColumns = "id,title,owner_id,property_type,listing_purpose,city,area,area_m2,area_details,bedrooms_details,price_details,video_url,video_staging_path,building_floors,building_units_count,building_available_units_count,total_price,price_on_request,rental_period,rental_furnishing,rental_security_deposit,rental_minimum_months,down_payment,paid_amount,remaining_amount,monthly_installment,assignment_fee,discount_amount,developer_name,project_name,contact_name,contact_phone,description,verification_status,developer_approval_status,verification_notes,created_at";
       const legacyColumns = baseColumns.split(",").filter(name =>
-        !["rental_period", "rental_furnishing", "rental_security_deposit", "rental_minimum_months", "building_floors", "building_units_count", "building_available_units_count"].includes(name)
+        !["owner_id", "rental_period", "rental_furnishing", "rental_security_deposit", "rental_minimum_months", "building_floors", "building_units_count", "building_available_units_count", "area_details", "bedrooms_details", "price_details", "video_url", "video_staging_path"].includes(name)
       ).join(",");
       const filters = "&status=eq.pending&or=(verification_status.eq.pending,verification_status.eq.under_review)&order=created_at.asc";
       let rows;
       try { rows = await request("/rest/v1/property_offers?select=" + baseColumns + filters); }
       catch (error) {
-        if (!/rental_period|rental_furnishing|rental_security_deposit|rental_minimum_months|building_floors|building_units_count|building_available_units_count|column .* does not exist|schema cache|PGRST204/i.test(String(error.message || error)) && !/HTTP 400/.test(String(error.message || error))) throw error;
+        if (!/rental_period|rental_furnishing|rental_security_deposit|rental_minimum_months|building_floors|building_units_count|building_available_units_count|area_details|bedrooms_details|price_details|video_url|video_staging_path|column .* does not exist|schema cache|PGRST204/i.test(String(error.message || error)) && !/HTTP 400/.test(String(error.message || error))) throw error;
         rows = await request("/rest/v1/property_offers?select=" + legacyColumns + filters);
       }
       if (!Array.isArray(rows) || !rows.length) { target.innerHTML = '<p class="admin-empty">لا توجد إعلانات عقارية معلقة.</p>'; return; }
-      target.innerHTML = rows.map(x => '<article class="admin-ad" data-property-offer-id="' + esc(x.id) + '"><div><span class="admin-chip">' + esc(x.property_type || "عقار") + ' · ' + esc(x.listing_purpose || "بيع") + '</span><h2>' + esc(x.title) + '</h2><p><strong>الموقع:</strong> ' + esc(x.city || "أسيوط") + (x.area ? " · " + esc(x.area) : "") + '</p><p><strong>المساحة:</strong> ' + (x.area_m2 == null ? "غير محددة" : esc(x.area_m2) + " م²") + '</p>' + (["عمارة", "برج"].includes(x.property_type) ? '<p><strong>بيانات المبنى:</strong> ' + (x.building_floors != null ? esc(x.building_floors) + " دور" : "عدد الأدوار غير محدد") + (x.building_units_count != null ? " · " + esc(x.building_units_count) + " وحدة إجمالًا" : "") + (x.building_available_units_count != null ? " · " + esc(x.building_available_units_count) + " وحدة متاحة" : "") + '</p>' : '') + '<p><strong>السعر:</strong> ' + (x.price_on_request ? "عند التواصل" : Number(x.total_price || 0).toLocaleString("ar-EG-u-nu-latn") + " جنيه") + '</p>' + (x.listing_purpose === "إيجار" ? '<p><strong>تفاصيل الإيجار:</strong> ' + esc(x.rental_period || "شهري") + ' · ' + esc(x.rental_furnishing || "حالة التأثيث غير محددة") + (x.rental_security_deposit != null ? ' · التأمين: ' + Number(x.rental_security_deposit).toLocaleString("ar-EG-u-nu-latn") + ' جنيه' : '') + (x.rental_minimum_months != null ? ' · الحد الأدنى: ' + esc(x.rental_minimum_months) + ' شهر' : '') + '</p>' : '') + '<p><strong>المقدم:</strong> ' + Number(x.down_payment || 0).toLocaleString("ar-EG-u-nu-latn") + ' جنيه · <strong>المدفوع:</strong> ' + Number(x.paid_amount || 0).toLocaleString("ar-EG-u-nu-latn") + ' جنيه</p><p><strong>المتبقي:</strong> ' + Number(x.remaining_amount || 0).toLocaleString("ar-EG-u-nu-latn") + ' جنيه · <strong>القسط:</strong> ' + Number(x.monthly_installment || 0).toLocaleString("ar-EG-u-nu-latn") + ' جنيه</p><p><strong>رسوم التنازل:</strong> ' + Number(x.assignment_fee || 0).toLocaleString("ar-EG-u-nu-latn") + ' جنيه · <strong>الخصم:</strong> ' + Number(x.discount_amount || 0).toLocaleString("ar-EG-u-nu-latn") + ' جنيه</p><p><strong>المطور/المشروع:</strong> ' + esc(x.developer_name || "غير مسجل") + ' / ' + esc(x.project_name || "غير مسجل") + '</p><p><strong>صاحب الإعلان:</strong> ' + esc(x.contact_name || "غير مسجل") + ' · ' + esc(x.contact_phone || "لا يوجد هاتف") + '</p><p>' + esc(x.description || "") + '</p><p><strong>حالة التحقق:</strong> ' + esc(x.verification_status || "غير محددة") + ' · <strong>موافقة المطور:</strong> ' + esc(x.developer_approval_status || "غير محددة") + '</p>' + (x.verification_notes ? '<p class="admin-chip">' + esc(x.verification_notes) + '</p>' : '') + '<div class="admin-actions"><button type="button" class="btn btn-gold" data-property-action="approve">اعتماد ونشر</button><button type="button" class="btn btn-outline-dark" data-property-action="reject">رفض مع السبب</button></div></div></article>').join("");
+      target.innerHTML = rows.map(x => '<article class="admin-ad" data-property-offer-id="' + esc(x.id) + '"' + (x.video_staging_path ? ' data-owner-video-staged="1"' : '') + '><div><span class="admin-chip">' + esc(x.property_type || "عقار") + ' · ' + esc(x.listing_purpose || "بيع") + '</span><h2>' + esc(x.title) + '</h2><p><strong>الموقع:</strong> ' + esc(x.city || "أسيوط") + (x.area ? " · " + esc(x.area) : "") + '</p><p><strong>المساحة:</strong> ' + (x.area_m2 == null ? "غير محددة" : esc(x.area_m2) + " م²") + '</p>' + (x.area_details ? '<p><strong>تفاصيل المساحة:</strong> ' + esc(x.area_details) + '</p>' : '') + (x.bedrooms_details ? '<p><strong>تفاصيل الغرف:</strong> ' + esc(x.bedrooms_details) + '</p>' : '') + (["عمارة", "برج"].includes(x.property_type) ? '<p><strong>بيانات المبنى:</strong> ' + (x.building_floors != null ? esc(x.building_floors) + " دور" : "عدد الأدوار غير محدد") + (x.building_units_count != null ? " · " + esc(x.building_units_count) + " وحدة إجمالًا" : "") + (x.building_available_units_count != null ? " · " + esc(x.building_available_units_count) + " وحدة متاحة" : "") + '</p>' : '') + '<p><strong>السعر:</strong> ' + (x.price_on_request ? "عند التواصل" : Number(x.total_price || 0).toLocaleString("ar-EG-u-nu-latn") + " جنيه") + '</p>' + (x.price_details ? '<p><strong>تفاصيل السعر:</strong> ' + esc(x.price_details) + '</p>' : '') + (x.video_url ? (/youtube|youtu\\.be/i.test(x.video_url) ? '<p><a href="' + esc(x.video_url) + '" target="_blank" rel="noopener noreferrer">مشاهدة فيديو يوتيوب</a></p>' : '<video controls playsinline preload="metadata" style="display:block;width:min(100%,520px);max-height:260px;margin:10px 0;background:#17120f" src="' + esc(x.video_url) + '"></video>') : '') + (x.video_staging_path ? '<div data-owner-video-preview>جارٍ تجهيز معاينة الفيديو الخاص...</div>' : '') + (x.listing_purpose === "إيجار" ? '<p><strong>تفاصيل الإيجار:</strong> ' + esc(x.rental_period || "شهري") + ' · ' + esc(x.rental_furnishing || "حالة التأثيث غير محددة") + (x.rental_security_deposit != null ? ' · التأمين: ' + Number(x.rental_security_deposit).toLocaleString("ar-EG-u-nu-latn") + ' جنيه' : '') + (x.rental_minimum_months != null ? ' · الحد الأدنى: ' + esc(x.rental_minimum_months) + ' شهر' : '') + '</p>' : '') + '<p><strong>المقدم:</strong> ' + Number(x.down_payment || 0).toLocaleString("ar-EG-u-nu-latn") + ' جنيه · <strong>المدفوع:</strong> ' + Number(x.paid_amount || 0).toLocaleString("ar-EG-u-nu-latn") + ' جنيه</p><p><strong>المتبقي:</strong> ' + Number(x.remaining_amount || 0).toLocaleString("ar-EG-u-nu-latn") + ' جنيه · <strong>القسط:</strong> ' + Number(x.monthly_installment || 0).toLocaleString("ar-EG-u-nu-latn") + ' جنيه</p><p><strong>رسوم التنازل:</strong> ' + Number(x.assignment_fee || 0).toLocaleString("ar-EG-u-nu-latn") + ' جنيه · <strong>الخصم:</strong> ' + Number(x.discount_amount || 0).toLocaleString("ar-EG-u-nu-latn") + ' جنيه</p><p><strong>المطور/المشروع:</strong> ' + esc(x.developer_name || "غير مسجل") + ' / ' + esc(x.project_name || "غير مسجل") + '</p><p><strong>صاحب الإعلان:</strong> ' + esc(x.contact_name || "غير مسجل") + ' · ' + esc(x.contact_phone || "لا يوجد هاتف") + '</p><p>' + esc(x.description || "") + '</p><p><strong>حالة التحقق:</strong> ' + esc(x.verification_status || "غير محددة") + ' · <strong>موافقة المطور:</strong> ' + esc(x.developer_approval_status || "غير محددة") + '</p>' + (x.verification_notes ? '<p class="admin-chip">' + esc(x.verification_notes) + '</p>' : '') + '<div class="admin-actions"><button type="button" class="btn btn-gold" data-property-action="approve">اعتماد ونشر</button><button type="button" class="btn btn-outline-dark" data-property-action="reject">رفض مع السبب</button></div></div></article>').join("");
+      await loadOwnerVideoPreviews(rows);
     } catch (error) { target.innerHTML = '<p class="admin-empty">' + esc(error.message || "تعذر تحميل الإعلانات العقارية.") + '</p>'; }
   }
   async function loadTrustBadgeOffers() {
@@ -902,10 +929,14 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (!window.confirm("اعتماد الإعلان ونشره للزوار؟")) return;
     button.disabled = true;
     try {
-      await request("/rest/v1/rpc/layan_admin_review_property_offer", {
-        method: "POST",
-        body: JSON.stringify({ p_id: Number(card.dataset.propertyOfferId), p_action: action, p_notes: notes })
-      });
+      if (card.dataset.ownerVideoStaged === "1") {
+        await ownerVideoAction({ action: "admin-review-owner-video", kind: "new", id: Number(card.dataset.propertyOfferId), decision: action, note: notes });
+      } else {
+        await request("/rest/v1/rpc/layan_admin_review_property_offer", {
+          method: "POST",
+          body: JSON.stringify({ p_id: Number(card.dataset.propertyOfferId), p_action: action, p_notes: notes })
+        });
+      }
       let pushStatus = "";
       if (action === "approve") {
         try {

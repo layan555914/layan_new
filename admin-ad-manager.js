@@ -33,11 +33,11 @@
     property_offer: [
       ["title","عنوان الإعلان","text",true],["property_type","نوع العقار","select",true,propertyTypes],
       ["listing_purpose","الغرض","select",true,purposes],["city","المدينة / المركز","text",false],
-      ["area","الحي / المنطقة","text",false],["area_m2","المساحة بالمتر","number",false],
-      ["bedrooms","عدد الغرف","number",false],["bathrooms","عدد الحمامات","number",false],
+      ["area","الحي / المنطقة","text",false],["area_m2","المساحة وتفاصيلها","property-area",false],
+      ["bedrooms","عدد الغرف وتفاصيلها","property-bedrooms",false],["bathrooms","عدد الحمامات","number",false],
       ["land_ownership_authority","جهة ملكية الأرض","text",false],["land_permit_details","تفاصيل الترخيص","text",false],
       ["land_utilities","المرافق","text",false],["land_zoning","الاشتراطات / الاستخدام","text",false],
-      ["total_price","السعر الإجمالي","number",false],["price_on_request","السعر عند التواصل","checkbox",false],
+      ["total_price","السعر أو تفاصيله","property-price",false],["video_url","رابط فيديو يوتيوب","url",false],["price_on_request","السعر عند التواصل","checkbox",false],
       ["down_payment","المقدم","number",false],["paid_amount","المبلغ المدفوع","number",false],
       ["remaining_amount","المتبقي","number",false],["monthly_installment","القسط الشهري","number",false],
       ["assignment_fee","رسوم التنازل","number",false],["assignment_fee_percentage","نسبة رسوم التنازل","number",false],
@@ -75,9 +75,15 @@
     if (type === "textarea") return '<label class="as-field is-wide">' + esc(label) + '<textarea name="' + key + '" data-field="' + key + '" rows="3"' + req + '>' + esc(val) + '</textarea></label>';
     if (type === "select") return '<label class="as-field">' + esc(label) + '<select name="' + key + '" data-field="' + key + '"' + req + '>' + selectValue(val || options[0], options) + '</select></label>';
     if (type === "checkbox") return '<label class="as-field as-check"><input name="' + key + '" data-field="' + key + '" type="checkbox"' + (value === true || val === "true" ? " checked" : "") + '> ' + esc(label) + '</label>';
+    const propertyKind = type.startsWith("property-") ? type.slice("property-".length) : "";
     const numeric = type === "number";
     const signed = key === "latitude" || key === "longitude";
-    return '<label class="as-field">' + esc(label) + '<input name="' + key + '" data-field="' + key + '" type="' + type + '"' + (numeric ? (signed ? ' step="any"' : ' min="0" step="any"') : ' maxlength="1000"') + ' value="' + esc(val) + '"' + req + '></label>';
+    const inputType = propertyKind ? "text" : type;
+    const inputmode = propertyKind === "bedrooms" ? ' inputmode="numeric"' : propertyKind ? ' inputmode="decimal"' : "";
+    const detailsName = propertyKind === "area" ? "area_details" : propertyKind === "bedrooms" ? "bedrooms_details" : propertyKind === "price" ? "price_details" : "";
+    const propertyAttrs = propertyKind ? ' data-property-text-field="' + propertyKind + '" data-details-target="' + detailsName + '"' : "";
+    const hiddenDetails = detailsName ? '<input type="hidden" name="' + detailsName + '" data-field="' + detailsName + '">' : "";
+    return '<label class="as-field">' + esc(label) + '<input name="' + key + '" data-field="' + key + '" type="' + inputType + '"' + (numeric ? (signed ? ' step="any"' : ' min="0" step="any"') : propertyKind ? ' maxlength="240"' : ' maxlength="1000"') + inputmode + propertyAttrs + ' value="' + esc(val) + '"' + req + '>' + hiddenDetails + '</label>';
   }
   function displayStatus(row, kind) {
     return kind === "property_offer" ? (row.status + " · " + (row.verification_status || "بدون تحقق")) : row.status;
@@ -108,7 +114,14 @@
     return '<form class="as-form" novalidate>' +
       '<div class="as-dialog-head"><h2>' + (creating ? "إضافة " + labels[kind] + " لعميل" : "تعديل " + labels[kind]) + '</h2><button type="button" class="as-close" data-close aria-label="إغلاق">×</button></div>' +
       (creating ? '<label class="as-field is-wide">بريد صاحب الإعلان المسجل *<input type="email" name="owner_email" required value="" placeholder="name@example.com"><small>سيظل الإعلان مربوطًا بهذا الحساب بعد الحفظ.</small></label>' : '<p class="admin-empty">صاحب الإعلان: ' + esc(row.owner_id || "غير محدد") + ' — لن يتم تغيير ملكية الإعلان.</p>') +
-      '<div class="as-grid">' + fields.map(s => inputFor(s, row?.[s[0]] ?? (s[0] === "city" ? "أسيوط" : s[0] === "listing_type" ? "خدمة" : s[0] === "down_payment" ? 0 : ""))).join("") +
+      '<div class="as-grid">' + fields.map(s => {
+        const key = s[0];
+        const value = key === "area_m2" ? (window.ASYUT_PROPERTY_TEXT_FIELDS?.compose(row?.area_m2, row?.area_details) ?? row?.area_m2)
+          : key === "bedrooms" ? (window.ASYUT_PROPERTY_TEXT_FIELDS?.compose(row?.bedrooms, row?.bedrooms_details) ?? row?.bedrooms)
+          : key === "total_price" ? (window.ASYUT_PROPERTY_TEXT_FIELDS?.compose(row?.total_price, row?.price_details) ?? row?.total_price)
+          : row?.[key] ?? (key === "city" ? "أسيوط" : key === "listing_type" ? "خدمة" : key === "down_payment" ? 0 : "");
+        return inputFor(s, value);
+      }).join("") +
       (kind === "property_offer" ? '<label class="as-check is-wide"><input type="checkbox" data-contact-consent> تأكدت من موافقة العميل على نشر رقم التواصل إذا تم إدخاله</label>' : "") +
       featureControl +
       (kind === "property_offer" && creating ? '<label class="as-check is-wide"><input type="checkbox" name="featured_requested" data-featured-request> طلب إعلان مميز (طلب فقط حتى الاتفاق والتفعيل من الإدارة)</label>' : "") +
@@ -178,9 +191,23 @@
       const [key,,type] = spec;
       const el = form.querySelector('[data-field="' + key + '"]');
       if (!el) continue;
-      if (type === "number") data[key] = el.value.trim() === "" ? (["down_payment","price","requested_days","requested_price","assignment_fee","assignment_fee_percentage","discount_amount","discount_percent"].includes(key) ? 0 : null) : Number(el.value);
+      if (type.startsWith("property-")) {
+        const kind = type.slice("property-".length);
+        const parsed = window.ASYUT_PROPERTY_TEXT_FIELDS?.parse(el.value, kind) || {
+          number: el.value.trim() === "" ? null : Number(el.value), details: null
+        };
+        const detailsName = kind === "area" ? "area_details" : kind === "bedrooms" ? "bedrooms_details" : "price_details";
+        data[key] = parsed.number;
+        data[detailsName] = parsed.details || null;
+        if (kind === "price" && parsed.number === null && el.value.trim()) data.price_on_request = true;
+      } else if (type === "number") data[key] = el.value.trim() === "" ? (["down_payment","price","requested_days","requested_price","assignment_fee","assignment_fee_percentage","discount_amount","discount_percent"].includes(key) ? 0 : null) : Number(el.value);
       else if (type === "checkbox") data[key] = el.checked;
-      else data[key] = el.value.trim();
+      else data[key] = key === "video_url" ? (el.value.trim() || null) : el.value.trim();
+    }
+    if (kind === "property_offer") {
+      const priceInput = form.querySelector('[data-field="total_price"]');
+      if (!priceInput?.value.trim() && data.price_on_request !== true) throw new Error("اكتب السعر أو فعّل خيار السعر عند التواصل.");
+      if (data.total_price == null && priceInput?.value.trim()) data.price_on_request = true;
     }
     if (creating) {
       if (kind === "property_offer") Object.assign(data, {
@@ -326,8 +353,18 @@
     if (!A) return;
     panel.innerHTML = '<p class="admin-empty">جارٍ تحميل جميع الإعلانات...</p>';
     try {
+      const propertyFields = "id,owner_id,title,property_type,listing_purpose,city,area,area_m2,area_details,bedrooms,bedrooms_details,price_details,video_url,total_price,down_payment,paid_amount,remaining_amount,monthly_installment,contact_name,contact_phone,description,image_urls,status,verification_status,featured_requested,promotion_status,is_featured,featured_until,created_at";
+      const propertyLegacyFields = propertyFields.split(",").filter(name => !["area_details","bedrooms_details","price_details","video_url"].includes(name)).join(",");
+      const loadPropertyRows = async () => {
+        try {
+          return await A.request("/rest/v1/property_offers?select=" + propertyFields + "&order=created_at.desc&limit=200");
+        } catch (error) {
+          if (!/area_details|bedrooms_details|price_details|video_url|column .* does not exist|schema cache|PGRST204|HTTP 400/i.test(String(error?.message || error))) throw error;
+          return A.request("/rest/v1/property_offers?select=" + propertyLegacyFields + "&order=created_at.desc&limit=200");
+        }
+      };
       const requests = [
-        A.request("/rest/v1/property_offers?select=id,owner_id,title,property_type,listing_purpose,city,area,area_m2,total_price,down_payment,paid_amount,remaining_amount,monthly_installment,contact_name,contact_phone,description,image_urls,status,verification_status,featured_requested,promotion_status,is_featured,featured_until,created_at&order=created_at.desc&limit=200"),
+        loadPropertyRows(),
         A.request("/rest/v1/marketplace_listings?select=id,owner_id,category,listing_type,title,description,city,area,price,price_period,contact_phone,whatsapp,image_urls,status,is_featured,featured_until,created_at&order=created_at.desc&limit=200"),
         A.request("/rest/v1/supplier_ads?select=id,owner_id,business_name,category,title,description,image_url,target_url,contact_phone,status,price,requested_days,requested_price,created_at&order=created_at.desc&limit=200"),
         A.request("/rest/v1/company_property_ads?select=id,owner_id,business_name,plan_code,status,starts_at,ends_at,created_at&order=created_at.desc&limit=200")
