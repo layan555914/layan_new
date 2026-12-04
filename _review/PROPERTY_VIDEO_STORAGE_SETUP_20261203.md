@@ -25,7 +25,7 @@ Keep the image bucket unchanged. Do not raise its size limit or add video MIME t
    - File-size limit: 15 MiB.
    - Allowed MIME types: `video/mp4` only.
    - New MP4s are not placed here before approval.
-3. Leave `layan_real_estat` unchanged at 5 MiB with existing image MIME types.
+3. Leave layan_real_estat unchanged at 5 MiB with existing image MIME types.
 4. Confirm the project-wide upload limit is at least 15 MiB. Do not upgrade the plan or enable paid features.
 
 Do not create or update Storage buckets or policies by running the application migration as SQL. Use the Storage Dashboard/API only after approval.
