@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v204-property-video-details-20261203";
+const CACHE_NAME = "asyut-aqar-shell-v205-submit-feedback-20261204";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -74,8 +74,9 @@ const APP_SHELL = [
   "./ai.css",
   "./config.js",
   "./gubabase.js?v=20261203-property-video-details-1",
-  "./app.js?v=20261203-property-video-details-1",
+  "./app.js?v=20261204-submit-feedback-1",
   "./assets/theme/property-video-details.css?v=20261203-1",
+  "./assets/theme/offer-submit-feedback.css?v=20261204-1",
   "./map.js",
   "./buyer.js?v=20261203-building-tower-1",
   "./buyer-requests.js?v=20261201-consent-only-1",
@@ -85,7 +86,7 @@ const APP_SHELL = [
   "./assistant.js",
   "./mascot.js",
   "./camera.js",
-  "./listing-form.js?v=20261203-property-video-details-1",
+  "./listing-form.js?v=20261204-submit-feedback-1",
   "./tracking.js",
   "./app-shell.js",
   "./site-nav.js",
