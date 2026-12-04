@@ -396,7 +396,7 @@ document.addEventListener("DOMContentLoaded", () => {
     e.preventDefault();
     if (!editing) return;
     const button = $("myEditSave");
-    let uploaded = [], uploadedVideo = null, updateSaved = false;
+    let uploaded = [], uploadedVideo = null, saveAttempted = false, updateSaved = false;
     try {
       const changes = readChanges();
       button.disabled = true;
@@ -420,6 +420,10 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (!Object.keys(changes).length) { editStatus.textContent = "لم تغيّر أي بيانات."; button.disabled = false; return; }
       editStatus.textContent = "جارٍ حفظ التعديل...";
+      // A lost network response can leave the server-side update committed.
+      // From this point, retain newly uploaded media unless the server confirms
+      // a definite HTTP rejection; never risk deleting a file a pending edit uses.
+      saveAttempted = true;
       const result = editing.kind === "offer"
         ? await rpc("layan_owner_update_offer", { p_id: Number(editing.row.id), p_changes: changes })
         : await rpc("layan_owner_update_service", { p_id: editing.row.id, p_changes: changes });
@@ -432,9 +436,14 @@ document.addEventListener("DOMContentLoaded", () => {
         : result === "unchanged" ? "لم تتغير أي بيانات." : "تم حفظ التعديل ✓ — الإعلان في انتظار المراجعة قبل النشر.");
       await load();
     } catch (err) {
-      if (!updateSaved && uploadedVideo) auth.deleteUploadedPropertyVideo?.(uploadedVideo).catch(() => {});
-      if (!updateSaved && uploaded.length) auth.deleteUploadedImages?.(uploaded).catch(() => {});
-      editStatus.textContent = notReady(err) ? "خاصية التعديل قيد التفعيل الآن — جرّب بعد قليل." : (err.message || "تعذر حفظ التعديل.");
+      const definiteRejection = Number(err?.status) >= 400 && Number(err?.status) < 500;
+      if ((!saveAttempted || definiteRejection) && !updateSaved && uploadedVideo) auth.deleteUploadedPropertyVideo?.(uploadedVideo).catch(() => {});
+      if ((!saveAttempted || definiteRejection) && !updateSaved && uploaded.length) auth.deleteUploadedImages?.(uploaded).catch(() => {});
+      if (updateSaved) {
+        say("تم حفظ التعديل بالفعل، لكن تعذر تحديث الشاشة. حدّث الصفحة لمشاهدة البيانات الجديدة.");
+      } else {
+        editStatus.textContent = notReady(err) ? "خاصية التعديل قيد التفعيل الآن — جرّب بعد قليل." : (err.message || "تعذر حفظ التعديل.");
+      }
       button.disabled = false;
     }
   });
