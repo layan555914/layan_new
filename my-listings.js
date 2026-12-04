@@ -121,16 +121,13 @@ document.addEventListener("DOMContentLoaded", () => {
     ["property_type", "نوع العقار", "select", { options: ["شقة", "عمارة", "برج", "منزل", "فيلا", "محل", "مكتب إداري", "عيادة طبية", "مخزن", "معرض", "مشروع عقاري", "أرض مطروحة للبناء", "أرض تنازل"].map(v => [v, v === "منزل" ? "منزل / بيت" : v]) }],
     ["city", "المدينة / المركز", "text", { list: "asyut-centers" }],
     ["area", "الحي / المنطقة", "text"],
-    ["area_m2", "المساحة (م²)", "number"],
-    ["area_details", "تفاصيل المساحة", "text", { maxlength: 240 }],
+    ["area_m2", "المساحة وتفاصيلها (م²)", "property-area", { maxlength: 240, placeholder: "مثال: ٢٢٠ م²، صافي أو شامل المناور" }],
     ["building_floors", "عدد الأدوار", "int"],
     ["building_units_count", "إجمالي عدد الشقق والوحدات", "int"],
     ["building_available_units_count", "عدد الشقق والوحدات المتاحة", "int"],
-    ["bedrooms", "غرف النوم", "int"],
-    ["bedrooms_details", "تفاصيل الغرف", "text", { maxlength: 240 }],
+    ["bedrooms", "عدد الغرف وتفاصيلها", "property-bedrooms", { maxlength: 240, placeholder: "مثال: ٣ غرف نوم + ريسبشن" }],
     ["bathrooms", "الحمامات", "int"],
-    ["total_price", "السعر / قيمة الإيجار (جنيه)", "number"],
-    ["price_details", "تفاصيل السعر", "text", { maxlength: 240 }],
+    ["total_price", "السعر أو تفاصيله (جنيه)", "property-price", { maxlength: 240, placeholder: "مثال: ١٣٠٠٠٠٠ جنيه أو ١٣ ألف للمتر" }],
     ["video_url", "رابط فيديو يوتيوب (اختياري)", "text", { maxlength: 2048, wide: true }],
     ["price_on_request", "عرض السعر عند التواصل بدلًا من كتابة مبلغ", "checkbox"],
     ["rental_period", "دورية الإيجار", "select", { options: [["شهري", "شهري"], ["سنوي", "سنوي"], ["يومي", "يومي"]] }],
@@ -191,9 +188,15 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (type === "textarea") {
       control = '<textarea name="' + name + '" rows="4"' + req + max + ">" + esc(value) + "</textarea>";
     } else {
-      const inputType = type === "int" || type === "number" ? "number" : type;
+      const propertyKind = type.startsWith("property-") ? type.slice("property-".length) : "";
+      const inputType = propertyKind ? "text" : type === "int" || type === "number" ? "number" : type;
       const step = type === "int" ? ' step="1" min="0"' : type === "number" ? ' step="any" min="0" inputmode="decimal"' : "";
-      control = '<input name="' + name + '" type="' + inputType + '"' + step + req + max + (opt.list ? ' list="' + opt.list + '"' : "") + (type === "tel" ? ' dir="ltr" inputmode="tel"' : "") + ' value="' + esc(value) + '">';
+      const inputmode = propertyKind === "bedrooms" ? ' inputmode="numeric"' : propertyKind ? ' inputmode="decimal"' : "";
+      const detailsTarget = propertyKind === "area" ? "area_details" : propertyKind === "bedrooms" ? "bedrooms_details" : propertyKind === "price" ? "price_details" : "";
+      const propertyAttrs = propertyKind ? ' data-property-text-field="' + propertyKind + '" data-details-target="' + detailsTarget + '"' : "";
+      const placeholder = opt.placeholder ? ' placeholder="' + esc(opt.placeholder) + '"' : "";
+      const hiddenDetails = detailsTarget ? '<input type="hidden" name="' + detailsTarget + '">' : "";
+      control = '<input name="' + name + '" type="' + inputType + '"' + step + inputmode + propertyAttrs + placeholder + req + max + (opt.list ? ' list="' + opt.list + '"' : "") + (type === "tel" ? ' dir="ltr" inputmode="tel"' : "") + ' value="' + esc(value) + '">' + hiddenDetails;
     }
     return '<label class="' + (opt.wide ? "is-wide" : "") + '" data-field="' + name + '">' + esc(label) + control + "</label>";
   }
@@ -261,7 +264,12 @@ document.addEventListener("DOMContentLoaded", () => {
     $("myEditIntro").textContent = published
       ? "إعلانك منشور. التعديل هيتبعت للإدارة للمراجعة، والنسخة الحالية هتفضل ظاهرة للناس لحد ما يتم الاعتماد."
       : "إعلانك لسه في المراجعة. التعديل هيتحفظ في نفس الطلب قبل النشر.";
-    fieldsBox.innerHTML = fields.map(f => fieldHtml(f, source[f[0]] ?? "")).join("");
+    const propertyText = window.ASYUT_PROPERTY_TEXT_FIELDS;
+    const editValue = name => name === "area_m2" ? (propertyText?.compose(source.area_m2, source.area_details) ?? source.area_m2 ?? "")
+      : name === "bedrooms" ? (propertyText?.compose(source.bedrooms, source.bedrooms_details) ?? source.bedrooms ?? "")
+      : name === "total_price" ? (propertyText?.compose(source.total_price, source.price_details) ?? source.total_price ?? "")
+      : source[name] ?? "";
+    fieldsBox.innerHTML = fields.map(f => fieldHtml(f, editValue(f[0]))).join("");
     editStatus.textContent = "";
     filesInput.value = "";
     if (videoInput) videoInput.value = "";
@@ -333,18 +341,37 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function readChanges() {
     const fd = new FormData(form), changes = {};
+    const propertyDetails = {};
+    let parsedPrice = null;
     for (const [name, label, type, opt = {}] of editing.fields) {
       let v = type === "checkbox"
         ? Boolean(form.elements.namedItem(name)?.checked)
         : String(fd.get(name) ?? "").trim();
       if (type !== "checkbox" && opt.required && !v) throw Error("املأ خانة «" + label + "».");
-      if (type === "number" || type === "int") {
+      if (type.startsWith("property-")) {
+        const kind = type.slice("property-".length);
+        const parsed = window.ASYUT_PROPERTY_TEXT_FIELDS?.parse(v, kind) || { number: v === "" ? null : Number(v), details: null };
+        const detailsName = kind === "area" ? "area_details" : kind === "bedrooms" ? "bedrooms_details" : "price_details";
+        propertyDetails[detailsName] = parsed.details || null;
+        if (kind === "price") parsedPrice = parsed;
+        v = kind === "price" ? (parsed.number ?? 0) : parsed.number;
+      } else if (type === "number" || type === "int") {
         if (v === "") v = null;
         else { const n = Number(v); if (!Number.isFinite(n) || n < 0) throw Error("قيمة غير صحيحة في «" + label + "»."); v = type === "int" ? Math.round(n) : n; }
       } else if (type !== "checkbox" && v === "" && !opt.required) v = null;
       const old = editing.row[name] ?? (type === "checkbox" ? false : null);
       const same = old === v || (old != null && v != null && String(old) === String(v));
       if (!same) changes[name] = v;
+    }
+    Object.entries(propertyDetails).forEach(([name, value]) => {
+      const old = editing.row[name] ?? null;
+      const same = old === value || (old != null && value != null && String(old) === String(value));
+      if (!same) changes[name] = value;
+    });
+    if (parsedPrice) {
+      const requested = parsedPrice.number === null || Boolean(form.elements.namedItem("price_on_request")?.checked);
+      const old = editing.row.price_on_request === true;
+      if (old !== requested) changes.price_on_request = requested;
     }
     if (changes.title !== undefined && String(changes.title).length < 3) throw Error("العنوان قصير جدًا.");
     const editedType = String(fieldsBox.querySelector('[name="property_type"]')?.value || "");
