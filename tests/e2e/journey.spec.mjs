@@ -168,6 +168,60 @@ async function installBackendMocks(page) {
   return { offers, state };
 }
 
+test("property submit feedback stays visible without overflow on desktop and mobile", async ({ page }) => {
+  await installBackendMocks(page);
+  await page.goto("/");
+  await page.evaluate(() => {
+    const dialog = document.getElementById("offerDialog");
+    if (dialog && !dialog.open) dialog.showModal();
+  });
+
+  const dock = page.locator("#offerDialog .lf-submit-dock");
+  const status = page.locator("#offerDialog #formStatusMessage");
+  const submit = page.locator("#offerDialog button[type='submit']");
+  await expect(dock).toBeVisible();
+  await expect(submit).toBeVisible();
+
+  await status.evaluate(element => {
+    element.textContent = "جارٍ رفع فيديو العقار (13.6 ميجابايت) إلى مساحة خاصة. اترك النموذج مفتوحًا حتى يكتمل الرفع.";
+    element.dataset.state = "busy";
+    element.closest(".lf-submit-dock")?.classList.add("has-status");
+  });
+  await expect(status).toBeVisible();
+
+  const layout = await page.evaluate(() => {
+    const dialog = document.getElementById("offerDialog");
+    const form = document.getElementById("offerForm");
+    const dock = form?.querySelector(".lf-submit-dock");
+    const status = form?.querySelector("#formStatusMessage");
+    const submit = form?.querySelector("button[type='submit']");
+    const rect = element => {
+      const box = element.getBoundingClientRect();
+      return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
+    };
+    const columns = getComputedStyle(dock).gridTemplateColumns.split(" ").filter(Boolean);
+    const statusRect = rect(status);
+    const submitRect = rect(submit);
+    return {
+      viewportWidth: window.innerWidth,
+      dockPosition: getComputedStyle(dock).position,
+      columnCount: columns.length,
+      formFits: form.scrollWidth <= form.clientWidth + 1,
+      dialogFits: dialog.scrollWidth <= dialog.clientWidth + 1,
+      controlsDoNotOverlap: statusRect.right <= submitRect.left + 1 ||
+        submitRect.right <= statusRect.left + 1 ||
+        statusRect.bottom <= submitRect.top + 1 ||
+        submitRect.bottom <= statusRect.top + 1
+    };
+  });
+
+  expect(layout.dockPosition).toBe("sticky");
+  expect(layout.formFits).toBe(true);
+  expect(layout.dialogFits).toBe(true);
+  expect(layout.controlsDoNotOverlap).toBe(true);
+  expect(layout.columnCount).toBe(layout.viewportWidth <= 640 ? 1 : 2);
+});
+
 test("customer can search, open, save, submit, track and admin-review a property offer", async ({ page }) => {
   const { offers, state } = await installBackendMocks(page);
 
