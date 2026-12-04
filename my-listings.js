@@ -434,7 +434,7 @@ document.addEventListener("DOMContentLoaded", () => {
       say(result === "pending"
         ? "تم إرسال التعديل للإدارة ✓ — النسخة المنشورة هتفضل ظاهرة لحد ما يتم الاعتماد."
         : result === "unchanged" ? "لم تتغير أي بيانات." : "تم حفظ التعديل ✓ — الإعلان في انتظار المراجعة قبل النشر.");
-      await load();
+      await load({ preserveOnError: true });
     } catch (err) {
       const definiteRejection = Number(err?.status) >= 400 && Number(err?.status) < 500;
       if ((!saveAttempted || definiteRejection) && !updateSaved && uploadedVideo) auth.deleteUploadedPropertyVideo?.(uploadedVideo).catch(() => {});
@@ -498,7 +498,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     throw lastError;
   }
-  async function load() {
+  async function load(options = {}) {
+    const preserveOnError = options.preserveOnError === true;
     try {
       const session = await auth.requireAuthenticated();
       const owner = encodeURIComponent(session.user.id);
@@ -508,6 +509,10 @@ document.addEventListener("DOMContentLoaded", () => {
       if (propertyGrid) propertyGrid.innerHTML = offers.length ? offers.map(offerCard).join("") : '<p class="my-listings-empty">لا توجد إعلانات عقارية مرتبطة بحسابك حتى الآن. <a href="./?add=1">أضف عقارك</a></p>';
       if (!/✓|تم /.test(status.textContent)) status.textContent = "دي إعلاناتك أنت بس — تقدر تعدّلها أو تحذفها في أي وقت.";
     } catch (e) {
+      if (preserveOnError) {
+        say("تم حفظ التعديل، لكن تعذر تحديث القائمة الآن. حدّث الصفحة لمشاهدة النسخة المحدّثة.");
+        return;
+      }
       status.textContent = e.message || "سجّل الدخول من الصفحة الرئيسية ثم افتح إعلاناتي مرة أخرى.";
       grid.innerHTML = '<a class="btn btn-gold" href="./">تسجيل الدخول</a>';
       if (propertyGrid) propertyGrid.innerHTML = "";
