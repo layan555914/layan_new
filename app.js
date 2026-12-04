@@ -1887,6 +1887,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     let uploadedDocumentPaths = [];
     let uploadedVideoUrl = "";
     let offerWasCreated = false;
+    let offerCreationAttempted = false;
     let guestSubmission = false;
     let apiForCleanup = null;
     try {
@@ -1934,6 +1935,9 @@ document.addEventListener("DOMContentLoaded", async () => {
           if (!api.getOrCreateCompanyAd) throw new Error("ميزة إعلانات الشركات غير جاهزة. حدّث الصفحة وحاول مرة أخرى.");
           offer.company_ad_id = await api.getOrCreateCompanyAd(offer.company_business_name);
         }
+        // A dropped response can occur after the database has committed the offer.
+        // Do not delete its uploaded media unless the server clearly rejected the request.
+        offerCreationAttempted = true;
         await api.createOffer(offer);
       }
       offerWasCreated = true;
@@ -1952,13 +1956,15 @@ document.addEventListener("DOMContentLoaded", async () => {
             : "تم إرسال العرض للمراجعة، وسيظهر بعد الموافقة.");
     } catch (error) {
       console.error("فشل حفظ العرض:", error);
-      if (!offerWasCreated && uploadedDocumentPaths.length && apiForCleanup?.deleteUploadedPropertyDocuments) {
+      const definiteOfferRejection = Number(error?.status) >= 400 && Number(error?.status) < 500;
+      const mediaCanBeCleaned = !offerCreationAttempted || definiteOfferRejection;
+      if (!offerWasCreated && mediaCanBeCleaned && uploadedDocumentPaths.length && apiForCleanup?.deleteUploadedPropertyDocuments) {
         try { await apiForCleanup.deleteUploadedPropertyDocuments(uploadedDocumentPaths); } catch (cleanupError) { console.warn("تعذر تنظيف المستندات المؤقتة:", cleanupError); }
       }
-      if (!offerWasCreated && uploadedVideoUrl && apiForCleanup?.deleteUploadedPropertyVideo) {
+      if (!offerWasCreated && mediaCanBeCleaned && uploadedVideoUrl && apiForCleanup?.deleteUploadedPropertyVideo) {
         try { await apiForCleanup.deleteUploadedPropertyVideo(uploadedVideoUrl); uploadedVideoUrl = ""; } catch (cleanupError) { console.warn("تعذر تنظيف الفيديو المؤقت:", cleanupError); }
       }
-      if (!offerWasCreated && uploadedImageUrls.length && apiForCleanup?.deleteUploadedImages) {
+      if (!offerWasCreated && mediaCanBeCleaned && uploadedImageUrls.length && apiForCleanup?.deleteUploadedImages) {
         setStatus("تعذر حفظ الإعلان. جارٍ حذف الصور التي رُفعت لهذا الإعلان غير المكتمل...");
         try {
           await apiForCleanup.deleteUploadedImages(uploadedImageUrls);
