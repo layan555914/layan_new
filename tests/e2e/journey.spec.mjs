@@ -36,7 +36,7 @@ function makeOffer(overrides = {}) {
 
 async function installBackendMocks(page) {
   const offers = [makeOffer()];
-  const state = { createdPayload: null, adminReviews: [], otpRequests: [] };
+  const state = { createdPayload: null, adminReviews: [], ownerVideoReviews: [], otpRequests: [] };
   const user = {
     id: USER_ID,
     email: EMAIL,
@@ -88,6 +88,20 @@ async function installBackendMocks(page) {
     if (path === "/auth/v1/logout" && method === "POST") return empty(route);
     if (path.startsWith("/auth/v1/")) return reply(route, {});
 
+    if (path.startsWith("/functions/v1/guest-intake") && method === "POST") {
+      const body = request.postDataJSON();
+      if (body.action === "admin-preview-owner-video") {
+        return reply(route, { url: "https://example.invalid/test-owner-video.mp4" });
+      }
+      if (body.action === "admin-review-owner-video") {
+        state.ownerVideoReviews.push(body);
+        const offer = offers.find(item => String(item.id) === String(body.id));
+        if (offer && body.decision === "approve") offer.status = "available";
+        if (offer && body.decision === "reject") offer.status = "rejected";
+        return reply(route, { status: offer?.status || "pending" });
+      }
+      return reply(route, {});
+    }
     if (path.startsWith("/functions/v1/asyut-admin")) return reply(route, { users: [] });
     if (path.startsWith("/functions/v1/asyut-push")) return reply(route, { sent: 0 });
 
@@ -167,6 +181,60 @@ async function installBackendMocks(page) {
 
   return { offers, state };
 }
+
+test("property submit feedback stays visible without overflow on desktop and mobile", async ({ page }) => {
+  await installBackendMocks(page);
+  await page.goto("/");
+  await page.evaluate(() => {
+    const dialog = document.getElementById("offerDialog");
+    if (dialog && !dialog.open) dialog.showModal();
+  });
+
+  const dock = page.locator("#offerDialog .lf-submit-dock");
+  const status = page.locator("#offerDialog #formStatusMessage");
+  const submit = page.locator("#offerDialog button[type='submit']");
+  await expect(dock).toBeVisible();
+  await expect(submit).toBeVisible();
+
+  await status.evaluate(element => {
+    element.textContent = "جارٍ رفع فيديو العقار (13.6 ميجابايت) إلى مساحة خاصة. اترك النموذج مفتوحًا حتى يكتمل الرفع.";
+    element.dataset.state = "busy";
+    element.closest(".lf-submit-dock")?.classList.add("has-status");
+  });
+  await expect(status).toBeVisible();
+
+  const layout = await page.evaluate(() => {
+    const dialog = document.getElementById("offerDialog");
+    const form = document.getElementById("offerForm");
+    const dock = form?.querySelector(".lf-submit-dock");
+    const status = form?.querySelector("#formStatusMessage");
+    const submit = form?.querySelector("button[type='submit']");
+    const rect = element => {
+      const box = element.getBoundingClientRect();
+      return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
+    };
+    const columns = getComputedStyle(dock).gridTemplateColumns.split(" ").filter(Boolean);
+    const statusRect = rect(status);
+    const submitRect = rect(submit);
+    return {
+      viewportWidth: window.innerWidth,
+      dockPosition: getComputedStyle(dock).position,
+      columnCount: columns.length,
+      formFits: form.scrollWidth <= form.clientWidth + 1,
+      dialogFits: dialog.scrollWidth <= dialog.clientWidth + 1,
+      controlsDoNotOverlap: statusRect.right <= submitRect.left + 1 ||
+        submitRect.right <= statusRect.left + 1 ||
+        statusRect.bottom <= submitRect.top + 1 ||
+        submitRect.bottom <= statusRect.top + 1
+    };
+  });
+
+  expect(layout.dockPosition).toBe("sticky");
+  expect(layout.formFits).toBe(true);
+  expect(layout.dialogFits).toBe(true);
+  expect(layout.controlsDoNotOverlap).toBe(true);
+  expect(layout.columnCount).toBe(layout.viewportWidth <= 640 ? 1 : 2);
+});
 
 test("customer can search, open, save, submit, track and admin-review a property offer", async ({ page }) => {
   const { offers, state } = await installBackendMocks(page);
@@ -270,12 +338,37 @@ test("customer can search, open, save, submit, track and admin-review a property
   expect(state.createdPayload).toBeNull();
 
   await form.locator("[name='building_available_units_count']").fill("15");
-  await form.locator("button[type='submit']").click();
+
+  // Simulate a slower private MP4 upload and verify visible feedback while
+  // duplicate submission and closing the form are temporarily disabled.
+  await page.route(SUPABASE + "/functions/v1/guest-intake?action=owner-upload-video", async route => {
+    await new Promise(resolve => setTimeout(resolve, 700));
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ path: "owner-pending/" + USER_ID + "/videos/11111111-1111-4111-8111-111111111111.mp4" })
+    });
+  });
+  await form.locator("[name='video_file']").setInputFiles({
+    name: "submission-test.mp4",
+    mimeType: "video/mp4",
+    buffer: Buffer.from([0, 0, 0, 12, 102, 116, 121, 112, 0, 0, 0, 0])
+  });
+  const submitButton = form.locator("button[type='submit']");
+  await submitButton.click();
+  await expect(submitButton).toBeDisabled();
+  await expect(submitButton).toContainText("جارٍ الإرسال...");
+  await expect(page.locator("#closeDialog")).toBeDisabled();
+  await expect(form.locator("#formStatusMessage")).toContainText("جارٍ رفع فيديو العقار");
+  await expect(form.locator("#formStatusMessage")).toContainText("ميجابايت");
+  await expect(submitButton).toBeEnabled();
+
   await expect(page.locator("#statusMessage")).toContainText("تم إرسال العرض للمراجعة");
   expect(state.createdPayload).toBeTruthy();
   expect(state.createdPayload.status).toBe("pending");
   expect(state.createdPayload.owner_id).toBe(USER_ID);
   expect(state.createdPayload.total_price).toBe(1200000);
+  expect(state.createdPayload.video_staging_path).toContain("owner-pending/" + USER_ID + "/videos/");
   expect(state.createdPayload.paid_amount + state.createdPayload.remaining_amount).toBe(1200000);
   expect(state.createdPayload.remaining_amount).toBe(800000);
   expect(state.createdPayload.remaining_installments).toBe(80);
@@ -308,8 +401,8 @@ test("customer can search, open, save, submit, track and admin-review a property
   page.once("dialog", dialog => dialog.accept());
   await pendingCard.locator("[data-property-action='approve']").click();
   await expect(page.locator("[data-property-offer-id='202']")).toHaveCount(0);
-  expect(state.adminReviews).toHaveLength(1);
-  expect(state.adminReviews[0].p_id).toBe(202);
+  expect(state.ownerVideoReviews).toHaveLength(1);
+  expect(state.ownerVideoReviews[0]).toMatchObject({ action: "admin-review-owner-video", kind: "new", id: 202, decision: "approve" });
   expect(offers.find(item => String(item.id) === CREATED_ID).status).toBe("available");
 
   // 7. A newly published listing can now be opened from its public details URL.
@@ -435,7 +528,7 @@ test("property cards and detail pages open the Facebook sharer with the canonica
     sponsoredCss: [...document.querySelectorAll('link[rel="stylesheet"]')]
       .find(link => link.href.includes("/assets/theme/property-sponsored.css"))?.href || ""
   }));
-  expect(staticAssets.property).toContain("20261203-building-details-1");
+  expect(staticAssets.property).toContain("20261203-property-video-details-1");
   expect(staticAssets.share).toContain("20261202-facebook-property-share-1");
   expect(staticAssets.sponsoredCss).toContain("20261202-mobile-share-1");
 

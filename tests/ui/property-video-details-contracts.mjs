@@ -6,7 +6,7 @@ import vm from "node:vm";
 const read = path => readFile(new URL("../../" + path, import.meta.url), "utf8");
 const [
   index, offers, listingForm, app, client, propertyPage, propertyHtml, myListings,
-  ownerEdit, adminEdit, adminReview, guestAdmin, edge, migration, storageSetup, propertyTextFields
+  ownerEdit, adminEdit, adminReview, guestAdmin, edge, migration, storageSetup, propertyTextFields, submitFeedbackCss
 ] = await Promise.all([
   read("index.html"), read("offers.html"), read("listing-form.js"), read("app.js"),
   read("gubabase.js"), read("property.js"), read("property.html"), read("my-listings.js"),
@@ -14,7 +14,7 @@ const [
   read("admin-guest-intake.js"), read("supabase/functions/guest-intake/index.ts"),
   read("supabase/migrations/20261203230000_property_text_details_and_video_media.sql"),
   read("_review/PROPERTY_VIDEO_STORAGE_SETUP_20261203.md"),
-  read("assets/js/property-text-fields.js")
+  read("assets/js/property-text-fields.js"), read("assets/theme/offer-submit-feedback.css")
 ]);
 
 for (const [page, name] of [[index, "home add form"], [offers, "offers add form"]]) {
@@ -36,6 +36,23 @@ assert.ok(listingForm.includes('field("area_m2")') &&
   listingForm.includes('field("video_file")') &&
   listingForm.includes('field("video_url")'),
   "The organized listing form must keep one visible combined field per number and preserve the video controls.");
+
+assert.ok(listingForm.includes('submitDock.className = "lf-submit-dock"') &&
+  listingForm.includes("submitDock.appendChild(status)") &&
+  listingForm.includes("submitDock.appendChild(submit)"),
+  "The submission status must stay beside the submit button while the form scrolls.");
+assert.ok(index.includes("offer-submit-feedback.css?v=20261204-1") &&
+  offers.includes("offer-submit-feedback.css?v=20261204-1") &&
+  submitFeedbackCss.includes(".lf-submit-dock.has-status") &&
+  submitFeedbackCss.includes("@media (max-width: 640px)") &&
+  submitFeedbackCss.includes("safe-area-inset-bottom"),
+  "Both desktop and mobile property entry points must load the responsive sticky submission feedback.");
+assert.ok(app.includes("offerSubmissionInProgress || !form.reportValidity()") &&
+  app.includes('submitButton.textContent = "جارٍ الإرسال..."') &&
+  app.includes('submitButton.setAttribute("aria-busy", "true")') &&
+  app.includes("جارٍ رفع فيديو العقار (") &&
+  app.includes("offerSubmissionInProgress = false;"),
+  "The submit action must guard duplicate taps, show upload progress and restore controls after completion.");
 
 assert.ok(app.includes('parsePropertyField("area_m2", "area")') &&
   app.includes('parsePropertyField("bedrooms", "bedrooms")') &&
