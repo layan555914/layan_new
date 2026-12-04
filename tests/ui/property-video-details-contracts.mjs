@@ -120,6 +120,8 @@ assert.ok(migration.includes("ADD COLUMN IF NOT EXISTS area_details text") &&
   migration.includes("'price_details'") &&
   migration.includes("'video_url'") &&
   migration.includes("layan_copy_guest_property_text_details") &&
+  migration.includes("AND url IS DISTINCT FROM p_old.video_url") &&
+  migration.includes("OR (\\n      video_url ~ '^https://ebyhwqkmhxbgocngpqfe") &&
   migration.includes("SECURITY DEFINER") &&
   !/ALTER\s+TABLE\s+storage\.(?:buckets|objects)/i.test(migration),
   "The database migration must be additive, preserve numeric fields, copy guest details only on approval, and avoid direct Storage catalog mutations.");
