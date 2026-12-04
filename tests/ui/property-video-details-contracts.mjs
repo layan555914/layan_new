@@ -1,36 +1,49 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import vm from "node:vm";
 
 const read = path => readFile(new URL("../../" + path, import.meta.url), "utf8");
 const [
   index, offers, listingForm, app, client, propertyPage, propertyHtml, myListings,
-  ownerEdit, adminEdit, adminReview, guestAdmin, edge, migration, storageSetup
+  ownerEdit, adminEdit, adminReview, guestAdmin, edge, migration, storageSetup, propertyTextFields
 ] = await Promise.all([
   read("index.html"), read("offers.html"), read("listing-form.js"), read("app.js"),
   read("gubabase.js"), read("property.js"), read("property.html"), read("my-listings.js"),
   read("admin-edits.js"), read("admin-ad-manager.js"), read("admin.js"),
   read("admin-guest-intake.js"), read("supabase/functions/guest-intake/index.ts"),
   read("supabase/migrations/20261203230000_property_text_details_and_video_media.sql"),
-  read("_review/PROPERTY_VIDEO_STORAGE_SETUP_20261203.md")
+  read("_review/PROPERTY_VIDEO_STORAGE_SETUP_20261203.md"),
+  read("assets/js/property-text-fields.js")
 ]);
 
 for (const [page, name] of [[index, "home add form"], [offers, "offers add form"]]) {
-  for (const field of ["area_details", "bedrooms_details", "price_details", "video_url"]) {
-    assert.ok(page.includes('name="' + field + '"'), name + " must expose " + field);
+  for (const field of ["area_details", "bedrooms_details", "price_details"]) {
+    assert.ok(page.includes('type="hidden" name="' + field + '"'), name + " must keep the existing details column in a hidden paired input");
   }
+  for (const [field, kind, details] of [["area_m2","area","area_details"],["bedrooms","bedrooms","bedrooms_details"],["total_price","price","price_details"]]) {
+    assert.ok(page.includes('name="' + field + '" type="text"'), name + " must accept Arabic text in the same visible " + field + " input");
+    assert.ok(page.includes('data-property-text-field="' + kind + '" data-details-target="' + details + '"'), name + " must map " + field + " to its existing details column");
+  }
+  assert.doesNotMatch(page, /تفاصيل المساحة \(اختياري\)|تفاصيل الغرف \(اختياري\)|تفاصيل السعر \(اختياري\)/, name + " must not render duplicate visible detail inputs");
   assert.match(page, /accept="video\/mp4,\.mp4"/, name + " must accept MP4 only for direct video uploads");
   assert.match(page, /15 ميجابايت/, name + " must show the direct-video size limit");
 }
-assert.ok(listingForm.includes('field("area_details")') &&
-  listingForm.includes('field("bedrooms_details")') &&
+assert.ok(listingForm.includes('field("area_m2")') &&
+  listingForm.includes('field("bedrooms")') &&
+  !listingForm.includes('field("area_details")') &&
+  !listingForm.includes('field("bedrooms_details")') &&
   listingForm.includes('field("video_file")') &&
   listingForm.includes('field("video_url")'),
-  "The organized listing form must place free-text details and video controls in the right sections.");
+  "The organized listing form must keep one visible combined field per number and preserve the video controls.");
 
-assert.ok(app.includes("area_details: value(\"area_details\")") &&
-  app.includes("bedrooms_details: value(\"bedrooms_details\")") &&
-  app.includes("price_details: value(\"price_details\")") &&
+assert.ok(app.includes('parsePropertyField("area_m2", "area")') &&
+  app.includes('parsePropertyField("bedrooms", "bedrooms")') &&
+  app.includes('parsePropertyField("total_price", "price")') &&
+  app.includes("area_m2: areaEntry.number") &&
+  app.includes("area_details: areaEntry.details || \"\"") &&
+  app.includes("bedrooms_details: bedroomsEntry.details || \"\"") &&
+  app.includes("price_details: priceEntry.details || \"\"") &&
   app.includes("normalizeYouTubeUrl") &&
   app.includes("api.uploadPropertyVideo(selectedVideo)") &&
   app.includes("api.submitGuestProperty(offer, guestImages, documentFiles, selectedVideo"),
@@ -65,10 +78,12 @@ assert.ok(myListings.includes("layan_property_videos") &&
   myListings.includes("changes.video_url = uploadedVideo") &&
   myListings.includes("auth.deleteUploadedPropertyVideo"),
   "Owners must be able to view, replace and clean up their uploaded video during listing edits.");
-assert.ok(myListings.includes('["area_details", "تفاصيل المساحة"') &&
-  myListings.includes('["bedrooms_details", "تفاصيل الغرف"') &&
-  myListings.includes('["price_details", "تفاصيل السعر"'),
-  "Owner editing must expose all descriptive detail fields.");
+assert.ok(myListings.includes('"property-area"') &&
+  myListings.includes('"property-bedrooms"') &&
+  myListings.includes('"property-price"') &&
+  myListings.includes("propertyText?.compose(source.area_m2, source.area_details)") &&
+  myListings.includes("propertyDetails[detailsName] = parsed.details || null"),
+  "Owner editing must use one visible field and preserve the paired descriptive details.");
 assert.ok(ownerEdit.includes("video_url: \"فيديو العقار\"") &&
   adminEdit.includes('["video_url","رابط فيديو يوتيوب","url",false]'),
   "Admin edit surfaces must identify the new fields and allow YouTube links.");
@@ -112,4 +127,30 @@ assert.ok(storageSetup.includes("Create a bucket named layan_property_videos") &
   storageSetup.includes("video/mp4") &&
   storageSetup.includes("Do not create or update Storage buckets or policies by running the application migration as SQL"),
   "The rollout guide must document the two bucket settings, public/private boundary and approval-first rollout.");
-console.log("PASS: property numeric-plus-text details, YouTube/MP4 paths, guest moderation/privacy, owner editing, admin review, additive migration and Storage rollout contracts.");
+
+const parserSandbox = { window: {} };
+vm.runInNewContext(propertyTextFields, parserSandbox);
+const parser = parserSandbox.window.ASYUT_PROPERTY_TEXT_FIELDS;
+const plain = value => JSON.parse(JSON.stringify(value));
+assert.deepEqual(plain(parser.parse("٢٢٠ متر صافي", "area")), {
+  number: 220, details: "متر صافي", hasDetails: true
+});
+assert.deepEqual(plain(parser.parse("٣ غرف نوم + ريسبشن", "bedrooms")), {
+  number: 3, details: "غرف نوم + ريسبشن", hasDetails: true
+});
+assert.deepEqual(plain(parser.parse("١٣٠٠٠ جنيه قابل للتفاوض", "price")), {
+  number: 13000, details: "جنيه قابل للتفاوض", hasDetails: true
+});
+assert.equal(parser.parse("١٣ ألف للمتر", "price").number, null,
+  "Ambiguous shorthand prices must remain text, not be guessed as numeric values.");
+assert.equal(parser.parse("-٢٠٠", "area").number, null,
+  "Negative property values must remain text, not become stored numeric values.");
+assert.deepEqual(plain(parser.parse("١٣٠٠٠", "price")), {
+  number: 13000, details: null, hasDetails: false
+});
+assert.equal(parser.compose(220, "متر صافي"), "220 — متر صافي");
+assert.deepEqual(plain(parser.parse(parser.compose(3, "غرف نوم + ريسبشن"), "bedrooms")), {
+  number: 3, details: "غرف نوم + ريسبشن", hasDetails: true
+});
+
+console.log("PASS: one-input Arabic number/text parsing, YouTube/MP4 paths, guest moderation/privacy, owner editing, admin review, additive migration and Storage rollout contracts.");
