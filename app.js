@@ -193,15 +193,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     financeNote.hidden = false;
     const raw = name => String(form.querySelector('[name="' + name + '"]')?.value || "").trim();
-    const read = name => Number(raw(name) || 0);
-    const total = read("total_price"), down = read("down_payment"), paid = read("paid_amount"), remaining = read("remaining_amount");
+    const parsedTotal = window.ASYUT_PROPERTY_TEXT_FIELDS?.parse(raw("total_price"), "price");
+    const total = parsedTotal?.number ?? Number(raw("total_price") || 0);
+    const down = Number(raw("down_payment") || 0), paid = Number(raw("paid_amount") || 0), remaining = Number(raw("remaining_amount") || 0);
     if (raw("down_payment") !== "" && raw("paid_amount") !== "" && paid + 0.01 < down) {
       financeNote.textContent = "تنبيه: إجمالي المدفوع (شامل المقدم) لا يمكن أن يكون أقل من المقدم.";
       financeNote.dataset.state = "warning";
       return;
     }
-    if (priceOnRequestToggle?.checked) {
-      financeNote.textContent = "قيمة العرض عند التواصل؛ أدخل تفاصيل المقدم والمدفوع والمتبقي فقط إذا كانت متاحة لديك.";
+    if (priceOnRequestToggle?.checked || (raw("total_price") !== "" && parsedTotal?.number == null)) {
+      financeNote.textContent = raw("total_price") && parsedTotal?.number == null
+        ? "تم حفظ تفاصيل القيمة كتابةً؛ سيظهر السعر عند التواصل مع إظهار التفاصيل."
+        : "قيمة العرض عند التواصل؛ أدخل تفاصيل المقدم والمدفوع والمتبقي فقط إذا كانت متاحة لديك.";
       financeNote.dataset.state = "neutral";
       return;
     }
@@ -1672,9 +1675,26 @@ document.addEventListener("DOMContentLoaded", async () => {
     event.preventDefault();
     if (!form.reportValidity()) return;
 
+    window.ASYUT_PROPERTY_TEXT_FIELDS?.syncForm(form);
     const data = new FormData(form);
     const value = (name) => String(data.get(name) || "").trim();
     const amount = (name) => num(data.get(name));
+    const parsePropertyField = (name, kind) => {
+      const raw = String(form.querySelector('[name="' + name + '"]')?.value ?? data.get(name) ?? "").trim();
+      return window.ASYUT_PROPERTY_TEXT_FIELDS?.parse(raw, kind) || {
+        number: raw === "" ? null : num(raw),
+        details: null
+      };
+    };
+    const areaEntry = parsePropertyField("area_m2", "area");
+    const bedroomsEntry = parsePropertyField("bedrooms", "bedrooms");
+    const priceEntry = parsePropertyField("total_price", "price");
+    if (bedroomsEntry.number !== null &&
+        (!Number.isInteger(bedroomsEntry.number) || bedroomsEntry.number < 0 || bedroomsEntry.number > 20)) {
+      setStatus("عدد غرف النوم يجب أن يكون رقمًا صحيحًا من 0 إلى 20، أو اكتب التفاصيل بدلًا منه.");
+      form.querySelector('[name="bedrooms"]')?.focus();
+      return;
+    }
 
     // Keep new property offers searchable by requiring a real city/center and area.
     const city = value("city");
@@ -1697,14 +1717,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       area: value("area"),
       latitude: value("latitude") === "" ? null : Number(value("latitude")),
       longitude: value("longitude") === "" ? null : Number(value("longitude")),
-      area_m2: amount("area_m2"),
-      area_details: value("area_details"),
-      bedrooms_details: value("bedrooms_details"),
-      price_details: value("price_details"),
+      area_m2: areaEntry.number,
+      area_details: areaEntry.details || "",
+      bedrooms_details: bedroomsEntry.details || "",
+      price_details: priceEntry.details || "",
       building_floors: kindOf(value("property_type")) === "building" && value("building_floors") !== "" ? Math.floor(amount("building_floors")) : null,
       building_units_count: kindOf(value("property_type")) === "building" && value("building_units_count") !== "" ? Math.floor(amount("building_units_count")) : null,
       building_available_units_count: kindOf(value("property_type")) === "building" && value("building_available_units_count") !== "" ? Math.floor(amount("building_available_units_count")) : null,
-      bedrooms: Math.floor(amount("bedrooms")),
+      bedrooms: bedroomsEntry.number === null ? 0 : Math.floor(bedroomsEntry.number),
       bathrooms: Math.floor(amount("bathrooms")),
       monthly_installment: value("listing_purpose") === "تنازل" ? amount("monthly_installment") : 0,
       rental_period: value("listing_purpose") === "إيجار" ? (["يومي", "شهري", "سنوي"].includes(value("rental_period")) ? value("rental_period") : "شهري") : null,
@@ -1713,8 +1733,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       rental_minimum_months: value("listing_purpose") === "إيجار" && value("rental_minimum_months") !== "" ? Math.floor(amount("rental_minimum_months")) : null,
       property_type: value("property_type") || "شقة",
       description: value("description"),
-      price_on_request: priceOnRequestToggle?.checked === true,
-      total_price: amount("total_price"),
+      price_on_request: priceOnRequestToggle?.checked === true || priceEntry.number === null,
+      total_price: priceEntry.number ?? 0,
       video_url: "",
       down_payment: value("listing_purpose") === "تنازل" ? amount("down_payment") : 0,
       paid_amount: value("listing_purpose") === "تنازل" ? amount("paid_amount") : 0,
