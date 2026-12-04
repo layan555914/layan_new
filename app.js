@@ -814,7 +814,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       box.textContent = text;
       box.setAttribute("aria-busy", isBusy ? "true" : "false");
     });
-    if (formStatusBox) formStatusBox.dataset.state = isBusy ? "busy" : text ? "message" : "idle";
+    if (formStatusBox) {
+      formStatusBox.dataset.state = isBusy ? "busy" : text ? "message" : "idle";
+      formStatusBox.closest(".lf-submit-dock")?.classList.toggle("has-status", Boolean(text));
+    }
   }
 
   function normalize(row = {}) {
