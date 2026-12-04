@@ -48,7 +48,6 @@
     if (number === null || number === undefined || number === "" || Number(number) <= 0) return text;
     if (!text) return String(number);
     const normalizedDetails = normalize(text);
-    const expected = String(number);
     const numberTokens = normalizedDetails.match(/\d+(?:[.,]\d+)*/g) || [];
     const hasSameNumber = numberTokens.some(token => numberFromToken(token) === Number(number));
     return hasSameNumber ? text : String(number) + " — " + text;
