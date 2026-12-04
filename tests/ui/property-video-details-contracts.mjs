@@ -19,7 +19,7 @@ const [
 
 for (const [page, name] of [[index, "home add form"], [offers, "offers add form"]]) {
   for (const field of ["area_details", "bedrooms_details", "price_details"]) {
-    assert.ok(page.includes('type="hidden" name="' + field + '"'), name + " must keep the existing details column in a hidden paired input");
+    assert.ok(page.includes('name="' + field + '" type="hidden"'), name + " must keep the existing details column in a hidden paired input");
   }
   for (const [field, kind, details] of [["area_m2","area","area_details"],["bedrooms","bedrooms","bedrooms_details"],["total_price","price","price_details"]]) {
     assert.ok(page.includes('name="' + field + '" type="text"'), name + " must accept Arabic text in the same visible " + field + " input");
