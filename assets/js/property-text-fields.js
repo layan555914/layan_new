@@ -31,7 +31,8 @@
     const normalized = normalize(original);
     const matches = normalized.match(/\d+(?:[.,]\d+)*/g) || [];
     const multiplier = kind === "price" && /(ألف|الف|مليون|مليار|للمتر|للمتر المربع)/i.test(normalized);
-    if (matches.length !== 1 || multiplier) {
+    const negative = /(?:^|[^\\d])-\\s*\\d/.test(normalized);
+    if (matches.length !== 1 || multiplier || negative) {
       return { number: null, details: original.slice(0, 240), hasDetails: true };
     }
 
