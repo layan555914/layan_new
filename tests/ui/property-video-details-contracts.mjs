@@ -88,6 +88,11 @@ assert.ok(myListings.includes('"property-area"') &&
   myListings.includes("propertyText?.compose(source.area_m2, source.area_details)") &&
   myListings.includes("propertyDetails[detailsName] = parsed.details || null"),
   "Owner editing must use one visible field and preserve the paired descriptive details.");
+assert.ok(myListings.includes("saveAttempted = true;") &&
+  myListings.includes("if ((!saveAttempted || definiteRejection) && !updateSaved && uploadedVideo)") &&
+  myListings.includes("await load({ preserveOnError: true })") &&
+  myListings.includes("if (preserveOnError)"),
+  "A possibly committed edit must retain uploaded media, and a failed refresh must preserve the saved status and listing view.");
 assert.ok(ownerEdit.includes("video_url: \"فيديو العقار\"") &&
   adminEdit.includes('["video_url","رابط فيديو يوتيوب","url",false]'),
   "Admin edit surfaces must identify the new fields and allow YouTube links.");
