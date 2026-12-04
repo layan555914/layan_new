@@ -36,6 +36,7 @@ Do not create or update Storage buckets or policies by running the application m
 - The Edge Function validates the signed-in owner, MP4 signature and 15 MiB limit before saving.
 - Admin/owner previews use a temporary signed URL with a five-minute lifetime. The private object path is never written into public `video_url`.
 - On rejection, the staged MP4 is removed after the database records the rejection.
+- The owner cleanup endpoint checks both the main ad column and pending edit JSON, and refuses to remove a file while either record still references it.
 - On approval, the Edge Function copies the staged file to `layan_property_videos/offers/{owner_id}/videos/{uuid}.mp4`, then calls an owner-only database RPC that links the public URL and completes the approval in one database transaction. The private original is removed only after the database confirms success.
 - Published owner edits keep the existing published video URL while a replacement waits for review. A rejected or failed replacement does not overwrite the current video.
 - Guest uploads continue to use their existing private review process and are promoted only after approval.

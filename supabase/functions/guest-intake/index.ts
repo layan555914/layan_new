@@ -320,6 +320,14 @@ Deno.serve(async (req: Request) => {
       const path = String(input.path || "");
       if (ownerError || !ownerData.user) return json({ error: "جلسة الحساب غير صالحة." }, 401, origin);
       if (!allowedOwnerVideoPath(path, ownerData.user.id)) return json({ error: "لا يمكنك حذف ملف لا يخص حسابك." }, 403, origin);
+      const [directRefs, pendingRefs] = await Promise.all([
+        service.from("property_offers").select("id").eq("owner_id", ownerData.user.id).eq("video_staging_path", path).limit(1),
+        service.from("property_offers").select("id").eq("owner_id", ownerData.user.id).contains("pending_update", { video_staging_path: path }).limit(1),
+      ]);
+      if (directRefs.error || pendingRefs.error) return json({ error: "تعذر التأكد من ارتباط الفيديو بإعلان قبل الحذف." }, 500, origin);
+      if ((directRefs.data || []).length || (pendingRefs.data || []).length) {
+        return json({ error: "لا يمكن حذف فيديو ما زال مرتبطًا بإعلان أو تعديل قيد المراجعة." }, 409, origin);
+      }
       const { error } = await service.storage.from(BUCKET).remove([path]);
       if (error) return json({ error: "تعذر حذف الفيديو المؤقت." }, 500, origin);
       return json({ deleted: true }, 200, origin);

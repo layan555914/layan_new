@@ -122,6 +122,8 @@ assert.ok(edge.includes("https://layannew-git-feat-property-text-details-vid-0e5
   edge.includes('["images", "documents", "videos"]') &&
   edge.includes('requestUrl.searchParams.get("action") === "owner-upload-video"') &&
   edge.includes('action === "owner-delete-video"') &&
+  edge.includes('.contains("pending_update", { video_staging_path: path })') &&
+  edge.includes('لا يمكن حذف فيديو ما زال مرتبطًا بإعلان أو تعديل قيد المراجعة') &&
   edge.includes('action === "admin-review-owner-video"') &&
   edge.includes('action === "admin-preview-owner-video"') &&
   edge.includes('mime === "video/mp4"') &&
