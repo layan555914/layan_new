@@ -69,6 +69,10 @@ assert.ok(propertyPage.includes("layan_property_videos") &&
   propertyPage.includes("makeFact(\"تفاصيل المساحة\", row.area_details)") &&
   propertyPage.includes("row.price_details"),
   "Published property details must render descriptive fields and YouTube/MP4 playback.");
+assert.ok(propertyPage.includes("withoutRepeatedUnit(row.area_details") && propertyPage.includes("withoutRepeatedUnit(row.price_details"),
+  "Property details must combine values with their descriptive text without repeating units.");
+assert.ok(myListings.includes("withoutRepeatedUnit(x.area_details") && myListings.includes("withoutRepeatedUnit(x.price_details"),
+  "Owner listing cards must avoid repeating area and price units.");
 assert.ok(propertyHtml.includes("property-video-details.css"),
   "Property details page must load the standalone video presentation stylesheet.");
 
