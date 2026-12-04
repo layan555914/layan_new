@@ -1724,7 +1724,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       building_floors: kindOf(value("property_type")) === "building" && value("building_floors") !== "" ? Math.floor(amount("building_floors")) : null,
       building_units_count: kindOf(value("property_type")) === "building" && value("building_units_count") !== "" ? Math.floor(amount("building_units_count")) : null,
       building_available_units_count: kindOf(value("property_type")) === "building" && value("building_available_units_count") !== "" ? Math.floor(amount("building_available_units_count")) : null,
-      bedrooms: bedroomsEntry.number === null ? 0 : Math.floor(bedroomsEntry.number),
+      bedrooms: bedroomsEntry.number === null
+        ? (bedroomsEntry.details ? null : 0)
+        : Math.floor(bedroomsEntry.number),
       bathrooms: Math.floor(amount("bathrooms")),
       monthly_installment: value("listing_purpose") === "تنازل" ? amount("monthly_installment") : 0,
       rental_period: value("listing_purpose") === "إيجار" ? (["يومي", "شهري", "سنوي"].includes(value("rental_period")) ? value("rental_period") : "شهري") : null,
