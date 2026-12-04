@@ -6,7 +6,7 @@ import vm from "node:vm";
 const read = path => readFile(new URL("../../" + path, import.meta.url), "utf8");
 const [
   index, offers, listingForm, app, client, propertyPage, propertyHtml, myListings,
-  ownerEdit, adminEdit, adminReview, guestAdmin, edge, migration, storageSetup, propertyTextFields
+  ownerEdit, adminEdit, adminReview, guestAdmin, edge, migration, storageSetup, propertyTextFields, submitFeedbackCss
 ] = await Promise.all([
   read("index.html"), read("offers.html"), read("listing-form.js"), read("app.js"),
   read("gubabase.js"), read("property.js"), read("property.html"), read("my-listings.js"),
