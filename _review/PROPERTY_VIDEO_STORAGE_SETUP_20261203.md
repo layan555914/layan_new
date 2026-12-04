@@ -20,7 +20,7 @@ Keep the image bucket unchanged. Do not raise its size limit or add video MIME t
    - Preserve current MIME types and add `video/mp4`.
    - Do not make this bucket public.
    - Owner uploads are written by the authenticated Edge Function using the service role; no broad authenticated Storage write policy is needed.
-2. Confirm `layan_property_videos` exists.
+2. Create a bucket named `layan_property_videos` only if it does not already exist.
    - Public: on, for approved published playback only.
    - File-size limit: 15 MiB.
    - Allowed MIME types: `video/mp4` only.
