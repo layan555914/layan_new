@@ -63,7 +63,7 @@ assert.ok(client.includes("const videoBucket = \"layan_property_videos\"") &&
   client.includes("offers/\" + session.user.id + \"/videos/") &&
   client.includes("async function deleteUploadedPropertyVideo") &&
   client.includes('videoPaths = videoFile ? await uploadGuestFiles(submissionId, [videoFile], "videos"') &&
-  client.includes("const definiteRejection = Number(error?.status) >= 400 && Number(error?.status) < 500") &&
+  client.includes("const definiteRejection = status >= 400 && status < 500 && ![408, 409, 425, 429].includes(status)") &&
   client.includes("cleanupGuestUploads(submissionId, cached.imagePaths, cached.documentPaths, cached.videoPaths)"),
   "Authenticated owner uploads and private guest MP4 uploads must use their respective account/submission paths.");
 assert.ok(client.includes("video_path: cached.videoPaths[0] || null") &&
