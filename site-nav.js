@@ -146,28 +146,9 @@
   });
   nav.replaceChildren(frag);
 
-  // App installation action sits directly beside the brand, not among section links.
-  const standaloneApp = () =>
-    window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone === true;
-  const brandLink = header.querySelector(".brand");
-  let brandGroup = header.querySelector(".brand-install-group");
-  if (brandLink && !brandGroup) {
-    brandGroup = document.createElement("div");
-    brandGroup.className = "brand-install-group";
-    brandLink.parentNode.insertBefore(brandGroup, brandLink);
-    brandGroup.appendChild(brandLink);
-  }
-  if (brandGroup && !standaloneApp() && !brandGroup.querySelector("[data-install-app]")) {
-    const installApp = document.createElement("button");
-    installApp.type = "button";
-    installApp.className = "brand-install-app";
-    installApp.dataset.installApp = "";
-    installApp.textContent = "ثبّت التطبيق";
-    installApp.setAttribute("aria-label", "تثبيت تطبيق أسيوط عقار");
-    brandGroup.appendChild(installApp);
-  }
+  // The install action is kept in the single top install banner, not beside the brand.
 
-  // Resolve the shared app assets from this script so nested pages use the root files.
+// Resolve the shared app assets from this script so nested pages use the root files.
   const siteNavScript = Array.from(document.scripts).find(script => script.src.includes("site-nav.js"));
   const appAssetUrl = file => siteNavScript
     ? new URL(file, siteNavScript.src).href
@@ -176,7 +157,7 @@
   if (!document.querySelector('link[data-asyut-install-nav="true"]')) {
     const installNavStyles = document.createElement("link");
     installNavStyles.rel = "stylesheet";
-    installNavStyles.href = appAssetUrl("assets/theme/app-install-nav.css") + "?v=20261205-install-header-2";
+    installNavStyles.href = appAssetUrl("assets/theme/app-install-nav.css") + "?v=20261205-install-top-3";
     installNavStyles.dataset.asyutInstallNav = "true";
     document.head.appendChild(installNavStyles);
   }
@@ -195,7 +176,7 @@
   const hasPwaScript = Array.from(document.scripts).some(script => script.src.includes("pwa.js"));
   if (!window.__asyutPwa && !hasPwaScript && !document.querySelector("script[data-asyut-pwa-loader]")) {
     const pwaLoader = document.createElement("script");
-    pwaLoader.src = appAssetUrl("pwa.js") + "?v=20261205-install-header-2";
+    pwaLoader.src = appAssetUrl("pwa.js") + "?v=20261205-install-top-3";
     pwaLoader.async = false;
     pwaLoader.dataset.asyutPwaLoader = "true";
     document.head.appendChild(pwaLoader);
@@ -260,7 +241,7 @@
   }
   function crowded() {
     const actions = header.querySelector(".top-actions");
-    const brand = header.querySelector(".brand-install-group") || header.querySelector(".brand");
+    const brand = header.querySelector(".brand");
     if (header.scrollWidth > header.clientWidth + 1 || nav.scrollWidth > nav.clientWidth + 1) return true;
     const navR = nav.getBoundingClientRect();
     const others = [brand, actions].filter(el => el && el.offsetParent !== null).map(el => el.getBoundingClientRect());
