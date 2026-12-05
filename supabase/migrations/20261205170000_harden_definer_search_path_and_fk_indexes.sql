@@ -28,7 +28,7 @@ BEGIN
     END IF;
   END LOOP;
 END
-$;
+$$;
 
 -- This private immutable SQL helper returns a fixed list of field names and
 -- uses only pg_catalog functions/types; pin it to pg_catalog to clear its
