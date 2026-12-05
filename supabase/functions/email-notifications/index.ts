@@ -97,14 +97,42 @@ async function requireAccount(req: Request, userClient: any) {
 
 const FALLBACK_EMAIL_FROM = "Asyut Aqar <notifications@notify.asyutq.com>";
 
+const EMAIL_SEND_MIN_INTERVAL_MS = 150;
+const MAX_RATE_LIMIT_RETRIES = 3;
+let emailSendQueue: Promise<void> = Promise.resolve();
+let lastEmailSendStartedAt = 0;
+
 function resolveEmailFrom(): string {
   const configured = String(Deno.env.get("EMAIL_FROM") || "").trim();
-  const match = configured.match(/<([^<>\\s]+@[^<>\\s]+)>$/);
-  const address = match ? match[1] : configured;
-  const validAddress = /^[^<>\\s@]+@[^<>\\s@]+\\.[^<>\\s@]+$/.test(address);
-  const validDisplay = !match || /^[^<>\\r\\n]{1,78}\\s*<[^<>\\s@]+@[^<>\\s@]+>$/.test(configured);
+  const displayMatch = configured.match(/^([^<>]+?)\s*<([^<>]+)>$/);
+  const bareMatch = configured.match(/^([^<>\s@]+@[^<>\s@]+\.[^<>\s@]+)$/);
+  const displayName = displayMatch ? displayMatch[1].trim() : "";
+  const address = displayMatch ? displayMatch[2].trim() : (bareMatch ? bareMatch[1] : "");
+  const validAddress = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(address);
+  const validDisplay = !displayMatch || (
+    displayName.length > 0 &&
+    displayName.length <= 78 &&
+    !/[\r\n<>]/.test(displayName)
+  );
   const verifiedDomain = address.split("@")[1]?.toLowerCase() === "notify.asyutq.com";
-  return validAddress && validDisplay && verifiedDomain ? configured : FALLBACK_EMAIL_FROM;
+
+  if (!validAddress || !validDisplay || !verifiedDomain) return FALLBACK_EMAIL_FROM;
+  return displayMatch ? displayName + " <" + address + ">" : address;
+}
+
+async function reserveEmailSendSlot(): Promise<void> {
+  const slot = emailSendQueue.then(async () => {
+    const waitMs = Math.max(
+      0,
+      lastEmailSendStartedAt + EMAIL_SEND_MIN_INTERVAL_MS - Date.now()
+    );
+    if (waitMs > 0) {
+      await new Promise<void>(resolve => setTimeout(resolve, waitMs));
+    }
+    lastEmailSendStartedAt = Date.now();
+  });
+  emailSendQueue = slot.catch(() => undefined);
+  await slot;
 }
 
 async function sendEmail(
@@ -116,18 +144,32 @@ async function sendEmail(
   textBody: string,
   idempotencyKey: string
 ) {
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: "Bearer " + apiKey,
-      "Content-Type": "application/json",
-      "Idempotency-Key": idempotencyKey
-    },
-    body: JSON.stringify({ from, to: [to], subject, html, text: textBody })
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(String(data.message || data.name || "Resend rejected the email.").slice(0, 300));
-  return String(data.id || "");
+  for (let attempt = 0; attempt <= MAX_RATE_LIMIT_RETRIES; attempt++) {
+    await reserveEmailSendSlot();
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + apiKey,
+        "Content-Type": "application/json",
+        "Idempotency-Key": idempotencyKey
+      },
+      body: JSON.stringify({ from, to: [to], subject, html, text: textBody })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.ok) return String(data.id || "");
+
+    const message = String(data.message || data.name || "Resend rejected the email.").slice(0, 300);
+    if (response.status === 429 && attempt < MAX_RATE_LIMIT_RETRIES) {
+      const retryAfterSeconds = Number(response.headers.get("Retry-After") || "");
+      const retryDelayMs = Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+        ? Math.min(retryAfterSeconds * 1000, 30000)
+        : 1000 * (2 ** attempt);
+      await new Promise<void>(resolve => setTimeout(resolve, retryDelayMs));
+      continue;
+    }
+    throw new Error(message);
+  }
+  throw new Error("Resend rate limit retries exhausted.");
 }
 
 async function sendWelcome(admin: any, userId: string, email: string, token: string, siteUrl: string) {
