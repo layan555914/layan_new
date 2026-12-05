@@ -144,7 +144,30 @@
     if (isActive) { a.className = "active"; a.setAttribute("aria-current", "page"); }
     frag.appendChild(a);
   });
+  // App installation entry: keep it out of the installed standalone app.
+  const standaloneApp = () =>
+    window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (!standaloneApp()) {
+    const installApp = document.createElement("a");
+    installApp.href = "#install-app";
+    installApp.className = "nav-install-app";
+    installApp.dataset.installApp = "";
+    installApp.textContent = "حمّل التطبيق";
+    installApp.setAttribute("aria-label", "تثبيت تطبيق أسيوط عقار");
+    frag.appendChild(installApp);
+  }
   nav.replaceChildren(frag);
+
+  // Load the shared PWA installer on pages that do not already include it.
+  // This keeps the menu action working consistently across the public site.
+  const hasPwaScript = Array.from(document.scripts).some(script => /(?:^|\\/)pwa\\.js(?:\\?|$)/i.test(script.src));
+  if (!window.__asyutPwa && !hasPwaScript && !document.querySelector("script[data-asyut-pwa-loader]")) {
+    const pwaLoader = document.createElement("script");
+    pwaLoader.src = prefix + "pwa.js?v=20261205-install-nav-1";
+    pwaLoader.async = false;
+    pwaLoader.dataset.asyutPwaLoader = "true";
+    document.head.appendChild(pwaLoader);
+  }
 
   // ---------- 2) admin entry at the start of the main menu ----------
   let admin = document.getElementById("adminDashboardLink");
