@@ -498,14 +498,14 @@ BEGIN
     ('marketplace_listings_admin_insert_for_customer','INSERT'),
     ('marketplace_listings_admin_update_all','UPDATE'),
     ('supplier_ads_admin_insert_for_customer','INSERT'),
-    ('supplier_ads_admin_update_all','UPDATE'),
+    ('supplier_ads_admin_update','UPDATE'),
     ('company_property_ads_admin_insert_for_customer','INSERT'),
-    ('company_property_ads_admin_update_all','UPDATE'),
+    ('company_property_ads_admin_update','UPDATE'),
     ('partner_ad_slots_admin_insert','INSERT'),
-    ('partner_ad_slots_admin_update_all','UPDATE'),
+    ('partner_ad_slots_admin_update','UPDATE'),
     ('partner_ad_slots_admin_delete','DELETE'),
-    ('platform_sponsors_admin_insert_all','INSERT'),
-    ('platform_sponsors_admin_update_all','UPDATE')
+    ('platform_sponsors_admin_insert','INSERT'),
+    ('platform_sponsors_admin_update','UPDATE')
   ), checked AS (
     SELECT e.policyname, e.cmd, p.cmd AS actual_cmd, p.qual, p.with_check
     FROM expected e LEFT JOIN pg_policies p
