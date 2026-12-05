@@ -161,8 +161,8 @@
   // Resolve the shared app assets from this script so nested pages use the root files.
   const siteNavScript = Array.from(document.scripts).find(script => script.src.includes("site-nav.js"));
   const appAssetUrl = file => siteNavScript
-    ? new URL("./" + file.replace(/^\\.\\//, ""), siteNavScript.src).href
-    : new URL(prefix + file.replace(/^\\.\\//, ""), location.href).href;
+    ? new URL(file, siteNavScript.src).href
+    : new URL(prefix + file, location.href).href;
 
   // Some older public pages did not declare the PWA manifest. Add it before loading
   // the installer so the browser can evaluate the app install metadata on every page.
