@@ -47,6 +47,21 @@ ALTER TABLE private.layan_admin_requests
     'set_supplier_ad_company_link'
   ));
 
+-- The owner-approval queue normally stores short identifiers (max 80 chars).
+-- This action stores a compact JSON object containing UUIDs, so give only this
+-- action a larger bounded key while preserving the original limit for all
+-- existing action types.
+ALTER TABLE private.layan_admin_requests
+  DROP CONSTRAINT IF EXISTS layan_admin_requests_target_check;
+ALTER TABLE private.layan_admin_requests
+  ADD CONSTRAINT layan_admin_requests_target_check
+  CHECK (
+    char_length(target) <= CASE
+      WHEN action = 'set_supplier_ad_company_link' THEN 512
+      ELSE 80
+    END
+  );
+
 CREATE OR REPLACE FUNCTION private.layan_admin_perform(p_action text, p_target text)
 RETURNS void
 LANGUAGE plpgsql
