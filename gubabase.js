@@ -16,7 +16,6 @@
     ? "https://www.asyutq.com/"
     : (window.location.origin.replace(/\/$/, "") + "/");
   const PROJECT_KEY_SUFFIX = new URL(url).hostname.split(".")[0];
-  const RECOVERY_PKCE_STORAGE_KEY = "layanRecoveryCodeVerifier:" + PROJECT_KEY_SUFFIX;
   const SIGNUP_PKCE_STORAGE_KEY = "layanSignupCodeVerifier:" + PROJECT_KEY_SUFFIX;
 
   function base64UrlEncode(bytes) {
@@ -36,7 +35,7 @@
   async function createPkceChallenge(storageKey, context, reuseExisting = false) {
     // crypto.subtle exists only on https pages. On http (e.g. before the domain's certificate is
     // issued) fall back to the plain email-link flow instead of blocking signup/reset emails;
-    // reset-password.html and the signup callback both accept the plain (#access_token) return.
+    // the legacy signup callback accepts the plain (#access_token) return.
     if (!window.crypto?.getRandomValues || !window.crypto?.subtle) {
       return { codeChallenge: null, reusedExisting: false, insecure: true };
     }
@@ -68,10 +67,6 @@
     return { codeChallenge, reusedExisting: false };
   }
 
-  async function createRecoveryPkceChallenge() {
-    const result = await createPkceChallenge(RECOVERY_PKCE_STORAGE_KEY, "استعادة كلمة المرور", false);
-    return result.codeChallenge;
-  }
   function clearStoredSession() {
     try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
     try { sessionStorage.removeItem(SESSION_KEY); } catch (_) {}
@@ -175,7 +170,7 @@
     return data;
   }
 
-  // A single callback handler below processes signup, magic-link, and recovery returns.
+  // The callback handler below processes legacy signup confirmation returns only.
   // Keeping one handler avoids racing two requests against the same one-time auth token.
   function normalizeEmail(email) { return String(email || "").trim().toLowerCase(); }
   // profile: { full_name, phone, account_type } saved as the user's metadata at signup.
@@ -220,22 +215,6 @@
       type: "signup",
       email: cleanEmail
     });
-  }
-  async function resetPasswordForEmail(email) {
-    const cleanEmail = normalizeEmail(email);
-    if (!cleanEmail) throw new Error("اكتب البريد الإلكتروني بصورة صحيحة.");
-    const redirectTo = AUTH_REDIRECT_URL + "reset-password.html";
-    const codeChallenge = await createRecoveryPkceChallenge();
-    const query = "recover?redirect_to=" + encodeURIComponent(redirectTo);
-    try {
-      return await authRequest(query, {
-        email: cleanEmail,
-        ...(codeChallenge ? { code_challenge: codeChallenge, code_challenge_method: "s256" } : {})
-      });
-    } catch (error) {
-      try { localStorage.removeItem(RECOVERY_PKCE_STORAGE_KEY); } catch (_) {}
-      throw error;
-    }
   }
   async function signIn(email, password) {
     const data = await authRequest("token?grant_type=password", { email: normalizeEmail(email), password });
@@ -1078,6 +1057,6 @@
   }
 
   function getSession() { return session; }
-  window.LAYAN_SUPABASE = { signUp, signIn, requestEmailOtp, verifyEmailOtp, updateUserMetadata, markNewAccountProfilePending, syncEmailNotificationSubscription, signOut, getUser, getSession, isAuthenticated, authedFetch, requireAuthenticated, getMyOffers, getOffers, getPriceGuideOffers, uploadImages, deleteUploadedImages, uploadPropertyVideo, deleteUploadedPropertyVideo, uploadPropertyDocuments, deleteUploadedPropertyDocuments, submitGuestProperty, submitGuestBuyer, createOffer, getOrCreateCompanyAd, resendConfirmation, resetPasswordForEmail, getFavoriteOfferIds, addFavoriteOffer, removeFavoriteOffer, syncFavoriteOffers, getBuyerAlerts, addBuyerAlerts, markBuyerAlertsRead };
+  window.LAYAN_SUPABASE = { requestEmailOtp, verifyEmailOtp, getFavoriteOfferIds, addFavoriteOffer, removeFavoriteOffer, syncFavoriteOffers, getBuyerAlerts, addBuyerAlerts, markBuyerAlertsRead };
   console.log("LAYAN: اتصال Supabase جاهز.");
 })();

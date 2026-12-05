@@ -4,7 +4,7 @@ name: Listing pages
 # shared links show each listing's photo and price and search engines can index them.
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "*/10 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
