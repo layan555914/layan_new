@@ -148,13 +148,13 @@
   const standaloneApp = () =>
     window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone === true;
   if (!standaloneApp()) {
-    const installApp = document.createElement("a");
-    installApp.href = "#install-app";
+    const installApp = document.createElement("button");
+    installApp.type = "button";
     installApp.className = "nav-install-app";
     installApp.dataset.installApp = "";
     installApp.textContent = "حمّل التطبيق";
     installApp.setAttribute("aria-label", "تثبيت تطبيق أسيوط عقار");
-    frag.appendChild(installApp);
+    frag.insertBefore(installApp, frag.childNodes[1] || null);
   }
   nav.replaceChildren(frag);
 
