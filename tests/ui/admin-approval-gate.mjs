@@ -86,15 +86,18 @@ async function scenario({ role = "owner", roleStatus = 200, roleThrows = false }
     headers: { Authorization: "Bearer test-session", "Content-Type": "application/json" },
     body: JSON.stringify({ p_name: "CRM wrapper test" }),
   });
-  const companyLinkResult = await window.fetch(base + "/rest/v1/rpc/layan_admin_set_supplier_ad_company_link", {
-    method: "POST",
-    headers: { Authorization: "Bearer test-session", "Content-Type": "application/json" },
-    body: JSON.stringify({
-      p_supplier_ad_id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-      p_company_profile_id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
-      p_directory_entity_id: null,
-    }),
-  });
+  let companyLinkResult = null;
+  if (roleStatus === 200 && !roleThrows) {
+    companyLinkResult = await window.fetch(base + "/rest/v1/rpc/layan_admin_set_supplier_ad_company_link", {
+      method: "POST",
+      headers: { Authorization: "Bearer test-session", "Content-Type": "application/json" },
+      body: JSON.stringify({
+        p_supplier_ad_id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        p_company_profile_id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        p_directory_entity_id: null,
+      }),
+    });
+  }
   return { result, body: await result.json(), companyLinkResult, calls };
 }
 
