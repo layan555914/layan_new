@@ -242,3 +242,38 @@ test("admin reorders active sponsored ads independently for each placement", asy
   expect(state.ads.find(ad => ad.id === "a2").placement_order).toMatchObject({ marketplace: 1 });
   expect(state.ads.find(ad => ad.id === "a1").placement_order).not.toHaveProperty("home");
 });
+
+
+test("editing a sponsored ad preserves an existing link when its company is no longer eligible", async ({ page }) => {
+  const state = await mock(page);
+  const inactiveCompanyId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+  state.links.push({
+    supplier_ad_id: "a1",
+    company_profile_id: inactiveCompanyId,
+    directory_entity_id: null
+  });
+
+  await page.goto("/admin.html");
+  await page.locator("#adminEmail").fill("sponsor-admin@example.invalid");
+  await page.locator("#adminLoginSubmit").click();
+  await expect(page.locator("#adminOtpCode")).toBeVisible();
+  await page.locator("#adminOtpCode").fill("123456");
+  await page.locator("#adminLoginSubmit").click();
+  await expect(page.locator("#adminConsole")).toBeVisible();
+  await page.locator("[data-view='sponsors']").click();
+
+  await page.locator("#adminSponsoredAdsList [data-ad='edit']").first().click();
+  const dialog = page.locator(".as-dialog[open]");
+  const companySelect = dialog.locator("[name='company_record']");
+  await expect(companySelect).toHaveValue("company_profile:" + inactiveCompanyId);
+  await expect(companySelect.locator("option:checked")).toContainText("غير متاح");
+
+  await dialog.locator("button[type='submit']").click();
+  await expect.poll(() => state.adPatches.length).toBe(1);
+  expect(state.rpc.some(call => call.name === "layan_admin_set_supplier_ad_company_link")).toBe(false);
+  expect(state.links).toContainEqual({
+    supplier_ad_id: "a1",
+    company_profile_id: inactiveCompanyId,
+    directory_entity_id: null
+  });
+});
