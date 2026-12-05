@@ -1296,6 +1296,28 @@ BEGIN
     RAISE EXCEPTION 'All public SECURITY DEFINER functions/procedures must have a pinned search_path; found % unpinned', v_unpinned_definers;
   END IF;
 
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'private'
+      AND p.proname = 'layan_service_editable_fields'
+      AND p.proconfig @> ARRAY['search_path=pg_catalog']
+  ) THEN
+    RAISE EXCEPTION 'Private layan_service_editable_fields must use a fixed pg_catalog search_path';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_policy pol
+    WHERE pol.polrelid = 'public.supplier_ad_company_links'::regclass
+      AND pol.polname = 'supplier_ad_company_links_admin_read'
+      AND pg_get_expr(pol.polqual, pol.polrelid) ILIKE '%SELECT auth.uid%'
+      AND pg_get_expr(pol.polqual, pol.polrelid) ILIKE '%SELECT private.layan_is_admin%'
+  ) THEN
+    RAISE EXCEPTION 'supplier_ad_company_links admin policy must initplan auth/admin helpers once per statement';
+  END IF;
+
   SELECT count(*) INTO v_unindexed_foreign_keys
   FROM pg_constraint fk
   JOIN pg_class tbl ON tbl.oid = fk.conrelid
