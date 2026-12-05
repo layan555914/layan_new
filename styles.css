@@ -3413,3 +3413,30 @@ a:focus-visible,button:focus-visible{
 /* Keep the password-recovery action unmistakably visible in the sign-in dialog. */
 .auth-form .auth-forgot-password{display:block!important;visibility:visible!important;opacity:1!important;min-height:46px;padding:10px 14px;border:1px solid var(--gold);border-radius:10px;background:#FBF7F1;color:var(--navy);font-weight:800;text-align:center}
 .auth-form .auth-forgot-password[hidden]{display:none!important}
+
+
+/* ASYUT AQAR — compact install action in the shared main navigation */
+.topbar nav a.nav-install-app{
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  min-height:34px;
+  padding:6px 11px !important;
+  border:1px solid #D5A488;
+  border-radius:999px;
+  background:linear-gradient(135deg,#E4C4B1,#C98A64);
+  color:#2B211B !important;
+  font-size:12px;
+  font-weight:900;
+  line-height:1.4;
+  white-space:nowrap;
+  box-shadow:0 3px 10px rgba(201,138,100,.18);
+}
+.topbar nav a.nav-install-app::after{content:none !important;display:none !important}
+.topbar nav a.nav-install-app:hover,
+.topbar nav a.nav-install-app:focus-visible{
+  background:#EBD9C8 !important;
+  color:#2B211B !important;
+  outline-offset:3px;
+}
