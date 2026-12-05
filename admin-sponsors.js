@@ -15,6 +15,7 @@
   const fmtDate = v => v ? new Date(v).toLocaleDateString("ar-EG", { year: "numeric", month: "short", day: "numeric" }) : "";
   const toLocalInput = v => { if (!v) return ""; const d = new Date(v); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
   const notReady = e => /platform_sponsors|PGRST20[02]|404|does not exist|Could not find/i.test(String(e?.message || ""));
+  const isPendingApproval = e => /PENDING_APPROVAL|تم إرسال طلبك إلى المدير للموافقة/.test(String(e?.message || ""));
   const MIGRATION_NOTE = '<p class="admin-empty admin-pending">تحتاج هذه الخاصية تطبيق تحديث قاعدة البيانات «الرعاة والإعلانات الممولة» (20261110120000).</p>';
 
   // ---------- Image upload (no watermark; JPEG into the admin's own folder, publicly readable) ----------
@@ -535,16 +536,33 @@
       };
       const linkedCompany = companyRecordParts(aForm.company_record.value);
       if (editingAd) {
-        await req("supplier_ads?id=eq." + editingAd.id, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ ...row, updated_at: new Date().toISOString() }) });
-        if (companyLinksSchemaReady && (linkedCompany.type || editingAd.company_profile_id || editingAd.directory_entity_id)) {
+        let adUpdatePending = false;
+        try {
+          await req("supplier_ads?id=eq." + editingAd.id, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ ...row, updated_at: new Date().toISOString() }) });
+        } catch (error) {
+          if (!isPendingApproval(error)) throw error;
+          adUpdatePending = true;
+        }
+        const currentCompany = editingAd.company_profile_id
+          ? { type: "company_profile", id: editingAd.company_profile_id }
+          : editingAd.directory_entity_id ? { type: "directory_entity", id: editingAd.directory_entity_id } : { type: "", id: "" };
+        const linkChanged = linkedCompany.type !== currentCompany.type || linkedCompany.id !== currentCompany.id;
+        let linkPending = false;
+        if (companyLinksSchemaReady && linkChanged && (linkedCompany.type || currentCompany.type)) {
           const linkResult = await rpc("layan_admin_set_supplier_ad_company_link", {
             p_supplier_ad_id: editingAd.id,
             p_company_profile_id: linkedCompany.type === "company_profile" ? linkedCompany.id : null,
             p_directory_entity_id: linkedCompany.type === "directory_entity" ? linkedCompany.id : null
           });
-          say(linkResult === "pending"
-            ? "تم حفظ الإعلان، وربط ملف الشركة ينتظر اعتماد المدير."
-            : "تم تحديث الإعلان وربطه بملف الشركة المختار.");
+          linkPending = linkResult === "pending";
+        }
+        if (adUpdatePending || linkPending) {
+          const requested = [];
+          if (adUpdatePending) requested.push("تعديل بيانات الإعلان");
+          if (linkPending) requested.push("ربط ملف الشركة");
+          say("تم إرسال " + requested.join(" و") + " إلى المدير للموافقة. سيُنفذ بعد اعتماده.");
+        } else if (linkChanged && (linkedCompany.type || currentCompany.type)) {
+          say("تم تحديث الإعلان وربطه بملف الشركة المختار.");
         } else {
           say("تم تحديث الإعلان الممول.");
         }
@@ -552,8 +570,19 @@
         const days = Math.round(Number(aForm.days.value)), price = Math.max(0, Number(aForm.price.value) || 0);
         if (!(days >= 1 && days <= 365)) throw new Error("مدة النشر من يوم إلى 365 يومًا.");
         status.textContent = "جارٍ إنشاء الإعلان...";
-        const created = await req("supplier_ads?select=id", { method: "POST", headers: { Prefer: "return=representation" },
-          body: JSON.stringify({ ...row, owner_id: ownerId, status: "pending", plan_code: "custom", requested_days: days, requested_price: price, price: 0 }) });
+        let created;
+        try {
+          created = await req("supplier_ads?select=id", { method: "POST", headers: { Prefer: "return=representation" },
+            body: JSON.stringify({ ...row, owner_id: ownerId, status: "pending", plan_code: "custom", requested_days: days, requested_price: price, price: 0 }) });
+        } catch (error) {
+          if (!isPendingApproval(error)) throw error;
+          say(linkedCompany.type
+            ? "تم إرسال طلب إنشاء الإعلان للمدير للموافقة. بعد اعتماده افتح الإعلان من التعديل لربطه بملف الشركة."
+            : "تم إرسال طلب إنشاء الإعلان للمدير للموافقة.");
+          adDialog.close();
+          loadAds();
+          return;
+        }
         const id = Array.isArray(created) ? created[0]?.id : created?.id;
         let linkNote = "";
         if (companyLinksSchemaReady && (linkedCompany.type === "company_profile" || linkedCompany.type === "directory_entity")) {
