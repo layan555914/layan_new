@@ -42,6 +42,20 @@ ALTER POLICY supplier_ad_company_links_admin_read
   USING ((SELECT auth.uid()) IS NOT NULL
          AND (SELECT private.layan_is_admin()));
 
+-- Remove only five exact duplicate permissive policies verified in the live
+-- catalog: same table, role, command, USING and WITH CHECK expressions.
+-- Keep the original owner-only policy in every case; this does not widen access.
+DROP POLICY IF EXISTS company_property_ads_admin_update_all
+  ON public.company_property_ads;
+DROP POLICY IF EXISTS partner_ad_slots_admin_update_all
+  ON public.partner_ad_slots;
+DROP POLICY IF EXISTS platform_sponsors_admin_insert_all
+  ON public.platform_sponsors;
+DROP POLICY IF EXISTS platform_sponsors_admin_update_all
+  ON public.platform_sponsors;
+DROP POLICY IF EXISTS supplier_ads_admin_update_all
+  ON public.supplier_ads;
+
 -- Add indexes for foreign-key columns that are not already covered by a
 -- valid index whose leading columns match the FK column list. Do not drop
 -- unused indexes: some are uniqueness/constraint indexes or serve rare jobs.
