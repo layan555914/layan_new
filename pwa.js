@@ -77,7 +77,7 @@
            <ol><li><span class="install-guide-ico">${share}</span><span>اضغط زر <b>المشاركة</b> أسفل الشاشة (أو أعلاها في الآيباد).</span></li>
                <li><span class="install-guide-ico">${plus}</span><span>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>.</span></li></ol>
            <button type="button" class="btn btn-gold" data-close-install-guide>تمام</button>`
-        : `<div class="install-guide-head"><img src="./assets/brand/icon-192.png" alt="" width="48" height="48"><div><h2 id="installGuideTitle">ثبّت تطبيق أسيوط عقار</h2><p>من قائمة المتصفح، وبعدها يفتح من شاشة موبايلك مباشرة.</p></div></div>
+        : `<div class="install-guide-head"><img src="${appAssetUrl("./assets/brand/icon-192.png")}" alt="" width="48" height="48"><div><h2 id="installGuideTitle">ثبّت تطبيق أسيوط عقار</h2><p>من قائمة المتصفح، وبعدها يفتح من شاشة موبايلك مباشرة.</p></div></div>
            <ol><li><span class="install-guide-ico">⋮</span><span>افتح <b>قائمة المتصفح</b> (النقاط الثلاث).</span></li>
                <li><span class="install-guide-ico">${plus}</span><span>اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</span></li></ol>
            <button type="button" class="btn btn-gold" data-close-install-guide>تمام</button>`;
