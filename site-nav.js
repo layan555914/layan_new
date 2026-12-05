@@ -152,7 +152,7 @@
     installApp.type = "button";
     installApp.className = "nav-install-app";
     installApp.dataset.installApp = "";
-    installApp.textContent = "حمّل التطبيق";
+    installApp.textContent = "ثبّت التطبيق";
     installApp.setAttribute("aria-label", "تثبيت تطبيق أسيوط عقار");
     frag.insertBefore(installApp, frag.childNodes[1] || null);
   }
