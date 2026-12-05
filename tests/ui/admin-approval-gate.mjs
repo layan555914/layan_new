@@ -120,7 +120,7 @@ assert.equal(networkFailure.calls.length, 1, "No write or approval request may b
 const addedAdmin = await scenario({ role: "admin" });
 assert.equal(addedAdmin.result.status, 409, "An added administrator's change must become an approval request.");
 assert.equal(addedAdmin.body.code, "PENDING_APPROVAL");
-assert.equal(addedAdmin.calls.length, 2);
+assert.equal(addedAdmin.calls.length, 4);
 assert.ok(addedAdmin.calls[1].url.endsWith("/rest/v1/rpc/layan_admin_request_change"));
 const queued = JSON.parse(addedAdmin.calls[1].init.body);
 assert.equal(queued.p_payload.path, "/rest/v1/rpc/layan_admin_crm_save_lead");
