@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v204-property-video-details-20261203-submit-feedback-20261204-install-header-20261205";
+const CACHE_NAME = "asyut-aqar-shell-v204-property-video-details-20261203-submit-feedback-20261204-install-top-banner-20261205";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -90,14 +90,14 @@ const APP_SHELL = [
   "./tracking.js",
   "./app-shell.js",
   "./site-nav.js?v=20261205-install-header-2",
-  "./assets/theme/app-install-nav.css?v=20261205-install-header-2",
+  "./assets/theme/app-install-nav.css?v=20261205-install-top-3",
   "./advertiser-logos.js",
   "./admin-edits.js?v=20261203-property-video-details-1",
   "./advertiser.html",
   "./advertiser.js",
   "./assets/brand/mascot.webp",
   "./manifest.json",
-  "./pwa.js?v=20261205-install-header-2",
+  "./pwa.js?v=20261205-install-top-3",
   "./icon.svg",
   "./assets/build/home.min.css?v=324ba89cabdce679",
   "./assets/build/companies.min.css?v=d0d6846f715691ed",
