@@ -1346,4 +1346,47 @@ BEGIN
 END;
 $audit_priority_assertions$;
 
+DO $duplicate_policy_assertions$
+DECLARE
+  v_duplicate_policies integer;
+  v_preserved_owner_policies integer;
+BEGIN
+  SELECT count(*) INTO v_duplicate_policies
+  FROM pg_policy
+  WHERE polname IN (
+    'company_property_ads_admin_update_all',
+    'partner_ad_slots_admin_update_all',
+    'platform_sponsors_admin_insert_all',
+    'platform_sponsors_admin_update_all',
+    'supplier_ads_admin_update_all'
+  );
+  IF v_duplicate_policies <> 0 THEN
+    RAISE EXCEPTION 'Exact duplicate owner policies remain: %', v_duplicate_policies;
+  END IF;
+
+  SELECT count(*) INTO v_preserved_owner_policies
+  FROM pg_policy p
+  WHERE (p.polrelid, p.polname) IN (
+    ('public.company_property_ads'::regclass, 'company_property_ads_admin_update'),
+    ('public.partner_ad_slots'::regclass, 'partner_ad_slots_admin_update'),
+    ('public.platform_sponsors'::regclass, 'platform_sponsors_admin_insert'),
+    ('public.platform_sponsors'::regclass, 'platform_sponsors_admin_update'),
+    ('public.supplier_ads'::regclass, 'supplier_ads_admin_update')
+  )
+    AND p.polpermissive
+    AND p.polroles = ARRAY[(SELECT oid FROM pg_roles WHERE rolname = 'authenticated')]::oid[]
+    AND (
+      (p.polcmd = 'a' AND p.polqual IS NULL
+       AND pg_get_expr(p.polwithcheck,p.polrelid) = 'private.layan_is_owner()')
+      OR
+      (p.polcmd = 'w'
+       AND pg_get_expr(p.polqual,p.polrelid) = 'private.layan_is_owner()'
+       AND pg_get_expr(p.polwithcheck,p.polrelid) = 'private.layan_is_owner()')
+    );
+  IF v_preserved_owner_policies <> 5 THEN
+    RAISE EXCEPTION 'Expected to preserve all 5 canonical owner policies; found %', v_preserved_owner_policies;
+  END IF;
+END;
+$duplicate_policy_assertions$;
+
 ROLLBACK;
