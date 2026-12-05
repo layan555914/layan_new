@@ -1276,4 +1276,52 @@ BEGIN
 END;
 $supplier_ad_company_links_assertions$;
 
+
+DO $audit_priority_assertions$
+DECLARE
+  v_unpinned_definers integer;
+  v_unindexed_foreign_keys integer;
+BEGIN
+  SELECT count(*) INTO v_unpinned_definers
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid = p.pronamespace
+  WHERE n.nspname = 'public'
+    AND p.prosecdef
+    AND NOT EXISTS (
+      SELECT 1
+      FROM unnest(coalesce(p.proconfig, ARRAY[]::text[])) AS cfg(setting)
+      WHERE cfg.setting LIKE 'search_path=%'
+    );
+  IF v_unpinned_definers <> 0 THEN
+    RAISE EXCEPTION 'All public SECURITY DEFINER functions/procedures must have a pinned search_path; found % unpinned', v_unpinned_definers;
+  END IF;
+
+  SELECT count(*) INTO v_unindexed_foreign_keys
+  FROM pg_constraint fk
+  JOIN pg_class tbl ON tbl.oid = fk.conrelid
+  JOIN pg_namespace ns ON ns.oid = tbl.relnamespace
+  WHERE fk.contype = 'f'
+    AND ns.nspname IN ('public', 'private')
+    AND NOT EXISTS (
+      SELECT 1
+      FROM pg_index i
+      WHERE i.indrelid = fk.conrelid
+        AND i.indisvalid
+        AND i.indisready
+        AND i.indislive
+        AND i.indpred IS NULL
+        AND i.indexprs IS NULL
+        AND i.indnkeyatts >= cardinality(fk.conkey)
+        AND NOT EXISTS (
+          SELECT 1
+          FROM generate_subscripts(fk.conkey, 1) AS k(position)
+          WHERE i.indkey[k.position - 1] <> fk.conkey[k.position]
+        )
+    );
+  IF v_unindexed_foreign_keys <> 0 THEN
+    RAISE EXCEPTION 'Every public/private foreign key must have a valid non-partial leading-column index; found % missing indexes', v_unindexed_foreign_keys;
+  END IF;
+END;
+$audit_priority_assertions$;
+
 ROLLBACK;
