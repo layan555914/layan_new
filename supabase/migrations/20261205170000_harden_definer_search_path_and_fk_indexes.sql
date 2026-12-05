@@ -5,7 +5,7 @@ DECLARE
   fn record;
 BEGIN
   FOR fn IN
-    SELECT p.oid::regprocedure AS signature
+    SELECT p.oid::regprocedure AS signature, p.prokind
     FROM pg_proc p
     JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'public'
@@ -15,10 +15,17 @@ BEGIN
         WHERE cfg LIKE 'search_path=%'
       )
   LOOP
-    EXECUTE format(
-      'ALTER FUNCTION %s SET search_path = pg_catalog, public, private, auth, extensions',
-      fn.signature
-    );
+    IF fn.prokind = 'p' THEN
+      EXECUTE format(
+        'ALTER PROCEDURE %s SET search_path = pg_catalog, public, private, auth, extensions',
+        fn.signature
+      );
+    ELSE
+      EXECUTE format(
+        'ALTER FUNCTION %s SET search_path = pg_catalog, public, private, auth, extensions',
+        fn.signature
+      );
+    END IF;
   END LOOP;
 END
 $$;
@@ -49,10 +56,15 @@ BEGIN
       WHERE i.indrelid = fk.conrelid
         AND i.indisvalid
         AND i.indisready
+        AND i.indislive
         AND i.indpred IS NULL
         AND i.indexprs IS NULL
         AND i.indnkeyatts >= cardinality(fk.conkey)
-        AND i.indkey[0:cardinality(fk.conkey)-1] = fk.conkey
+        AND NOT EXISTS (
+          SELECT 1
+          FROM generate_subscripts(fk.conkey, 1) AS k(position)
+          WHERE i.indkey[k.position - 1] <> fk.conkey[k.position]
+        )
     ) INTO has_covering_index;
 
     IF NOT has_covering_index THEN
