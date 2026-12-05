@@ -23,10 +23,12 @@
   const write = (key, value) => { try { localStorage.setItem(key, value); } catch (_) {} };
 
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-    window.addEventListener("load", () => {
+    const registerServiceWorker = () => {
       navigator.serviceWorker.register("./sw.js", { scope: "./" })
         .catch(error => console.error("ASYUT AQAR: تعذر تفعيل وضع التطبيق:", error));
-    });
+    };
+    if (document.readyState === "complete") registerServiceWorker();
+    else window.addEventListener("load", registerServiceWorker, { once: true });
   }
 
   const views = (Number(read(VIEWS_KEY)) || 0) + 1;
