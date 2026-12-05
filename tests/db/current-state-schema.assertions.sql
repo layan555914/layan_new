@@ -1072,6 +1072,7 @@ DO $supplier_ad_company_links_assertions$
 DECLARE
   v_count integer;
   v_security_definer boolean;
+  v_target_constraint text;
 BEGIN
   IF to_regclass('public.supplier_ad_company_links') IS NULL THEN
     RAISE EXCEPTION 'Private sponsored-ad company link table is missing';
@@ -1129,6 +1130,17 @@ BEGIN
   END IF;
   IF has_function_privilege('authenticated','private.layan_admin_perform(text,text)','EXECUTE') THEN
     RAISE EXCEPTION 'Private admin action executor must not be directly executable by authenticated users';
+  END IF;
+
+  SELECT pg_get_constraintdef(oid) INTO v_target_constraint
+  FROM pg_constraint
+  WHERE conrelid='private.layan_admin_requests'::regclass
+    AND conname='layan_admin_requests_target_check';
+  IF v_target_constraint IS NULL
+     OR position('512' IN v_target_constraint) = 0
+     OR position('80' IN v_target_constraint) = 0
+     OR position('set_supplier_ad_company_link' IN v_target_constraint) = 0 THEN
+    RAISE EXCEPTION 'Owner-approval target constraint must allow a bounded JSON key only for sponsored-ad company links while preserving the 80-character limit for existing actions';
   END IF;
 END;
 $supplier_ad_company_links_assertions$;
