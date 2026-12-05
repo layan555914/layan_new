@@ -158,14 +158,27 @@
   }
   nav.replaceChildren(frag);
 
+  // Resolve the shared app assets from this script so nested pages use the root files.
+  const siteNavScript = Array.from(document.scripts).find(script => script.src.includes("site-nav.js"));
+  const appAssetUrl = file => siteNavScript
+    ? new URL("./" + file.replace(/^\\.\\//, ""), siteNavScript.src).href
+    : new URL(prefix + file.replace(/^\\.\\//, ""), location.href).href;
+
+  // Some older public pages did not declare the PWA manifest. Add it before loading
+  // the installer so the browser can evaluate the app install metadata on every page.
+  if (!document.querySelector('link[rel="manifest"]')) {
+    const appManifest = document.createElement("link");
+    appManifest.rel = "manifest";
+    appManifest.href = appAssetUrl("manifest.json");
+    document.head.appendChild(appManifest);
+  }
+
   // Load the shared PWA installer on pages that do not already include it.
   // This keeps the menu action working consistently across the public site.
   const hasPwaScript = Array.from(document.scripts).some(script => script.src.includes("pwa.js"));
   if (!window.__asyutPwa && !hasPwaScript && !document.querySelector("script[data-asyut-pwa-loader]")) {
     const pwaLoader = document.createElement("script");
-    const siteNavScript = Array.from(document.scripts).find(script => script.src.includes("site-nav.js"));
-    const pwaUrl = siteNavScript ? new URL("./pwa.js", siteNavScript.src).href : new URL(prefix + "pwa.js", location.href).href;
-    pwaLoader.src = pwaUrl + "?v=20261205-install-nav-1";
+    pwaLoader.src = appAssetUrl("pwa.js") + "?v=20261205-install-nav-1";
     pwaLoader.async = false;
     pwaLoader.dataset.asyutPwaLoader = "true";
     document.head.appendChild(pwaLoader);
