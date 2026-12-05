@@ -86,7 +86,16 @@ async function scenario({ role = "owner", roleStatus = 200, roleThrows = false }
     headers: { Authorization: "Bearer test-session", "Content-Type": "application/json" },
     body: JSON.stringify({ p_name: "CRM wrapper test" }),
   });
-  return { result, body: await result.json(), calls };
+  const companyLinkResult = await window.fetch(base + "/rest/v1/rpc/layan_admin_set_supplier_ad_company_link", {
+    method: "POST",
+    headers: { Authorization: "Bearer test-session", "Content-Type": "application/json" },
+    body: JSON.stringify({
+      p_supplier_ad_id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      p_company_profile_id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      p_directory_entity_id: null,
+    }),
+  });
+  return { result, body: await result.json(), companyLinkResult, calls };
 }
 
 const unavailable = await scenario({ roleStatus: 503 });
@@ -106,6 +115,12 @@ assert.equal(addedAdmin.calls.length, 2);
 assert.ok(addedAdmin.calls[1].url.endsWith("/rest/v1/rpc/layan_admin_request_change"));
 const queued = JSON.parse(addedAdmin.calls[1].init.body);
 assert.equal(queued.p_payload.path, "/rest/v1/rpc/layan_admin_crm_save_lead");
+assert.equal(addedAdmin.companyLinkResult.status, 200,
+  "The sponsored-ad company-link RPC must pass through because it queues owner approval itself.");
+assert.equal(addedAdmin.calls.length, 3,
+  "The company-link RPC must reach its own database handler without a second generic approval request.");
+assert.ok(addedAdmin.calls[2].url.endsWith("/rest/v1/rpc/layan_admin_set_supplier_ad_company_link"),
+  "The owner-approval-aware company-link RPC must be called directly.");
 
 const owner = await scenario({ role: "owner" });
 assert.equal(owner.result.status, 200, "An owner should continue to perform the write directly.");
