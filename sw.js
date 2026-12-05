@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v205-app-install-menu-20261205";
+const CACHE_NAME = "asyut-aqar-shell-v206-brand-install-20261205";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -89,15 +89,15 @@ const APP_SHELL = [
   "./listing-form.js?v=20261204-submit-feedback-1",
   "./tracking.js",
   "./app-shell.js",
-  "./site-nav.js?v=20261205-install-nav-1",
-  "./assets/theme/app-install-nav.css?v=20261205-install-nav-1",
+  "./site-nav.js?v=20261205-install-header-2",
+  "./assets/theme/app-install-nav.css?v=20261205-install-header-2",
   "./advertiser-logos.js",
   "./admin-edits.js?v=20261203-property-video-details-1",
   "./advertiser.html",
   "./advertiser.js",
   "./assets/brand/mascot.webp",
   "./manifest.json",
-  "./pwa.js?v=20261205-install-nav-1",
+  "./pwa.js?v=20261205-install-header-2",
   "./icon.svg",
   "./assets/build/home.min.css?v=324ba89cabdce679",
   "./assets/build/companies.min.css?v=d0d6846f715691ed",
