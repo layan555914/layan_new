@@ -28,7 +28,19 @@ BEGIN
     END IF;
   END LOOP;
 END
-$$;
+$;
+
+-- This private immutable SQL helper returns a fixed list of field names and
+-- uses only pg_catalog functions/types; pin it to pg_catalog to clear its
+-- mutable search_path finding without changing its behavior.
+ALTER FUNCTION private.layan_service_editable_fields()
+  SET search_path = pg_catalog;
+
+-- Evaluate identity/admin helper calls once per statement, not once per row.
+ALTER POLICY supplier_ad_company_links_admin_read
+  ON public.supplier_ad_company_links
+  USING ((SELECT auth.uid()) IS NOT NULL
+         AND (SELECT private.layan_is_admin()));
 
 -- Add indexes for foreign-key columns that are not already covered by a
 -- valid index whose leading columns match the FK column list. Do not drop
