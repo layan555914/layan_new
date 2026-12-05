@@ -7,21 +7,21 @@
   min-height:34px;
   margin:0;
   padding:6px 11px !important;
-  border:1px solid #D5A488;
+  border:1px solid #D6AE68;
   border-radius:999px;
-  background:linear-gradient(135deg,#E4C4B1,#C98A64);
-  color:#2B211B !important;
+  background:linear-gradient(135deg,#F0D18B,#D2A34D);
+  color:#382718 !important;
   font:inherit;
   font-size:12px;
   font-weight:900;
   line-height:1.4;
   white-space:nowrap;
   cursor:pointer;
-  box-shadow:0 3px 10px rgba(201,138,100,.18);
+  box-shadow:0 3px 10px rgba(200,150,62,.20);
 }
 .topbar nav .nav-install-app:hover,
 .topbar nav .nav-install-app:focus-visible{
-  background:#EBD9C8 !important;
+  background:#F5E5C2 !important;
   color:#2B211B !important;
   outline-offset:3px;
 }
