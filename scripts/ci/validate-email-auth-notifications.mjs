@@ -25,6 +25,20 @@ assert.match(client, /async function syncEmailNotificationSubscription\(/, "shar
 assert.match(client, /async function updateUserMetadata\(/, "profile data must be saved separately after account creation");
 assert.match(client, /function markNewAccountProfilePending\(/, "only new OTP signups should be marked for optional profile completion");
 assert.doesNotMatch(client, /payload\.data\s*=/, "OTP signup must not send profile metadata");
+const clientExports = client.match(/window\.LAYAN_SUPABASE\s*=\s*\{([^}]+)\}/)?.[1] || "";
+for (const api of [
+  "requestEmailOtp", "verifyEmailOtp", "updateUserMetadata", "markNewAccountProfilePending",
+  "syncEmailNotificationSubscription", "signOut", "getUser", "getSession", "isAuthenticated",
+  "authedFetch", "requireAuthenticated", "getMyOffers", "getOffers", "getPriceGuideOffers",
+  "uploadImages", "deleteUploadedImages", "uploadPropertyVideo", "deleteUploadedPropertyVideo",
+  "uploadPropertyDocuments", "deleteUploadedPropertyDocuments", "submitGuestProperty",
+  "submitGuestBuyer", "createOffer", "getOrCreateCompanyAd", "getFavoriteOfferIds",
+  "addFavoriteOffer", "removeFavoriteOffer", "syncFavoriteOffers", "getBuyerAlerts",
+  "addBuyerAlerts", "markBuyerAlertsRead"
+]) {
+  assert.ok(clientExports.includes(api), "shared Auth client must continue exporting " + api);
+}
+assert.doesNotMatch(client, /async function signUp\\(|async function signIn\\(|grant_type=password|resetPasswordForEmail|authRequest\\(["']recover/, "shared Auth client must not retain password signup, password login or password recovery handlers");
 
 assert.match(app, /authOtpCodeField/, "main platform dialog must include the OTP verification field");
 assert.match(app, /requestEmailOtp\(email, options\)/, "main platform dialog must call shared OTP");
