@@ -163,7 +163,9 @@
   const hasPwaScript = Array.from(document.scripts).some(script => script.src.includes("pwa.js"));
   if (!window.__asyutPwa && !hasPwaScript && !document.querySelector("script[data-asyut-pwa-loader]")) {
     const pwaLoader = document.createElement("script");
-    pwaLoader.src = prefix + "pwa.js?v=20261205-install-nav-1";
+    const siteNavScript = Array.from(document.scripts).find(script => script.src.includes("site-nav.js"));
+    const pwaUrl = siteNavScript ? new URL("./pwa.js", siteNavScript.src).href : new URL(prefix + "pwa.js", location.href).href;
+    pwaLoader.src = pwaUrl + "?v=20261205-install-nav-1";
     pwaLoader.async = false;
     pwaLoader.dataset.asyutPwaLoader = "true";
     document.head.appendChild(pwaLoader);
