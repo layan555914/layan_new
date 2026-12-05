@@ -164,6 +164,14 @@
     ? new URL(file, siteNavScript.src).href
     : new URL(prefix + file, location.href).href;
 
+  if (!document.querySelector('link[data-asyut-install-nav="true"]')) {
+    const installNavStyles = document.createElement("link");
+    installNavStyles.rel = "stylesheet";
+    installNavStyles.href = appAssetUrl("assets/theme/app-install-nav.css") + "?v=20261205-install-nav-1";
+    installNavStyles.dataset.asyutInstallNav = "true";
+    document.head.appendChild(installNavStyles);
+  }
+
   // Some older public pages did not declare the PWA manifest. Add it before loading
   // the installer so the browser can evaluate the app install metadata on every page.
   if (!document.querySelector('link[rel="manifest"]')) {
