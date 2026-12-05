@@ -61,6 +61,17 @@ for (const type of ["directory_entity", "directory_project", "directory_opportun
 }
 assert.match(edge, /user\.rpc\("layan_is_admin"\)/, "dispatch must be restricted to platform admins");
 assert.match(edge, /RESEND_API_KEY/, "email provider key must be read only by the server function");
+
+const senderResolver = edge.slice(edge.indexOf("function resolveEmailFrom"), edge.indexOf("async function reserveEmailSendSlot"));
+assert.ok(senderResolver.includes("configured.match(/^([^<>]+?)\\s*<([^<>]+)>$/)"), "sender display-name parsing must handle Name <address>");
+assert.ok(senderResolver.includes("/^[^\\s@<>]+@[^\\s@<>]+\\.[^\\s@<>]+$/"), "sender validation must use standard whitespace and dot escapes");
+assert.doesNotMatch(senderResolver, /\\\\/g, "sender validation must not contain double-escaped regular-expression tokens");
+assert.ok(edge.includes("const EMAIL_SEND_MIN_INTERVAL_MS = 150;"), "email requests must be spaced below the provider limit");
+assert.ok(edge.includes("await reserveEmailSendSlot();"), "all email requests must use the shared per-runtime send gate");
+assert.ok(edge.includes("response.status === 429"), "rate-limit responses must be detected");
+assert.ok(edge.includes("const MAX_RATE_LIMIT_RETRIES = 3;"), "rate-limit retries must be bounded");
+assert.ok(edge.includes('"Idempotency-Key": idempotencyKey'), "rate-limit retries must preserve provider idempotency");
+
 assert.match(edge, /email_notification_deliveries/, "email dispatch must keep an idempotent delivery ledger");
 assert.match(edge, /unsubscribe_token/, "every subscription must support self-service unsubscribe");
 assert.ok(edge.includes('const enabled = action === "set_subscription"\n        ? body?.enabled === true\n        : true;'), "newly confirmed accounts must be subscribed by default");
