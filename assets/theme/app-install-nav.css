@@ -1,12 +1,24 @@
-/* ASYUT AQAR — compact app install action in the shared navigation */
-.topbar nav .nav-install-app{
+/* ASYUT AQAR — compact install action beside the shared brand lockup */
+.topbar .brand-install-group{
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:flex-start;
+  gap:10px;
+  min-width:0;
+}
+.topbar .brand-install-group > .brand{
+  flex:0 1 auto;
+  min-width:0;
+}
+.topbar .brand-install-app{
   display:inline-flex;
   flex:0 0 auto;
   align-items:center;
   justify-content:center;
-  min-height:34px;
+  min-height:36px;
   margin:0;
-  padding:6px 11px !important;
+  padding:7px 12px !important;
   border:1px solid #D6AE68;
   border-radius:999px;
   background:linear-gradient(135deg,#F0D18B,#D2A34D);
@@ -14,14 +26,39 @@
   font:inherit;
   font-size:12px;
   font-weight:900;
-  line-height:1.4;
+  line-height:1.35;
   white-space:nowrap;
   cursor:pointer;
   box-shadow:0 3px 10px rgba(200,150,62,.20);
+  transition:transform .18s ease,background .18s ease,box-shadow .18s ease;
 }
-.topbar nav .nav-install-app:hover,
-.topbar nav .nav-install-app:focus-visible{
+.topbar .brand-install-app:hover,
+.topbar .brand-install-app:focus-visible{
   background:#F5E5C2 !important;
   color:#2B211B !important;
+  box-shadow:0 4px 12px rgba(200,150,62,.25);
   outline-offset:3px;
+}
+.topbar .brand-install-app:active{transform:translateY(1px)}
+@media(max-width:700px){
+  html body header.topbar .brand-install-group{
+    display:flex;
+    width:100%;
+    max-width:100%;
+    gap:8px;
+  }
+  html body header.topbar .brand-install-group > .brand{
+    width:auto;
+    flex:1 1 auto;
+    min-width:0;
+  }
+  html body header.topbar .brand-install-app{
+    min-height:34px;
+    padding:6px 10px !important;
+    font-size:11px;
+  }
+}
+@media(max-width:360px){
+  html body header.topbar .brand-install-group{gap:6px}
+  html body header.topbar .brand-install-app{padding:6px 8px !important;font-size:10px}
 }
