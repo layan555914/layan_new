@@ -86,7 +86,25 @@ async function scenario({ role = "owner", roleStatus = 200, roleThrows = false }
     headers: { Authorization: "Bearer test-session", "Content-Type": "application/json" },
     body: JSON.stringify({ p_name: "CRM wrapper test" }),
   });
-  return { result, body: await result.json(), calls };
+  let companyListResult = null;
+  let companyLinkResult = null;
+  if (roleStatus === 200 && !roleThrows) {
+    companyListResult = await window.fetch(base + "/rest/v1/rpc/layan_admin_companies_for_sponsored_ads", {
+      method: "POST",
+      headers: { Authorization: "Bearer test-session", "Content-Type": "application/json" },
+      body: "{}",
+    });
+    companyLinkResult = await window.fetch(base + "/rest/v1/rpc/layan_admin_set_supplier_ad_company_link", {
+      method: "POST",
+      headers: { Authorization: "Bearer test-session", "Content-Type": "application/json" },
+      body: JSON.stringify({
+        p_supplier_ad_id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        p_company_profile_id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        p_directory_entity_id: null,
+      }),
+    });
+  }
+  return { result, body: await result.json(), companyListResult, companyLinkResult, calls };
 }
 
 const unavailable = await scenario({ roleStatus: 503 });
@@ -102,14 +120,28 @@ assert.equal(networkFailure.calls.length, 1, "No write or approval request may b
 const addedAdmin = await scenario({ role: "admin" });
 assert.equal(addedAdmin.result.status, 409, "An added administrator's change must become an approval request.");
 assert.equal(addedAdmin.body.code, "PENDING_APPROVAL");
-assert.equal(addedAdmin.calls.length, 2);
+assert.equal(addedAdmin.calls.length, 4);
 assert.ok(addedAdmin.calls[1].url.endsWith("/rest/v1/rpc/layan_admin_request_change"));
 const queued = JSON.parse(addedAdmin.calls[1].init.body);
 assert.equal(queued.p_payload.path, "/rest/v1/rpc/layan_admin_crm_save_lead");
+assert.equal(addedAdmin.companyListResult.status, 200,
+  "The admin-only sponsored-company lookup must bypass the generic write gate and enforce its own server-side admin check.");
+assert.equal(addedAdmin.companyLinkResult.status, 200,
+  "The sponsored-ad company-link RPC must pass through because it queues owner approval itself.");
+assert.equal(addedAdmin.calls.length, 4,
+  "Both company RPCs must reach their own database handlers without generic approval wrapping.");
+assert.ok(addedAdmin.calls[2].url.endsWith("/rest/v1/rpc/layan_admin_companies_for_sponsored_ads"),
+  "The admin-only company lookup RPC must be called directly.");
+assert.ok(addedAdmin.calls[3].url.endsWith("/rest/v1/rpc/layan_admin_set_supplier_ad_company_link"),
+  "The owner-approval-aware company-link RPC must be called directly.");
 
 const owner = await scenario({ role: "owner" });
 assert.equal(owner.result.status, 200, "An owner should continue to perform the write directly.");
-assert.equal(owner.calls.length, 2);
+assert.equal(owner.calls.length, 4);
 assert.ok(owner.calls[1].url.endsWith("/rest/v1/rpc/layan_admin_crm_save_lead"));
+assert.ok(owner.calls[2].url.endsWith("/rest/v1/rpc/layan_admin_companies_for_sponsored_ads"));
+assert.ok(owner.calls[3].url.endsWith("/rest/v1/rpc/layan_admin_set_supplier_ad_company_link"));
+assert.equal(owner.companyListResult.status, 200);
+assert.equal(owner.companyLinkResult.status, 200);
 
 console.log("PASS: admin approval wrapper fails closed on HTTP/network role lookup errors; added-admin writes are queued; owner writes remain direct.");
