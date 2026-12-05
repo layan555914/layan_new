@@ -160,7 +160,7 @@
 
   // Load the shared PWA installer on pages that do not already include it.
   // This keeps the menu action working consistently across the public site.
-  const hasPwaScript = Array.from(document.scripts).some(script => /(?:^|\\/)pwa\\.js(?:\\?|$)/i.test(script.src));
+  const hasPwaScript = Array.from(document.scripts).some(script => script.src.includes("pwa.js"));
   if (!window.__asyutPwa && !hasPwaScript && !document.querySelector("script[data-asyut-pwa-loader]")) {
     const pwaLoader = document.createElement("script");
     pwaLoader.src = prefix + "pwa.js?v=20261205-install-nav-1";
