@@ -174,37 +174,6 @@
   // Keeping one handler avoids racing two requests against the same one-time auth token.
   function normalizeEmail(email) { return String(email || "").trim().toLowerCase(); }
   // profile: { full_name, phone, account_type } saved as the user's metadata at signup.
-  async function signUp(email, password, profile) {
-    const cleanEmail = normalizeEmail(email);
-    if (!cleanEmail) throw new Error("اكتب البريد الإلكتروني بصورة صحيحة.");
-    if (String(password || "").length < 6) throw new Error("Password should be at least 6 characters.");
-    const pkce = await createPkceChallenge(SIGNUP_PKCE_STORAGE_KEY, "تأكيد البريد الإلكتروني", true);
-    const redirectTo = AUTH_REDIRECT_URL;
-    try {
-      const data = await authRequest("signup?redirect_to=" + encodeURIComponent(redirectTo), {
-        email: cleanEmail,
-        password,
-        ...(profile && typeof profile === "object" ? { data: {
-          full_name: String(profile.full_name || "").slice(0, 80),
-          phone: String(profile.phone || "").slice(0, 20),
-          account_type: String(profile.account_type || "").slice(0, 40),
-          email_notifications: profile.email_notifications === true
-        } } : {}),
-        ...(pkce.codeChallenge ? { code_challenge: pkce.codeChallenge, code_challenge_method: "s256" } : {})
-      });
-      normalizeSession(data);
-      const needsEmailConfirmation = !data?.access_token;
-      if (!needsEmailConfirmation) {
-        try { localStorage.removeItem(SIGNUP_PKCE_STORAGE_KEY); } catch (_) {}
-      }
-      return { user: data?.user || null, session: session, needsEmailConfirmation };
-    } catch (error) {
-      if (!pkce.reusedExisting) {
-        try { localStorage.removeItem(SIGNUP_PKCE_STORAGE_KEY); } catch (_) {}
-      }
-      throw error;
-    }
-  }
   async function resendConfirmation(email) {
     const cleanEmail = normalizeEmail(email);
     if (!cleanEmail) throw new Error("اكتب البريد الإلكتروني بصورة صحيحة.");
@@ -216,13 +185,6 @@
       email: cleanEmail
     });
   }
-  async function signIn(email, password) {
-    const data = await authRequest("token?grant_type=password", { email: normalizeEmail(email), password });
-    normalizeSession(data);
-    if (!session?.access_token) throw new Error("لم يرجع النظام جلسة دخول. راجع إعدادات تأكيد البريد في Supabase.");
-    return session.user;
-  }
-
   async function requestEmailOtp(email, options = {}) {
     const cleanEmail = normalizeEmail(email);
     if (!cleanEmail) throw new Error("اكتب بريدك الإلكتروني بصورة صحيحة.");
@@ -1057,6 +1019,6 @@
   }
 
   function getSession() { return session; }
-  window.LAYAN_SUPABASE = { requestEmailOtp, verifyEmailOtp, getFavoriteOfferIds, addFavoriteOffer, removeFavoriteOffer, syncFavoriteOffers, getBuyerAlerts, addBuyerAlerts, markBuyerAlertsRead };
+  window.LAYAN_SUPABASE = { requestEmailOtp, verifyEmailOtp, updateUserMetadata, markNewAccountProfilePending, syncEmailNotificationSubscription, signOut, getUser, getSession, isAuthenticated, authedFetch, requireAuthenticated, getMyOffers, getOffers, getPriceGuideOffers, uploadImages, deleteUploadedImages, uploadPropertyVideo, deleteUploadedPropertyVideo, uploadPropertyDocuments, deleteUploadedPropertyDocuments, submitGuestProperty, submitGuestBuyer, createOffer, getOrCreateCompanyAd, resendConfirmation, getFavoriteOfferIds, addFavoriteOffer, removeFavoriteOffer, syncFavoriteOffers, getBuyerAlerts, addBuyerAlerts, markBuyerAlertsRead };
   console.log("LAYAN: اتصال Supabase جاهز.");
 })();
