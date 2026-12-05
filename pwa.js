@@ -3,7 +3,7 @@
 // never inside the installed app, and once closed it stays away for 14 days.
 // Android / Chrome: «تثبيت» opens the browser's own install window.
 // iPhone / Safari (no install window for websites): «تثبيت» opens a two-step guide.
-// Any element with [data-install-app] (for example the footer link) does the same.
+// Any element with [data-install-app] (main menu or footer) opens the same install flow.
 (() => {
   "use strict";
   if (window.__asyutPwa) return;
@@ -22,9 +22,14 @@
   const read = key => { try { return localStorage.getItem(key); } catch (_) { return null; } };
   const write = (key, value) => { try { localStorage.setItem(key, value); } catch (_) {} };
 
+  const pwaScriptUrl = document.currentScript?.src || new URL("./pwa.js", location.href).href;
+  const appAssetUrl = path => new URL(path, pwaScriptUrl).href;
+
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
     const registerServiceWorker = () => {
-      navigator.serviceWorker.register("./sw.js", { scope: "./" })
+      const workerUrl = appAssetUrl("./sw.js");
+      const workerScope = new URL("./", pwaScriptUrl).pathname;
+      navigator.serviceWorker.register(workerUrl, { scope: workerScope })
         .catch(error => console.error("ASYUT AQAR: تعذر تفعيل وضع التطبيق:", error));
     };
     if (document.readyState === "complete") registerServiceWorker();
@@ -41,9 +46,13 @@
   const hide = () => { if (banner) banner.hidden = true; };
   const showBanner = () => { if (canShow()) banner.hidden = false; };
 
+  const hideInstallEntries = () => {
+    document.querySelectorAll("[data-install-app]").forEach(el => { (el.closest("li, p") || el).hidden = true; });
+  };
+
   if (isStandalone()) {
     hide();
-    document.querySelectorAll("[data-install-app]").forEach(el => { (el.closest("li, p") || el).hidden = true; });
+    hideInstallEntries();
   } else if (isIOS) {
     showBanner(); // Safari never fires beforeinstallprompt; the button opens the guide
   }
@@ -64,7 +73,7 @@
       const share = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11v8a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
       const plus = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8.5v7M8.5 12h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
       dialog.innerHTML = isIOS
-        ? `<div class="install-guide-head"><img src="./assets/brand/icon-192.png" alt="" width="48" height="48"><div><h2 id="installGuideTitle">ثبّت تطبيق أسيوط عقار</h2><p>خطوتين من سفاري، وبعدها يفتح من شاشة موبايلك مباشرة.</p></div></div>
+        ? `<div class="install-guide-head"><img src="${appAssetUrl("./assets/brand/icon-192.png")}" alt="" width="48" height="48"><div><h2 id="installGuideTitle">ثبّت تطبيق أسيوط عقار</h2><p>خطوتين من سفاري، وبعدها يفتح من شاشة موبايلك مباشرة.</p></div></div>
            <ol><li><span class="install-guide-ico">${share}</span><span>اضغط زر <b>المشاركة</b> أسفل الشاشة (أو أعلاها في الآيباد).</span></li>
                <li><span class="install-guide-ico">${plus}</span><span>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>.</span></li></ol>
            <button type="button" class="btn btn-gold" data-close-install-guide>تمام</button>`
@@ -106,6 +115,7 @@
 
   window.addEventListener("appinstalled", () => {
     hide();
+    hideInstallEntries();
     installPrompt = null;
   });
 })();
