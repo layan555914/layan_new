@@ -127,7 +127,9 @@ assert.ok(addedAdmin.calls[2].url.endsWith("/rest/v1/rpc/layan_admin_set_supplie
 
 const owner = await scenario({ role: "owner" });
 assert.equal(owner.result.status, 200, "An owner should continue to perform the write directly.");
-assert.equal(owner.calls.length, 2);
+assert.equal(owner.calls.length, 3);
 assert.ok(owner.calls[1].url.endsWith("/rest/v1/rpc/layan_admin_crm_save_lead"));
+assert.ok(owner.calls[2].url.endsWith("/rest/v1/rpc/layan_admin_set_supplier_ad_company_link"));
+assert.equal(owner.companyLinkResult.status, 200);
 
 console.log("PASS: admin approval wrapper fails closed on HTTP/network role lookup errors; added-admin writes are queued; owner writes remain direct.");
