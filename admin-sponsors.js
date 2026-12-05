@@ -243,6 +243,11 @@
       const kind = company.source_type === "directory_entity" ? "ملف الدليل" : "ملف الشركة";
       options.push('<option value="' + esc(value) + '">' + esc(company.company_name) + " — " + kind + '</option>');
     });
+    if (selectedValue && !sponsoredCompanies.some(company =>
+      companyRecordValue(company.source_type, company.id) === selectedValue
+    )) {
+      options.push('<option value="' + esc(selectedValue) + '">الملف المرتبط حاليًا (غير متاح في قائمة الملفات النشطة)</option>');
+    }
     select.innerHTML = options.join("");
     select.value = selectedValue;
   }
