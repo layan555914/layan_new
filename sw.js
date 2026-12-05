@@ -90,6 +90,7 @@ const APP_SHELL = [
   "./tracking.js",
   "./app-shell.js",
   "./site-nav.js?v=20261205-install-nav-1",
+  "./assets/theme/app-install-nav.css?v=20261205-install-nav-1",
   "./advertiser-logos.js",
   "./admin-edits.js?v=20261203-property-video-details-1",
   "./advertiser.html",
