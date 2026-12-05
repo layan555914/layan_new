@@ -1199,4 +1199,81 @@ BEGIN
 END;
 $property_text_details_and_video_assertions$;
 
+DO $supplier_ad_company_links_assertions$
+DECLARE
+  v_count integer;
+  v_security_definer boolean;
+  v_target_constraint text;
+BEGIN
+  IF to_regclass('public.supplier_ad_company_links') IS NULL THEN
+    RAISE EXCEPTION 'Private sponsored-ad company link table is missing';
+  END IF;
+  IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid='public.supplier_ad_company_links'::regclass) THEN
+    RAISE EXCEPTION 'Sponsored-ad company links must have RLS enabled';
+  END IF;
+  IF NOT has_table_privilege('authenticated','public.supplier_ad_company_links','SELECT')
+     OR has_table_privilege('anon','public.supplier_ad_company_links','SELECT')
+     OR has_table_privilege('anon','public.supplier_ad_company_links','INSERT')
+     OR has_table_privilege('anon','public.supplier_ad_company_links','UPDATE')
+     OR has_table_privilege('anon','public.supplier_ad_company_links','DELETE') THEN
+    RAISE EXCEPTION 'Sponsored-ad company links must be readable only by authenticated admins, never anonymous users';
+  END IF;
+  IF has_table_privilege('authenticated','public.supplier_ad_company_links','INSERT')
+     OR has_table_privilege('authenticated','public.supplier_ad_company_links','UPDATE')
+     OR has_table_privilege('authenticated','public.supplier_ad_company_links','DELETE') THEN
+    RAISE EXCEPTION 'Association writes must go through the owner-approval-aware admin RPC, not direct table access';
+  END IF;
+  SELECT count(*) INTO v_count
+  FROM pg_policies
+  WHERE schemaname='public' AND tablename='supplier_ad_company_links'
+    AND policyname='supplier_ad_company_links_admin_read'
+    AND cmd='SELECT';
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'Sponsored-ad company links require exactly one admin-only SELECT policy';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM pg_attribute
+    WHERE attrelid='public.supplier_ads'::regclass
+      AND attname IN ('company_profile_id','directory_entity_id')
+      AND attnum > 0 AND NOT attisdropped
+  ) THEN
+    RAISE EXCEPTION 'Company link identifiers must not be added to the public supplier_ads table';
+  END IF;
+  SELECT prosecdef INTO v_security_definer
+  FROM pg_proc
+  WHERE oid='public.layan_admin_companies_for_sponsored_ads()'::regprocedure;
+  IF v_security_definer IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'Company selection RPC must be SECURITY DEFINER with an explicit admin check';
+  END IF;
+  IF has_function_privilege('anon','public.layan_admin_companies_for_sponsored_ads()','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.layan_admin_companies_for_sponsored_ads()','EXECUTE') THEN
+    RAISE EXCEPTION 'Company selection RPC must not be callable anonymously';
+  END IF;
+  SELECT prosecdef INTO v_security_definer
+  FROM pg_proc
+  WHERE oid='public.layan_admin_set_supplier_ad_company_link(uuid,uuid,uuid)'::regprocedure;
+  IF v_security_definer IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'Association write RPC must be SECURITY DEFINER and route through admin approval';
+  END IF;
+  IF has_function_privilege('anon','public.layan_admin_set_supplier_ad_company_link(uuid,uuid,uuid)','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.layan_admin_set_supplier_ad_company_link(uuid,uuid,uuid)','EXECUTE') THEN
+    RAISE EXCEPTION 'Association write RPC must not be callable anonymously';
+  END IF;
+  IF has_function_privilege('authenticated','private.layan_admin_perform(text,text)','EXECUTE') THEN
+    RAISE EXCEPTION 'Private admin action executor must not be directly executable by authenticated users';
+  END IF;
+
+  SELECT pg_get_constraintdef(oid) INTO v_target_constraint
+  FROM pg_constraint
+  WHERE conrelid='private.layan_admin_requests'::regclass
+    AND conname='layan_admin_requests_target_check';
+  IF v_target_constraint IS NULL
+     OR position('512' IN v_target_constraint) = 0
+     OR position('80' IN v_target_constraint) = 0
+     OR position('set_supplier_ad_company_link' IN v_target_constraint) = 0 THEN
+    RAISE EXCEPTION 'Owner-approval target constraint must allow a bounded JSON key only for sponsored-ad company links while preserving the 80-character limit for existing actions';
+  END IF;
+END;
+$supplier_ad_company_links_assertions$;
+
 ROLLBACK;
