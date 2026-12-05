@@ -10,6 +10,9 @@ async function mock(page) {
     { id: "s2", name: "Nile Tiles", tier: "partner", tagline: "سيراميك وبورسلين", logo_url: "./assets/brand/golden-ratio-logo.svg?v=1", link_url: null, sort_order: 1, is_active: true }
   ], ads: [
     { id: "a1", owner_id: USER_ID, business_name: "layan", category: "سيراميك وبورسلين", title: "معرض سيراميك asuit", description: "أحدث موديلات السيراميك والبورسلين بأسعار المصنع.", image_url: null, target_url: null, contact_phone: "01012345678", placement_keys: ["home", "offers", "marketplace", "featured"], placement_order: {}, status: "active", price: 0, created_at: "2026-11-09T10:00:00Z" }
+  ], links: [], companies: [
+    { id: "a7e7c1b4-4b8f-4d23-8a11-21d90de65a01", source_type: "company_profile", company_name: "Golden Ratio", category: "مواد بناء", description: "حلول هندسية متكاملة ومواد بناء وتشطيب.", contact_phone: "01055556666", website_url: "https://goldenratio.example", image_url: "https://example.com/golden-ratio.jpg" },
+    { id: "b8f8d2c5-5c9f-4e34-9b22-32e01ef76b12", source_type: "directory_entity", company_name: "ملف دليل اختبار", category: "مقاولات", description: "ملف منشور في دليل الشركات.", contact_phone: "01077778888", website_url: "https://directory.example", image_url: "https://example.com/directory.jpg" }
   ], rpc: [], patches: [], adPatches: [], posts: [] };
   const user = { id: USER_ID, email: "sponsor-admin@example.invalid", email_confirmed_at: "2026-11-01T00:00:00Z", app_metadata: {}, user_metadata: {} };
   const reply = (route, body, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
@@ -28,6 +31,17 @@ async function mock(page) {
     if (path.startsWith("/rest/v1/rpc/")) {
       const name = path.split("/").pop(); const body = req.postDataJSON?.() || {}; state.rpc.push({ name, body });
       if (name === "layan_is_admin") return reply(route, true);
+      if (name === "layan_admin_companies_for_sponsored_ads") return reply(route, state.companies);
+      if (name === "layan_admin_set_supplier_ad_company_link") {
+        const row = {
+          supplier_ad_id: body.p_supplier_ad_id,
+          company_profile_id: body.p_company_profile_id || null,
+          directory_entity_id: body.p_directory_entity_id || null
+        };
+        const existing = state.links.find(link => link.supplier_ad_id === row.supplier_ad_id);
+        if (existing) Object.assign(existing, row); else state.links.push(row);
+        return reply(route, "done");
+      }
       if (name === "layan_admin_delete_sponsor") { state.sponsors = state.sponsors.filter(s => s.id !== body.p_id); return reply(route, "done"); }
       if (name === "layan_activate_supplier_ad") { const ad = state.ads.find(a => a.id === body.p_ad_id); if (ad) ad.status = "active"; return reply(route, { success: true }); }
       if (name === "layan_reorder_supplier_ads") { body.p_ordered_ad_ids.forEach((id, index) => { const ad = state.ads.find(a => a.id === id); if (ad) ad.placement_order = { ...(ad.placement_order || {}), [body.p_placement_key]: index }; }); return reply(route, { success: true, updated_ads: body.p_ordered_ad_ids.length }); }
@@ -46,6 +60,7 @@ async function mock(page) {
       created_at: "2026-11-20T10:00:00Z", updated_at: "2026-11-20T10:00:00Z"
     }]);
     if (path === "/rest/v1/public_active_supplier_ads") return reply(route, state.ads.filter(a => a.status === "active"));
+    if (path === "/rest/v1/supplier_ad_company_links") return reply(route, state.links);
     if (path === "/rest/v1/supplier_ads") {
       if (method === "POST") { const row = { id: "a" + (state.ads.length + 10), created_at: new Date().toISOString(), ...req.postDataJSON() }; state.ads.push(row); return reply(route, [{ id: row.id }], 201); }
       if (method === "PATCH") { const id = url.searchParams.get("id").replace("eq.", ""); const body = req.postDataJSON(); state.adPatches.push({ id, ...body }); Object.assign(state.ads.find(a => a.id === id) || {}, body); return route.fulfill({ status: 204, body: "" }); }
@@ -114,17 +129,29 @@ test("admin adds, hides and deletes sponsors and publishes a sponsored ad", asyn
     "السيراميك والبورسلين والأدوات الصحية",
     "مكاتب التصميم الهندسي"
   ]));
-  await ad.locator("[name='category']").selectOption({ label: "السيراميك والبورسلين والأدوات الصحية" });
+  await ad.locator("[name='company_record']").selectOption("company_profile:a7e7c1b4-4b8f-4d23-8a11-21d90de65a01");
+  await expect(ad.locator("[name='business_name']")).toHaveValue("Golden Ratio");
+  await expect(ad.locator("[name='category']")).toHaveValue("مواد بناء");
+  await expect(ad.locator("[name='description']")).toHaveValue("حلول هندسية متكاملة ومواد بناء وتشطيب.");
+  await expect(ad.locator("[name='contact_phone']")).toHaveValue("01055556666");
+  await expect(ad.locator("[name='target_url']")).toHaveValue(/company.html\?id=/);
+  await expect(ad.locator("[name='image_url']")).toHaveValue("https://example.com/golden-ratio.jpg");
   await ad.locator("[name='placement_keys'][value='marketplace']").check();
   await ad.locator("[name='placement_keys'][value='featured']").check();
-  await ad.locator("[name='business_name']").fill("مصنع النيل");
-  await ad.locator("[name='title']").fill("خصم 20% على البورسلين");
-  await ad.locator("[name='description']").fill("عرض لفترة محدودة لعملاء أسيوط عقار.");
-  await ad.locator("[name='contact_phone']").fill("01098765432");
+  await ad.locator("[name='title']").fill("حلول هندسية ومواد بناء مع جولدن ريشيو");
+  await ad.locator("[name='description']").fill("تواصل مع جولدن ريشيو للتعرف على الحلول الهندسية ومواد البناء.");
   await ad.locator("[name='days']").fill("15");
   await ad.locator("button[type='submit']").click();
   await expect.poll(() => state.rpc.find(r => r.name === "layan_activate_supplier_ad")?.body.p_days).toBe(15);
-  expect(state.ads.at(-1)).toMatchObject({ business_name: "مصنع النيل", status: "active", owner_id: USER_ID, placement_keys: ["marketplace", "featured"] });
+  const createdAd = state.ads.at(-1);
+  expect(createdAd).toMatchObject({ business_name: "Golden Ratio", status: "active", owner_id: USER_ID, placement_keys: ["marketplace", "featured"] });
+  expect(state.links).toContainEqual({
+    supplier_ad_id: createdAd.id,
+    company_profile_id: "a7e7c1b4-4b8f-4d23-8a11-21d90de65a01",
+    directory_entity_id: null
+  });
+  expect(state.rpc.find(r => r.name === "layan_admin_set_supplier_ad_company_link")?.body)
+    .toMatchObject({ p_supplier_ad_id: createdAd.id, p_company_profile_id: "a7e7c1b4-4b8f-4d23-8a11-21d90de65a01", p_directory_entity_id: null });
 });
 
 
