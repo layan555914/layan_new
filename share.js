@@ -99,6 +99,7 @@
       if (isPropertyShare) {
         button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.3V13h2.8v8h3.4z"/></svg><span>مشاركة على فيسبوك</span>';
         button.setAttribute("aria-label", "مشاركة " + getTitle(card) + " على فيسبوك");
+        button.title = "مشاركة الإعلان على فيسبوك";
         button.addEventListener("click", event => {
           event.preventDefault();
           event.stopPropagation();
@@ -135,6 +136,30 @@
       #asyutShareStatus{position:fixed;z-index:100;right:50%;bottom:72px;transform:translateX(50%);max-width:calc(100% - 24px);padding:10px 16px;border-radius:9px;background:#102746;color:#fff;font:14px Tahoma,Arial,sans-serif;box-shadow:0 5px 18px #10274635}
       #asyutShareStatus[hidden]{display:none}
       @media(max-width:600px){.asyut-share-button{left:12px;bottom:12px;min-height:46px}.asyut-item-share{width:calc(100% - 24px);margin:8px 12px 12px}}
+      /* Listing Facebook share: show the actual blue Facebook mark, not the generic share glyph. */
+      body .asyut-item-share.asyut-facebook-share {
+        display: grid !important;
+        place-items: center !important;
+        width: 38px !important;
+        height: 38px !important;
+        min-height: 38px !important;
+        padding: 0 !important;
+        border: 1px solid #D9E6F8 !important;
+        border-radius: 50% !important;
+        background: #FFFFFF !important;
+        color: #1877F2 !important;
+        box-shadow: 0 4px 14px rgba(43, 33, 27, .14) !important;
+      }
+      body .asyut-item-share.asyut-facebook-share::before { display: none !important; }
+      body .asyut-item-share.asyut-facebook-share svg {
+        display: block !important;
+        width: 19px !important;
+        height: 19px !important;
+        color: #1877F2 !important;
+        flex: none !important;
+      }
+      body .asyut-item-share.asyut-facebook-share span { display: none !important; }
+      body .asyut-item-share.asyut-facebook-share:hover { background: #EEF5FF !important; }
     `;
     document.head.appendChild(style);
   }
