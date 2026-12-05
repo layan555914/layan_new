@@ -38,7 +38,7 @@ for (const api of [
 ]) {
   assert.ok(clientExports.includes(api), "shared Auth client must continue exporting " + api);
 }
-assert.doesNotMatch(client, /async function signUp\\(|async function signIn\\(|grant_type=password|resetPasswordForEmail|authRequest\\(["']recover/, "shared Auth client must not retain password signup, password login or password recovery handlers");
+assert.doesNotMatch(client, /async function signUp\(|async function signIn\(|grant_type=password|resetPasswordForEmail|authRequest\(["']recover/, "shared Auth client must not retain password signup, password login or password recovery handlers");
 
 assert.match(app, /authOtpCodeField/, "main platform dialog must include the OTP verification field");
 assert.match(app, /requestEmailOtp\(email, options\)/, "main platform dialog must call shared OTP");
