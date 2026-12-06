@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { mkdirSync } from "node:fs";
 
 const SUPABASE = "https://wisnmlbefdrkcbbqvdlg.supabase.co";
 const ADMIN_ID = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
@@ -112,10 +113,19 @@ test("admin buyer matching respects structured purpose and ranks compatible prop
   const card = page.locator("[data-guest-buyer='" + buyerId + "']");
   await expect(card).toBeVisible();
   await expect(card).toContainText("الغرض: إيجار");
+  await card.locator(".agi-match-panel > summary").click();
+  await expect(card.locator(".agi-match-card")).toBeVisible();
   await expect(card.locator(".agi-match-card")).toHaveCount(1);
   await expect(card.locator(".agi-match-card")).toContainText("شقة فريال للإيجار");
   await expect(card.locator(".agi-match-card")).not.toContainText("شقة فريال للبيع");
   await expect(card.locator(".agi-match-score")).toHaveText("100%");
+  mkdirSync("test-results/visual-review", { recursive: true });
+  const viewport = page.viewportSize();
+  const device = viewport && viewport.width < 600 ? "mobile" : "desktop";
+  await page.screenshot({
+    path: "test-results/visual-review/admin-buyer-matching-" + device + ".png",
+    fullPage: true
+  });
   await expect.poll(() => state.intakeCalls).toBeGreaterThan(0);
   await expect.poll(() => state.offerQueries.length).toBeGreaterThan(0);
   expect(state.offerQueries.some(query => query.includes("status=eq.available"))).toBe(true);
