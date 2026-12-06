@@ -83,6 +83,13 @@ assert.ok(buyer.includes("submitGuestBuyer") && buyer.includes("buyer_preference
   "Visitors must use the private buyer request queue while registered users retain saved preferences.");
 assert.ok(offers.includes('name="website"') && buyer.includes('name="website"'),
   "Both public intake forms must include a honeypot field.");
+assert.ok(admin.includes("payload?.request_purpose") &&
+  admin.includes("return match ? match[1] : \"شراء\""),
+  "Admin buyer matching must use the structured request_purpose field and only fall back to legacy notes.");
+assert.ok(admin.includes('["عماره", "عماره سكنيه", "عماره سكنيه كامله", "برج"]') &&
+  admin.includes('wanted === "مكتب اداري"') &&
+  admin.includes('wanted === "عياده طبيه"'),
+  "Buyer property matching must normalize common building, tower and commercial/medical type variants.");
 assert.ok(adminHtml.includes('id="adminGuestIntake"') && admin.includes('call("admin-list")'),
   "The admin dashboard must expose a working guest moderation workspace.");
 assert.ok(boardMigration.includes("private.guest_buyer_publications") &&
@@ -149,7 +156,7 @@ assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requ
   sw.includes('"./buyer-requests.js?v=20261201-consent-only-1"') &&
   sw.includes('"./admin-buyer-board.js?v=20261201-consent-review-1"'),
   "The public buyer board must be linked from navigation/forms and included in the PWA shell.");
-assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261203-property-video-details-1"),
+assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261206-admin-buyer-matching-1"),
   "The Edge Function and admin moderation PWA assets must be configured.");
 assert.ok(requests.includes("اعتمدتها الإدارة") && requests.includes("لا يظهر طلب العميل للعامة إلا بموافقته وبعد مراجعة الإدارة"),
   "The buyer request page must explain admin-only intake and consent-gated public summaries.");

@@ -1,0 +1,122 @@
+import { test, expect } from "@playwright/test";
+
+const SUPABASE = "https://wisnmlbefdrkcbbqvdlg.supabase.co";
+const ADMIN_ID = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+
+test("admin buyer matching respects structured purpose and ranks compatible properties", async ({ page }) => {
+  const state = { offerQueries: [], intakeCalls: 0 };
+  const user = {
+    id: ADMIN_ID,
+    email: "buyer-matching-admin@example.invalid",
+    email_confirmed_at: "2026-11-01T00:00:00Z",
+    app_metadata: {},
+    user_metadata: {}
+  };
+  const buyerId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const buyer = {
+    id: buyerId,
+    contact_name: "عميل اختبار المطابقة",
+    contact_phone: "01012345678",
+    status: "pending",
+    created_at: "2026-12-06T08:00:00Z",
+    payload: {
+      property_type: "شقة",
+      request_purpose: "إيجار",
+      city: "مدينة أسيوط",
+      area: "فريال",
+      max_total_price: 12000,
+      max_upfront: 0,
+      max_monthly_installment: 0,
+      min_bedrooms: 2,
+      notes: "قريب من المواصلات"
+    }
+  };
+  const offers = [
+    {
+      id: 101, title: "شقة فريال للإيجار", property_type: "شقة",
+      listing_purpose: "إيجار", city: "أسيوط", governorate: "أسيوط",
+      area: "فريال", total_price: 10000, price_on_request: false,
+      paid_amount: 0, assignment_fee: 0, monthly_installment: 0,
+      bedrooms: 3, status: "available", created_at: "2026-12-05T10:00:00Z"
+    },
+    {
+      id: 102, title: "شقة فريال للبيع", property_type: "شقة",
+      listing_purpose: "بيع", city: "أسيوط", governorate: "أسيوط",
+      area: "فريال", total_price: 9000, price_on_request: false,
+      paid_amount: 0, assignment_fee: 0, monthly_installment: 0,
+      bedrooms: 3, status: "available", created_at: "2026-12-05T11:00:00Z"
+    }
+  ];
+  const reply = (route, body, status = 200) => route.fulfill({
+    status, contentType: "application/json", body: JSON.stringify(body)
+  });
+
+  await page.route(SUPABASE + "/**", async route => {
+    const req = route.request();
+    const url = new URL(req.url());
+    const path = url.pathname;
+    const method = req.method();
+
+    if (path === "/auth/v1/otp") return reply(route, {});
+    if (path === "/auth/v1/verify") return reply(route, {
+      access_token: "buyer-matching-admin-token",
+      refresh_token: "buyer-matching-admin-refresh",
+      token_type: "bearer",
+      expires_in: 3600,
+      expires_at: Math.floor(Date.now() / 1000) + 3600,
+      user
+    });
+    if (path === "/auth/v1/user") return reply(route, user);
+    if (path.startsWith("/auth/v1/")) return reply(route, {});
+
+    if (path.startsWith("/rest/v1/rpc/")) {
+      const name = path.split("/").pop();
+      if (name === "layan_is_admin") return reply(route, true);
+      if (name === "layan_admin_whoami") return reply(route, "owner");
+      if (name === "layan_admin_activity_summary") {
+        return reply(route, {
+          visitors: 0, visits: 0, contacts: 0, new_users: 0,
+          by_region: [], by_page: [], top_listings: [], by_day: []
+        });
+      }
+      return reply(route, []);
+    }
+
+    if (path === "/functions/v1/guest-intake" && method === "POST") {
+      state.intakeCalls += 1;
+      return reply(route, {
+        role: "owner", properties: [], buyers: [buyer],
+        buyerPublicationCandidates: [], buyerOffers: []
+      });
+    }
+
+    if (path === "/rest/v1/property_offers" && method === "GET") {
+      state.offerQueries.push(url.search);
+      return reply(route, offers);
+    }
+
+    if (method === "GET") return reply(route, []);
+    return route.fulfill({ status: 204, body: "" });
+  });
+
+  await page.goto("/admin.html");
+  await expect(page.locator("#adminConsole")).toBeHidden();
+  await page.locator("#adminEmail").fill(user.email);
+  await page.locator("#adminLoginSubmit").click();
+  await expect(page.locator("#adminOtpCode")).toBeVisible();
+  await page.locator("#adminOtpCode").fill("123456");
+  await page.locator("#adminLoginSubmit").click();
+  await expect(page.locator("#adminConsole")).toBeVisible();
+
+  await page.locator("[data-view='guest-intake']").click();
+  const card = page.locator("[data-guest-buyer='" + buyerId + "']");
+  await expect(card).toBeVisible();
+  await expect(card).toContainText("الغرض: إيجار");
+  await expect(card.locator(".agi-match-card")).toHaveCount(1);
+  await expect(card.locator(".agi-match-card")).toContainText("شقة فريال للإيجار");
+  await expect(card.locator(".agi-match-card")).not.toContainText("شقة فريال للبيع");
+  await expect(card.locator(".agi-match-score")).toHaveText("100%");
+  await expect.poll(() => state.intakeCalls).toBeGreaterThan(0);
+  await expect.poll(() => state.offerQueries.length).toBeGreaterThan(0);
+  expect(state.offerQueries.every(query => query.includes("status=eq.available"))).toBe(true);
+});
