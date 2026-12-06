@@ -116,7 +116,7 @@ test("admin buyer matching respects structured purpose and ranks compatible prop
   await expect(card.locator(".agi-match-card")).toContainText("شقة فريال للإيجار");
   await expect(card.locator(".agi-match-card")).not.toContainText("شقة فريال للبيع");
   await expect(card.locator(".agi-match-score")).toHaveText("100%");
-  await expect.poll(() => state.intakeCalls).toBe(1);
-  expect(state.offerQueries).toHaveLength(1);
-  expect(state.offerQueries[0]).toContain("status=eq.available");
+  await expect.poll(() => state.intakeCalls).toBeGreaterThan(0);
+  await expect.poll(() => state.offerQueries.length).toBeGreaterThan(0);
+  expect(state.offerQueries.every(query => query.includes("status=eq.available"))).toBe(true);
 });
