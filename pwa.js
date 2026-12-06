@@ -1,6 +1,6 @@
 // ASYUT AQAR — app mode (PWA): offline shell + the «تطبيق أسيوط عقار» install bar.
 // The bar sits at the very top of the page (scrolls away with it). It shows only from the second page view,
-// never inside the installed app, and once closed it stays away for 14 days.
+// starting from the first page view, never inside the installed app, and once closed it stays away for 14 days.
 // Android / Chrome: «تثبيت» opens the browser's own install window.
 // iPhone / Safari (no install window for websites): «تثبيت» opens a two-step guide.
 // Any element with [data-install-app] (main menu or footer) opens the same install flow.
@@ -42,7 +42,7 @@
     const at = Number(read(DISMISS_KEY)) || 0;
     return at && Date.now() - at < DISMISS_DAYS * 864e5;
   };
-  const canShow = () => banner && !isStandalone() && !recentlyDismissed() && views >= 2;
+  const canShow = () => banner && !isStandalone() && !recentlyDismissed() && views >= 1;
   const hide = () => { if (banner) banner.hidden = true; };
   const showBanner = () => { if (canShow()) banner.hidden = false; };
 
