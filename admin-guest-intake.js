@@ -60,6 +60,8 @@
     .replace(/ـ/g, "").replace(/\s+/g, " ");
 
   function requestPurpose(payload) {
+    const direct = String(payload?.request_purpose || "").trim();
+    if (["شراء", "إيجار", "تمليك بالتقسيط", "تنازل"].includes(direct)) return direct;
     const match = String(payload?.notes || "").match(/(?:^|\n)\s*الغرض من العقار:\s*(شراء|إيجار|تمليك بالتقسيط|تنازل)/);
     return match ? match[1] : "شراء";
   }
@@ -68,11 +70,17 @@
     const wanted = normalizeMatchText(requested || "أي نوع");
     const actual = normalizeMatchText(offered || "");
     if (!actual || ["أي نوع", "عقار استثماري"].includes(wanted)) return Boolean(actual);
-    if (["أرض", "أرض مباني", "أرض زراعية", "مزرعة"].map(normalizeMatchText).includes(wanted)) {
-      return actual.includes("ارض") || actual.includes("مزرعه");
+    if (wanted === "ارض مباني") return actual.includes("ارض") && (actual.includes("مباني") || actual === "ارض");
+    if (wanted === "ارض زراعيه") return (actual.includes("ارض") && actual.includes("زراعي")) || actual.includes("مزرعه");
+    if (wanted === "مزرعه") return actual.includes("مزرعه");
+    if (["عماره", "عماره سكنيه", "عماره سكنيه كامله", "برج"].includes(wanted)) {
+      return actual.includes("عماره") || actual.includes("برج");
     }
-    if (wanted === "عماره سكنيه كامله") return actual.includes("عماره");
     if (wanted.includes("منزل") || wanted.includes("بيت")) return actual.includes("منزل") || actual.includes("بيت");
+    if (wanted === "مكتب اداري") return actual.includes("مكتب");
+    if (wanted === "عياده طبيه") return actual.includes("عياده");
+    if (wanted === "محل") return actual.includes("محل");
+    if (wanted === "مشروع عقاري") return actual.includes("مشروع") || actual.includes("كمبوند");
     return wanted === actual;
   }
 
