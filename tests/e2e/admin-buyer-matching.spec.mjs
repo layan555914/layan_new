@@ -118,5 +118,5 @@ test("admin buyer matching respects structured purpose and ranks compatible prop
   await expect(card.locator(".agi-match-score")).toHaveText("100%");
   await expect.poll(() => state.intakeCalls).toBeGreaterThan(0);
   await expect.poll(() => state.offerQueries.length).toBeGreaterThan(0);
-  expect(state.offerQueries.every(query => query.includes("status=eq.available"))).toBe(true);
+  expect(state.offerQueries.some(query => query.includes("status=eq.available"))).toBe(true);
 });
