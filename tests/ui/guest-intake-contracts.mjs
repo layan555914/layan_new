@@ -83,6 +83,13 @@ assert.ok(buyer.includes("submitGuestBuyer") && buyer.includes("buyer_preference
   "Visitors must use the private buyer request queue while registered users retain saved preferences.");
 assert.ok(offers.includes('name="website"') && buyer.includes('name="website"'),
   "Both public intake forms must include a honeypot field.");
+assert.ok(admin.includes("payload?.request_purpose") &&
+  admin.includes("return match ? match[1] : \"شراء\""),
+  "Admin buyer matching must use the structured request_purpose field and only fall back to legacy notes.");
+assert.ok(admin.includes('["عماره", "عماره سكنيه", "عماره سكنيه كامله", "برج"]') &&
+  admin.includes('wanted === "مكتب اداري"') &&
+  admin.includes('wanted === "عياده طبيه"'),
+  "Buyer property matching must normalize common building, tower and commercial/medical type variants.");
 assert.ok(adminHtml.includes('id="adminGuestIntake"') && admin.includes('call("admin-list")'),
   "The admin dashboard must expose a working guest moderation workspace.");
 assert.ok(boardMigration.includes("private.guest_buyer_publications") &&
