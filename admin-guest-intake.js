@@ -72,7 +72,7 @@
       return actual.includes("ارض") || actual.includes("مزرعه");
     }
     if (wanted === "عماره سكنيه كامله") return actual.includes("عماره");
-    if (wanted === "منزل بيت") return actual.includes("منزل") || actual.includes("بيت");
+    if (wanted.includes("منزل") || wanted.includes("بيت")) return actual.includes("منزل") || actual.includes("بيت");
     return wanted === actual;
   }
 
