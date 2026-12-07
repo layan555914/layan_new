@@ -6,7 +6,7 @@ ALTER TABLE private.guest_submission_rate_events
   DROP CONSTRAINT IF EXISTS guest_submission_rate_events_submission_kind_check;
 ALTER TABLE private.guest_submission_rate_events
   ADD CONSTRAINT guest_submission_rate_events_submission_kind_check
-  CHECK (submission_kind IN ('property','buyer','upload','service'));
+  CHECK (submission_kind IN ('property','buyer','upload','service','buyer_offer'));
 
 ALTER TABLE public.marketplace_listings
   ALTER COLUMN owner_id DROP NOT NULL;
@@ -50,7 +50,7 @@ AS $function$
 DECLARE v_count integer;
 BEGIN
   IF auth.role() IS DISTINCT FROM 'service_role'
-     OR p_kind NOT IN ('property','buyer','upload','service')
+     OR p_kind NOT IN ('property','buyer','upload','service','buyer_offer')
      OR p_fingerprint_hash !~ '^[0-9a-f]{64}$'
      OR p_limit < 1 OR p_limit > 30
      OR p_window_minutes < 1 OR p_window_minutes > 1440 THEN
