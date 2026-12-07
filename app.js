@@ -1516,11 +1516,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   $("accountTypeSelect")?.addEventListener("change", event => {
     if (event.target.value === "company" && !window.LAYAN_SUPABASE?.isAuthenticated?.()) {
-      selectedAccountType = "individual";
-      updateAccountForm();
+      selectedAccountType = "company";
       pendingAddOfferAfterAuth = true;
       openAuth("login");
-      setStatus("إعلانات الشركات تتطلب حسابًا موثقًا بالبريد وكود التحقق. يمكنك إرسال إعلان فردي كزائر.");
+      setStatus("إعلانات الشركات تتطلب حسابًا موثقًا بالبريد وكود التحقق. بعد تأكيد بريدك سيفتح نموذج إعلان الشركة.");
       return;
     }
     selectedAccountType = event.target.value;
