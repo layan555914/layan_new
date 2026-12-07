@@ -155,7 +155,7 @@ assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requ
 assert.ok(sw.includes("asyut-aqar-shell-v206-guest-service-intake-20261207") &&
   sw.includes("./pwa.js?v=20261207-first-visit-install-1"),
   "The service worker must install a fresh shell containing the first-visit PWA script.");
-assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261207-guest-service-intake-1"),
+assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261207-admin-guest-service-matching-1"),
   "The Edge Function and admin moderation PWA assets must be configured.");
 assert.ok(requests.includes("اعتمدتها الإدارة") && requests.includes("لا يظهر طلب العميل للعامة إلا بموافقته وبعد مراجعة الإدارة"),
   "The buyer request page must explain admin-only intake and consent-gated public summaries.");
@@ -263,8 +263,25 @@ assert.ok(admin.includes("function serviceCard(row)") &&
 assert.ok(sw.includes("asyut-aqar-shell-v206-guest-service-intake-20261207") &&
   sw.includes("./marketplace.js?v=20261207-guest-service-intake-1") &&
   sw.includes("./gubabase.js?v=20261207-guest-service-intake-1") &&
-  sw.includes("./admin-guest-intake.js?v=20261207-guest-service-intake-1"),
+  sw.includes("./admin-guest-intake.js?v=20261207-admin-guest-service-matching-1"),
   "The refreshed PWA shell must cache the guest service client, marketplace form, and admin review code.");
+
+assert.ok(admin.includes("payload?.request_purpose") &&
+  admin.includes('return match ? match[1] : "شراء"'),
+  "Admin buyer matching must use structured request purpose and only fall back to legacy notes.");
+assert.ok(admin.includes('["عماره", "عماره سكنيه", "عماره سكنيه كامله", "برج"]') &&
+  admin.includes('wanted === "مكتب اداري"') &&
+  admin.includes('wanted === "عياده طبيه"'),
+  "Buyer matching must normalize building, tower, office and medical unit types.");
+assert.ok(admin.includes("const cityMatch") && admin.includes("const areaMatch") &&
+  admin.includes("const monthlyKnown") &&
+  admin.includes("paid_amount already includes down_payment"),
+  "Missing location and installment fields must stay unknown and upfront totals must not double-count.");
+assert.ok(admin.includes("function loadMatchingOffers") &&
+  admin.includes("function rankedBuyerOffers") &&
+  admin.includes("agi-match-panel") &&
+  adminGuestCss.includes(".agi-match-panel"),
+  "Buyer-property matching must load active offers and display ranked results in the admin intake view.");
 
 console.log("PASS: guest property/service/buyer intake, private contact data, consent-gated admin publication, rate limiting, OTP-preserving client routing and admin PWA contracts.");
 // Keep the paginated cleanup and nullable storage metadata contract covered by CI.
