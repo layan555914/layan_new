@@ -123,6 +123,46 @@ function validBuyerPayload(p: Record<string, unknown>) {
     && (p.public_listing_consent === undefined || typeof p.public_listing_consent === "boolean")
     && ["max_total_price","max_upfront","max_monthly_installment","min_bedrooms"].every(key => nonNegative(p,key,1000000000));
 }
+function validServicePayload(p: Record<string, unknown>) {
+  const categories = [
+    "مواد البناء والتشطيب",
+    "الأثاث والفرش وتجهيز الوحدات",
+    "الصيانة وإدارة العقارات",
+    "الاستشارات والخدمات العقارية",
+    "مكاتب التصميم الهندسي",
+    "مهندسو الديكور والتصميم الداخلي",
+    "السيراميك والبورسلين والأدوات الصحية",
+    "الإضاءة ووحدات الإنارة",
+    "الستائر والمفروشات",
+  ];
+  const details = p.details && typeof p.details === "object" && !Array.isArray(p.details)
+    ? p.details as Record<string, unknown> : null;
+  const detailsOk = Boolean(details) && Object.entries(details as Record<string, unknown>).length <= 30
+    && Object.entries(details as Record<string, unknown>).every(([key, value]) =>
+      /^[\w\u0600-\u06FF-]{1,80}$/.test(key) && String(value ?? "").length <= 240);
+  const lat = p.latitude == null || p.latitude === "" ? null : Number(p.latitude);
+  const lng = p.longitude == null || p.longitude === "" ? null : Number(p.longitude);
+  return categories.includes(String(p.category || ""))
+    && ["خدمة", "منتج أو توريد"].includes(String(p.listing_type || ""))
+    && cleanString(p.title, 180).length >= 4
+    && String(p.title || "").length <= 180
+    && cleanString(p.description, 3000).length >= 20
+    && String(p.description || "").length <= 3000
+    && cleanString(p.city, 100).length >= 2
+    && cleanString(p.city, 100).length <= 100
+    && String(p.area || "").length <= 120
+    && String(p.property_type || "").length <= 100
+    && String(p.price_period || "").length <= 30
+    && (p.price == null || p.price === "" || nonNegative(p, "price"))
+    && cleanString(p.contact_name, 120).length >= 2
+    && phonePattern.test(cleanString(p.contact_phone, 30))
+    && (!p.whatsapp || phonePattern.test(cleanString(p.whatsapp, 30)))
+    && typeof p.contact_public_consent === "boolean"
+    && detailsOk
+    && ((lat === null && lng === null)
+      || (lat !== null && lng !== null && Number.isFinite(lat) && Number.isFinite(lng)
+        && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180));
+}
 function allowedPath(path: string, id: string, kind: "images" | "documents" | "videos") {
   const ext = kind === "images" ? "jpg" : kind === "videos" ? "mp4" : "(pdf|jpg|png)";
   return new RegExp("^pending/" + id + "/" + kind + "/[0-9a-f-]{36}\\." + ext + "$", "i").test(path);
@@ -476,12 +516,52 @@ Deno.serve(async (req: Request) => {
       return json({ id: data, status: "pending" }, 201, origin);
     }
 
+    if (action === "submit-service") {
+      if (!uuidPattern.test(id) || cleanString(input.honeypot, 200) !== ""
+          || !input.payload || typeof input.payload !== "object" || Array.isArray(input.payload)
+          || !validServicePayload(input.payload)) {
+        return json({ error: "راجع بيانات الخدمة وبيانات التواصل والموافقة على إظهار الرقم." }, 400, origin);
+      }
+      const imagePaths = Array.isArray(input.image_paths) ? input.image_paths.map(String) : [];
+      if (imagePaths.length > 5 || new Set(imagePaths).size !== imagePaths.length
+          || imagePaths.some((path: string) => !allowedPath(path, id, "images"))) {
+        return json({ error: "قائمة صور الخدمة غير صالحة." }, 400, origin);
+      }
+      if (imagePaths.length) {
+        const { data: files, error } = await service.storage.from(BUCKET).list("pending/" + id + "/images", { limit: 20 });
+        if (error) return json({ error: "تعذر التحقق من صور الخدمة المرفوعة." }, 500, origin);
+        const found = new Set((files || []).map((file: { name: string }) => "pending/" + id + "/images/" + file.name));
+        if (imagePaths.some((path: string) => !found.has(path))) {
+          return json({ error: "لم يكتمل رفع إحدى صور الخدمة." }, 400, origin);
+        }
+      }
+      const { data: allowed, error: limitError } = await service.rpc("layan_guest_take_rate_slot", {
+        p_kind: "service", p_fingerprint_hash: fp, p_limit: 3, p_window_minutes: 60,
+      });
+      if (limitError || allowed !== true) {
+        return json({ error: "تم تجاوز عدد إعلانات الخدمات المسموح به مؤقتًا." }, 429, origin);
+      }
+      const { data, error } = await service.rpc("layan_guest_submit_service", {
+        p_id: id, p_payload: input.payload, p_image_paths: imagePaths, p_fingerprint_hash: fp,
+      });
+      if (error) return json({ error: error.message || "تعذر استقبال إعلان الخدمة." }, 400, origin);
+      return json({ id: data, status: "pending" }, 201, origin);
+    }
+
     if (action === "admin-cleanup") {
       const { userClient, role } = await adminContext(req, supabaseUrl, publicKey);
       if (role !== "owner") return json({ error: "تنظيف الملفات المؤقتة متاح لمالك المنصة فقط." }, 403, origin);
-      const { data: pendingIdsData, error: pendingError } = await service.rpc("layan_guest_pending_property_ids");
-      if (pendingError) return json({ error: "تعذر تحديد الطلبات التي ما زالت قيد المراجعة." }, 500, origin);
-      const pendingIds = new Set((pendingIdsData || []).map((id: string) => String(id)));
+      const [pendingProperties, pendingServices] = await Promise.all([
+        service.rpc("layan_guest_pending_property_ids"),
+        service.rpc("layan_guest_pending_service_ids"),
+      ]);
+      if (pendingProperties.error || pendingServices.error) {
+        return json({ error: "تعذر تحديد طلبات العقارات والخدمات التي ما زالت قيد المراجعة." }, 500, origin);
+      }
+      const pendingIds = new Set([
+        ...(pendingProperties.data || []),
+        ...(pendingServices.data || []),
+      ].map((id: string) => String(id)));
       const folders: { name: string }[] = [];
       for (let offset = 0; ; offset += 1000) {
         const { data: page, error: folderError } = await service.storage.from(BUCKET).list("pending", { limit: 1000, offset });
@@ -517,13 +597,16 @@ Deno.serve(async (req: Request) => {
 
     if (action === "admin-list") {
       const { userClient, role } = await adminContext(req, supabaseUrl, publicKey);
-      const [properties, buyers, buyerPublicationCandidates, buyerOffers] = await Promise.all([
+      const [properties, services, buyers, buyerPublicationCandidates, buyerOffers] = await Promise.all([
         userClient.rpc("layan_admin_list_guest_property_submissions", { p_limit: 100 }),
+        userClient.rpc("layan_admin_list_guest_service_submissions", { p_limit: 100 }),
         userClient.rpc("layan_admin_list_guest_buyer_requests_with_publication", { p_limit: 100 }),
         userClient.rpc("layan_admin_list_guest_buyer_publication_candidates", { p_limit: 100 }),
         userClient.rpc("layan_admin_list_guest_buyer_offers", { p_limit: 100 }),
       ]);
-      if (properties.error || buyers.error || buyerPublicationCandidates.error || buyerOffers.error) return json({ error: "تعذر تحميل طلبات الزوار." }, 500, origin);
+      if (properties.error || services.error || buyers.error || buyerPublicationCandidates.error || buyerOffers.error) {
+        return json({ error: "تعذر تحميل طلبات العقارات والخدمات والزوار." }, 500, origin);
+      }
       const propertyRows = await Promise.all((properties.data || []).map(async (row: Record<string, unknown>) => {
         const imagePaths = Array.isArray(row.image_paths) ? row.image_paths as string[] : [];
         const documentPaths = Array.isArray(row.document_paths) ? row.document_paths as string[] : [];
@@ -541,7 +624,19 @@ Deno.serve(async (req: Request) => {
         const { data: videoData } = videoPath ? await service.storage.from(BUCKET).createSignedUrl(videoPath, 300) : { data: null };
         return { ...row, image_urls: images.filter(Boolean), document_urls: documents.filter(Boolean), video_preview_url: videoData?.signedUrl || null };
       }));
-      return json({ role, properties: propertyRows, buyers: buyers.data || [], buyerPublicationCandidates: buyerPublicationCandidates.data || [], buyerOffers: buyerOffers.data || [] }, 200, origin);
+      const serviceRows = await Promise.all((services.data || []).map(async (row: Record<string, unknown>) => {
+        const imagePaths = Array.isArray(row.image_paths) ? row.image_paths as string[] : [];
+        const images = await Promise.all(imagePaths.map(async (path: string) => {
+          const { data } = await service.storage.from(BUCKET).createSignedUrl(path, 300);
+          return data?.signedUrl || null;
+        }));
+        return { ...row, image_urls: images.filter(Boolean) };
+      }));
+      return json({
+        role, properties: propertyRows, services: serviceRows,
+        buyers: buyers.data || [], buyerPublicationCandidates: buyerPublicationCandidates.data || [],
+        buyerOffers: buyerOffers.data || []
+      }, 200, origin);
     }
 
     if (action === "admin-review-property") {
@@ -635,6 +730,108 @@ Deno.serve(async (req: Request) => {
         ? await service.storage.from(BUCKET).remove(paths)
         : { error: null };
       return json({ status: "rejected", temporary_file_cleanup_pending: Boolean(cleanupError) }, 200, origin);
+    }
+
+    if (action === "admin-review-service") {
+      const { userClient, role } = await adminContext(req, supabaseUrl, publicKey);
+      if (role !== "owner" || !uuidPattern.test(id)
+          || !["approve", "reject"].includes(String(input.decision))) {
+        return json({ error: "اعتماد أو رفض إعلانات الخدمات المرسلة من الزوار متاح لمالك المنصة فقط." }, 403, origin);
+      }
+      const { data: rows, error: getError } = await service.rpc("layan_guest_get_service_submission", { p_id: id });
+      const submission = Array.isArray(rows) ? rows[0] : null;
+      if (getError || !submission) return json({ error: "طلب الخدمة غير موجود." }, 404, origin);
+      const privatePaths = (submission.image_paths || []) as string[];
+      if (submission.status === "approved" && submission.published_listing_id) {
+        const { error: cleanupError } = privatePaths.length
+          ? await service.storage.from(BUCKET).remove(privatePaths)
+          : { error: null };
+        return json({
+          status: "approved", listing_id: submission.published_listing_id,
+          already_processed: true, temporary_file_cleanup_pending: Boolean(cleanupError)
+        }, 200, origin);
+      }
+      if (submission.status !== "pending") return json({ error: "طلب الخدمة تمت مراجعته بالفعل." }, 409, origin);
+
+      if (input.decision === "reject") {
+        const { error } = await userClient.rpc("layan_admin_reject_guest_service_submission", {
+          p_id: id, p_note: cleanString(input.note, 300) || null,
+        });
+        if (error) return json({ error: error.message || "تعذر رفض طلب الخدمة." }, 400, origin);
+        const { error: cleanupError } = privatePaths.length
+          ? await service.storage.from(BUCKET).remove(privatePaths)
+          : { error: null };
+        return json({ status: "rejected", temporary_file_cleanup_pending: Boolean(cleanupError) }, 200, origin);
+      }
+
+      const publicPaths: string[] = [];
+      const publicUrls: string[] = [];
+      try {
+        for (const privatePath of privatePaths) {
+          if (!allowedPath(privatePath, id, "images")) throw new Error("مسار صورة الخدمة المؤقتة غير صالح.");
+          const { data: file, error: downloadError } = await service.storage.from(BUCKET).download(privatePath);
+          if (downloadError || !file) throw new Error("تعذر قراءة إحدى صور الخدمة المحفوظة للمراجعة.");
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) {
+            throw new Error("إحدى صور الخدمة المرفوعة ليست JPEG سليمة.");
+          }
+          const publicPath = "marketplace/guest/" + id + "/" + crypto.randomUUID() + ".jpg";
+          const { error: uploadError } = await service.storage.from(PUBLIC_BUCKET).upload(publicPath, bytes, {
+            contentType: "image/jpeg", upsert: false,
+          });
+          if (uploadError) throw new Error("تعذر تجهيز صورة الخدمة للنشر.");
+          publicPaths.push(publicPath);
+          publicUrls.push(service.storage.from(PUBLIC_BUCKET).getPublicUrl(publicPath).data.publicUrl);
+        }
+
+        const { data: listingId, error: publishError } = await userClient.rpc(
+          "layan_admin_publish_guest_service_submission", { p_id: id, p_image_urls: publicUrls }
+        );
+        if (publishError || !listingId) throw new Error(publishError?.message || "تعذر نشر إعلان الخدمة.");
+
+        if (publicUrls.length) {
+          const { data: publishedListing, error: lookupError } = await service.from("marketplace_listings")
+            .select("image_urls").eq("id", listingId).maybeSingle();
+          if (lookupError) throw new Error("تم اعتماد الطلب لكن تعذر تأكيد ارتباط الصور بالإعلان المنشور.");
+          const storedUrls = Array.isArray(publishedListing?.image_urls) ? publishedListing.image_urls.map(String) : [];
+          if (!publicUrls.every(url => storedUrls.includes(url))) {
+            const { error: orphanError } = await service.storage.from(PUBLIC_BUCKET).remove(publicPaths);
+            if (orphanError) console.warn("تعذر تنظيف صور عامة لم ترتبط بإعلان الخدمة:", orphanError.message);
+            publicPaths.length = 0;
+          }
+        }
+
+        const { error: cleanupError } = privatePaths.length
+          ? await service.storage.from(BUCKET).remove(privatePaths)
+          : { error: null };
+        return json({
+          status: "approved", listing_id: listingId,
+          temporary_file_cleanup_pending: Boolean(cleanupError)
+        }, 200, origin);
+      } catch (error) {
+        const { data: latestRows } = await service.rpc("layan_guest_get_service_submission", { p_id: id });
+        const latest = Array.isArray(latestRows) ? latestRows[0] : null;
+        if (latest?.status === "approved" && latest?.published_listing_id) {
+          const { data: listing, error: lookupError } = await service.from("marketplace_listings")
+            .select("image_urls").eq("id", latest.published_listing_id).maybeSingle();
+          if (!lookupError && listing) {
+            const storedUrls = Array.isArray(listing.image_urls) ? listing.image_urls.map(String) : [];
+            if (!publicUrls.every(url => storedUrls.includes(url))) {
+              await service.storage.from(PUBLIC_BUCKET).remove(publicPaths);
+            }
+          }
+          const { error: cleanupError } = privatePaths.length
+            ? await service.storage.from(BUCKET).remove(privatePaths)
+            : { error: null };
+          return json({
+            status: "approved", listing_id: latest.published_listing_id,
+            recovered_after_connection_error: true,
+            temporary_file_cleanup_pending: Boolean(cleanupError)
+          }, 200, origin);
+        }
+        if (publicPaths.length) await service.storage.from(PUBLIC_BUCKET).remove(publicPaths);
+        return json({ error: String(error instanceof Error ? error.message : error) }, 400, origin);
+      }
     }
 
     if (action === "submit-buyer-offer") {
