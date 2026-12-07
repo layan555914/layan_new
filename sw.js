@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v205-first-visit-install-20261207";
+const CACHE_NAME = "asyut-aqar-shell-v206-guest-service-intake-20261207";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -13,7 +13,7 @@ const APP_SHELL = [
   "./admin-content-placements.css?v=20261202-1",
   "./admin-crm.css?v=20261121-1",
   "./admin-crm.js?v=20261121-1",
-  "./admin-guest-intake.js?v=20261203-property-video-details-1",
+  "./admin-guest-intake.js?v=20261207-guest-service-intake-1",
   "./admin-buyer-board.js?v=20261201-consent-review-1",
   "./admin-guest-intake.css?v=20261123-2",
   "./admin.js?v=20261203-property-video-details-1",
@@ -45,7 +45,7 @@ const APP_SHELL = [
   "./favorites.js",
   "./marketplace.css",
   "./marketplace-page.css",
-  "./marketplace.js?v=20261124-clean-public-copy-1",
+  "./marketplace.js?v=20261207-guest-service-intake-1",
   "./my-listings.html",
   "./my-listings.css",
   "./my-listings.js?v=20261203-property-video-details-1",
@@ -73,7 +73,7 @@ const APP_SHELL = [
   "./sponsor.css",
   "./ai.css",
   "./config.js",
-  "./gubabase.js?v=20261203-property-video-details-1",
+  "./gubabase.js?v=20261207-guest-service-intake-1",
   "./app.js?v=20261204-submit-feedback-1",
   "./assets/theme/property-video-details.css?v=20261203-1",
   "./assets/theme/offer-submit-feedback.css?v=20261204-1",
