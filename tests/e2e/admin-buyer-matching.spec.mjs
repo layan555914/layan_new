@@ -186,9 +186,9 @@ test("admin buyer matching respects structured purpose and ranks compatible prop
   await expect(card.locator(".agi-match-card").nth(1)).toContainText("شقة بياناتها ناقصة");
   await expect(card.locator(".agi-match-card").filter({ hasText: "شقة فريال للبيع" })).toHaveCount(0);
   await expect(card.locator(".agi-match-score")).toHaveText(["100%", "84%"]);
-  await expect(card.locator(".agi-match-card").nth(1).locator(".agi-match-chip.is-unknown")).toContainText("المركز / المدينة");
-  await expect(card.locator(".agi-match-card").nth(1).locator(".agi-match-chip.is-unknown")).toContainText("المنطقة");
-  await expect(card.locator(".agi-match-card").nth(1).locator(".agi-match-chip.is-unknown")).toContainText("القسط الشهري");
+  await expect(card.locator(".agi-match-card").nth(1).locator(".agi-match-chip.is-unknown").filter({ hasText: "المركز / المدينة" })).toHaveCount(1);
+  await expect(card.locator(".agi-match-card").nth(1).locator(".agi-match-chip.is-unknown").filter({ hasText: "المنطقة" })).toHaveCount(1);
+  await expect(card.locator(".agi-match-card").nth(1).locator(".agi-match-chip.is-unknown").filter({ hasText: "القسط الشهري" })).toHaveCount(1);
 
   const towerCard = page.locator("[data-guest-buyer='" + towerBuyerId + "']");
   await expect(towerCard).toBeVisible();
@@ -203,7 +203,7 @@ test("admin buyer matching respects structured purpose and ranks compatible prop
   await expect(assignmentCard.locator(".agi-match-card")).toHaveCount(1);
   await expect(assignmentCard.locator(".agi-match-card")).toContainText("شقة للتنازل - إجمالي المدفوع شامل المقدم");
   await expect(assignmentCard.locator(".agi-match-score")).toHaveText("100%");
-  await expect(assignmentCard.locator(".agi-match-chip.is-pass")).toContainText("المبلغ المتاح مقدمًا");
+  await expect(assignmentCard.locator(".agi-match-chip.is-pass").filter({ hasText: "المبلغ المتاح مقدمًا" })).toHaveCount(1);
   mkdirSync("test-results/visual-review", { recursive: true });
   const viewport = page.viewportSize();
   const device = viewport && viewport.width < 600 ? "mobile" : "desktop";
