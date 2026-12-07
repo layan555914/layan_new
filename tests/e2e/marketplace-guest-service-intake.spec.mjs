@@ -57,7 +57,7 @@ test("visitor submits a service ad to the private review queue without writing t
   await form.locator("[name='description']").fill("نقدم خدمات التشطيب والصيانة للمنازل والوحدات داخل محافظة أسيوط.");
   await form.locator("[name='contact_name']").fill("مقدم خدمة تجريبي");
   await form.locator("[name='contact_phone']").fill("01012345678");
-  await expect(form.locator("[name='contact_public_consent']")).not.toBeRequired();
+  expect(await form.locator("[name='contact_public_consent']").evaluate(el => el.required)).toBe(false);
   await expect(form.locator("[name='contact_public_consent']")).not.toBeChecked();
 
   await form.locator("button[type='submit']").click();
