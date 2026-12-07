@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL("../../" + path, import.meta.url), "utf8");
-const [migration, boardMigration, autoPublishMigration, consentMigration, buildingMigration, edge, client, app, buyer, offers, index, requests, buyerBoard, buyerBoardClient, admin, adminBoard, adminHtml, config, sw] = await Promise.all([
+const [migration, boardMigration, autoPublishMigration, consentMigration, buildingMigration, edge, client, app, buyer, offers, index, requests, buyerBoard, buyerBoardClient, admin, adminBoard, adminHtml, config, sw, serviceMigration, marketplaceScript, adminGuestCss] = await Promise.all([
   read("supabase/migrations/20261123130000_secure_guest_intake.sql"),
   read("supabase/migrations/20261129205655_public_buyer_requests_board.sql"),
   read("supabase/migrations/20261130130000_auto_publish_private_buyer_requests.sql"),
@@ -23,6 +23,9 @@ const [migration, boardMigration, autoPublishMigration, consentMigration, buildi
   read("admin.html"),
   read("supabase/config.toml"),
   read("sw.js"),
+  read("supabase/migrations/20261207134900_guest_service_intake.sql"),
+  read("marketplace.js"),
+  read("admin-guest-intake.css"),
 ]);
 
 assert.ok(migration.includes("private.guest_property_submissions") && migration.includes("private.guest_buyer_requests"),
@@ -207,5 +210,58 @@ assert.ok(index.includes("عرض تعريفي للشركة") &&
   priceGuide.includes("pwa.js?v=20261207-first-visit-install-1"),
   "Public copy must not imply official sponsorship or partnerships and area-page commission claims must be corrected.");
 
-console.log("PASS: guest property/buyer intake, private contact data, consent-gated admin publication, rate limiting, OTP-preserving client routing and admin PWA contracts.");
+assert.ok(serviceMigration.includes("private.guest_service_submissions") &&
+  serviceMigration.includes("ALTER COLUMN owner_id DROP NOT NULL") &&
+  serviceMigration.includes("ALTER COLUMN contact_phone DROP NOT NULL") &&
+  serviceMigration.includes("layan_guest_submit_service") &&
+  serviceMigration.includes("GRANT EXECUTE ON FUNCTION public.layan_guest_submit_service(uuid,jsonb,text[],text) TO service_role") &&
+  serviceMigration.includes("layan_admin_publish_guest_service_submission") &&
+  serviceMigration.includes("private.layan_is_owner()") &&
+  serviceMigration.includes("contact_public_consent") &&
+  serviceMigration.includes("published_listing_id"),
+  "Guest service listings must be stored privately, have no fabricated auth owner, and publish only through owner-approved RPCs.");
+assert.ok(serviceMigration.includes("guest_submission_rate_events_submission_kind_check") &&
+  serviceMigration.includes("'service'") &&
+  serviceMigration.includes("layan_guest_pending_service_ids") &&
+  serviceMigration.includes("layan_admin_reject_guest_service_submission"),
+  "Service submissions must have their own rate limit, pending cleanup protection, and owner-only rejection path.");
+assert.ok(edge.includes('action === "submit-service"') &&
+  edge.includes('p_kind: "service"') &&
+  edge.includes('layan_guest_submit_service') &&
+  edge.includes('layan_admin_list_guest_service_submissions') &&
+  edge.includes('action === "admin-review-service"') &&
+  edge.includes('layan_admin_publish_guest_service_submission') &&
+  edge.includes('layan_guest_pending_service_ids'),
+  "The Edge Function must validate, rate-limit, privately receive, and owner-moderate guest service submissions.");
+assert.ok(client.includes("async function submitGuestService") &&
+  client.includes('action: "submit-service"') &&
+  client.includes('uploadGuestFiles(submissionId, imageFiles, "images", honeypot)') &&
+  client.includes("submitGuestService, createOffer"),
+  "The browser helper must upload service images to private storage and submit through the guest intake Edge Function.");
+const guestBranchStart=marketplaceScript.indexOf("if(isGuest){");
+const guestBranchEnd=marketplaceScript.indexOf("}else{",guestBranchStart);
+assert.ok(guestBranchStart>=0 && guestBranchEnd>guestBranchStart &&
+  marketplaceScript.slice(guestBranchStart,guestBranchEnd).includes("submitGuestService") &&
+  !marketplaceScript.slice(guestBranchStart,guestBranchEnd).includes('api("marketplace_listings"'),
+  "Guest service submissions must not write directly to the public marketplace table.");
+assert.ok(marketplace.includes('name="contact_name"') &&
+  marketplace.includes('name="contact_public_consent"') &&
+  marketplace.includes('id="serviceContactConsentField"') &&
+  marketplace.includes("marketplace.js?v=20261207-guest-service-intake-1") &&
+  marketplace.includes("gubabase.js?v=20261207-guest-service-intake-1"),
+  "The service form must require contact identity and explicit public-contact consent for guest submissions.");
+assert.ok(admin.includes("function serviceCard(row)") &&
+  admin.includes('call("admin-review-service"') &&
+  admin.includes('data-guest-service-decision') &&
+  adminHtml.includes('data-guest-services') &&
+  adminHtml.includes('data-guest-service-count') &&
+  adminGuestCss.includes("grid-template-columns:repeat(3,minmax(0,1fr))"),
+  "Guest service submissions must appear in the admin review workspace with owner approval controls.");
+assert.ok(sw.includes("asyut-aqar-shell-v206-guest-service-intake-20261207") &&
+  sw.includes("./marketplace.js?v=20261207-guest-service-intake-1") &&
+  sw.includes("./gubabase.js?v=20261207-guest-service-intake-1") &&
+  sw.includes("./admin-guest-intake.js?v=20261207-guest-service-intake-1"),
+  "The refreshed PWA shell must cache the guest service client, marketplace form, and admin review code.");
+
+console.log("PASS: guest property/service/buyer intake, private contact data, consent-gated admin publication, rate limiting, OTP-preserving client routing and admin PWA contracts.");
 // Keep the paginated cleanup and nullable storage metadata contract covered by CI.
