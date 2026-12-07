@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v206-guest-service-intake-20261207";
+const CACHE_NAME = "asyut-aqar-shell-v207-first-visit-install-20261207";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -98,7 +98,8 @@ const APP_SHELL = [
   "./advertiser.js",
   "./assets/brand/mascot.webp",
   "./manifest.json",
-  "./pwa.js?v=20261207-first-visit-install-1",
+  "./pwa.js?v=20261207-first-visit-install-2",
+  "./assets/theme/install-app.css?v=20261207-first-visit-1",
   "./icon.svg",
   "./assets/build/home.min.css?v=324ba89cabdce679",
   "./assets/build/companies.min.css?v=d0d6846f715691ed",
