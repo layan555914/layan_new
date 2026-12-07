@@ -155,7 +155,7 @@ assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requ
 assert.ok(sw.includes("asyut-aqar-shell-v206-guest-service-intake-20261207") &&
   sw.includes("./pwa.js?v=20261207-first-visit-install-1"),
   "The service worker must install a fresh shell containing the first-visit PWA script.");
-assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261203-property-video-details-1"),
+assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261207-guest-service-intake-1"),
   "The Edge Function and admin moderation PWA assets must be configured.");
 assert.ok(requests.includes("اعتمدتها الإدارة") && requests.includes("لا يظهر طلب العميل للعامة إلا بموافقته وبعد مراجعة الإدارة"),
   "The buyer request page must explain admin-only intake and consent-gated public summaries.");
