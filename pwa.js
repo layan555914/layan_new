@@ -53,8 +53,10 @@
   if (isStandalone()) {
     hide();
     hideInstallEntries();
-  } else if (isIOS) {
-    showBanner(); // Safari never fires beforeinstallprompt; the button opens the guide
+  } else {
+    // Show the site invitation on the first visit on every supported browser.
+    // If the browser later supplies beforeinstallprompt, the same button uses its native prompt.
+    showBanner();
   }
 
   window.addEventListener("beforeinstallprompt", event => {
