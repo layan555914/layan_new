@@ -183,8 +183,10 @@ assert.ok(app.includes('if (!authenticated && selectedAccountType === "company")
   app.includes('const contactPhone = form?.querySelector(\'[name="contact_phone"]\')') &&
   app.includes('contactName.required = guest') && app.includes('contactPhone.required = guest'),
   "Individual property listings must open for guests with required contact details, while company ads retain authenticated access.");
-assert.ok(pwa.includes("views >= 1") && !pwa.includes("views >= 2"),
-  "The PWA install invitation must be eligible from the first page visit.");
+assert.ok(pwa.includes("views >= 1") && !pwa.includes("views >= 2") &&
+  pwa.includes("} else {\n    // Show the site invitation on the first visit on every supported browser.") &&
+  pwa.includes("showBanner();"),
+  "The PWA install invitation must be shown from the first visit on browsers with or without a native install prompt event.");
 assert.ok(installPages.every(page => page.includes("pwa.js?v=20261207-first-visit-install-1")),
   "Every page that displays the install invitation must load the refreshed first-visit PWA script.");
 assert.ok(offers.includes("الإعلان العادي مجاني") &&
