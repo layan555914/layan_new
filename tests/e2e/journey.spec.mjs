@@ -249,6 +249,16 @@ test("visitor can open the individual property form without signing in", async (
   await expect(form.locator("#formStatusMessage")).toContainText("يمكنك إضافة إعلانك كزائر دون حساب");
 });
 
+test("first-visit install invitation appears on direct public entry pages", async ({ page }) => {
+  for (const path of ["/marketplace.html", "/buyer-requests.html", "/property.html"]) {
+    await page.goto(path);
+    const banner = page.locator("#installAppBanner");
+    await expect(banner).toBeVisible();
+    await expect(banner.locator("#installAppBtn")).toBeVisible();
+    await expect(banner.locator(".install-app-icon")).toHaveAttribute("src", /icon-192\.png/);
+  }
+});
+
 test("customer can search, open, save, submit, track and admin-review a property offer", async ({ page }) => {
   const { offers, state } = await installBackendMocks(page);
 
