@@ -88,6 +88,7 @@
     if (!propertyTypeMatches(payload.property_type, offer.property_type)) return null;
     const wantedPurpose = requestPurpose(payload);
     const listingPurpose = String(offer.listing_purpose || "").trim();
+    const purposeMatch = listingPurpose ? true : null;
     if (listingPurpose) {
       if (wantedPurpose === "إيجار" && listingPurpose !== "إيجار") return null;
       if (wantedPurpose === "تنازل" && listingPurpose !== "تنازل") return null;
@@ -104,7 +105,7 @@
     };
 
     add("نوع العقار", 25, true);
-    add("الغرض", 20, true);
+    add("الغرض", 20, purposeMatch);
 
     const wantedCity = normalizeMatchText(payload.city);
     const offerCity = normalizeMatchText(offer.city);
