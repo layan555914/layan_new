@@ -1126,6 +1126,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       companyInput.required = selectedAccountType === "company";
       if (selectedAccountType !== "company") companyInput.value = "";
     }
+    const guest = !window.LAYAN_SUPABASE?.isAuthenticated?.();
+    const contactName = form?.querySelector('[name="contact_name"]');
+    const contactPhone = form?.querySelector('[name="contact_phone"]');
+    if (contactName) contactName.required = guest;
+    if (contactPhone) contactPhone.required = guest;
   }
 
   function updatePromotionNote() {
@@ -1134,7 +1139,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!note) return;
     const contact = '<a href="https://wa.me/201024334156?text=%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D9%85%D8%B9%D8%B1%D9%81%D8%A9%20%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D9%88%D8%B3%D8%B9%D8%B1%20%D8%A5%D8%B9%D9%84%D8%A7%D9%86%20%D8%A3%D8%B3%D9%8A%D9%88%D8%B7%20%D8%B9%D9%82%D8%A7%D8%B1" target="_blank" rel="noopener noreferrer">اسأل إدارة أسيوط عقار عبر واتساب</a>';
     if (plan === "featured_15" || plan === "featured_30") note.innerHTML = "طلب التمييز اختياري. المميزات والمدة والسعر النهائي يتم تأكيدها عبر واتساب قبل أي اتفاق. " + contact;
-    else note.innerHTML = "الإعلان العقاري العادي مجاني دائمًا، ولا توجد عمولة لأسيوط عقار على البيع أو التنازل. " + contact;
+    else note.innerHTML = "الإعلان العقاري العادي مجاني. وأي خدمة تسويق أو متابعة بالنيابة عنك يتم الاتفاق على مقابلها أو عمولتها مسبقًا. " + contact;
   }
 
   function renderCompanies() {
@@ -1474,14 +1479,19 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   function startAddOffer() {
     const api = window.LAYAN_SUPABASE;
-    if (!api?.isAuthenticated()) {
+    const authenticated = !!api?.isAuthenticated?.();
+    selectedAccountType = selectedAccountType || "individual";
+    if (!authenticated && selectedAccountType === "company") {
       pendingAddOfferAfterAuth = true;
       openAuth("login");
-      setStatus("أدخل بريدك الإلكتروني وكود التحقق، وسنفتح لك نموذج الإعلان تلقائيًا.");
+      setStatus("إعلانات الشركات تتطلب تسجيل الدخول بالبريد الإلكتروني وكود التحقق. يمكنك إضافة إعلان فردي كزائر دون إنشاء حساب.");
       return;
     }
-    selectedAccountType = selectedAccountType || "individual";
+    pendingAddOfferAfterAuth = false;
     openDialog();
+    if (!authenticated) {
+      setStatus("يمكنك إضافة إعلانك كزائر دون حساب. اكتب اسم صاحب الإعلان ورقم التواصل؛ وسيظل الإعلان خاصًا حتى تراجعه الإدارة وتوافق على نشره.");
+    }
   }
   $("addOfferTop")?.addEventListener("click", () => { selectedAccountType = "individual"; startAddOffer(); });
   document.querySelectorAll("[data-open-add-offer]").forEach(button => button.addEventListener("click", () => { selectedAccountType = "individual"; startAddOffer(); }));
@@ -1505,6 +1515,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   });
   $("accountTypeSelect")?.addEventListener("change", event => {
+    if (event.target.value === "company" && !window.LAYAN_SUPABASE?.isAuthenticated?.()) {
+      selectedAccountType = "individual";
+      updateAccountForm();
+      pendingAddOfferAfterAuth = true;
+      openAuth("login");
+      setStatus("إعلانات الشركات تتطلب حسابًا موثقًا بالبريد وكود التحقق. يمكنك إرسال إعلان فردي كزائر.");
+      return;
+    }
     selectedAccountType = event.target.value;
     updateAccountForm();
   });
