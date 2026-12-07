@@ -108,14 +108,7 @@
 
     const wantedCity = normalizeMatchText(payload.city);
     const offerCity = normalizeMatchText(offer.city);
-    const offerGovernorate = normalizeMatchText(offer.governorate);
-    const cityMatch = !wantedCity
-      ? true
-      : offerCity
-        ? wantedCity === offerCity
-        : offerGovernorate
-          ? (wantedCity === offerGovernorate ? true : null)
-          : null;
+    const cityMatch = !wantedCity ? true : !offerCity ? null : wantedCity === offerCity;
     add("المركز / المدينة", 15, cityMatch);
 
     const wantedArea = normalizeMatchText(payload.area);
