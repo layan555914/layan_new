@@ -52,6 +52,8 @@ async function installAdminMocks(page, role = "owner") {
     body: JSON.stringify(body)
   });
 
+  page.on("dialog", dialog => dialog.accept());
+
   await page.route(SUPABASE + "/**", async route => {
     const request = route.request();
     const url = new URL(request.url());
