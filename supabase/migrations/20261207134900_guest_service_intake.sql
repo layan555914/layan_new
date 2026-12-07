@@ -304,3 +304,6 @@ END
 $function$;
 REVOKE ALL ON FUNCTION public.layan_admin_reject_guest_service_submission(uuid,text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.layan_admin_reject_guest_service_submission(uuid,text) TO authenticated;
+
+-- Make the newly-created intake and moderation RPCs visible to PostgREST immediately.
+NOTIFY pgrst, 'reload schema';
