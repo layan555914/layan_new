@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 
 const read = path => readFile(new URL("../../" + path, import.meta.url), "utf8");
 const [migration, boardMigration, autoPublishMigration, consentMigration, buildingMigration, edge, client, app, buyer, offers, index, requests, buyerBoard, buyerBoardClient, admin, adminBoard, adminHtml, config, sw, serviceMigration, marketplaceScript, adminGuestCss] = await Promise.all([
@@ -195,6 +195,10 @@ assert.ok(pwa.includes("views >= 1") && !pwa.includes("views >= 2") &&
   "The PWA install invitation must be shown from the first visit on browsers with or without a native install prompt event.");
 assert.ok(installPages.every(page => page.includes("pwa.js?v=20261207-first-visit-install-2")),
   "Every page that displays the install invitation must load the refreshed first-visit PWA script.");
+const staticAdFiles = (await readdir(new URL("../../ads/", import.meta.url))).filter(file => /\.html$/i.test(file));
+const staticAdPages = await Promise.all(staticAdFiles.map(file => read("ads/" + file)));
+assert.ok(staticAdPages.length > 0 && staticAdPages.every(page => page.includes("pwa.js?v=20261207-first-visit-install-2")),
+  "Every static property-ad landing page must load the refreshed first-visit install script.");
 assert.ok(offers.includes("الإعلان العادي مجاني") &&
   offers.includes("عمولة تلقائية") &&
   !offers.includes("بدون عمولة") &&
