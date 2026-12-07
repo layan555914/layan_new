@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v205-guest-property-first-visit-neutral-promotion-20261207";
+const CACHE_NAME = "asyut-aqar-shell-v205-property-video-details-20261203-guest-property-first-visit-neutral-promotion-20261207";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -74,7 +74,7 @@ const APP_SHELL = [
   "./ai.css",
   "./config.js",
   "./gubabase.js?v=20261203-property-video-details-1",
-  "./app.js?v=20261207-guest-property-1",
+  "./app.js?v=20261204-submit-feedback-1",
   "./assets/theme/property-video-details.css?v=20261203-1",
   "./assets/theme/offer-submit-feedback.css?v=20261204-1",
   "./map.js",
