@@ -15,6 +15,7 @@ test("admin buyer matching respects structured purpose and ranks compatible prop
   };
   const buyerId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
   const towerBuyerId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const assignmentBuyerId = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
   const buyer = {
     id: buyerId,
     contact_name: "عميل اختبار المطابقة",
@@ -46,6 +47,24 @@ test("admin buyer matching respects structured purpose and ranks compatible prop
       area: "",
       max_total_price: 0,
       max_upfront: 0,
+      max_monthly_installment: 0,
+      min_bedrooms: 0,
+      notes: ""
+    }
+  };
+  const assignmentBuyer = {
+    id: assignmentBuyerId,
+    contact_name: "عميل يبحث عن تنازل",
+    contact_phone: "01012345680",
+    status: "pending",
+    created_at: "2026-12-06T08:10:00Z",
+    payload: {
+      property_type: "شقة",
+      request_purpose: "تنازل",
+      city: "",
+      area: "",
+      max_total_price: 0,
+      max_upfront: 150000,
       max_monthly_installment: 0,
       min_bedrooms: 0,
       notes: ""
@@ -86,6 +105,13 @@ test("admin buyer matching respects structured purpose and ranks compatible prop
       area: "الهضبة", total_price: 0, price_on_request: true,
       paid_amount: 0, assignment_fee: 0, monthly_installment: 0,
       bedrooms: null, status: "available", created_at: "2026-12-05T13:00:00Z"
+    },
+    {
+      id: 106, title: "شقة للتنازل - إجمالي المدفوع شامل المقدم", property_type: "شقة",
+      listing_purpose: "تنازل", city: "مدينة أسيوط", governorate: "أسيوط",
+      area: "فريال", total_price: 200000, price_on_request: false,
+      down_payment: 50000, paid_amount: 100000, assignment_fee: 10000,
+      monthly_installment: 0, bedrooms: 2, status: "available", created_at: "2026-12-05T14:00:00Z"
     }
   ];
   const reply = (route, body, status = 200) => route.fulfill({
@@ -126,7 +152,7 @@ test("admin buyer matching respects structured purpose and ranks compatible prop
     if (path === "/functions/v1/guest-intake" && method === "POST") {
       state.intakeCalls += 1;
       return reply(route, {
-        role: "owner", properties: [], buyers: [buyer, towerBuyer],
+        role: "owner", properties: [], buyers: [buyer, towerBuyer, assignmentBuyer],
         buyerPublicationCandidates: [], buyerOffers: []
       });
     }
@@ -170,6 +196,14 @@ test("admin buyer matching respects structured purpose and ranks compatible prop
   await expect(towerCard.locator(".agi-match-card")).toHaveCount(1);
   await expect(towerCard.locator(".agi-match-card")).toContainText("برج سكني للبيع");
   await expect(towerCard.locator(".agi-match-card")).not.toContainText("فيلا للبيع");
+
+  const assignmentCard = page.locator("[data-guest-buyer='" + assignmentBuyerId + "']");
+  await expect(assignmentCard).toBeVisible();
+  await assignmentCard.locator(".agi-match-panel > summary").click();
+  await expect(assignmentCard.locator(".agi-match-card")).toHaveCount(1);
+  await expect(assignmentCard.locator(".agi-match-card")).toContainText("شقة للتنازل - إجمالي المدفوع شامل المقدم");
+  await expect(assignmentCard.locator(".agi-match-score")).toHaveText("100%");
+  await expect(assignmentCard.locator(".agi-match-chip.is-pass")).toContainText("المبلغ المتاح مقدمًا");
   mkdirSync("test-results/visual-review", { recursive: true });
   const viewport = page.viewportSize();
   const device = viewport && viewport.width < 600 ? "mobile" : "desktop";
