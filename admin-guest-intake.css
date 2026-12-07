@@ -22,3 +22,24 @@
 .agi-note{margin:0}
 .agi-empty{padding:16px;border:1px dashed #d6dee7;border-radius:12px;text-align:center}
 @media(max-width:640px){.agi-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.agi-card{padding:12px}.agi-toolbar{align-items:stretch}.agi-toolbar-actions{width:100%;display:grid}.agi-toolbar-actions>button{width:100%}}
+
+/* Private property matching for administration-only buyer requests. */
+.agi-match-panel{border:1px solid #e6d8c3;border-radius:12px;background:#fffdf9;overflow:hidden}
+.agi-match-panel>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;cursor:pointer;color:#6f471b;font-weight:800}
+.agi-match-panel>summary strong{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border-radius:20px;background:#f2e6d4;color:#744a1f;font-size:13px}
+.agi-match-content{display:grid;gap:10px;padding:0 12px 12px}
+.agi-match-summary,.agi-match-empty{margin:0;color:#6f6254;font-size:12.5px;line-height:1.7}
+.agi-match-list{display:grid;gap:9px}
+.agi-match-card{display:grid;gap:7px;padding:12px;border:1px solid #eadfce;border-radius:11px;background:#fff}
+.agi-match-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.agi-match-score{display:inline-grid;place-items:center;min-width:49px;height:34px;padding:0 8px;border-radius:9px;background:#f3e8d7;color:#73471d;font-weight:900;font-variant-numeric:tabular-nums}
+.agi-match-level{color:#795a35;font-size:11.5px;font-weight:800}
+.agi-match-card h4{margin:0;color:#51371e;font-size:14px}
+.agi-match-card p{margin:0;color:#6a5a49;font-size:12px;line-height:1.6}
+.agi-match-chips{display:flex;flex-wrap:wrap;gap:5px}
+.agi-match-chip{padding:4px 7px;border-radius:7px;font-size:10.5px;font-weight:700}
+.agi-match-chip.is-pass{background:#eaf3e9;color:#386a3d}
+.agi-match-chip.is-unknown{background:#f2eee7;color:#75644e}
+.agi-match-chip.is-miss{background:#f8e9e5;color:#93473b}
+.agi-match-link{justify-self:start;color:#86551e;font-size:12px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:640px){.agi-match-panel>summary{padding:11px}.agi-match-content{padding:0 9px 9px}.agi-match-card{padding:10px}.agi-match-chips{gap:4px}}
