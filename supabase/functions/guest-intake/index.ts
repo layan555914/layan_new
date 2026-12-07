@@ -520,7 +520,7 @@ Deno.serve(async (req: Request) => {
       if (!uuidPattern.test(id) || cleanString(input.honeypot, 200) !== ""
           || !input.payload || typeof input.payload !== "object" || Array.isArray(input.payload)
           || !validServicePayload(input.payload)) {
-        return json({ error: "راجع بيانات الخدمة وبيانات التواصل والموافقة على إظهار الرقم." }, 400, origin);
+        return json({ error: "راجع بيانات الخدمة وبيانات التواصل قبل الإرسال. إظهار رقم التواصل للعامة اختياري." }, 400, origin);
       }
       const imagePaths = Array.isArray(input.image_paths) ? input.image_paths.map(String) : [];
       if (imagePaths.length > 5 || new Set(imagePaths).size !== imagePaths.length
