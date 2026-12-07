@@ -16,6 +16,8 @@ test("admin buyer matching respects structured purpose and ranks compatible prop
   const buyerId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
   const towerBuyerId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
   const assignmentBuyerId = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+  const anyTypeBuyerId = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
+  const installmentBuyerId = "ffffffff-ffff-4fff-8fff-ffffffffffff";
   const buyer = {
     id: buyerId,
     contact_name: "عميل اختبار المطابقة",
@@ -70,6 +72,42 @@ test("admin buyer matching respects structured purpose and ranks compatible prop
       notes: ""
     }
   };
+  const anyTypeBuyer = {
+    id: anyTypeBuyerId,
+    contact_name: "عميل يبحث عن أي نوع",
+    contact_phone: "01012345681",
+    status: "pending",
+    created_at: "2026-12-06T08:15:00Z",
+    payload: {
+      property_type: "أي نوع",
+      request_purpose: "شراء",
+      city: "",
+      area: "",
+      max_total_price: 0,
+      max_upfront: 0,
+      max_monthly_installment: 0,
+      min_bedrooms: 0,
+      notes: ""
+    }
+  };
+  const installmentBuyer = {
+    id: installmentBuyerId,
+    contact_name: "عميل يبحث عن تمليك بالتقسيط",
+    contact_phone: "01012345682",
+    status: "pending",
+    created_at: "2026-12-06T08:20:00Z",
+    payload: {
+      property_type: "شقة",
+      request_purpose: "تمليك بالتقسيط",
+      city: "مدينة أسيوط",
+      area: "فريال",
+      max_total_price: 350000,
+      max_upfront: 0,
+      max_monthly_installment: 15000,
+      min_bedrooms: 2,
+      notes: ""
+    }
+  };
   const offers = [
     {
       id: 101, title: "شقة فريال للإيجار", property_type: "شقة",
@@ -112,6 +150,13 @@ test("admin buyer matching respects structured purpose and ranks compatible prop
       area: "فريال", total_price: 200000, price_on_request: false,
       down_payment: 50000, paid_amount: 100000, assignment_fee: 10000,
       monthly_installment: 0, bedrooms: 2, status: "available", created_at: "2026-12-05T14:00:00Z"
+    },
+    {
+      id: 107, title: "شقة فريال للبيع - التقسيط غير مسجل", property_type: "شقة",
+      listing_purpose: "بيع", city: "مدينة أسيوط", governorate: "أسيوط",
+      area: "فريال", total_price: 250000, price_on_request: false,
+      paid_amount: 0, assignment_fee: 0, monthly_installment: 0,
+      bedrooms: 2, status: "available", created_at: "2026-12-05T15:00:00Z"
     }
   ];
   const reply = (route, body, status = 200) => route.fulfill({
@@ -152,7 +197,7 @@ test("admin buyer matching respects structured purpose and ranks compatible prop
     if (path === "/functions/v1/guest-intake" && method === "POST") {
       state.intakeCalls += 1;
       return reply(route, {
-        role: "owner", properties: [], buyers: [buyer, towerBuyer, assignmentBuyer],
+        role: "owner", properties: [], buyers: [buyer, towerBuyer, assignmentBuyer, anyTypeBuyer, installmentBuyer],
         buyerPublicationCandidates: [], buyerOffers: []
       });
     }
@@ -204,6 +249,21 @@ test("admin buyer matching respects structured purpose and ranks compatible prop
   await expect(assignmentCard.locator(".agi-match-card")).toContainText("شقة للتنازل - إجمالي المدفوع شامل المقدم");
   await expect(assignmentCard.locator(".agi-match-score")).toHaveText("100%");
   await expect(assignmentCard.locator(".agi-match-chip.is-pass").filter({ hasText: "المبلغ المتاح مقدمًا" })).toHaveCount(1);
+
+  const anyTypeCard = page.locator("[data-guest-buyer='" + anyTypeBuyerId + "']");
+  await expect(anyTypeCard).toBeVisible();
+  await anyTypeCard.locator(".agi-match-panel > summary").click();
+  await expect(anyTypeCard.locator(".agi-match-card")).toHaveCount(4);
+  await expect(anyTypeCard.locator(".agi-match-card").filter({ hasText: "فيلا للبيع" })).toHaveCount(1);
+
+  const installmentCard = page.locator("[data-guest-buyer='" + installmentBuyerId + "']");
+  await expect(installmentCard).toBeVisible();
+  await installmentCard.locator(".agi-match-panel > summary").click();
+  await expect(installmentCard.locator(".agi-match-card")).toHaveCount(2);
+  await expect(installmentCard.locator(".agi-match-card").filter({ hasText: "شقة فريال للبيع - التقسيط غير مسجل" })).toHaveCount(1);
+  await expect(installmentCard.locator(".agi-match-chip.is-unknown").filter({ hasText: "إمكانية التقسيط" })).toHaveCount(2);
+  await expect(installmentCard.locator(".agi-match-score")).toHaveText(["98%", "98%"]);
+
   mkdirSync("test-results/visual-review", { recursive: true });
   const viewport = page.viewportSize();
   const device = viewport && viewport.width < 600 ? "mobile" : "desktop";

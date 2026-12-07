@@ -69,7 +69,7 @@
   function propertyTypeMatches(requested, offered) {
     const wanted = normalizeMatchText(requested || "أي نوع");
     const actual = normalizeMatchText(offered || "");
-    if (!actual || ["أي نوع", "عقار استثماري"].includes(wanted)) return Boolean(actual);
+    if (!actual || ["اي نوع", "عقار استثماري"].includes(wanted)) return Boolean(actual);
     if (wanted === "ارض مباني") return actual.includes("ارض") && (actual.includes("مباني") || actual === "ارض");
     if (wanted === "ارض زراعيه") return (actual.includes("ارض") && actual.includes("زراعي")) || actual.includes("مزرعه");
     if (wanted === "مزرعه") return actual.includes("مزرعه");
@@ -93,7 +93,6 @@
       if (wantedPurpose === "إيجار" && listingPurpose !== "إيجار") return null;
       if (wantedPurpose === "تنازل" && listingPurpose !== "تنازل") return null;
       if ((wantedPurpose === "شراء" || wantedPurpose === "تمليك بالتقسيط") && listingPurpose !== "بيع") return null;
-      if (wantedPurpose === "تمليك بالتقسيط" && Number(offer.monthly_installment || 0) <= 0) return null;
     }
 
     const checks = [];
@@ -134,7 +133,14 @@
     const rawMonthly = offer.monthly_installment;
     const monthlyKnown = rawMonthly !== null && rawMonthly !== undefined && rawMonthly !== "";
     const monthly = Number(rawMonthly);
-    add("القسط الشهري", 5, !maxMonthly ? true : (!monthlyKnown || !Number.isFinite(monthly) ? null : monthly <= maxMonthly));
+    if (wantedPurpose === "تمليك بالتقسيط") {
+      // Sale listings do not currently store financing terms; show this as unknown, not a rejection.
+      add("إمكانية التقسيط", 5, null);
+    } else {
+      // monthly_installment is currently used by the listing form for assignment offers only.
+      const monthlyApplies = String(offer.listing_purpose || "").trim() === "تنازل";
+      add("القسط الشهري", 5, !maxMonthly ? true : (!monthlyApplies || !monthlyKnown || !Number.isFinite(monthly) ? null : monthly <= maxMonthly));
+    }
 
     const minBedrooms = Number(payload.min_bedrooms || 0);
     const bedrooms = Number(offer.bedrooms || 0);
