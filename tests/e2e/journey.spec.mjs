@@ -244,8 +244,8 @@ test("visitor can open the individual property form without signing in", async (
   await expect(page.locator("#offerDialog")).toBeVisible();
   await expect(page.locator("#authDialog")).not.toBeVisible();
   const form = page.locator("#offerForm");
-  await expect(form.locator("[name='contact_name']")).toBeRequired();
-  await expect(form.locator("[name='contact_phone']")).toBeRequired();
+  expect(await form.locator("[name='contact_name']").evaluate(el => el.required)).toBe(true);
+  expect(await form.locator("[name='contact_phone']").evaluate(el => el.required)).toBe(true);
   await expect(form.locator("#formStatusMessage")).toContainText("يمكنك إضافة إعلانك كزائر دون حساب");
 });
 
