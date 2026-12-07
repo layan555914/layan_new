@@ -68,7 +68,7 @@ test("admin buyer matching respects structured purpose and ranks compatible prop
     },
     {
       id: 103, title: "شقة بياناتها ناقصة", property_type: "شقة",
-      listing_purpose: "إيجار", city: null, governorate: null, area: null,
+      listing_purpose: "إيجار", city: null, governorate: "أسيوط", area: null,
       total_price: 11000, price_on_request: false,
       paid_amount: 0, assignment_fee: 0, monthly_installment: null,
       bedrooms: null, status: "available", created_at: "2026-12-05T09:00:00Z"
