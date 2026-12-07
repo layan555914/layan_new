@@ -162,5 +162,45 @@ assert.ok(offers.includes("gubabase.js?v=20261203-property-video-details-1") &&
   sw.includes("./buyer.js?v=20261203-building-tower-1"),
   "Guest submission helpers and forms must use matching versioned PWA assets.");
 
+
+const [pwa, marketplace, area, featured, priceGuide, installPages] = await Promise.all([
+  read("pwa.js"),
+  read("marketplace.html"),
+  read("areas/abnub.html"),
+  read("featured.html"),
+  read("price-guide.html"),
+  Promise.all([
+    "index.html", "offers.html", "advertiser.html",
+    "areas/abnub.html", "areas/abu-tig.html", "areas/al-hadaba.html",
+    "areas/assiut-city.html", "areas/dairut.html", "areas/el-badari.html",
+    "areas/el-fath.html", "areas/el-ghanayem.html", "areas/el-qusiya.html",
+    "areas/manfalut.html", "areas/new-assiut.html", "areas/sahel-selim.html",
+    "areas/sidfa.html"
+  ].map(read))
+]);
+assert.ok(app.includes('if (!authenticated && selectedAccountType === "company")') &&
+  app.includes('const contactName = form?.querySelector(\'[name="contact_name"]\')') &&
+  app.includes('const contactPhone = form?.querySelector(\'[name="contact_phone"]\')') &&
+  app.includes('contactName.required = guest') && app.includes('contactPhone.required = guest'),
+  "Individual property listings must open for guests with required contact details, while company ads retain authenticated access.");
+assert.ok(pwa.includes("views >= 1") && !pwa.includes("views >= 2"),
+  "The PWA install invitation must be eligible from the first page visit.");
+assert.ok(installPages.every(page => page.includes("pwa.js?v=20261207-first-visit-install-1")),
+  "Every page that displays the install invitation must load the refreshed first-visit PWA script.");
+assert.ok(offers.includes("الإعلان العادي مجاني") &&
+  offers.includes("عمولة تلقائية") &&
+  !offers.includes("بدون عمولة") &&
+  !offers.includes("لا تتقاضى عمولة") &&
+  marketplace.includes("لا يترتب على مجرد نشر الإعلان عمولة تلقائية"),
+  "Listing copy must distinguish free ordinary ads from separately agreed marketing services.");
+assert.ok(index.includes("عرض تعريفي للشركة") &&
+  index.includes("إعلانات وخدمات مميزة") &&
+  !index.includes("الراعي الرسمي لمنصة أسيوط عقار") &&
+  !index.includes("شركاء أسيوط عقار") &&
+  !featured.includes("الراعي الرسمي لمنصة أسيوط عقار") &&
+  !area.includes("لا تتقاضى عمولة على البيع أو التنازل") &&
+  priceGuide.includes("pwa.js?v=20261207-first-visit-install-1"),
+  "Public copy must not imply official sponsorship or partnerships and area-page commission claims must be corrected.");
+
 console.log("PASS: guest property/buyer intake, private contact data, consent-gated admin publication, rate limiting, OTP-preserving client routing and admin PWA contracts.");
 // Keep the paginated cleanup and nullable storage metadata contract covered by CI.
