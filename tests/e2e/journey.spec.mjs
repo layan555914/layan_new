@@ -236,6 +236,19 @@ test("property submit feedback stays visible without overflow on desktop and mob
   expect(layout.columnCount).toBe(layout.viewportWidth <= 640 ? 1 : 2);
 });
 
+test("visitor can open the individual property form without signing in", async ({ page }) => {
+  await installBackendMocks(page);
+  await page.goto("/");
+  await page.locator("#addOfferTop").click();
+
+  await expect(page.locator("#offerDialog")).toBeVisible();
+  await expect(page.locator("#authDialog")).not.toBeVisible();
+  const form = page.locator("#offerForm");
+  await expect(form.locator("[name='contact_name']")).toBeRequired();
+  await expect(form.locator("[name='contact_phone']")).toBeRequired();
+  await expect(form.locator("#formStatusMessage")).toContainText("يمكنك إضافة إعلانك كزائر دون حساب");
+});
+
 test("customer can search, open, save, submit, track and admin-review a property offer", async ({ page }) => {
   const { offers, state } = await installBackendMocks(page);
 
@@ -272,9 +285,10 @@ test("customer can search, open, save, submit, track and admin-review a property
   await expect(page.locator("#favoritesGrid")).toContainText("شقة اختبار أسيوط الجديدة");
   await expect(page.locator("#favoritesCount")).toContainText("1");
 
-  // 4. A first-time customer creates an account with email OTP and resumes the add-listing flow.
+  // 4. Account creation remains available from the explicit login action.
+  // Adding an individual property is now a guest-capable flow and must not force authentication.
   await page.goto("/");
-  await page.locator("#addOfferTop").click();
+  await page.locator("#loginBtn").click();
   await expect(page.locator("#authDialog")).toBeVisible();
   await page.locator("#authToggle").click();
   await page.locator("#authEmail").fill(EMAIL);
@@ -285,6 +299,9 @@ test("customer can search, open, save, submit, track and admin-review a property
   await page.locator("#authVerifyOtpBtn").click();
   await expect(page.locator("#authStatus")).toContainText("تم إنشاء الحساب وتسجيل الدخول بنجاح");
   await expect(page.locator("#authDialog")).not.toBeVisible();
+
+  // Signed-in customers can still open the same property form.
+  await page.locator("#addOfferTop").click();
   await expect(page.locator("#offerDialog")).toBeVisible();
 
   const form = page.locator("#offerForm");
