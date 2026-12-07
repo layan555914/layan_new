@@ -1,5 +1,5 @@
 // ASYUT AQAR — app mode (PWA): offline shell + the «تطبيق أسيوط عقار» install bar.
-// The bar sits at the very top of the page (scrolls away with it). It shows only from the second page view,
+// The bar sits at the very top of the page (scrolls away with it). It can show on the first page view,
 // starting from the first page view, never inside the installed app, and once closed it stays away for 14 days.
 // Android / Chrome: «تثبيت» opens the browser's own install window.
 // iPhone / Safari (no install window for websites): «تثبيت» opens a two-step guide.
