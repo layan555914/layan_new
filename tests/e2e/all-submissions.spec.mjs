@@ -238,3 +238,44 @@ test("image upload survives an expired login token (refreshes once and retries)"
   expect(state.refreshes).toBe(1);
   expect(state.uploads).toHaveLength(1);
 });
+
+test("homepage add-property buttons all open the listing form, including the mobile nav", async ({ page }) => {
+  await mockBackend(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const dialog = page.locator("#offerDialog");
+  const close = page.locator("#closeDialog");
+  const fixedMobileButton = page.locator("#mobileAddOfferBtn");
+  const dataButtons = page.locator("[data-open-add-offer]");
+
+  await expect(page.locator("#addOfferTop")).toHaveText("أضف عقارك");
+  await expect(page.locator("#addOfferBtn")).toHaveText("أضف عقارك");
+  await expect(fixedMobileButton).toContainText("أضف عقارك");
+  await expect(fixedMobileButton).toHaveAttribute("aria-label", "أضف عقارك");
+  await expect(dataButtons).toHaveCount(3);
+  await expect(fixedMobileButton).toBeVisible();
+
+  const directButtons = [
+    page.locator("#addOfferTop"),
+    page.locator("#addOfferBtn"),
+    fixedMobileButton
+  ];
+
+  for (const button of directButtons) {
+    await expect(button).toBeVisible();
+    await button.click();
+    await expect(dialog).toBeVisible();
+    await close.click();
+    await expect(dialog).not.toBeVisible();
+  }
+
+  for (let i = 0; i < await dataButtons.count(); i++) {
+    const button = dataButtons.nth(i);
+    await expect(button).toHaveText("أضف عقارك");
+    await button.click();
+    await expect(dialog).toBeVisible();
+    await close.click();
+    await expect(dialog).not.toBeVisible();
+  }
+});
