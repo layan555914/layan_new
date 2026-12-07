@@ -180,7 +180,7 @@ test("admin buyer matching respects structured purpose and ranks compatible prop
   await expect(card).toBeVisible();
   await expect(card).toContainText("الغرض: إيجار");
   await card.locator(".agi-match-panel > summary").click();
-  await expect(card.locator(".agi-match-card")).toBeVisible();
+  await expect(card.locator(".agi-match-card").first()).toBeVisible();
   await expect(card.locator(".agi-match-card")).toHaveCount(2);
   await expect(card.locator(".agi-match-card").nth(0)).toContainText("شقة فريال للإيجار");
   await expect(card.locator(".agi-match-card").nth(1)).toContainText("شقة بياناتها ناقصة");
