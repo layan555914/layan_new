@@ -15,7 +15,7 @@ function tinyPng() {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", zlib.deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]);
 }
 
-async function mockBackend(page) {
+async function mockBackend(page, { availableOffers = [] } = {}) {
   const state = { offers: [], services: [], uploads: [], expireNextUpload: false, refreshes: 0 };
   const user = { id: USER_ID, email: "all-types@example.invalid", email_confirmed_at: "2026-11-01T00:00:00Z", app_metadata: {}, user_metadata: {} };
   const reply = (route, body, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
@@ -40,7 +40,7 @@ async function mockBackend(page) {
     if (path === "/rest/v1/property_offers") {
       if (method === "POST") { const p = req.postDataJSON(); const row = { ...p, id: 300 + state.offers.length, created_at: new Date().toISOString() }; state.offers.push(row); return reply(route, [row], 201); }
       const s = url.searchParams.get("status") || "";
-      return reply(route, s === "eq.pending" ? state.offers.filter(o => o.status === "pending") : []);
+      return reply(route, s === "eq.pending" ? state.offers.filter(o => o.status === "pending") : s === "eq.available" ? availableOffers : []);
     }
     if (path === "/rest/v1/marketplace_listings") {
       if (method === "POST") { const p = req.postDataJSON(); state.services.push({ ...p, id: "svc-" + state.services.length, created_at: new Date().toISOString() }); return reply(route, [], 201); }
@@ -278,4 +278,57 @@ test("homepage add-property buttons all open the listing form, including the mob
     await close.click();
     await expect(dialog).not.toBeVisible();
   }
+});
+
+
+test("synthetic test-property fixtures are hidden from public preview pages", async ({ page }) => {
+  const fixtures = [
+    {
+      id: 1,
+      title: "اختبار واجهة — شقة وهمية (لا تتصل)",
+      property_type: "شقة",
+      listing_purpose: "تنازل",
+      city: "مدينة اختبار 01",
+      area: "منطقة اختبار 01",
+      total_price: 450000,
+      down_payment: 150000,
+      paid_amount: 150000,
+      remaining_amount: 300000,
+      monthly_installment: 6000,
+      remaining_installments: 300000,
+      status: "available",
+      verification_status: "verified",
+      developer_name: "مطور افتراضي للاختبار",
+      project_name: "مشروع افتراضي للاختبار",
+      image_urls: [],
+      created_at: "2026-11-03T11:08:02.723Z"
+    },
+    {
+      id: 2,
+      title: "اختبار واجهة — محل تجاري وهمي (لا تتصل)",
+      property_type: "محل",
+      listing_purpose: "تنازل",
+      city: "مدينة اختبار 01",
+      area: "منطقة اختبار 01",
+      total_price: 620000,
+      down_payment: 200000,
+      paid_amount: 200000,
+      remaining_amount: 420000,
+      monthly_installment: 8500,
+      remaining_installments: 420000,
+      status: "available",
+      verification_status: "verified",
+      developer_name: "مطور افتراضي للاختبار",
+      project_name: "مشروع افتراضي للاختبار",
+      image_urls: [],
+      created_at: "2026-11-03T11:08:02.723Z"
+    }
+  ];
+  await mockBackend(page, { availableOffers: fixtures });
+  await page.goto("/");
+
+  const grid = page.locator("#offersGrid");
+  await expect(grid).not.toContainText("شقة وهمية");
+  await expect(grid).not.toContainText("محل تجاري وهمي");
+  await expect(grid.locator(".empty-state")).toContainText("لا توجد عروض منشورة حاليًا");
 });
