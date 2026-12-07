@@ -8,9 +8,42 @@
   "use strict";
   if (window.__asyutPwa) return;
   window.__asyutPwa = true;
-  const banner = document.getElementById("installAppBanner");
-  const installButton = document.getElementById("installAppBtn");
-  const dismissButton = document.getElementById("dismissInstallBtn");
+  const pwaScriptUrl = document.currentScript?.src || new URL("./pwa.js", location.href).href;
+  const appAssetUrl = path => new URL(path, pwaScriptUrl).href;
+  const ensureInstallStyles = () => {
+    if (document.querySelector('link[data-asyut-install-style]')) return;
+    const style = document.createElement("link");
+    style.rel = "stylesheet";
+    style.href = appAssetUrl("./assets/theme/install-app.css?v=20261207-first-visit-1");
+    style.dataset.asyutInstallStyle = "true";
+    document.head.appendChild(style);
+  };
+  const ensureManifest = () => {
+    if (document.querySelector('link[rel="manifest"]')) return;
+    const manifest = document.createElement("link");
+    manifest.rel = "manifest";
+    manifest.href = appAssetUrl("./manifest.json");
+    document.head.appendChild(manifest);
+  };
+  const ensureInstallBanner = () => {
+    let element = document.getElementById("installAppBanner");
+    if (element || !document.body) return element;
+    element = document.createElement("div");
+    element.className = "install-app-banner";
+    element.id = "installAppBanner";
+    element.hidden = true;
+    element.innerHTML = '<button class="install-dismiss" id="dismissInstallBtn" type="button" aria-label="إخفاء">×</button>'
+      + '<img class="install-app-icon" src="' + appAssetUrl("./assets/brand/icon-192.png") + '" alt="" width="44" height="44">'
+      + '<span><strong>تطبيق أسيوط عقار</strong><small>تصفح العقارات والخدمات وافتح المنصة من شاشة موبايلك</small></span>'
+      + '<button class="btn btn-gold" id="installAppBtn" type="button">تثبيت التطبيق</button>';
+    document.body.prepend(element);
+    return element;
+  };
+  ensureInstallStyles();
+  ensureManifest();
+  const banner = ensureInstallBanner();
+  const installButton = banner?.querySelector("#installAppBtn") || document.getElementById("installAppBtn");
+  const dismissButton = banner?.querySelector("#dismissInstallBtn") || document.getElementById("dismissInstallBtn");
   const DISMISS_KEY = "asyutInstallDismissedAt";
   const VIEWS_KEY = "asyutPageViews";
   const DISMISS_DAYS = 14;
@@ -21,9 +54,6 @@
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const read = key => { try { return localStorage.getItem(key); } catch (_) { return null; } };
   const write = (key, value) => { try { localStorage.setItem(key, value); } catch (_) {} };
-
-  const pwaScriptUrl = document.currentScript?.src || new URL("./pwa.js", location.href).href;
-  const appAssetUrl = path => new URL(path, pwaScriptUrl).href;
 
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
     const registerServiceWorker = () => {
