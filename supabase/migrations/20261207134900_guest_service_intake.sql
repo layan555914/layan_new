@@ -80,12 +80,18 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
 AS $function$
-DECLARE v_name text; v_phone text; v_whatsapp text;
+DECLARE
+  v_name text;
+  v_phone text;
+  v_whatsapp text;
+  v_inserted uuid;
+  v_existing private.guest_service_submissions%ROWTYPE;
 BEGIN
   IF auth.role() IS DISTINCT FROM 'service_role' THEN
     RAISE EXCEPTION 'Guest service submissions must pass through the intake service' USING ERRCODE='42501';
   END IF;
-  IF jsonb_typeof(p_payload) <> 'object'
+  IF p_id IS NULL
+     OR jsonb_typeof(p_payload) <> 'object'
      OR p_payload->>'category' NOT IN (
        'مواد البناء والتشطيب',
        'الأثاث والفرش وتجهيز الوحدات',
@@ -149,8 +155,23 @@ BEGIN
     v_name,v_phone,v_whatsapp,
     COALESCE((p_payload->>'contact_public_consent')::boolean,false),
     p_fingerprint_hash
-  ) ON CONFLICT (id) DO NOTHING;
-  RETURN p_id;
+  )
+  ON CONFLICT (id) DO NOTHING
+  RETURNING id INTO v_inserted;
+
+  IF v_inserted IS NULL THEN
+    SELECT * INTO v_existing
+      FROM private.guest_service_submissions
+     WHERE id=p_id
+     FOR UPDATE;
+    IF FOUND
+       AND v_existing.fingerprint_hash=p_fingerprint_hash
+       AND v_existing.status IN ('pending','approved') THEN
+      RETURN p_id;
+    END IF;
+    RAISE EXCEPTION 'تم استخدام رقم طلب الخدمة من قبل' USING ERRCODE='23505';
+  END IF;
+  RETURN v_inserted;
 END
 $function$;
 REVOKE ALL ON FUNCTION public.layan_guest_submit_service(uuid,jsonb,text[],text) FROM PUBLIC, anon, authenticated;

@@ -57,7 +57,8 @@ test("visitor submits a service ad to the private review queue without writing t
   await form.locator("[name='description']").fill("نقدم خدمات التشطيب والصيانة للمنازل والوحدات داخل محافظة أسيوط.");
   await form.locator("[name='contact_name']").fill("مقدم خدمة تجريبي");
   await form.locator("[name='contact_phone']").fill("01012345678");
-  await form.locator("[name='contact_public_consent']").check();
+  await expect(form.locator("[name='contact_public_consent']")).not.toBeRequired();
+  await expect(form.locator("[name='contact_public_consent']")).not.toBeChecked();
 
   await form.locator("button[type='submit']").click();
 
@@ -65,7 +66,7 @@ test("visitor submits a service ad to the private review queue without writing t
   expect(state.submissions).toHaveLength(1);
   expect(state.submissions[0].action).toBe("submit-service");
   expect(state.submissions[0].payload.contact_name).toBe("مقدم خدمة تجريبي");
-  expect(state.submissions[0].payload.contact_public_consent).toBe(true);
+  expect(state.submissions[0].payload.contact_public_consent).toBe(false);
   expect(state.submissions[0].payload.category).toBe(categories[0]);
   expect(state.submissions[0].image_paths).toEqual([]);
   expect(Object.hasOwn(state.submissions[0].payload, "owner_id")).toBe(false);

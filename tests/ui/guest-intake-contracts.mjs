@@ -248,9 +248,11 @@ assert.ok(guestBranchStart>=0 && guestBranchEnd>guestBranchStart &&
 assert.ok(marketplace.includes('name="contact_name"') &&
   marketplace.includes('name="contact_public_consent"') &&
   marketplace.includes('id="serviceContactConsentField"') &&
+  marketplaceScript.includes("consent.required=false") &&
+  !marketplaceScript.includes("if(isGuest&&!publicConsent)") &&
   marketplace.includes("marketplace.js?v=20261207-guest-service-intake-1") &&
   marketplace.includes("gubabase.js?v=20261207-guest-service-intake-1"),
-  "The service form must require contact identity and explicit public-contact consent for guest submissions.");
+  "The service form must require private contact details while allowing guests to keep their number hidden from the public.");
 assert.ok(admin.includes("function serviceCard(row)") &&
   admin.includes('call("admin-review-service"') &&
   admin.includes('data-guest-service-decision') &&

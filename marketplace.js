@@ -251,14 +251,14 @@ function updateServiceGuestFields(isGuest){
  const consent=listingForm.elements.contact_public_consent;
  if(contactName)contactName.required=isGuest;
  if(consentWrap)consentWrap.hidden=!isGuest;
- if(consent){consent.required=isGuest;if(!isGuest)consent.checked=false}
+ if(consent){consent.required=false;if(!isGuest)consent.checked=false}
 }
 function openListing(){
  shouldOpenListingAfterAuth=false;
  const isGuest=!currentSession?.user?.id;
  updateServiceGuestFields(isGuest);
  listingStatus.textContent=isGuest
-  ?"يمكنك إرسال إعلان الخدمة دون حساب. سيظل الإعلان والصور خاصة حتى مراجعة الإدارة واعتماد النشر."
+  ?"يمكنك إرسال إعلان الخدمة دون حساب. سيظل الإعلان والصور خاصة حتى مراجعة الإدارة؛ وإظهار رقم التواصل بعد النشر اختياري."
   :"";
  listingDialog.showModal();
 }
@@ -277,11 +277,7 @@ async function submitListing(event){
   listingForm.elements.contact_name.focus();
   return;
  }
- if(isGuest&&!publicConsent){
-  listingStatus.textContent="لإرسال إعلان الخدمة كزائر، وافق على إظهار رقم التواصل بعد اعتماد الإعلان، أو سجّل الدخول لإرسال إعلانك من حسابك.";
-  listingForm.elements.contact_public_consent.focus();
-  return;
- }
+ 
  const latitudeText=String(formData.get("latitude")||"").trim();
  const longitudeText=String(formData.get("longitude")||"").trim();
  if(Boolean(latitudeText)!==Boolean(longitudeText)){
@@ -344,7 +340,7 @@ async function submitListing(event){
    const submissionId=crypto.randomUUID();
    listingStatus.textContent="جارٍ رفع الصور إلى مساحة خاصة وإرسال الإعلان للمراجعة...";
    await service.submitGuestService(payload,guestImageFiles,String(formData.get("website")||""),submissionId);
-   listingStatus.textContent="تم استلام إعلان الخدمة بنجاح. الإعلان والصور لن تظهر للزوار إلا بعد مراجعة الإدارة واعتماد النشر.";
+   listingStatus.textContent="تم استلام إعلان الخدمة بنجاح. الإعلان والصور لن تظهر للزوار إلا بعد مراجعة الإدارة واعتماد النشر. رقم التواصل لن يظهر إلا إذا وافقت على إظهاره.";
   }else{
    const payload={
     ...sharedPayload,
