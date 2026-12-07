@@ -14,6 +14,7 @@ test("admin buyer matching respects structured purpose and ranks compatible prop
     user_metadata: {}
   };
   const buyerId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const towerBuyerId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
   const buyer = {
     id: buyerId,
     contact_name: "عميل اختبار المطابقة",
@@ -27,9 +28,27 @@ test("admin buyer matching respects structured purpose and ranks compatible prop
       area: "فريال",
       max_total_price: 12000,
       max_upfront: 0,
-      max_monthly_installment: 0,
+      max_monthly_installment: 5000,
       min_bedrooms: 2,
       notes: "قريب من المواصلات"
+    }
+  };
+  const towerBuyer = {
+    id: towerBuyerId,
+    contact_name: "عميل يبحث عن عمارة",
+    contact_phone: "01012345679",
+    status: "pending",
+    created_at: "2026-12-06T08:05:00Z",
+    payload: {
+      property_type: "عمارة سكنية",
+      request_purpose: "شراء",
+      city: "",
+      area: "",
+      max_total_price: 0,
+      max_upfront: 0,
+      max_monthly_installment: 0,
+      min_bedrooms: 0,
+      notes: ""
     }
   };
   const offers = [
@@ -46,6 +65,27 @@ test("admin buyer matching respects structured purpose and ranks compatible prop
       area: "فريال", total_price: 9000, price_on_request: false,
       paid_amount: 0, assignment_fee: 0, monthly_installment: 0,
       bedrooms: 3, status: "available", created_at: "2026-12-05T11:00:00Z"
+    },
+    {
+      id: 103, title: "شقة بياناتها ناقصة", property_type: "شقة",
+      listing_purpose: "إيجار", city: null, governorate: null, area: null,
+      total_price: 11000, price_on_request: false,
+      paid_amount: 0, assignment_fee: 0, monthly_installment: null,
+      bedrooms: null, status: "available", created_at: "2026-12-05T09:00:00Z"
+    },
+    {
+      id: 104, title: "برج سكني للبيع", property_type: "برج",
+      listing_purpose: "بيع", city: "أسيوط", governorate: "أسيوط",
+      area: "الهضبة", total_price: 0, price_on_request: true,
+      paid_amount: 0, assignment_fee: 0, monthly_installment: 0,
+      bedrooms: null, status: "available", created_at: "2026-12-05T12:00:00Z"
+    },
+    {
+      id: 105, title: "فيلا للبيع", property_type: "فيلا",
+      listing_purpose: "بيع", city: "أسيوط", governorate: "أسيوط",
+      area: "الهضبة", total_price: 0, price_on_request: true,
+      paid_amount: 0, assignment_fee: 0, monthly_installment: 0,
+      bedrooms: null, status: "available", created_at: "2026-12-05T13:00:00Z"
     }
   ];
   const reply = (route, body, status = 200) => route.fulfill({
@@ -86,7 +126,7 @@ test("admin buyer matching respects structured purpose and ranks compatible prop
     if (path === "/functions/v1/guest-intake" && method === "POST") {
       state.intakeCalls += 1;
       return reply(route, {
-        role: "owner", properties: [], buyers: [buyer],
+        role: "owner", properties: [], buyers: [buyer, towerBuyer],
         buyerPublicationCandidates: [], buyerOffers: []
       });
     }
@@ -115,10 +155,21 @@ test("admin buyer matching respects structured purpose and ranks compatible prop
   await expect(card).toContainText("الغرض: إيجار");
   await card.locator(".agi-match-panel > summary").click();
   await expect(card.locator(".agi-match-card")).toBeVisible();
-  await expect(card.locator(".agi-match-card")).toHaveCount(1);
-  await expect(card.locator(".agi-match-card")).toContainText("شقة فريال للإيجار");
+  await expect(card.locator(".agi-match-card")).toHaveCount(2);
+  await expect(card.locator(".agi-match-card").nth(0)).toContainText("شقة فريال للإيجار");
+  await expect(card.locator(".agi-match-card").nth(1)).toContainText("شقة بياناتها ناقصة");
   await expect(card.locator(".agi-match-card")).not.toContainText("شقة فريال للبيع");
-  await expect(card.locator(".agi-match-score")).toHaveText("100%");
+  await expect(card.locator(".agi-match-score")).toHaveText(["100%", "84%"]);
+  await expect(card.locator(".agi-match-card").nth(1).locator(".agi-match-chip.is-unknown")).toContainText("المركز / المدينة");
+  await expect(card.locator(".agi-match-card").nth(1).locator(".agi-match-chip.is-unknown")).toContainText("المنطقة");
+  await expect(card.locator(".agi-match-card").nth(1).locator(".agi-match-chip.is-unknown")).toContainText("القسط الشهري");
+
+  const towerCard = page.locator("[data-guest-buyer='" + towerBuyerId + "']");
+  await expect(towerCard).toBeVisible();
+  await towerCard.locator(".agi-match-panel > summary").click();
+  await expect(towerCard.locator(".agi-match-card")).toHaveCount(1);
+  await expect(towerCard.locator(".agi-match-card")).toContainText("برج سكني للبيع");
+  await expect(towerCard.locator(".agi-match-card")).not.toContainText("فيلا للبيع");
   mkdirSync("test-results/visual-review", { recursive: true });
   const viewport = page.viewportSize();
   const device = viewport && viewport.width < 600 ? "mobile" : "desktop";
