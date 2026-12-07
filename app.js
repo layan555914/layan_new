@@ -2102,7 +2102,17 @@ document.addEventListener("DOMContentLoaded", async () => {
         throw new Error("استجابة غير صحيحة من قاعدة البيانات.");
       }
 
-      offers = rows.map(normalize);
+      // Preview deployments use an isolated test database. Never show explicitly synthetic
+      // fixture records to visitors, even when those rows are marked available/verified.
+      const isProduction = String(window.LAYAN_CONFIG?.ENVIRONMENT || "").toLowerCase() === "production";
+      const visibleRows = isProduction ? rows : rows.filter(row => {
+        const markerText = [
+          row?.title, row?.city, row?.area, row?.description,
+          row?.developer_name, row?.project_name
+        ].filter(Boolean).join(" ");
+        return !/(?:اختبار|وهمي|وهمية|لا تتصل|افتراضي\s+للاختبار)/i.test(markerText);
+      });
+      offers = visibleRows.map(normalize);
       try {
         const placementKey = /(?:^|\/)offers\.html$/.test(window.location.pathname) ? "offers" : "home_properties";
         if (window.AsyutContentPlacements?.sortRows) {
