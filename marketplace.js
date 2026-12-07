@@ -245,17 +245,43 @@ async function loadListings(){
   console.error("Marketplace load error:",error);
  }
 }
-function openListing(){if(!currentSession?.user?.id){shouldOpenListingAfterAuth=true;openAuth();authStatus.textContent="سجّل الدخول أولًا حتى تتمكن من إرسال إعلان.";return}shouldOpenListingAfterAuth=false;listingStatus.textContent="";listingDialog.showModal()}
+function updateServiceGuestFields(isGuest){
+ const contactName=listingForm.elements.contact_name;
+ const consentWrap=$("serviceContactConsentField");
+ const consent=listingForm.elements.contact_public_consent;
+ if(contactName)contactName.required=isGuest;
+ if(consentWrap)consentWrap.hidden=!isGuest;
+ if(consent){consent.required=isGuest;if(!isGuest)consent.checked=false}
+}
+function openListing(){
+ shouldOpenListingAfterAuth=false;
+ const isGuest=!currentSession?.user?.id;
+ updateServiceGuestFields(isGuest);
+ listingStatus.textContent=isGuest
+  ?"يمكنك إرسال إعلان الخدمة دون حساب. سيظل الإعلان والصور خاصة حتى مراجعة الإدارة واعتماد النشر."
+  :"";
+ listingDialog.showModal();
+}
 async function submitListing(event){
  event.preventDefault();
  listingStatus.textContent="جارٍ تجهيز إعلانك...";
  const session=await getSession();
- if(!session?.user?.id){
-  listingStatus.textContent="انتهت جلسة الدخول. سجّل الدخول ثم أعد المحاولة.";
-  openAuth();
+ const isGuest=!session?.user?.id;
+ const formData=new FormData(listingForm);
+ const contactName=String(formData.get("contact_name")||"").trim();
+ const contactPhone=String(formData.get("contact_phone")||"").trim();
+ const whatsapp=String(formData.get("whatsapp")||"").trim();
+ const publicConsent=formData.get("contact_public_consent")==="on";
+ if(isGuest&&contactName.length<2){
+  listingStatus.textContent="اكتب اسم مقدم الخدمة حتى تتمكن الإدارة من مراجعة الطلب.";
+  listingForm.elements.contact_name.focus();
   return;
  }
- const formData=new FormData(listingForm);
+ if(isGuest&&!publicConsent){
+  listingStatus.textContent="لإرسال إعلان الخدمة كزائر، وافق على إظهار رقم التواصل بعد اعتماد الإعلان، أو سجّل الدخول لإرسال إعلانك من حسابك.";
+  listingForm.elements.contact_public_consent.focus();
+  return;
+ }
  const latitudeText=String(formData.get("latitude")||"").trim();
  const longitudeText=String(formData.get("longitude")||"").trim();
  if(Boolean(latitudeText)!==Boolean(longitudeText)){
@@ -284,10 +310,7 @@ async function submitListing(event){
  const details=Object.fromEntries(Array.from(listingForm.querySelectorAll("[name^=detail_]"))
   .map(el=>[el.name.slice(7),String(el.value||"").trim()])
   .filter(([,value])=>value));
- const payload={
-  owner_id:session.user.id,
-  latitude,
-  longitude,
+ const sharedPayload={
   category:String(formData.get("category")),
   listing_type:String(formData.get("listing_type")||"خدمة"),
   title:String(formData.get("title")||"").trim(),
@@ -297,20 +320,47 @@ async function submitListing(event){
   property_type:String(formData.get("property_type")||"").trim()||null,
   price:priceText?Number(priceText):null,
   price_period:String(formData.get("price_period")||"").trim()||null,
-  contact_phone:String(formData.get("contact_phone")||"").trim(),
-  whatsapp:String(formData.get("whatsapp")||"").trim()||null,
-  image_urls:imageUrls,
-  details,
-  status:"pending"
+  contact_phone:contactPhone,
+  whatsapp:whatsapp||null,
+  latitude,
+  longitude,
+  details
  };
  try{
-  await api("marketplace_listings",{method:"POST",body:JSON.stringify(payload)});
-  listingStatus.textContent="تم استلام إعلانك للمراجعة. بعد اعتماد الإعلان، تتولى إدارة أسيوط عقار ربطه بملف مقدم الخدمة المناسب عند الحاجة.";
+  if(isGuest){
+   const service=auth();
+   if(!service?.submitGuestService)throw Error("خدمة استقبال إعلانات الزوار غير جاهزة. حدّث الصفحة وحاول مرة أخرى.");
+   const guestImageFiles=await Promise.all(imageUrls.map(async(data,index)=>{
+    const response=await fetch(data);
+    if(!response.ok)throw Error("تعذر تجهيز إحدى الصور للرفع الآمن.");
+    const blob=await response.blob();
+    return new File([blob],"service-"+(index+1)+".jpg",{type:"image/jpeg"});
+   }));
+   const payload={
+    ...sharedPayload,
+    contact_name:contactName,
+    contact_public_consent:publicConsent
+   };
+   const submissionId=crypto.randomUUID();
+   listingStatus.textContent="جارٍ رفع الصور إلى مساحة خاصة وإرسال الإعلان للمراجعة...";
+   await service.submitGuestService(payload,guestImageFiles,String(formData.get("website")||""),submissionId);
+   listingStatus.textContent="تم استلام إعلان الخدمة بنجاح. الإعلان والصور لن تظهر للزوار إلا بعد مراجعة الإدارة واعتماد النشر.";
+  }else{
+   const payload={
+    ...sharedPayload,
+    owner_id:session.user.id,
+    image_urls:imageUrls,
+    status:"pending"
+   };
+   await api("marketplace_listings",{method:"POST",body:JSON.stringify(payload)});
+   listingStatus.textContent="تم استلام إعلانك للمراجعة. بعد اعتماد الإعلان، تتولى إدارة أسيوط عقار ربطه بملف مقدم الخدمة المناسب عند الحاجة.";
+  }
   listingForm.reset();
+  updateServiceGuestFields(!session?.user?.id);
   renderCategoryFields();
-  setTimeout(()=>listingDialog.close(),1400);
+  setTimeout(()=>listingDialog.close(),1500);
  }catch(error){
-  listingStatus.textContent="لم يتم إرسال الإعلان: "+error.message;
+  listingStatus.textContent="لم يتم إرسال الإعلان: "+(error?.message||"حدث خطأ غير متوقع.");
   console.error("Marketplace insert error:",error);
  }
 }
