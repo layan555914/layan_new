@@ -152,8 +152,8 @@ assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requ
   sw.includes('"./buyer-requests.js?v=20261201-consent-only-1"') &&
   sw.includes('"./admin-buyer-board.js?v=20261201-consent-review-1"'),
   "The public buyer board must be linked from navigation/forms and included in the PWA shell.");
-assert.ok(sw.includes("asyut-aqar-shell-v206-guest-service-intake-20261207") &&
-  sw.includes("./pwa.js?v=20261207-first-visit-install-1"),
+assert.ok(sw.includes("asyut-aqar-shell-v207-guest-service-intake-first-visit-install-20261207") &&
+  sw.includes("./pwa.js?v=20261207-first-visit-install-2"),
   "The service worker must install a fresh shell containing the first-visit PWA script.");
 assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261207-admin-guest-service-matching-1"),
   "The Edge Function and admin moderation PWA assets must be configured.");
@@ -193,7 +193,7 @@ assert.ok(pwa.includes("views >= 1") && !pwa.includes("views >= 2") &&
   pwa.includes("} else {\n    // Show the site invitation on the first visit on every supported browser.") &&
   pwa.includes("showBanner();"),
   "The PWA install invitation must be shown from the first visit on browsers with or without a native install prompt event.");
-assert.ok(installPages.every(page => page.includes("pwa.js?v=20261207-first-visit-install-1")),
+assert.ok(installPages.every(page => page.includes("pwa.js?v=20261207-first-visit-install-2")),
   "Every page that displays the install invitation must load the refreshed first-visit PWA script.");
 assert.ok(offers.includes("الإعلان العادي مجاني") &&
   offers.includes("عمولة تلقائية") &&
@@ -207,7 +207,7 @@ assert.ok(index.includes("عرض تعريفي للشركة") &&
   !index.includes("شركاء أسيوط عقار") &&
   !featured.includes("الراعي الرسمي لمنصة أسيوط عقار") &&
   !area.includes("لا تتقاضى عمولة على البيع أو التنازل") &&
-  priceGuide.includes("pwa.js?v=20261207-first-visit-install-1"),
+  priceGuide.includes("pwa.js?v=20261207-first-visit-install-2"),
   "Public copy must not imply official sponsorship or partnerships and area-page commission claims must be corrected.");
 
 assert.ok(serviceMigration.includes("private.guest_service_submissions") &&
@@ -260,7 +260,7 @@ assert.ok(admin.includes("function serviceCard(row)") &&
   adminHtml.includes('data-guest-service-count') &&
   adminGuestCss.includes("grid-template-columns:repeat(3,minmax(0,1fr))"),
   "Guest service submissions must appear in the admin review workspace with owner approval controls.");
-assert.ok(sw.includes("asyut-aqar-shell-v206-guest-service-intake-20261207") &&
+assert.ok(sw.includes("asyut-aqar-shell-v207-guest-service-intake-first-visit-install-20261207") &&
   sw.includes("./marketplace.js?v=20261207-guest-service-intake-1") &&
   sw.includes("./gubabase.js?v=20261207-guest-service-intake-1") &&
   sw.includes("./admin-guest-intake.js?v=20261207-admin-guest-service-matching-1"),
