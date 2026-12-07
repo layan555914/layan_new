@@ -107,24 +107,40 @@
     add("الغرض", 20, true);
 
     const wantedCity = normalizeMatchText(payload.city);
-    const offerCity = normalizeMatchText(offer.city || offer.governorate);
-    add("المركز / المدينة", 15, !wantedCity || wantedCity === offerCity);
+    const offerCity = normalizeMatchText(offer.city);
+    const offerGovernorate = normalizeMatchText(offer.governorate);
+    const cityMatch = !wantedCity
+      ? true
+      : offerCity
+        ? wantedCity === offerCity
+        : offerGovernorate
+          ? (wantedCity === offerGovernorate ? true : null)
+          : null;
+    add("المركز / المدينة", 15, cityMatch);
 
     const wantedArea = normalizeMatchText(payload.area);
     const offerArea = normalizeMatchText(offer.area);
-    add("المنطقة", 10, !wantedArea || (offerArea && offerArea.includes(wantedArea)));
+    const areaMatch = !wantedArea
+      ? true
+      : !offerArea
+        ? null
+        : (offerArea.includes(wantedArea) || wantedArea.includes(offerArea));
+    add("المنطقة", 10, areaMatch);
 
     const maxPrice = Number(payload.max_total_price || 0);
     const offerPrice = Number(offer.total_price || 0);
     add("السعر الإجمالي", 15, !maxPrice ? true : (offer.price_on_request || !offerPrice ? null : offerPrice <= maxPrice));
 
     const maxUpfront = Number(payload.max_upfront || 0);
+    // paid_amount already includes down_payment in the listing form; adding both would double-count it.
     const upfront = Number(offer.paid_amount || 0) + Number(offer.assignment_fee || 0);
     add("المبلغ المتاح مقدمًا", 5, !maxUpfront ? true : (!upfront ? null : upfront <= maxUpfront));
 
     const maxMonthly = Number(payload.max_monthly_installment || 0);
-    const monthly = Number(offer.monthly_installment || 0);
-    add("القسط الشهري", 5, !maxMonthly || !monthly || monthly <= maxMonthly);
+    const rawMonthly = offer.monthly_installment;
+    const monthlyKnown = rawMonthly !== null && rawMonthly !== undefined && rawMonthly !== "";
+    const monthly = Number(rawMonthly);
+    add("القسط الشهري", 5, !maxMonthly ? true : (!monthlyKnown || !Number.isFinite(monthly) ? null : monthly <= maxMonthly));
 
     const minBedrooms = Number(payload.min_bedrooms || 0);
     const bedrooms = Number(offer.bedrooms || 0);
