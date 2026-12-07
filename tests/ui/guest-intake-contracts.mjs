@@ -222,6 +222,7 @@ assert.ok(serviceMigration.includes("private.guest_service_submissions") &&
   "Guest service listings must be stored privately, have no fabricated auth owner, and publish only through owner-approved RPCs.");
 assert.ok(serviceMigration.includes("guest_submission_rate_events_submission_kind_check") &&
   serviceMigration.includes("'service'") &&
+  serviceMigration.includes("'buyer_offer'") &&
   serviceMigration.includes("layan_guest_pending_service_ids") &&
   serviceMigration.includes("layan_admin_reject_guest_service_submission"),
   "Service submissions must have their own rate limit, pending cleanup protection, and owner-only rejection path.");
