@@ -90,6 +90,11 @@ assert.ok(admin.includes('["عماره", "عماره سكنيه", "عماره س
   admin.includes('wanted === "مكتب اداري"') &&
   admin.includes('wanted === "عياده طبيه"'),
   "Buyer property matching must normalize common building, tower and commercial/medical type variants.");
+assert.ok(admin.includes("const cityMatch") &&
+  admin.includes("const areaMatch") &&
+  admin.includes("const monthlyKnown") &&
+  admin.includes("paid_amount already includes down_payment"),
+  "Missing city, area and installment data must be marked unknown, and upfront totals must not double-count the down payment.");
 assert.ok(adminHtml.includes('id="adminGuestIntake"') && admin.includes('call("admin-list")'),
   "The admin dashboard must expose a working guest moderation workspace.");
 assert.ok(boardMigration.includes("private.guest_buyer_publications") &&
