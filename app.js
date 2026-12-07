@@ -1134,7 +1134,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!note) return;
     const contact = '<a href="https://wa.me/201024334156?text=%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D9%85%D8%B9%D8%B1%D9%81%D8%A9%20%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D9%88%D8%B3%D8%B9%D8%B1%20%D8%A5%D8%B9%D9%84%D8%A7%D9%86%20%D8%A3%D8%B3%D9%8A%D9%88%D8%B7%20%D8%B9%D9%82%D8%A7%D8%B1" target="_blank" rel="noopener noreferrer">اسأل إدارة أسيوط عقار عبر واتساب</a>';
     if (plan === "featured_15" || plan === "featured_30") note.innerHTML = "طلب التمييز اختياري. المميزات والمدة والسعر النهائي يتم تأكيدها عبر واتساب قبل أي اتفاق. " + contact;
-    else note.innerHTML = "الإعلان العقاري العادي مجاني دائمًا، ولا توجد عمولة لأسيوط عقار على البيع أو التنازل. " + contact;
+    else note.innerHTML = "إضافة الإعلان العقاري العادي مجانية. خدمات التسويق أو المتابعة الاختيارية لها مقابل يتم الاتفاق عليه بشكل منفصل قبل البدء. " + contact;
   }
 
   function renderCompanies() {
@@ -1474,14 +1474,23 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   function startAddOffer() {
     const api = window.LAYAN_SUPABASE;
-    if (!api?.isAuthenticated()) {
+    selectedAccountType = selectedAccountType || "individual";
+    const authenticated = Boolean(api?.isAuthenticated());
+
+    // Individual property ads can use the existing private guest-intake workflow.
+    // Company ads keep the verified-account requirement and existing return-to-form flow.
+    if (!authenticated && selectedAccountType === "company") {
       pendingAddOfferAfterAuth = true;
       openAuth("login");
-      setStatus("أدخل بريدك الإلكتروني وكود التحقق، وسنفتح لك نموذج الإعلان تلقائيًا.");
+      setStatus("إعلانات الشركات تتطلب تسجيل الدخول بالبريد الإلكتروني وكود التحقق.");
       return;
     }
-    selectedAccountType = selectedAccountType || "individual";
+
+    pendingAddOfferAfterAuth = false;
     openDialog();
+    if (!authenticated) {
+      setStatus("يمكنك إرسال إعلانك كزائر دون إنشاء حساب. اكتب اسم صاحب العرض ورقم الموبايل، وسيصل الإعلان إلى الإدارة للمراجعة قبل النشر.");
+    }
   }
   $("addOfferTop")?.addEventListener("click", () => { selectedAccountType = "individual"; startAddOffer(); });
   document.querySelectorAll("[data-open-add-offer]").forEach(button => button.addEventListener("click", () => { selectedAccountType = "individual"; startAddOffer(); }));
