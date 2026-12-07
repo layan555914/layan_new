@@ -80,7 +80,7 @@
   function officialCard(s, index, profileUrl) {
     const link = httpUrl(s.link_url);
     const logo = logoSrc(s.logo_url);
-    const label = s.link_label || "زيارة صفحة الراعي";
+    const label = s.link_label || "زيارة صفحة الشركة";
     const logoHtml = logo ? '<img src="' + esc(logo) + '" alt="شعار ' + esc(s.name) + '" width="150" height="150" loading="' + (index ? "lazy" : "eager") + '" referrerpolicy="no-referrer">' : '<span class="official-sponsor-monogram">' + esc(initial(s.name)) + '</span>';
     const logoBox = link
       ? '<a class="osx-logo" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(label) + '">' + logoHtml + '</a>'
@@ -89,12 +89,12 @@
       ? '<div class="osx-cta">' +
         (link ? '<a class="osx-link" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + ' <span aria-hidden="true">↗</span></a>' : "") +
         (profileUrl ? '<a class="osx-link osx-profile-link" href="' + esc(profileUrl) + '">عرض ملف النشاط على أسيوط عقار <span aria-hidden="true">↗</span></a>' : "") +
-        '<small>شكرًا لدعمكم مسيرة أسيوط عقار</small></div>'
+        '<small>للتعرّف على خدمات الشركة</small></div>'
       : "";
     return '<article class="osx-card os-premium" data-sponsor-id="' + esc(s.id) + '">' +
       logoBox +
       '<div class="osx-copy">' +
-        '<span class="osx-kicker"><i aria-hidden="true">★</i>' + esc(s.kicker || "الراعي الرسمي لمنصة أسيوط عقار") + '</span>' +
+        '<span class="osx-kicker"><i aria-hidden="true">★</i>' + "إعلان مميز" + '</span>' +
         '<h2' + (index ? "" : ' id="officialSponsorTitle"') + '>' + esc(s.name) + '</h2>' +
         (s.tagline ? '<p>' + esc(s.tagline) + '</p>' : "") +
         (s.subline ? '<span class="osx-sub">' + esc(s.subline) + '</span>' : "") +
@@ -102,13 +102,13 @@
       actions +
     '</article>';
   }
-  const sectionHead = '<header class="osx-head"><span class="osx-eyebrow">بدعم ورعاية</span></header>';
+  const sectionHead = '<header class="osx-head"><span class="osx-eyebrow">إعلان مميز</span></header>';
   const GOLDEN_RATIO_ID = "7c232239-b717-4fc1-bb27-381578a7f77a";
   const GOLDEN_RATIO_FALLBACK = {
     id: GOLDEN_RATIO_ID,
     name: "Golden Ratio",
     tier: "official",
-    kicker: "الراعي الرسمي لمنصة أسيوط عقار",
+    kicker: "إعلان مميز",
     tagline: "شركة مصرية تقدم حلولًا هندسية متكاملة.",
     subline: "Integrated Engineering Solutions · Eng. Ahmed Khashaba",
     logo_url: "./assets/brand/golden-ratio-logo.svg?v=1",
@@ -166,7 +166,7 @@
       section.hidden = false;
       section.innerHTML = (officials.length ? sectionHead : "") +
         officials.map((s, index) => officialCard(s, index, directoryProfileUrl(s, directoryEntities))).join("") +
-        (partners.length ? '<div class="os-partners"><p class="os-partners-title"><span>شركاء النجاح</span></p><div class="os-partners-row">' + partners.map(partnerChip).join("") + '</div></div>' : "");
+        (partners.length ? '<div class="os-partners"><p class="os-partners-title"><span>إعلانات وخدمات أخرى</span></p><div class="os-partners-row">' + partners.map(partnerChip).join("") + '</div></div>' : "");
       section.classList.add("is-live", "osx-section");
     } catch (_) { renderConfiguredFallback(section, String(section.dataset.sponsorIds || "").split(",").map(id => id.trim()).filter(Boolean)); }
   }
