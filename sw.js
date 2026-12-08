@@ -33,6 +33,7 @@ const APP_SHELL = [
   "./terms.html",
   "./privacy.html",
   "./guide.html",
+  "./payment.html",
   "./directory-admin.html",
   "./directory-admin.js?v=20261125-media-review-2",
   "./directory-media-admin.js?v=20261125-review-pagination-2",
