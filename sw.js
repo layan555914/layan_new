@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v209-unified-first-visit-install-header-20261208";
+const CACHE_NAME = "asyut-aqar-shell-v210-install-prompt-dismissal-20261209";
 const APP_SHELL = [
   "./",
   "./index.html",
