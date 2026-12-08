@@ -160,11 +160,11 @@ assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-gu
 assert.ok(requests.includes("اعتمدتها الإدارة") && requests.includes("لا يظهر طلب العميل للعامة إلا بموافقته وبعد مراجعة الإدارة"),
   "The buyer request page must explain admin-only intake and consent-gated public summaries.");
 assert.ok(offers.includes("gubabase.js?v=20261203-property-video-details-1") &&
-  offers.includes("app.js?v=20261207-preview-fixture-filter-1") &&
+  offers.includes("app.js?v=20261208-unified-header-install-1") &&
   offers.includes("buyer.js?v=20261203-building-tower-1") &&
   index.includes("buyer.js?v=20261203-building-tower-1") &&
   sw.includes("./gubabase.js?v=20261203-property-video-details-1") &&
-  sw.includes("./app.js?v=20261207-preview-fixture-filter-1") &&
+  sw.includes("./app.js?v=20261208-unified-header-install-1") &&
   sw.includes("./buyer.js?v=20261203-building-tower-1"),
   "Guest submission helpers and forms must use matching versioned PWA assets.");
 
