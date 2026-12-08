@@ -440,3 +440,63 @@ body.page-home > footer.footer-pro .fp-col h2 {
     line-height: 1.75;
   }
 }
+
+
+/* Homepage section hub: six primary destinations in a clear 3×2 grid. */
+body.page-home #sections .home-hub-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+}
+body.page-home #sections .home-hub-quicklinks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 20px;
+}
+body.page-home #sections .home-hub-quicklinks a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 7px 13px;
+  border: 1px solid var(--aa-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--aa-espresso);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-decoration: none;
+}
+body.page-home #sections .home-hub-quicklinks a span {
+  color: var(--aa-terracotta);
+  font-size: 15px;
+}
+body.page-home #sections .home-hub-quicklinks a:focus-visible {
+  outline: 2px solid var(--aa-terracotta);
+  outline-offset: 3px;
+}
+@media (max-width: 560px) {
+  body.page-home #sections .home-hub-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 12px 8px !important;
+  }
+  body.page-home #sections .home-hub-card {
+    padding: 10px 4px !important;
+    border-radius: 14px !important;
+    gap: 6px !important;
+    min-width: 0;
+  }
+  body.page-home #sections .home-hub-icon {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 15px !important;
+    font-size: 20px !important;
+  }
+  body.page-home #sections .home-hub-card b { font-size: 11px !important; }
+  body.page-home #sections .home-hub-quicklinks { gap: 7px; margin-top: 15px; }
+  body.page-home #sections .home-hub-quicklinks a { min-height: 34px; padding: 6px 10px; font-size: 11px; }
+}
