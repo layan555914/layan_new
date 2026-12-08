@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v208-preview-fixture-filter-20261207-home-install-no-dismiss-20261208";
+const CACHE_NAME = "asyut-aqar-shell-v208-preview-fixture-filter-20261207-home-install-no-dismiss-20261208-deploy-refresh";
 const APP_SHELL = [
   "./",
   "./index.html",
