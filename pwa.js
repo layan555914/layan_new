@@ -14,7 +14,7 @@
     if (document.querySelector('link[data-asyut-install-style]')) return;
     const style = document.createElement("link");
     style.rel = "stylesheet";
-    style.href = appAssetUrl("./assets/theme/install-app.css?v=20261207-first-visit-1");
+    style.href = appAssetUrl("./assets/theme/install-app.css?v=20261208-unified-header-install-1");
     style.dataset.asyutInstallStyle = "true";
     document.head.appendChild(style);
   };
@@ -41,6 +41,22 @@
   ensureInstallStyles();
   ensureManifest();
   const banner = ensureInstallBanner();
+  const mountInstallBannerBesideBrand = element => {
+    const header = document.querySelector("header.topbar");
+    const brand = header?.querySelector(".brand");
+    if (!header || !brand || !element) return;
+
+    let group = brand.parentElement;
+    if (!group?.classList.contains("brand-install-group")) {
+      group = document.createElement("div");
+      group.className = "brand-install-group";
+      brand.parentNode.insertBefore(group, brand);
+      group.appendChild(brand);
+    }
+    if (element.parentElement !== group) group.appendChild(element);
+  };
+  // Keep the installation action in the header beside the logo on every public page.
+  mountInstallBannerBesideBrand(banner);
   const installButton = banner?.querySelector("#installAppBtn") || document.getElementById("installAppBtn");
   const VIEWS_KEY = "asyutPageViews";
   let installPrompt = null;
