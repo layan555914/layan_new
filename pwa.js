@@ -44,7 +44,7 @@
   const banner = ensureInstallBanner();
   const installButton = banner?.querySelector("#installAppBtn") || document.getElementById("installAppBtn");
   const dismissButton = banner?.querySelector("#dismissInstallBtn") || document.getElementById("dismissInstallBtn");
-  const DISMISS_KEY = "asyutInstallDismissedAt";
+  const DISMISS_KEY = "asyutInstallDismissedAt_v2";
   const VIEWS_KEY = "asyutPageViews";
   const DISMISS_DAYS = 14;
   let installPrompt = null;
@@ -83,8 +83,10 @@
   if (isStandalone()) {
     hide();
     hideInstallEntries();
+  } else if (recentlyDismissed()) {
+    hide();
   } else {
-    // Show the site invitation on the first visit on every supported browser.
+    // The homepage banner is visible by default on the first visit.
     // If the browser later supplies beforeinstallprompt, the same button uses its native prompt.
     showBanner();
   }
