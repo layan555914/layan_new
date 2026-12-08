@@ -349,7 +349,7 @@ test("homepage hub presents six primary sections and four compact shortcuts", as
   await expect(cards.nth(5)).toContainText("اطلب عقارك");
 
   const columns = await grid.evaluate(element =>
-    getComputedStyle(element).gridTemplateColumns.trim().split(/\\s+/).length
+    getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length
   );
   expect(columns).toBe(3);
   await expect(shortcuts.nth(0)).toContainText("طلبات العملاء");
