@@ -186,3 +186,57 @@ header.info-topbar > .brand-install-group #installAppBtn {
     font-size: 11px;
   }
 }
+
+
+/* The legacy featured-services information page uses its own compact header. */
+header.app-install-topbar > .brand-install-group {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+header.app-install-topbar > .brand-install-group > .brand {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+header.app-install-topbar > .brand-install-group > .install-app-banner {
+  position: static !important;
+  inset: auto !important;
+  z-index: auto !important;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  min-width: 0;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  gap: 0 !important;
+}
+header.app-install-topbar > .brand-install-group > .install-app-banner .install-app-icon,
+header.app-install-topbar > .brand-install-group > .install-app-banner > span {
+  display: none !important;
+}
+header.app-install-topbar > .brand-install-group #installAppBtn {
+  min-height: 36px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  header.app-install-topbar > .brand-install-group {
+    gap: 8px;
+  }
+  header.app-install-topbar > .brand-install-group #installAppBtn {
+    min-height: 34px;
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+}
