@@ -502,8 +502,15 @@ body.page-home #sections .home-hub-quicklinks a:focus-visible {
 }
 
 
-/* Keep the first-visit install action compact and directly beside the homepage brand. */
-body.page-home > .topbar > .install-app-banner:not([hidden]) {
+/* Keep the first-visit install action in the same compact group as the homepage brand. */
+body.page-home .topbar .brand-install-group {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+body.page-home .topbar .brand-install-group > .install-app-banner:not([hidden]) {
   position: relative !important;
   inset: auto !important;
   z-index: 6;
@@ -521,7 +528,7 @@ body.page-home > .topbar > .install-app-banner:not([hidden]) {
   box-shadow: none !important;
   color: inherit;
 }
-body.page-home > .topbar > .install-app-banner .install-dismiss {
+body.page-home .topbar .brand-install-group > .install-app-banner .install-dismiss {
   order: 0;
   width: 22px !important;
   height: 22px !important;
@@ -529,7 +536,7 @@ body.page-home > .topbar > .install-app-banner .install-dismiss {
   color: #F4DDBF !important;
   font-size: 18px !important;
 }
-body.page-home > .topbar > .install-app-banner #installAppBtn {
+body.page-home .topbar .brand-install-group > .install-app-banner #installAppBtn {
   order: 1;
   display: inline-flex;
   align-items: center;
@@ -551,7 +558,8 @@ body.page-home > .topbar > .install-app-banner #installAppBtn svg {
   flex: 0 0 17px;
 }
 @media (max-width: 600px) {
-  body.page-home > .topbar > .install-app-banner:not([hidden]) {
+  body.page-home .topbar .brand-install-group { gap: 6px; }
+  body.page-home .topbar .brand-install-group > .install-app-banner:not([hidden]) {
     gap: 3px !important;
   }
   body.page-home > .topbar > .install-app-banner .install-dismiss {
