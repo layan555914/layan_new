@@ -194,6 +194,14 @@ assert.ok(pwa.includes("views >= 1") && !pwa.includes("views >= 2") &&
   pwa.includes("} else {\n    // Show the site invitation on the first visit on every supported browser.") &&
   pwa.includes("showBanner();"),
   "The PWA install invitation must be shown from the first visit on browsers with or without a native install prompt event.");
+const homeTopbarStart = index.indexOf('<header class="topbar">');
+const homeBrandEnd = index.indexOf('</a>', index.indexOf('<a class="brand"', homeTopbarStart));
+const homeInstallAt = index.indexOf('id="installAppBanner"', homeTopbarStart);
+const homeNavAt = index.indexOf('<nav aria-label="القائمة الرئيسية">', homeTopbarStart);
+assert.ok(homeTopbarStart >= 0 && homeBrandEnd > homeTopbarStart &&
+  homeInstallAt > homeBrandEnd && homeInstallAt < homeNavAt &&
+  index.indexOf('id="installAppBanner"') === homeInstallAt,
+  "The homepage first-visit install action must sit beside the logo in the top navigation, before the main menu.");
 assert.ok(installPages.every(page => page.includes("pwa.js?v=20261207-first-visit-install-2")),
   "Every page that displays the install invitation must load the refreshed first-visit PWA script.");
 const staticAdFiles = (await readdir(new URL("../../ads/", import.meta.url))).filter(file => /\.html$/i.test(file));
