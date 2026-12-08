@@ -131,10 +131,17 @@
 
   async function install() {
     if (installPrompt) {
-      installPrompt.prompt();
-      await installPrompt.userChoice;
+      const promptEvent = installPrompt;
       installPrompt = null;
-      hide();
+      try {
+        promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice?.outcome === "accepted") hide();
+        else showBanner();
+      } catch (error) {
+        showBanner();
+        console.warn("ASYUT AQAR: تعذر فتح نافذة التثبيت:", error);
+      }
       return;
     }
     guide();
