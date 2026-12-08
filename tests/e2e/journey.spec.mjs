@@ -250,7 +250,7 @@ test("visitor can open the individual property form without signing in", async (
 });
 
 test("first-visit install invitation appears on direct public entry pages", async ({ page }) => {
-  for (const path of ["/", "/offers.html", "/marketplace.html", "/buyer-requests.html", "/property.html", "/ads/49.html", "/about.html", "/advertise.html", "/terms.html", "/privacy.html", "/guide.html", "/payment.html"]) {
+  for (const path of ["/", "/offers.html", "/marketplace.html", "/buyer-requests.html", "/property.html", "/ads/49.html", "/about.html", "/advertise.html", "/terms.html", "/privacy.html", "/guide.html", "/payment.html", "/companies.html", "/company.html", "/company-albenaa-arabi-star.html", "/directory.html", "/favorites.html", "/featured.html", "/know-more.html", "/my-listings.html", "/project.html", "/requests.html", "/service-requests-board.html", "/service-requests.html", "/404.html"]) {
     await page.goto(path);
     const banner = page.locator("#installAppBanner");
     await expect(banner).toBeVisible();
