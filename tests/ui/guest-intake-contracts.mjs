@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 
 const read = path => readFile(new URL("../../" + path, import.meta.url), "utf8");
-const [migration, boardMigration, autoPublishMigration, consentMigration, buildingMigration, edge, client, app, buyer, offers, index, requests, buyerBoard, buyerBoardClient, admin, adminBoard, adminHtml, config, sw] = await Promise.all([
+const [migration, boardMigration, autoPublishMigration, consentMigration, buildingMigration, edge, client, app, buyer, offers, index, requests, buyerBoard, buyerBoardClient, admin, adminBoard, adminHtml, config, sw, serviceMigration, marketplaceScript, adminGuestCss] = await Promise.all([
   read("supabase/migrations/20261123130000_secure_guest_intake.sql"),
   read("supabase/migrations/20261129205655_public_buyer_requests_board.sql"),
   read("supabase/migrations/20261130130000_auto_publish_private_buyer_requests.sql"),
@@ -23,6 +23,9 @@ const [migration, boardMigration, autoPublishMigration, consentMigration, buildi
   read("admin.html"),
   read("supabase/config.toml"),
   read("sw.js"),
+  read("supabase/migrations/20261207134900_guest_service_intake.sql"),
+  read("marketplace.js"),
+  read("admin-guest-intake.css"),
 ]);
 
 assert.ok(migration.includes("private.guest_property_submissions") && migration.includes("private.guest_buyer_requests"),
@@ -149,18 +152,151 @@ assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requ
   sw.includes('"./buyer-requests.js?v=20261201-consent-only-1"') &&
   sw.includes('"./admin-buyer-board.js?v=20261201-consent-review-1"'),
   "The public buyer board must be linked from navigation/forms and included in the PWA shell.");
-assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261203-property-video-details-1"),
+assert.ok(sw.includes("asyut-aqar-shell-v208-preview-fixture-filter-20261207") &&
+  sw.includes("./pwa.js?v=20261207-first-visit-install-2"),
+  "The service worker must install a fresh shell containing the first-visit PWA script.");
+assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261207-admin-guest-service-matching-1"),
   "The Edge Function and admin moderation PWA assets must be configured.");
 assert.ok(requests.includes("اعتمدتها الإدارة") && requests.includes("لا يظهر طلب العميل للعامة إلا بموافقته وبعد مراجعة الإدارة"),
   "The buyer request page must explain admin-only intake and consent-gated public summaries.");
 assert.ok(offers.includes("gubabase.js?v=20261203-property-video-details-1") &&
-  offers.includes("app.js?v=20261204-submit-feedback-1") &&
+  offers.includes("app.js?v=20261207-preview-fixture-filter-1") &&
   offers.includes("buyer.js?v=20261203-building-tower-1") &&
   index.includes("buyer.js?v=20261203-building-tower-1") &&
   sw.includes("./gubabase.js?v=20261203-property-video-details-1") &&
-  sw.includes("./app.js?v=20261204-submit-feedback-1") &&
+  sw.includes("./app.js?v=20261207-preview-fixture-filter-1") &&
   sw.includes("./buyer.js?v=20261203-building-tower-1"),
   "Guest submission helpers and forms must use matching versioned PWA assets.");
 
-console.log("PASS: guest property/buyer intake, private contact data, consent-gated admin publication, rate limiting, OTP-preserving client routing and admin PWA contracts.");
+
+const [pwa, marketplace, area, featured, priceGuide, propertyTemplate, installPages] = await Promise.all([
+  read("pwa.js"),
+  read("marketplace.html"),
+  read("areas/abnub.html"),
+  read("featured.html"),
+  read("price-guide.html"),
+  read("property.html"),
+  Promise.all([
+    "index.html", "offers.html", "advertiser.html",
+    "areas/abnub.html", "areas/abu-tig.html", "areas/al-hadaba.html",
+    "areas/assiut-city.html", "areas/dairut.html", "areas/el-badari.html",
+    "areas/el-fath.html", "areas/el-ghanayem.html", "areas/el-qusiya.html",
+    "areas/manfalut.html", "areas/new-assiut.html", "areas/sahel-selim.html",
+    "areas/sidfa.html"
+  ].map(read))
+]);
+assert.ok(app.includes('if (!authenticated && selectedAccountType === "company")') &&
+  app.includes('const contactName = form?.querySelector(\'[name="contact_name"]\')') &&
+  app.includes('const contactPhone = form?.querySelector(\'[name="contact_phone"]\')') &&
+  app.includes('contactName.required = guest') && app.includes('contactPhone.required = guest'),
+  "Individual property listings must open for guests with required contact details, while company ads retain authenticated access.");
+assert.ok(pwa.includes("views >= 1") && !pwa.includes("views >= 2") &&
+  pwa.includes("} else {\n    // Show the site invitation on the first visit on every supported browser.") &&
+  pwa.includes("showBanner();"),
+  "The PWA install invitation must be shown from the first visit on browsers with or without a native install prompt event.");
+const homeTopbarStart = index.indexOf('<header class="topbar">');
+const homeBrandEnd = index.indexOf('</a>', index.indexOf('<a class="brand"', homeTopbarStart));
+const homeInstallAt = index.indexOf('id="installAppBanner"', homeTopbarStart);
+const homeNavAt = index.indexOf('<nav aria-label="القائمة الرئيسية">', homeTopbarStart);
+assert.ok(homeTopbarStart >= 0 && homeBrandEnd > homeTopbarStart &&
+  homeInstallAt > homeBrandEnd && homeInstallAt < homeNavAt &&
+  index.indexOf('id="installAppBanner"') === homeInstallAt,
+  "The homepage first-visit install action must sit beside the logo in the top navigation, before the main menu.");
+assert.ok(installPages.every(page => page.includes("pwa.js?v=20261207-first-visit-install-2")),
+  "Every page that displays the install invitation must load the refreshed first-visit PWA script.");
+const staticAdFiles = (await readdir(new URL("../../ads/", import.meta.url))).filter(file => /\.html$/i.test(file));
+const staticAdPages = await Promise.all(staticAdFiles.map(file => read("ads/" + file)));
+assert.ok(propertyTemplate.includes("pwa.js?v=20261207-first-visit-install-2") &&
+  staticAdPages.length > 0 &&
+  staticAdPages.every(page => page.includes("pwa.js?v=20261207-first-visit-install-2")),
+  "New listing pages must use the refreshed PWA script, and every existing static listing page must load it.");
+assert.ok(offers.includes("الإعلان العادي مجاني") &&
+  offers.includes("عمولة تلقائية") &&
+  !offers.includes("بدون عمولة") &&
+  !offers.includes("لا تتقاضى عمولة") &&
+  marketplace.includes("لا يترتب على مجرد نشر الإعلان عمولة تلقائية"),
+  "Listing copy must distinguish free ordinary ads from separately agreed marketing services.");
+assert.ok(index.includes("عرض تعريفي للشركة") &&
+  index.includes("إعلانات وخدمات مميزة") &&
+  !index.includes("الراعي الرسمي لمنصة أسيوط عقار") &&
+  !index.includes("شركاء أسيوط عقار") &&
+  !featured.includes("الراعي الرسمي لمنصة أسيوط عقار") &&
+  !area.includes("لا تتقاضى عمولة على البيع أو التنازل") &&
+  priceGuide.includes("pwa.js?v=20261207-first-visit-install-2"),
+  "Public copy must not imply official sponsorship or partnerships and area-page commission claims must be corrected.");
+
+assert.ok(serviceMigration.includes("private.guest_service_submissions") &&
+  serviceMigration.includes("ALTER COLUMN owner_id DROP NOT NULL") &&
+  serviceMigration.includes("ALTER COLUMN contact_phone DROP NOT NULL") &&
+  serviceMigration.includes("layan_guest_submit_service") &&
+  serviceMigration.includes("GRANT EXECUTE ON FUNCTION public.layan_guest_submit_service(uuid,jsonb,text[],text) TO service_role") &&
+  serviceMigration.includes("layan_admin_publish_guest_service_submission") &&
+  serviceMigration.includes("private.layan_is_owner()") &&
+  serviceMigration.includes("contact_public_consent") &&
+  serviceMigration.includes("published_listing_id"),
+  "Guest service listings must be stored privately, have no fabricated auth owner, and publish only through owner-approved RPCs.");
+assert.ok(serviceMigration.includes("guest_submission_rate_events_submission_kind_check") &&
+  serviceMigration.includes("'service'") &&
+  serviceMigration.includes("'buyer_offer'") &&
+  serviceMigration.includes("layan_guest_pending_service_ids") &&
+  serviceMigration.includes("layan_admin_reject_guest_service_submission"),
+  "Service submissions must have their own rate limit, pending cleanup protection, and owner-only rejection path.");
+assert.ok(edge.includes('action === "submit-service"') &&
+  edge.includes('p_kind: "service"') &&
+  edge.includes('layan_guest_submit_service') &&
+  edge.includes('layan_admin_list_guest_service_submissions') &&
+  edge.includes('action === "admin-review-service"') &&
+  edge.includes('layan_admin_publish_guest_service_submission') &&
+  edge.includes('layan_guest_pending_service_ids'),
+  "The Edge Function must validate, rate-limit, privately receive, and owner-moderate guest service submissions.");
+assert.ok(client.includes("async function submitGuestService") &&
+  client.includes('action: "submit-service"') &&
+  client.includes('uploadGuestFiles(submissionId, imageFiles, "images", honeypot)') &&
+  client.includes("submitGuestService, createOffer"),
+  "The browser helper must upload service images to private storage and submit through the guest intake Edge Function.");
+const guestBranchStart=marketplaceScript.indexOf("if(isGuest){");
+const guestBranchEnd=marketplaceScript.indexOf("}else{",guestBranchStart);
+assert.ok(guestBranchStart>=0 && guestBranchEnd>guestBranchStart &&
+  marketplaceScript.slice(guestBranchStart,guestBranchEnd).includes("submitGuestService") &&
+  !marketplaceScript.slice(guestBranchStart,guestBranchEnd).includes('api("marketplace_listings"'),
+  "Guest service submissions must not write directly to the public marketplace table.");
+assert.ok(marketplace.includes('name="contact_name"') &&
+  marketplace.includes('name="contact_public_consent"') &&
+  marketplace.includes('id="serviceContactConsentField"') &&
+  marketplaceScript.includes("consent.required=false") &&
+  !marketplaceScript.includes("if(isGuest&&!publicConsent)") &&
+  marketplace.includes("marketplace.js?v=20261207-guest-service-intake-1") &&
+  marketplace.includes("gubabase.js?v=20261207-guest-service-intake-1"),
+  "The service form must require private contact details while allowing guests to keep their number hidden from the public.");
+assert.ok(admin.includes("function serviceCard(row)") &&
+  admin.includes('call("admin-review-service"') &&
+  admin.includes('data-guest-service-decision') &&
+  adminHtml.includes('data-guest-services') &&
+  adminHtml.includes('data-guest-service-count') &&
+  adminGuestCss.includes("grid-template-columns:repeat(3,minmax(0,1fr))"),
+  "Guest service submissions must appear in the admin review workspace with owner approval controls.");
+assert.ok(sw.includes("asyut-aqar-shell-v208-preview-fixture-filter-20261207") &&
+  sw.includes("./marketplace.js?v=20261207-guest-service-intake-1") &&
+  sw.includes("./gubabase.js?v=20261207-guest-service-intake-1") &&
+  sw.includes("./admin-guest-intake.js?v=20261207-admin-guest-service-matching-1"),
+  "The refreshed PWA shell must cache the guest service client, marketplace form, and admin review code.");
+
+assert.ok(admin.includes("payload?.request_purpose") &&
+  admin.includes('return match ? match[1] : "شراء"'),
+  "Admin buyer matching must use structured request purpose and only fall back to legacy notes.");
+assert.ok(admin.includes('["عماره", "عماره سكنيه", "عماره سكنيه كامله", "برج"]') &&
+  admin.includes('wanted === "مكتب اداري"') &&
+  admin.includes('wanted === "عياده طبيه"'),
+  "Buyer matching must normalize building, tower, office and medical unit types.");
+assert.ok(admin.includes("const cityMatch") && admin.includes("const areaMatch") &&
+  admin.includes("const monthlyKnown") &&
+  admin.includes("paid_amount already includes down_payment"),
+  "Missing location and installment fields must stay unknown and upfront totals must not double-count.");
+assert.ok(admin.includes("function loadMatchingOffers") &&
+  admin.includes("function rankedBuyerOffers") &&
+  admin.includes("agi-match-panel") &&
+  adminGuestCss.includes(".agi-match-panel"),
+  "Buyer-property matching must load active offers and display ranked results in the admin intake view.");
+
+console.log("PASS: guest property/service/buyer intake, private contact data, consent-gated admin publication, rate limiting, OTP-preserving client routing and admin PWA contracts.");
 // Keep the paginated cleanup and nullable storage metadata contract covered by CI.

@@ -440,3 +440,170 @@ body.page-home > footer.footer-pro .fp-col h2 {
     line-height: 1.75;
   }
 }
+
+
+/* Homepage section hub: six primary destinations in a clear 3×2 grid. */
+body.page-home #sections .home-hub-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+}
+body.page-home #sections .home-hub-quicklinks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 20px;
+}
+body.page-home #sections .home-hub-quicklinks a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 7px 13px;
+  border: 1px solid var(--aa-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--aa-espresso);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-decoration: none;
+}
+body.page-home #sections .home-hub-quicklinks a span {
+  color: var(--aa-terracotta);
+  font-size: 15px;
+}
+body.page-home #sections .home-hub-quicklinks a:focus-visible {
+  outline: 2px solid var(--aa-terracotta);
+  outline-offset: 3px;
+}
+@media (max-width: 560px) {
+  body.page-home #sections .home-hub-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 12px 8px !important;
+  }
+  body.page-home #sections .home-hub-card {
+    padding: 10px 4px !important;
+    border-radius: 14px !important;
+    gap: 6px !important;
+    min-width: 0;
+  }
+  body.page-home #sections .home-hub-icon {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 15px !important;
+    font-size: 20px !important;
+  }
+  body.page-home #sections .home-hub-card b { font-size: 11px !important; }
+  body.page-home #sections .home-hub-quicklinks { gap: 7px; margin-top: 15px; }
+  body.page-home #sections .home-hub-quicklinks a { min-height: 34px; padding: 6px 10px; font-size: 11px; }
+}
+
+
+/* Keep the first-visit install action in the same compact group as the homepage brand. */
+body.page-home .topbar .brand-install-group {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+body.page-home .topbar .brand-install-group > .install-app-banner:not([hidden]) {
+  position: relative !important;
+  inset: auto !important;
+  z-index: 6;
+  display: inline-flex !important;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 5px !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit;
+}
+body.page-home .topbar .brand-install-group > .install-app-banner #installAppBtn {
+  order: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px !important;
+  padding: 7px 12px !important;
+  border: 1px solid #D6AF70;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #F5E4BF, #DDB66E);
+  box-shadow: 0 2px 8px rgba(34, 24, 17, .18);
+  color: #3A291B;
+  font-size: 12px !important;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+body.page-home > .topbar > .install-app-banner #installAppBtn svg {
+  flex: 0 0 17px;
+}
+@media (max-width: 600px) {
+  body.page-home .topbar .brand-install-group { gap: 6px; }
+  body.page-home .topbar .brand-install-group > .install-app-banner:not([hidden]) {
+    gap: 3px !important;
+  }
+  body.page-home > .topbar > .install-app-banner #installAppBtn {
+    min-height: 32px !important;
+    gap: 4px;
+    padding: 6px 9px !important;
+    font-size: 10.5px !important;
+  }
+}
+
+
+/* Keep the brand and install action together on one visible row on phones.
+   The legacy mobile brand width:100% made the adjacent install button overflow. */
+@media (max-width: 700px) {
+  body.page-home .topbar .brand-install-group {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    gap: 6px !important;
+  }
+  body.page-home .topbar .brand-install-group > .brand {
+    width: auto !important;
+    flex: 0 1 auto !important;
+    min-width: 0;
+    gap: 8px !important;
+  }
+  body.page-home .topbar .brand-install-group > .brand > span {
+    min-width: 0;
+  }
+  body.page-home .topbar .brand-install-group > .install-app-banner:not([hidden]) {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: max-content !important;
+    min-width: 0;
+  }
+}
+@media (max-width: 380px) {
+  body.page-home .topbar .brand-install-group > .brand {
+    gap: 6px !important;
+  }
+  body.page-home .topbar .brand-install-group > .brand .brand-logo {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+  }
+  body.page-home .topbar .brand-install-group > .install-app-banner #installAppBtn {
+    padding-inline: 7px !important;
+    font-size: 10px !important;
+  }
+}

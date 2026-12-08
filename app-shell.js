@@ -7,6 +7,14 @@
   "use strict";
   if (window.__asyutShell) return;
   window.__asyutShell = true;
+  // Public pages often receive direct traffic from shared listing links. Load the same
+  // first-visit install flow even when that page does not include pwa.js explicitly.
+  if (!window.__asyutPwa && !Array.from(document.scripts).some(script => /(?:^|\/)pwa\.js(?:[?#]|$)/.test(script.src))) {
+    const pwa = document.createElement("script");
+    pwa.src = new URL("/pwa.js?v=20261207-first-visit-install-2", location.href).href;
+    pwa.async = false;
+    document.head.appendChild(pwa);
+  }
   // Load shared type and visual layers on public pages that use the app shell.
   const fontHosts = [
     ["https://fonts.googleapis.com", false],

@@ -1276,4 +1276,119 @@ BEGIN
 END;
 $supplier_ad_company_links_assertions$;
 
+DO $guest_service_intake_assertions$
+DECLARE
+  v_rls boolean;
+  v_nullable text;
+  v_definition text;
+  v_submission_id uuid := gen_random_uuid();
+  v_payload jsonb := jsonb_build_object(
+    'category','مواد البناء والتشطيب',
+    'listing_type','خدمة',
+    'title','خدمة اختبار آمنة',
+    'description','خدمات تشطيب وصيانة تجريبية داخل محافظة أسيوط.',
+    'city','مدينة أسيوط',
+    'contact_name','زائر اختبار',
+    'contact_phone','01012345678',
+    'contact_public_consent',false,
+    'details','{}'::jsonb
+  );
+  v_rows integer;
+BEGIN
+  IF to_regclass('private.guest_service_submissions') IS NULL THEN
+    RAISE EXCEPTION 'Private guest service submission table is missing';
+  END IF;
+  SELECT relrowsecurity INTO v_rls
+    FROM pg_class WHERE oid='private.guest_service_submissions'::regclass;
+  IF v_rls IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'Guest service submissions must have RLS enabled';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM pg_policies
+     WHERE schemaname='private' AND tablename='guest_service_submissions'
+  ) THEN
+    RAISE EXCEPTION 'Guest service submissions must not have direct client RLS policies';
+  END IF;
+  IF has_table_privilege('anon','private.guest_service_submissions','SELECT')
+     OR has_table_privilege('authenticated','private.guest_service_submissions','SELECT')
+     OR has_table_privilege('service_role','private.guest_service_submissions','SELECT')
+     OR has_table_privilege('anon','private.guest_service_submissions','INSERT')
+     OR has_table_privilege('authenticated','private.guest_service_submissions','INSERT') THEN
+    RAISE EXCEPTION 'Guest service submission data must not be directly readable or writable by client/service roles';
+  END IF;
+
+  SELECT is_nullable INTO v_nullable
+    FROM information_schema.columns
+   WHERE table_schema='public' AND table_name='marketplace_listings' AND column_name='owner_id';
+  IF v_nullable IS DISTINCT FROM 'YES' THEN
+    RAISE EXCEPTION 'Marketplace owner_id must allow reviewed guest service listings without a fabricated auth account';
+  END IF;
+  SELECT is_nullable INTO v_nullable
+    FROM information_schema.columns
+   WHERE table_schema='public' AND table_name='marketplace_listings' AND column_name='contact_phone';
+  IF v_nullable IS DISTINCT FROM 'YES' THEN
+    RAISE EXCEPTION 'Marketplace contact_phone must allow service ads with no public-contact consent';
+  END IF;
+  IF has_table_privilege('anon','public.marketplace_listings','INSERT') THEN
+    RAISE EXCEPTION 'Anonymous visitors must never insert directly into public marketplace listings';
+  END IF;
+
+  SELECT pg_get_constraintdef(oid) INTO v_definition
+    FROM pg_constraint
+   WHERE conrelid='private.guest_submission_rate_events'::regclass
+     AND conname='guest_submission_rate_events_submission_kind_check';
+  IF v_definition IS NULL OR position('buyer_offer' IN v_definition)=0
+     OR position('service' IN v_definition)=0 THEN
+    RAISE EXCEPTION 'Service intake must preserve both existing buyer_offer and service rate-limit categories';
+  END IF;
+
+  IF has_function_privilege('anon','public.layan_guest_submit_service(uuid,jsonb,text[],text)','EXECUTE')
+     OR has_function_privilege('authenticated','public.layan_guest_submit_service(uuid,jsonb,text[],text)','EXECUTE')
+     OR NOT has_function_privilege('service_role','public.layan_guest_submit_service(uuid,jsonb,text[],text)','EXECUTE') THEN
+    RAISE EXCEPTION 'Guest service submission RPC must be callable only by the trusted intake service';
+  END IF;
+  IF has_function_privilege('anon','public.layan_guest_get_service_submission(uuid)','EXECUTE')
+     OR has_function_privilege('authenticated','public.layan_guest_get_service_submission(uuid)','EXECUTE')
+     OR has_function_privilege('anon','public.layan_guest_pending_service_ids()','EXECUTE')
+     OR has_function_privilege('authenticated','public.layan_guest_pending_service_ids()','EXECUTE') THEN
+    RAISE EXCEPTION 'Private guest service lookup and cleanup RPCs must not be callable by clients';
+  END IF;
+  IF has_function_privilege('anon','public.layan_admin_list_guest_service_submissions(integer)','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.layan_admin_list_guest_service_submissions(integer)','EXECUTE') THEN
+    RAISE EXCEPTION 'Guest service admin list must be callable only by authenticated admin sessions';
+  END IF;
+  IF has_function_privilege('anon','public.layan_admin_publish_guest_service_submission(uuid,text[])','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.layan_admin_publish_guest_service_submission(uuid,text[])','EXECUTE')
+     OR has_function_privilege('anon','public.layan_admin_reject_guest_service_submission(uuid,text)','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.layan_admin_reject_guest_service_submission(uuid,text)','EXECUTE') THEN
+    RAISE EXCEPTION 'Guest service review RPCs must not be callable anonymously';
+  END IF;
+
+  SELECT pg_get_functiondef('public.layan_admin_publish_guest_service_submission(uuid,text[])'::regprocedure)
+    INTO v_definition;
+  IF v_definition NOT ILIKE '%private.layan_is_owner()%'
+     OR v_definition NOT ILIKE '%contact_public_consent%'
+     OR v_definition NOT ILIKE '%ELSE NULL%' THEN
+    RAISE EXCEPTION 'Only the platform owner may publish guest services and the phone must stay NULL without public consent';
+  END IF;
+
+  PERFORM set_config('request.jwt.claim.role','service_role',true);
+  PERFORM set_config('request.jwt.claims','{"role":"service_role"}',true);
+  PERFORM public.layan_guest_submit_service(v_submission_id,v_payload,'{}'::text[],repeat('a',64));
+  PERFORM public.layan_guest_submit_service(v_submission_id,v_payload,'{}'::text[],repeat('a',64));
+  SELECT count(*) INTO v_rows
+    FROM private.guest_service_submissions
+   WHERE id=v_submission_id AND contact_public_consent=false;
+  IF v_rows <> 1 THEN
+    RAISE EXCEPTION 'Repeated guest service requests from the same fingerprint must be idempotent';
+  END IF;
+  BEGIN
+    PERFORM public.layan_guest_submit_service(v_submission_id,v_payload,'{}'::text[],repeat('b',64));
+    RAISE EXCEPTION 'A guest service submission ID must not be reusable by another fingerprint';
+  EXCEPTION WHEN unique_violation THEN
+    NULL;
+  END;
+END
+$guest_service_intake_assertions$;
+
 ROLLBACK;

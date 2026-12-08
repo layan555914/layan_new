@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=20261105-2" type="image/svg+xml">
-  <meta name="description" content="أسيوط عقار - سوق العقارات والتنازلات والبيع والإيجار والخدمات العقارية في محافظة أسيوط">
+  <meta name="description" content="أسيوط عقار منصة إعلانات عقارية في محافظة أسيوط، تتيح عرض العقارات والخدمات والتواصل المباشر بين المعلنين والمهتمين.">
   <link rel="canonical" href="https://www.asyutq.com/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.asyutq.com/">
@@ -35,7 +35,7 @@
         }
       },
       {
-        "@type": "RealEstateAgent",
+        "@type": "Organization",
         "@id": "https://www.asyutq.com/#org",
         "name": "أسيوط عقار",
         "alternateName": "ASYUT AQAR",
@@ -52,7 +52,7 @@
           "addressRegion": "أسيوط",
           "addressCountry": "EG"
         },
-        "description": "منصة عقارية لمحافظة أسيوط: بيع وإيجار وتنازلات وأراضٍ وسوق خدمات ودليل شركات."
+        "description": "منصة إعلانات عقارية مستقلة بمحافظة أسيوط، تتيح لأصحاب العروض نشر إعلاناتهم والتواصل المباشر مع المهتمين، ولا تعمل كوسيط في التعاقد."
       }
     ]
   }
@@ -81,24 +81,28 @@
   <link rel="stylesheet" href="./assets/theme/mobile-app.css?v=20261111-1">
   <link rel="stylesheet" href="./assets/theme/transaction-separation.css?v=20261120-separate-transaction-prices-1">
   <link rel="stylesheet" href="/assets/theme/visual-polish.css?v=20261118-brand-identity-1">
-  <link rel="stylesheet" href="./assets/theme/home-footer-opportunities-compact.css?v=20261128-2">
+  <link rel="stylesheet" href="./assets/theme/home-footer-opportunities-compact.css?v=20261208-home-install-no-dismiss-3">
 </head>
 <body class="page-home">
-  <div class="install-app-banner" id="installAppBanner" hidden>
-    <button class="install-dismiss" id="dismissInstallBtn" type="button" aria-label="إخفاء">×</button>
-    <img class="install-app-icon" src="./assets/brand/icon-192.png" alt="" width="44" height="44">
-    <span><strong>تطبيق أسيوط عقار</strong><small>افتحه من شاشة موبايلك مباشرة</small></span>
-    <button class="btn btn-gold" id="installAppBtn" type="button">تثبيت التطبيق</button>
-  </div>
+
   <header class="topbar">
-    <a class="brand" href="./" aria-label="ASYUT AQAR الصفحة الرئيسية">
-      <img src="icon.svg?v=20261105-2"
-           alt="شعار أسيوط عقار" class="brand-logo">
-      <span>
-        <strong>ASYUT AQAR</strong>
-        <small>أسيوط عقار</small>
-      </span>
-    </a>
+    <div class="brand-install-group">
+      <a class="brand" href="./" aria-label="ASYUT AQAR الصفحة الرئيسية">
+        <img src="icon.svg?v=20261105-2"
+             alt="شعار أسيوط عقار" class="brand-logo">
+        <span>
+          <strong>ASYUT AQAR</strong>
+          <small>أسيوط عقار</small>
+        </span>
+      </a>
+
+      <div class="install-app-banner" id="installAppBanner">
+      <button class="btn btn-gold" id="installAppBtn" type="button" aria-label="تثبيت تطبيق أسيوط عقار">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M5 17v3h14v-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>تثبيت التطبيق</span>
+      </button>
+      </div>
+    </div>
 
     <nav aria-label="القائمة الرئيسية">
       <a class="active" href="./" aria-current="page">الرئيسية</a>
@@ -120,7 +124,7 @@
         تسجيل الدخول
       </button>
       <button class="btn btn-gold" id="addOfferTop" type="button">
-        أضف إعلانك
+        أضف عقارك
       </button>
     </div>
   </header>
@@ -134,7 +138,7 @@
         <p class="design-hero-sub">ابحث عن شقة أو محل أو أرض للبيع والإيجار والتنازل. قارن المقدم والمدفوع والمتبقي والأقساط، ثم تواصل مباشرة مع صاحب الإعلان.</p>
         <div class="hero-actions">
           <a class="btn btn-gold" href="./offers.html">تصفح العروض</a>
-          <button class="btn btn-outline" id="addOfferBtn" type="button">اعرض وحدتك</button>
+          <button class="btn btn-outline" id="addOfferBtn" type="button">أضف عقارك</button>
         </div>
       </div>
       <form class="design-hero-search" id="heroQuickSearch" role="search" aria-label="بحث سريع عن العقارات">
@@ -187,9 +191,9 @@
 <section class="home-areas" aria-labelledby="homeAreasTitle">
       <div class="section-heading">
         <div>
-          <span class="eyebrow">كل مراكز المحافظة</span>
-          <h2 id="homeAreasTitle">تصفح العقارات حسب المركز</h2>
-          <p>اختر المدينة أو المركز لعرض العقارات المنشورة فيه مباشرة.</p>
+          <span class="eyebrow">مناطق ومدن ومراكز أسيوط</span>
+          <h2 id="homeAreasTitle">تصفح العقارات حسب المنطقة والمدينة والمركز</h2>
+          <p>اختر المنطقة أو المدينة أو المركز لعرض العقارات المنشورة فيه مباشرة.</p>
         </div>
       </div>
       <div class="area-chips">
@@ -322,20 +326,20 @@
     </section>
 
 <section class="official-sponsor-section osx-section" id="official-sponsor" aria-labelledby="officialSponsorTitle">
-  <header class="osx-head"><span class="osx-eyebrow">بدعم ورعاية</span></header>
+  <header class="osx-head"><span class="osx-eyebrow">إعلان مميز</span></header>
   <article class="osx-card os-premium">
     <a class="osx-logo" href="https://www.facebook.com/goldenratioegy" target="_blank" rel="noopener noreferrer" aria-label="زيارة صفحة Golden Ratio على فيسبوك">
       <img src="./assets/brand/golden-ratio-logo.svg?v=1" alt="شعار Golden Ratio — Integrated Engineering Solutions" width="150" height="150" loading="eager">
     </a>
     <div class="osx-copy">
-      <span class="osx-kicker"><i aria-hidden="true">★</i>الراعي الرسمي لمنصة أسيوط عقار</span>
+      <span class="osx-kicker"><i aria-hidden="true">★</i>عرض تعريفي للشركة</span>
       <h2 id="officialSponsorTitle">Golden Ratio</h2>
       <p>شركة مصرية تقدم حلولًا هندسية متكاملة.</p>
       <span class="osx-sub">Integrated Engineering Solutions · Eng. Ahmed Khashaba</span>
     </div>
     <div class="osx-cta">
       <a class="osx-link" href="https://www.facebook.com/goldenratioegy" target="_blank" rel="noopener noreferrer">زيارة صفحة الشركة على فيسبوك <span aria-hidden="true">↗</span></a>
-      <small>شكرًا لدعمكم مسيرة أسيوط عقار</small>
+      <small>للتعرف على خدمات الشركة والتواصل معها</small>
     </div>
   </article>
 </section>
@@ -343,9 +347,9 @@
 <section class="home-partners" id="partners" aria-labelledby="homePartnersTitle">
       <div class="section-heading">
         <div>
-          <span class="eyebrow">شركاء أسيوط عقار</span>
+          <span class="eyebrow">إعلانات وخدمات مميزة</span>
           <h2 id="homePartnersTitle">خدمات تحتاجها بعد شراء عقارك</h2>
-          <p>شركات عقارية ومطورون ومواد بناء وأثاث وصيانة واستشارات. الإعلان هنا يظهر لكل زائر للمنصة.</p>
+          <p>شركات ومكاتب ومقدمو خدمات من مجالات العقارات والتشييد والتشطيب والصيانة والاستشارات. تظهر هذه المساحات التعريفية للزوار دون أن تعني شراكة أو اعتمادًا من أسيوط عقار.</p>
         </div>
         <a class="btn btn-outline-dark home-partners-cta" href="./featured.html">كل الإعلانات المميزة</a>
         <a class="btn btn-outline-dark home-partners-cta" href="./advertise.html">أعلن هنا</a>
@@ -363,26 +367,28 @@
       </div>
       <div class="home-hub-grid">
         <a class="home-hub-card" href="./offers.html"><span class="home-hub-icon" aria-hidden="true">⌂</span><b>العقارات</b><small>بيع وإيجار وتنازل بفلاتر السعر والمقدم والقسط والخريطة</small></a>
-        <a class="home-hub-card" href="./marketplace.html"><span class="home-hub-icon" aria-hidden="true">▦</span><b>سوق الخدمات</b><small>تشطيب وأثاث وصيانة ومواد بناء وإيجار مفروش</small></a>
+        <a class="home-hub-card" href="./marketplace.html"><span class="home-hub-icon" aria-hidden="true">▦</span><b>سوق الخدمات</b><small>تشطيب وأثاث وصيانة ومواد بناء</small></a>
         <a class="home-hub-card" href="./companies.html"><span class="home-hub-icon" aria-hidden="true">◫</span><b>الشركات</b><small>ملفات الشركات العقارية ومقدمي الخدمات</small></a>
-        <a class="home-hub-card" href="./directory.html"><span class="home-hub-icon" aria-hidden="true">⌖</span><b>الدليل العقاري</b><small>المطورون والمشروعات والمناطق والطروحات الحكومية</small></a>
-        <a class="home-hub-card" href="./price-guide.html"><span class="home-hub-icon" aria-hidden="true">▤</span><b>دليل الأسعار</b><small>مؤشر استرشادي لأسعار الإعلانات حسب نوع العقار والمنطقة والمعاملة</small></a>
-        <a class="home-hub-card" href="./requests.html"><span class="home-hub-icon" aria-hidden="true">✦</span><b>اطلب عقارك</b><small>اطلب شقة أو بيت أو أرض أو محل بالمواصفات والميزانية المناسبة</small></a>
-        <a class="home-hub-card" href="./buyer-requests.html"><span class="home-hub-icon" aria-hidden="true">☷</span><b>طلبات العملاء</b><small>تصفح احتياجات الباحثين عن عقار في أسيوط دون عرض بياناتهم الشخصية</small></a>
-        <a class="home-hub-card" href="./offers.html#calculator"><span class="home-hub-icon" aria-hidden="true">≡</span><b>حاسبة التنازل</b><small>احسب المتبقي وإجمالي المطلوب قبل الاتفاق</small></a>
-        <a class="home-hub-card" href="./my-listings.html"><span class="home-hub-icon" aria-hidden="true">☰</span><b>إعلاناتي</b><small>تابع حالة إعلاناتك وطلباتك بعد تسجيل الدخول</small></a>
-        <a class="home-hub-card" href="./advertise.html"><span class="home-hub-icon" aria-hidden="true">◎</span><b>أعلن معنا</b><small>للشركات ومقدمي الخدمات: أماكن الإعلان وطريقة البدء</small></a>
+        <a class="home-hub-card" href="./directory.html"><span class="home-hub-icon" aria-hidden="true">⌖</span><b>الدليل العقاري</b><small>المطورون والمشروعات والمناطق والطروحات</small></a>
+        <a class="home-hub-card" href="./price-guide.html"><span class="home-hub-icon" aria-hidden="true">▤</span><b>دليل الأسعار</b><small>مؤشر استرشادي للأسعار حسب المنطقة والنوع</small></a>
+        <a class="home-hub-card" href="./requests.html"><span class="home-hub-icon" aria-hidden="true">✦</span><b>اطلب عقارك</b><small>اطلب وحدة بالمواصفات والميزانية المناسبة</small></a>
       </div>
+      <nav class="home-hub-quicklinks" aria-label="اختصارات إضافية">
+        <a href="./buyer-requests.html"><span aria-hidden="true">☷</span>طلبات العملاء</a>
+        <a href="./offers.html#calculator"><span aria-hidden="true">≡</span>حاسبة التنازل</a>
+        <a href="./my-listings.html"><span aria-hidden="true">☰</span>إعلاناتي</a>
+        <a href="./advertise.html"><span aria-hidden="true">◎</span>أعلن معنا</a>
+      </nav>
     </section>
 
 <section class="launch-campaign" id="free-launch" aria-labelledby="launchCampaignTitle">
       <div class="launch-campaign-copy">
         <span class="launch-pill">أسيوط عقار</span>
         <h2 id="launchCampaignTitle">اعرض عقارك وابحث عن فرصتك</h2>
-        <p>تصفّح العقارات والعروض، وأنشئ حسابك لإضافة إعلانك العقاري العادي ومتابعته.</p>
+        <p>تصفّح العقارات والعروض، وقدّم إعلانك العقاري العادي مباشرة دون الحاجة إلى إنشاء حساب. ويمكنك إنشاء حساب لمتابعة إعلاناتك والاستفادة من خدمات المنصة.</p>
         <small>الإعلان العقاري العادي مجاني. التمييز والإعلانات التجارية خدمات اختيارية، وتُرسل تفاصيلها وأسعارها عبر واتساب بعد التواصل مع الإدارة.</small>
         <div class="launch-actions">
-          <button class="btn btn-gold" type="button" data-open-add-offer>أضف عقارك مجانًا</button>
+          <button class="btn btn-gold" type="button" data-open-add-offer>أضف عقارك</button>
           <a class="btn btn-outline" href="./offers.html">تصفّح العروض</a>
         </div>
       </div>
@@ -411,9 +417,9 @@
       <div class="ab-block">
         <h3 class="ab-title"><span>من نخدم</span></h3>
         <ul class="ab-parties">
-          <li class="ab-party"><span class="ab-icon"><svg class="cx-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span><div><strong>الباحث عن عقار</strong><p>يلاقي عروض حقيقية ومراجعة، بفلاتر واضحة حسب المنطقة والسعر والنوع.</p></div></li>
-          <li class="ab-party"><span class="ab-icon"><svg class="cx-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M17 6l3 3M14 9l2 2"/></svg></span><div><strong>المالك</strong><p>يعرض عقاره ويتواصل مع المهتم مباشرة، بدون وسطاء.</p></div></li>
-          <li class="ab-party"><span class="ab-icon"><svg class="cx-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1.6"/><path d="M8.5 7h2M13.5 7h2M8.5 11h2M13.5 11h2M8.5 15h2M13.5 15h2M10.5 21v-3h3v3"/></svg></span><div><strong>الشركات والمطوّرون</strong><p>صفحة رسمية لكل شركة تعرض مشروعاتها ووحداتها في مكان واحد.</p></div></li>
+          <li class="ab-party"><span class="ab-icon"><svg class="cx-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span><div><strong>الباحث عن عقار</strong><p>يلاقي إعلانات عقارية منظمة، بفلاتر واضحة حسب المنطقة والسعر والنوع.</p></div></li>
+          <li class="ab-party"><span class="ab-icon"><svg class="cx-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M17 6l3 3M14 9l2 2"/></svg></span><div><strong>المالك</strong><p>يعرض عقاره ويتواصل مباشرة مع المهتمين.</p></div></li>
+          <li class="ab-party"><span class="ab-icon"><svg class="cx-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1.6"/><path d="M8.5 7h2M13.5 7h2M8.5 11h2M13.5 11h2M8.5 15h2M13.5 15h2M10.5 21v-3h3v3"/></svg></span><div><strong>الشركات والمطوّرون</strong><p>ملف تعريفي لكل شركة يعرض مشروعاتها ووحداتها ومعلومات التواصل في مكان واحد.</p></div></li>
           <li class="ab-party"><span class="ab-icon"><svg class="cx-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4Z"/></svg></span><div><strong>مقدمو الخدمات</strong><p>تشطيب وأثاث وصيانة واستشارات — قريبين من العميل وقت ما يحتاجهم.</p></div></li>
           <li class="ab-party"><span class="ab-icon"><svg class="cx-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span><div><strong>الموردون ومواد البناء</strong><p>يوصلوا لأصحاب العقارات الجديدة بإعلانات منظمة وواضحة.</p></div></li>
           <li class="ab-party"><span class="ab-icon"><svg class="cx-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><div><strong>المستثمر</strong><p>يقرأ السوق بوضوح: أسعار وتنازلات ومناطق في صورة واحدة.</p></div></li>
@@ -433,7 +439,7 @@
       <div class="ab-cta">
         <p><strong>كن جزءًا من المجتمع العقاري في أسيوط.</strong> اعرض عقارك أو خدمتك، أو ابدأ البحث عن عقارك الآن.</p>
         <div class="ab-cta-actions">
-          <button class="btn btn-gold" type="button" data-open-add-offer>أضف إعلانك</button>
+          <button class="btn btn-gold" type="button" data-open-add-offer>أضف عقارك</button>
           <a class="ab-link" href="./offers.html">تصفح العروض <svg class="ab-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
         </div>
       </div>
@@ -453,7 +459,7 @@
         </button>
         <button type="button" role="tab" id="hwTabSeller" aria-controls="hwSeller" aria-selected="false" tabindex="-1">
           <svg class="cx-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5V20H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 11v6M9 14h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          أعرض عقاري
+          أضف عقارك
         </button>
       </div>
 
@@ -482,7 +488,7 @@
         <ol class="hw-steps">
           <li class="hw-step">
             <span class="hw-badge"><svg class="cx-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8.5v7M8.5 12h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><b>1</b></span>
-            <h3>أضف عرضك</h3>
+            <h3>أضف عقارك</h3>
             <p>بيانات الوحدة والسعر والمبالغ والصور وطريقة التواصل معك في دقائق.</p>
           </li>
           <li class="hw-step">
@@ -497,7 +503,7 @@
           </li>
         </ol>
         <div class="hw-cta">
-          <button class="btn btn-gold" type="button" data-open-add-offer>أضف عرضك مجانًا</button>
+          <button class="btn btn-gold" type="button" data-open-add-offer>أضف عقارك</button>
           <a class="hw-more" href="./payment.html">تعرّف على الإعلانات المميزة</a>
         </div>
       </div>
@@ -518,12 +524,12 @@
 
   </main>
 
-  <nav class="mobile-nav" aria-label="التنقل السريع">
+  <nav class="mobile-nav" aria-label="التنقل السريع" style="grid-template-columns:repeat(5,minmax(0,1fr))">
     <a href="./" aria-label="الرئيسية"><span>⌂</span><small>الرئيسية</small></a>
     <a href="./offers.html" aria-label="العقارات"><span>▦</span><small>العقارات</small></a>
     <a href="./marketplace.html" aria-label="سوق الخدمات"><span>◇</span><small>الخدمات</small></a>
     <a href="./favorites.html" aria-label="المفضلة"><span>☆</span><small>المفضلة</small></a>
-    <button type="button" id="mobileAddOfferBtn" aria-label="إضافة عرض"><span>＋</span><small>أضف عرضك</small></button>
+    <button type="button" id="mobileAddOfferBtn" aria-label="أضف عقارك"><span>＋</span><small>أضف عقارك</small></button>
   </nav>
 
   <footer class="footer footer-pro">
@@ -536,7 +542,7 @@
               <small>أسيوط عقار</small>
             </span>
           </a>
-          <p class="fp-desc">منصة إعلانات عقارية تربط أصحاب العروض بالمهتمين مباشرة دون وساطة، وتجمع السوق العقاري في محافظة أسيوط في مكان واحد.</p>
+          <p class="fp-desc">منصة إعلانات عقارية تتيح لأصحاب العروض عرض عقاراتهم، وتربطهم بالمهتمين للتواصل المباشر، وتجمع السوق العقاري في محافظة أسيوط في مكان واحد.</p>
           <div class="fp-social" aria-label="حسابات أسيوط عقار على مواقع التواصل">
             <span class="fp-social-title">تابعنا</span>
             <a class="fp-soc fp-facebook" href="https://www.facebook.com/share/1CH8R6mzb9/" target="_blank" rel="noopener noreferrer" aria-label="صفحة أسيوط عقار على فيسبوك">
@@ -880,7 +886,7 @@
   <script src="./content-placements.js?v=20261202-1"></script>
   <script src="./assets/js/property-text-fields.js?v=20261204-same-number-field-1"></script>
   <script src="gubabase.js?v=20261203-property-video-details-1"></script>
-  <script src="app.js?v=20261204-submit-feedback-1"></script>
+  <script src="app.js?v=20261207-preview-fixture-filter-1"></script>
   <script src="map.js?v=20261105-7"></script>
   <script src="buyer.js?v=20261203-building-tower-1"></script>
   <script src="./sponsored-ads.js?v=20261128-golden-ratio-profile-link-1"></script>
@@ -888,7 +894,7 @@
   <script src="home-how.js?v=20261110-1" defer></script>
   <script src="ai.js?v=20261105-8"></script>
 <script src="admin-entry.js?v=admin-auth-refresh-20261101-1"></script>
-  <script src="pwa.js?v=20261111-1" defer></script>
+  <script src="pwa.js?v=20261207-first-visit-install-2" defer></script>
   <script src="./share.js?v=20261202-facebook-property-share-1"></script>
   <script src="./assistant.js?v=20261108-2" defer></script>
   <script src="./mascot.js?v=20261110-1" defer></script>

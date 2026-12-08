@@ -906,6 +906,35 @@
     });
   }
 
+  async function submitGuestService(payload, imageFiles, honeypot = "", submissionId = crypto.randomUUID()) {
+    let cached = guestUploadCache.get(submissionId);
+    if (!cached) {
+      let imagePaths = [];
+      try {
+        imagePaths = await uploadGuestFiles(submissionId, imageFiles, "images", honeypot);
+      } catch (error) {
+        await cleanupGuestUploads(submissionId, imagePaths, [], []);
+        throw error;
+      }
+      cached = { imagePaths, documentPaths: [], videoPaths: [] };
+      guestUploadCache.set(submissionId, cached);
+    }
+    try {
+      const result = await guestIntakeRequest({
+        action: "submit-service", submission_id: submissionId,
+        payload, image_paths: cached.imagePaths, honeypot
+      });
+      guestUploadCache.delete(submissionId);
+      return result;
+    } catch (error) {
+      // Keep the same submission ID and private objects for uncertain network failures.
+      const status = Number(error?.status);
+      const definiteRejection = status >= 400 && status < 500 && ![408, 409, 425, 429].includes(status);
+      if (definiteRejection) guestUploadCache.delete(submissionId);
+      throw error;
+    }
+  }
+
   async function createOffer(offer) {
     if (!isAuthenticated()) throw new Error("سجّل الدخول أو أنشئ حسابًا أولًا لإرسال عرضك.");
     const payload = {
@@ -1078,6 +1107,6 @@
   }
 
   function getSession() { return session; }
-  window.LAYAN_SUPABASE = { signUp, signIn, requestEmailOtp, verifyEmailOtp, updateUserMetadata, markNewAccountProfilePending, syncEmailNotificationSubscription, signOut, getUser, getSession, isAuthenticated, authedFetch, requireAuthenticated, getMyOffers, getOffers, getPriceGuideOffers, uploadImages, deleteUploadedImages, uploadPropertyVideo, deleteUploadedPropertyVideo, uploadPropertyDocuments, deleteUploadedPropertyDocuments, submitGuestProperty, submitGuestBuyer, createOffer, getOrCreateCompanyAd, resendConfirmation, resetPasswordForEmail, getFavoriteOfferIds, addFavoriteOffer, removeFavoriteOffer, syncFavoriteOffers, getBuyerAlerts, addBuyerAlerts, markBuyerAlertsRead };
+  window.LAYAN_SUPABASE = { signUp, signIn, requestEmailOtp, verifyEmailOtp, updateUserMetadata, markNewAccountProfilePending, syncEmailNotificationSubscription, signOut, getUser, getSession, isAuthenticated, authedFetch, requireAuthenticated, getMyOffers, getOffers, getPriceGuideOffers, uploadImages, deleteUploadedImages, uploadPropertyVideo, deleteUploadedPropertyVideo, uploadPropertyDocuments, deleteUploadedPropertyDocuments, submitGuestProperty, submitGuestBuyer, submitGuestService, createOffer, getOrCreateCompanyAd, resendConfirmation, resetPasswordForEmail, getFavoriteOfferIds, addFavoriteOffer, removeFavoriteOffer, syncFavoriteOffers, getBuyerAlerts, addBuyerAlerts, markBuyerAlertsRead };
   console.log("LAYAN: اتصال Supabase جاهز.");
 })();

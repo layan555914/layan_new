@@ -1,0 +1,120 @@
+/* ASYUT AQAR — shared first-visit install invitation */
+.install-app-banner {
+  box-sizing: border-box;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 16px;
+  background: #FBF7F1;
+  border-bottom: 1px solid #EBD9C8;
+  box-shadow: 0 5px 18px rgba(43,33,27,.08);
+  color: #2B211B;
+}
+.install-app-banner[hidden] { display: none !important; }
+.install-app-banner .install-dismiss {
+  order: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #8B7867;
+  font: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+.install-app-banner .install-app-icon {
+  order: 1;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  object-fit: contain;
+  box-shadow: 0 2px 8px rgba(43,33,27,.16);
+}
+.install-app-banner > span {
+  order: 2;
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.45;
+}
+.install-app-banner strong { color: #2B211B; font-size: 14px; }
+.install-app-banner small {
+  overflow: hidden;
+  color: #75604F;
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.install-app-banner #installAppBtn {
+  order: 3;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  margin: 0;
+  padding: 7px 14px;
+  border: 1px solid #D6AE68;
+  border-radius: 999px;
+  background: linear-gradient(135deg,#F0D18B,#D2A34D);
+  color: #382718;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.install-app-banner #installAppBtn:hover,
+.install-app-banner #installAppBtn:focus-visible {
+  background: #F5E5C2;
+  color: #2B211B;
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .install-app-banner {
+    position: relative;
+    inset: auto;
+    z-index: 5;
+    gap: 9px;
+    padding: 9px 11px;
+    border: 0;
+    border-bottom: 1px solid #EADBCB;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .install-app-banner .install-app-icon { flex-basis: 40px; width: 40px; height: 40px; }
+  .install-app-banner strong { font-size: 13px; }
+  .install-app-banner small { font-size: 11px; }
+  .install-app-banner #installAppBtn { min-height: 34px; padding: 6px 10px; font-size: 11px; }
+}
+@media (max-width: 360px) {
+  .install-app-banner { gap: 7px; padding: 8px; }
+  .install-app-banner #installAppBtn { padding: 6px 8px; font-size: 10px; }
+}
+.install-guide {
+  width: min(420px, calc(100% - 32px));
+  padding: 22px;
+  border: 0;
+  border-radius: 22px;
+  background: #FFFCF8;
+  color: #2B211B;
+  box-shadow: 0 24px 60px rgba(0,0,0,.3);
+}
+.install-guide::backdrop { background: rgba(36,27,22,.55); }
+.install-guide-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.install-guide-head img { width: 48px; height: 48px; border-radius: 12px; }
+.install-guide h2 { margin: 0 0 2px; font-size: 17px; }
+.install-guide p { margin: 0; color: #75604F; font-size: 13px; line-height: 1.7; }
+.install-guide ol { display: grid; gap: 10px; margin: 0 0 16px; padding: 0; list-style: none; }
+.install-guide li { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #EFE4D9; border-radius: 14px; background: #fff; font-size: 14px; line-height: 1.7; }
+.install-guide-ico { flex: 0 0 38px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #F6ECE3; color: #9A5A3C; font-size: 20px; font-weight: 800; }
+.install-guide-ico svg { width: 20px; height: 20px; }
+.install-guide .btn { width: 100%; justify-content: center; }

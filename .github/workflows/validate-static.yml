@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - integration/guest-service-property-matching-20261207
       - feat/unified-email-auth-notifications-20261116
       - fix/property-location-and-admin-feedback-20261115
       - feat/buyer-notifications-all-and-matched
@@ -98,6 +99,9 @@ jobs:
 
       - name: Validate private service matching intake and directory reuse
         run: node tests/ui/service-matching-contracts.mjs
+
+      - name: Validate private guest property, service and buyer intake
+        run: node tests/ui/guest-intake-contracts.mjs
 
       - name: Validate buyer preference property types against database constraint
         run: node tests/ui/buyer-preference-property-types.mjs

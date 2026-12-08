@@ -15,7 +15,7 @@ function tinyPng() {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", zlib.deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]);
 }
 
-async function mockBackend(page) {
+async function mockBackend(page, { availableOffers = [] } = {}) {
   const state = { offers: [], services: [], uploads: [], expireNextUpload: false, refreshes: 0 };
   const user = { id: USER_ID, email: "all-types@example.invalid", email_confirmed_at: "2026-11-01T00:00:00Z", app_metadata: {}, user_metadata: {} };
   const reply = (route, body, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
@@ -40,7 +40,7 @@ async function mockBackend(page) {
     if (path === "/rest/v1/property_offers") {
       if (method === "POST") { const p = req.postDataJSON(); const row = { ...p, id: 300 + state.offers.length, created_at: new Date().toISOString() }; state.offers.push(row); return reply(route, [row], 201); }
       const s = url.searchParams.get("status") || "";
-      return reply(route, s === "eq.pending" ? state.offers.filter(o => o.status === "pending") : []);
+      return reply(route, s === "eq.pending" ? state.offers.filter(o => o.status === "pending") : s === "eq.available" ? availableOffers : []);
     }
     if (path === "/rest/v1/marketplace_listings") {
       if (method === "POST") { const p = req.postDataJSON(); state.services.push({ ...p, id: "svc-" + state.services.length, created_at: new Date().toISOString() }); return reply(route, [], 201); }
@@ -238,3 +238,123 @@ test("image upload survives an expired login token (refreshes once and retries)"
   expect(state.refreshes).toBe(1);
   expect(state.uploads).toHaveLength(1);
 });
+
+test("homepage add-property buttons all open the listing form, including the mobile nav", async ({ page }) => {
+  await mockBackend(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const dialog = page.locator("#offerDialog");
+  const close = page.locator("#closeDialog");
+  const fixedMobileButton = page.locator("#mobileAddOfferBtn");
+  const dataButtons = page.locator("[data-open-add-offer]");
+
+  await expect(page.locator("#addOfferTop")).toHaveText("أضف عقارك");
+  await expect(page.locator("#addOfferBtn")).toHaveText("أضف عقارك");
+  await expect(fixedMobileButton).toContainText("أضف عقارك");
+  await expect(fixedMobileButton).toHaveAttribute("aria-label", "أضف عقارك");
+  await expect(dataButtons).toHaveCount(3);
+  await expect(fixedMobileButton).toBeVisible();
+
+  const directButtons = [
+    page.locator("#addOfferTop"),
+    page.locator("#addOfferBtn"),
+    fixedMobileButton
+  ];
+
+  for (const button of directButtons) {
+    await expect(button).toBeVisible();
+    await button.click();
+    await expect(dialog).toBeVisible();
+    await close.click();
+    await expect(dialog).not.toBeVisible();
+  }
+
+  for (let i = 0; i < await dataButtons.count(); i++) {
+    const button = dataButtons.nth(i);
+    await expect(button).toHaveText("أضف عقارك");
+    await button.evaluate(element => element.click());
+    await expect(dialog).toBeVisible();
+    await close.click();
+    await expect(dialog).not.toBeVisible();
+  }
+});
+
+
+test("synthetic test-property fixtures are hidden from public preview pages", async ({ page }) => {
+  const fixtures = [
+    {
+      id: 1,
+      title: "اختبار واجهة — شقة وهمية (لا تتصل)",
+      property_type: "شقة",
+      listing_purpose: "تنازل",
+      city: "مدينة اختبار 01",
+      area: "منطقة اختبار 01",
+      total_price: 450000,
+      down_payment: 150000,
+      paid_amount: 150000,
+      remaining_amount: 300000,
+      monthly_installment: 6000,
+      remaining_installments: 300000,
+      status: "available",
+      verification_status: "verified",
+      developer_name: "مطور افتراضي للاختبار",
+      project_name: "مشروع افتراضي للاختبار",
+      image_urls: [],
+      created_at: "2026-11-03T11:08:02.723Z"
+    },
+    {
+      id: 2,
+      title: "اختبار واجهة — محل تجاري وهمي (لا تتصل)",
+      property_type: "محل",
+      listing_purpose: "تنازل",
+      city: "مدينة اختبار 01",
+      area: "منطقة اختبار 01",
+      total_price: 620000,
+      down_payment: 200000,
+      paid_amount: 200000,
+      remaining_amount: 420000,
+      monthly_installment: 8500,
+      remaining_installments: 420000,
+      status: "available",
+      verification_status: "verified",
+      developer_name: "مطور افتراضي للاختبار",
+      project_name: "مشروع افتراضي للاختبار",
+      image_urls: [],
+      created_at: "2026-11-03T11:08:02.723Z"
+    }
+  ];
+  await mockBackend(page, { availableOffers: fixtures });
+  await page.goto("/");
+
+  const grid = page.locator("#offersGrid");
+  await expect(grid).not.toContainText("شقة وهمية");
+  await expect(grid).not.toContainText("محل تجاري وهمي");
+  await expect(grid.locator(".empty-state")).toContainText("لا توجد عروض منشورة حاليًا");
+});
+
+test("homepage hub presents six primary sections and four compact shortcuts", async ({ page }) => {
+  await page.goto("/");
+  const grid = page.locator("#sections .home-hub-grid");
+  const cards = grid.locator(".home-hub-card");
+  const shortcuts = page.locator("#sections .home-hub-quicklinks a");
+
+  await expect(cards).toHaveCount(6);
+  await expect(shortcuts).toHaveCount(4);
+  await expect(cards.nth(0)).toContainText("العقارات");
+  await expect(cards.nth(1)).toContainText("سوق الخدمات");
+  await expect(cards.nth(2)).toContainText("الشركات");
+  await expect(cards.nth(3)).toContainText("الدليل العقاري");
+  await expect(cards.nth(4)).toContainText("دليل الأسعار");
+  await expect(cards.nth(5)).toContainText("اطلب عقارك");
+
+  const columns = await grid.evaluate(element =>
+    getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length
+  );
+  expect(columns).toBe(3);
+  await expect(shortcuts.nth(0)).toContainText("طلبات العملاء");
+  await expect(shortcuts.nth(1)).toContainText("حاسبة التنازل");
+  await expect(shortcuts.nth(2)).toContainText("إعلاناتي");
+  await expect(shortcuts.nth(3)).toContainText("أعلن معنا");
+});
+
