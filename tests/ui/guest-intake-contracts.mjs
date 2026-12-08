@@ -294,7 +294,7 @@ assert.ok(admin.includes("function serviceCard(row)") &&
   adminHtml.includes('data-guest-service-count') &&
   adminGuestCss.includes("grid-template-columns:repeat(3,minmax(0,1fr))"),
   "Guest service submissions must appear in the admin review workspace with owner approval controls.");
-assert.ok(sw.includes("asyut-aqar-shell-v209-unified-first-visit-install-header-20261208") &&
+assert.ok(sw.includes("asyut-aqar-shell-v210-install-prompt-dismissal-20261209") &&
   sw.includes("./marketplace.js?v=20261207-guest-service-intake-1") &&
   sw.includes("./gubabase.js?v=20261207-guest-service-intake-1") &&
   sw.includes("./admin-guest-intake.js?v=20261207-admin-guest-service-matching-1"),
