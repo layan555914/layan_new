@@ -152,9 +152,9 @@ assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requ
   sw.includes('"./buyer-requests.js?v=20261201-consent-only-1"') &&
   sw.includes('"./admin-buyer-board.js?v=20261201-consent-review-1"'),
   "The public buyer board must be linked from navigation/forms and included in the PWA shell.");
-assert.ok(sw.includes("asyut-aqar-shell-v208-preview-fixture-filter-20261207") &&
-  sw.includes("./pwa.js?v=20261207-first-visit-install-2"),
-  "The service worker must install a fresh shell containing the first-visit PWA script.");
+assert.ok(sw.includes("asyut-aqar-shell-v209-unified-first-visit-install-header-20261208") &&
+  sw.includes("./pwa.js?v=20261208-unified-header-install-1"),
+  "The service worker must install the refreshed shell containing the unified first-visit PWA script.");
 assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261207-admin-guest-service-matching-1"),
   "The Edge Function and admin moderation PWA assets must be configured.");
 assert.ok(requests.includes("اعتمدتها الإدارة") && requests.includes("لا يظهر طلب العميل للعامة إلا بموافقته وبعد مراجعة الإدارة"),
