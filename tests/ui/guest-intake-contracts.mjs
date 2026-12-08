@@ -200,7 +200,7 @@ const staticAdFiles = (await readdir(new URL("../../ads/", import.meta.url))).fi
 const staticAdPages = await Promise.all(staticAdFiles.map(file => read("ads/" + file)));
 assert.ok(propertyTemplate.includes("pwa.js?v=20261207-first-visit-install-2") &&
   staticAdPages.length > 0 &&
-  staticAdPages.every(page => /<script src="\\.\\/pwa\\.js\\?v=[^"]+"><\\/script>/.test(page)),
+  staticAdPages.every(page => /<script src="\.\/pwa\.js\?v=[^"]+"><\/script>/.test(page)),
   "New listing pages must use the refreshed PWA script, and every existing static listing page must load it.");
 assert.ok(offers.includes("الإعلان العادي مجاني") &&
   offers.includes("عمولة تلقائية") &&
