@@ -257,7 +257,8 @@ test("first-visit install invitation appears on direct public entry pages", asyn
     await expect(banner.locator("#installAppBtn")).toBeVisible();
     const isBesideBrand = await banner.evaluate(element =>
       element.parentElement?.classList.contains("brand-install-group") &&
-      element.previousElementSibling?.classList.contains("brand")
+      (element.previousElementSibling?.classList.contains("brand") ||
+        element.previousElementSibling?.classList.contains("info-brand"))
     );
     expect(isBesideBrand, `install action should sit beside the logo on ${path}`).toBe(true);
   }
