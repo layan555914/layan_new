@@ -83,12 +83,14 @@
   if (isStandalone()) {
     hide();
     hideInstallEntries();
-  } else if (recentlyDismissed()) {
-    hide();
   } else {
-    // The homepage banner is visible by default on the first visit.
+    // Show the site invitation on the first visit on every supported browser.
     // If the browser later supplies beforeinstallprompt, the same button uses its native prompt.
-    showBanner();
+    if (recentlyDismissed()) {
+      hide();
+    } else {
+      showBanner();
+    }
   }
 
   window.addEventListener("beforeinstallprompt", event => {
