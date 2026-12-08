@@ -250,12 +250,16 @@ test("visitor can open the individual property form without signing in", async (
 });
 
 test("first-visit install invitation appears on direct public entry pages", async ({ page }) => {
-  for (const path of ["/marketplace.html", "/buyer-requests.html", "/property.html", "/ads/49.html"]) {
+  for (const path of ["/", "/offers.html", "/marketplace.html", "/buyer-requests.html", "/property.html", "/ads/49.html"]) {
     await page.goto(path);
     const banner = page.locator("#installAppBanner");
     await expect(banner).toBeVisible();
     await expect(banner.locator("#installAppBtn")).toBeVisible();
-    await expect(banner.locator(".install-app-icon")).toHaveAttribute("src", /icon-192\.png/);
+    const isBesideBrand = await banner.evaluate(element =>
+      element.parentElement?.classList.contains("brand-install-group") &&
+      element.previousElementSibling?.classList.contains("brand")
+    );
+    expect(isBesideBrand, `install action should sit beside the logo on ${path}`).toBe(true);
   }
 });
 
