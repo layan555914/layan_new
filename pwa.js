@@ -42,7 +42,7 @@
   ensureManifest();
   const banner = ensureInstallBanner();
   const mountInstallBannerBesideBrand = element => {
-    const header = document.querySelector("header.topbar, header.info-topbar");
+    const header = document.querySelector("header.topbar, header.info-topbar, header.app-install-topbar");
     const brand = header?.querySelector(".brand, .info-brand");
     if (!header || !brand || !element) return;
 
