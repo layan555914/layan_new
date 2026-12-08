@@ -1,6 +1,6 @@
 // ASYUT AQAR — app mode (PWA): offline shell + the «تطبيق أسيوط عقار» install bar.
-// The bar sits at the very top of the page (scrolls away with it). It can show on the first visit,
-// never inside the installed app, and once closed it stays away for 14 days.
+// The bar sits beside the homepage brand and invites installation from the first visit,
+// never inside the installed app. The visitor can use the install button whenever ready.
 // Android / Chrome: «تثبيت» opens the browser's own install window.
 // iPhone / Safari (no install window for websites): «تثبيت» opens a two-step guide.
 // Any element with [data-install-app] (main menu or footer) opens the same install flow.
@@ -32,8 +32,7 @@
     element.className = "install-app-banner";
     element.id = "installAppBanner";
     element.hidden = true;
-    element.innerHTML = '<button class="install-dismiss" id="dismissInstallBtn" type="button" aria-label="إخفاء">×</button>'
-      + '<img class="install-app-icon" src="' + appAssetUrl("./assets/brand/icon-192.png") + '" alt="" width="44" height="44">'
+    element.innerHTML = '<img class="install-app-icon" src="' + appAssetUrl("./assets/brand/icon-192.png") + '" alt="" width="44" height="44">'
       + '<span><strong>تطبيق أسيوط عقار</strong><small>تصفح العقارات والخدمات وافتح المنصة من شاشة موبايلك</small></span>'
       + '<button class="btn btn-gold" id="installAppBtn" type="button">تثبيت التطبيق</button>';
     document.body.prepend(element);
@@ -43,10 +42,7 @@
   ensureManifest();
   const banner = ensureInstallBanner();
   const installButton = banner?.querySelector("#installAppBtn") || document.getElementById("installAppBtn");
-  const dismissButton = banner?.querySelector("#dismissInstallBtn") || document.getElementById("dismissInstallBtn");
-  const DISMISS_KEY = "asyutInstallDismissedAt_v2";
   const VIEWS_KEY = "asyutPageViews";
-  const DISMISS_DAYS = 14;
   let installPrompt = null;
   const isStandalone = () =>
     window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
@@ -68,11 +64,7 @@
 
   const views = (Number(read(VIEWS_KEY)) || 0) + 1;
   write(VIEWS_KEY, String(views));
-  const recentlyDismissed = () => {
-    const at = Number(read(DISMISS_KEY)) || 0;
-    return at && Date.now() - at < DISMISS_DAYS * 864e5;
-  };
-  const canShow = () => banner && !isStandalone() && !recentlyDismissed() && views >= 1;
+  const canShow = () => banner && !isStandalone() && views >= 1;
   const hide = () => { if (banner) banner.hidden = true; };
   const showBanner = () => { if (canShow()) banner.hidden = false; };
 
@@ -86,11 +78,7 @@
   } else {
     // Show the site invitation on the first visit on every supported browser.
     // If the browser later supplies beforeinstallprompt, the same button uses its native prompt.
-    if (recentlyDismissed()) {
-      hide();
-    } else {
-      showBanner();
-    }
+    showBanner();
   }
 
   window.addEventListener("beforeinstallprompt", event => {
@@ -144,10 +132,6 @@
     install();
   });
 
-  dismissButton?.addEventListener("click", () => {
-    hide();
-    write(DISMISS_KEY, String(Date.now()));
-  });
 
   window.addEventListener("appinstalled", () => {
     hide();
