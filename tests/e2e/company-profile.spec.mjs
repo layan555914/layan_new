@@ -152,6 +152,15 @@ test("official company website supplies its verified logo and clearly labeled ge
   await page.route(SUPABASE + "/rest/v1/directory_entity_sources**", async route => {
     await route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
   });
+  // Keep this deterministic: the profile should use the verified official URL,
+  // while the external company's CDN is not part of this browser test.
+  await page.route("https://www.primedev-eg.com/assets/img/logo-prime.png", async route => {
+    await route.fulfill({
+      status: 200,
+      contentType: "image/png",
+      body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p7sAAAAASUVORK5CYII=", "base64")
+    });
+  });
 
   await page.goto("/company.html?entity_id=" + primeOffice.id);
 
