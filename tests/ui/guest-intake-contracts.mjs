@@ -169,12 +169,13 @@ assert.ok(offers.includes("gubabase.js?v=20261203-property-video-details-1") &&
   "Guest submission helpers and forms must use matching versioned PWA assets.");
 
 
-const [pwa, marketplace, area, featured, priceGuide, installPages] = await Promise.all([
+const [pwa, marketplace, area, featured, priceGuide, propertyTemplate, installPages] = await Promise.all([
   read("pwa.js"),
   read("marketplace.html"),
   read("areas/abnub.html"),
   read("featured.html"),
   read("price-guide.html"),
+  read("property.html"),
   Promise.all([
     "index.html", "offers.html", "advertiser.html",
     "areas/abnub.html", "areas/abu-tig.html", "areas/al-hadaba.html",
@@ -197,8 +198,10 @@ assert.ok(installPages.every(page => page.includes("pwa.js?v=20261207-first-visi
   "Every page that displays the install invitation must load the refreshed first-visit PWA script.");
 const staticAdFiles = (await readdir(new URL("../../ads/", import.meta.url))).filter(file => /\.html$/i.test(file));
 const staticAdPages = await Promise.all(staticAdFiles.map(file => read("ads/" + file)));
-assert.ok(staticAdPages.length > 0 && staticAdPages.every(page => page.includes("pwa.js?v=20261207-first-visit-install-2")),
-  "Every static property-ad landing page must load the refreshed first-visit install script.");
+assert.ok(propertyTemplate.includes("pwa.js?v=20261207-first-visit-install-2") &&
+  staticAdPages.length > 0 &&
+  staticAdPages.every(page => /<script src="\\.\\/pwa\\.js\\?v=[^"]+"><\\/script>/.test(page)),
+  "New listing pages must use the refreshed PWA script, and every existing static listing page must load it.");
 assert.ok(offers.includes("الإعلان العادي مجاني") &&
   offers.includes("عمولة تلقائية") &&
   !offers.includes("بدون عمولة") &&
