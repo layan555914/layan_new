@@ -155,6 +155,13 @@ assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requ
 assert.ok(sw.includes("asyut-aqar-shell-v209-unified-first-visit-install-header-20261208") &&
   sw.includes("./pwa.js?v=20261208-unified-header-install-1"),
   "The service worker must install the refreshed shell containing the unified first-visit PWA script.");
+const appShellMatch = sw.match(/const APP_SHELL = \[([\s\S]*?)\];/);
+assert.ok(appShellMatch, "The service worker must declare its offline app shell.");
+const appShellUrls = Array.from(appShellMatch[1].matchAll(/^\s*["\']([^"\']+)["\'],?/gm), match =>
+  new URL(match[1], "https://asyutq-contract.test/").href
+);
+assert.equal(new Set(appShellUrls).size, appShellUrls.length,
+  "The PWA cache list must not contain duplicate URLs, which would reject cache.addAll() and prevent service worker installation.");
 assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261207-admin-guest-service-matching-1"),
   "The Edge Function and admin moderation PWA assets must be configured.");
 assert.ok(requests.includes("اعتمدتها الإدارة") && requests.includes("لا يظهر طلب العميل للعامة إلا بموافقته وبعد مراجعة الإدارة"),
