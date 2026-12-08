@@ -153,6 +153,16 @@ test("official company website supplies its verified logo and clearly labeled ge
     await route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
   });
 
+  // Keep this test deterministic: the production logo host is external and may be
+  // unreachable in CI. Serve a tiny valid PNG while preserving the official src URL.
+  await page.route("https://www.primedev-eg.com/assets/img/logo-prime.png", async route => {
+    await route.fulfill({
+      status: 200,
+      contentType: "image/png",
+      body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=", "base64")
+    });
+  });
+
   await page.goto("/company.html?entity_id=" + primeOffice.id);
 
   const logo = page.locator(".company-directory-entity-monogram img");
