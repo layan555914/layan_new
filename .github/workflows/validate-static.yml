@@ -109,6 +109,9 @@ jobs:
       - name: Validate property text details and moderated video contracts
         run: node tests/ui/property-video-details-contracts.mjs
 
+      - name: Validate public SEO pages and indexed property listings
+        run: node tests/ui/public-seo-integrity.mjs
+
       - name: Validate pages, local assets, PWA shell and auth UI contracts
         run: |
           node --input-type=commonjs <<'NODE'
