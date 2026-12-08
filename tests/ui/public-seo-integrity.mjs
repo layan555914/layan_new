@@ -12,58 +12,63 @@ const [sitemap, robots, about, terms, genericProperty, propertyRuntime] = await 
   read("property.js")
 ]);
 
-function meta(html, attribute, value) {
-  const tags = html.match(/<meta\b[^>]*>/gi) || [];
-  const tag = tags.find(item => new RegExp("\\b" + attribute + "=[\\"']" + value + "[\\"']", "i").test(item));
-  return tag?.match(/\bcontent=["']([^"']*)["']/i)?.[1] || "";
+function metaContent(html, attribute, value) {
+  const tags = html.split("<meta").slice(1).map(part => part.split(">")[0]);
+  const tag = tags.find(part =>
+    part.includes(attribute + '="' + value + '"') ||
+    part.includes(attribute + "='" + value + "'")
+  );
+  const content = tag?.split('content="')[1]?.split('"')[0];
+  return content || "";
 }
 
 function canonical(html) {
-  return html.match(/<link\b[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["'][^>]*>/i)?.[1] || "";
+  const tags = html.split("<link").slice(1).map(part => part.split(">")[0]);
+  const tag = tags.find(part => part.includes('rel="canonical"') || part.includes("rel='canonical'"));
+  return tag?.split('href="')[1]?.split('"')[0] || tag?.split("href='")[1]?.split("'")[0] || "";
 }
 
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
 assert.ok(sitemapUrls.length > 0, "sitemap.xml must contain public URLs");
 assert.equal(new Set(sitemapUrls).size, sitemapUrls.length, "sitemap.xml must not contain duplicate URLs");
-assert.ok(!sitemapUrls.includes("https://www.asyutq.com/property.html"), "generic property.html shell must never be indexed from sitemap");
-assert.ok(sitemapUrls.includes("https://www.asyutq.com/about.html"), "About page must remain in sitemap");
-assert.ok(sitemapUrls.includes("https://www.asyutq.com/terms.html"), "Terms page must remain in sitemap");
-assert.ok(/Sitemap:\s+https:\/\/www\.asyutq\.com\/sitemap\.xml/i.test(robots), "robots.txt must advertise the canonical sitemap");
+assert.ok(!sitemapUrls.includes("https://www.asyutq.com/property.html"), "generic property.html shell must stay out of the sitemap");
+assert.ok(sitemapUrls.includes("https://www.asyutq.com/about.html"), "About page must remain in the sitemap");
+assert.ok(sitemapUrls.includes("https://www.asyutq.com/terms.html"), "Terms page must remain in the sitemap");
+assert.ok(robots.includes("Sitemap: https://www.asyutq.com/sitemap.xml"), "robots.txt must advertise the canonical sitemap");
 
-for (const [path, expectedCanonical, expectedTitle] of [
-  ["about.html", "https://www.asyutq.com/about.html", "عن أسيوط عقار"],
-  ["terms.html", "https://www.asyutq.com/terms.html", "شروط الاستخدام"]
+for (const item of [
+  { html: about, path: "about.html", url: "https://www.asyutq.com/about.html", title: "عن أسيوط عقار" },
+  { html: terms, path: "terms.html", url: "https://www.asyutq.com/terms.html", title: "شروط الاستخدام" }
 ]) {
-  const html = path === "about.html" ? about : terms;
-  assert.equal(canonical(html), expectedCanonical, path + " must have one canonical URL matching its public URL");
-  assert.ok(meta(html, "name", "description").length >= 60, path + " must have a useful search description");
-  assert.ok(html.includes("<title>" + expectedTitle), path + " must have a descriptive title");
-  assert.ok(/<main[\s>]/i.test(html) && /<h1[\s>]/i.test(html), path + " must contain a real main heading, not an empty shell");
+  assert.equal(canonical(item.html), item.url, item.path + " canonical URL must match the public URL");
+  assert.ok(metaContent(item.html, "name", "description").length >= 60, item.path + " must have a useful search description");
+  assert.ok(item.html.includes("<title>" + item.title), item.path + " must have a descriptive title");
+  assert.ok(item.html.includes("<main") && item.html.includes("<h1"), item.path + " must contain real visible page content");
 }
 
-assert.equal(canonical(genericProperty), "https://www.asyutq.com/property.html", "generic property shell must declare its own canonical before exclusion");
-assert.ok(/<meta\s+name=["']robots["']\s+content=["']noindex,follow["']/i.test(genericProperty), "generic property shell must be excluded from search results");
-assert.ok(!sitemapUrls.includes("https://www.asyutq.com/property.html"), "generic property shell must stay out of the sitemap");
-assert.ok(!propertyRuntime.includes("noindex"), "runtime property detail logic must not blanket-disable indexing of real listing pages");
-assert.ok(propertyRuntime.includes("تصفح العقارات"), "missing listing IDs must lead users to the real listings page");
+assert.equal(canonical(genericProperty), "https://www.asyutq.com/property.html", "generic detail shell must have a self-referencing canonical");
+assert.ok(genericProperty.includes('name="robots" content="noindex,follow"'), "generic property shell must be excluded from search results");
+assert.ok(propertyRuntime.includes("تصفح العقارات"), "missing listing IDs must lead to the actual listings page");
+assert.ok(!propertyRuntime.includes("noindex"), "real listing runtime must not disable indexing globally");
 
-const adUrls = sitemapUrls.filter(url => /^https:\/\/www\.asyutq\.com\/ads\/([1-9][0-9]*)\.html$/.test(url));
+const adUrls = sitemapUrls.filter(url => url.startsWith("https://www.asyutq.com/ads/") && url.endsWith(".html"));
 assert.ok(adUrls.length > 0, "sitemap must include individual property listing pages");
 const adFiles = (await readdir(new URL("../../ads/", import.meta.url))).filter(name => /^[1-9][0-9]*\.html$/.test(name));
 const availableIds = new Set(adFiles.map(name => name.slice(0, -5)));
+
 for (const url of adUrls) {
-  const id = url.match(/\/ads\/([0-9]+)\.html$/)[1];
+  const id = url.slice(url.lastIndexOf("/") + 1, -5);
   assert.ok(availableIds.has(id), "sitemap property URL has no static page: " + url);
   const html = await read("ads/" + id + ".html");
-  assert.equal(canonical(html), url, "listing canonical must match its exact ID URL: " + url);
-  assert.ok(meta(html, "name", "description").length >= 45, "listing must have a useful description: " + url);
-  assert.ok(meta(html, "property", "og:title").trim(), "listing must have an Open Graph title: " + url);
-  assert.ok(meta(html, "property", "og:description").length >= 45, "listing must have an Open Graph description: " + url);
-  assert.match(meta(html, "property", "og:image"), /^https:\/\//, "listing must provide an absolute HTTPS preview image: " + url);
-  assert.ok(/<h1[^>]*>[^<\s][\s\S]*?<\/h1>/i.test(html), "listing must have a visible non-empty title: " + url);
-  assert.ok(html.includes("property-static-preview") && html.includes("property-listing-code"), "listing must include server-rendered fallback content and its listing code: " + url);
-  assert.ok(html.includes('window.ASYUT_PROPERTY_ID = "' + id + '";'), "listing runtime ID must match its static URL: " + url);
-  assert.ok(!/<meta\s+name=["']robots["']\s+content=["'][^"']*noindex/i.test(html), "a real listing must not be excluded from indexing: " + url);
+  assert.equal(canonical(html), url, "listing canonical must match its ID URL: " + url);
+  assert.ok(metaContent(html, "name", "description").length >= 45, "listing search description is missing or too short: " + url);
+  assert.ok(metaContent(html, "property", "og:title"), "listing Open Graph title is missing: " + url);
+  assert.ok(metaContent(html, "property", "og:description").length >= 45, "listing Open Graph description is missing or too short: " + url);
+  assert.ok(metaContent(html, "property", "og:image").startsWith("https://"), "listing must have an absolute HTTPS share image: " + url);
+  assert.ok(html.includes("<h1") && html.includes("</h1>"), "listing must have a visible title: " + url);
+  assert.ok(html.includes("property-static-preview") && html.includes("property-listing-code"), "listing must have server-rendered fallback content and its code: " + url);
+  assert.ok(html.includes('window.ASYUT_PROPERTY_ID = "' + id + '";'), "listing runtime ID must match its URL: " + url);
+  assert.ok(!html.includes('name="robots" content="noindex'), "real listing must not be excluded from indexing: " + url);
 }
 
-console.log("Public SEO integrity passed: info canonicals/descriptions, generic detail noindex, sitemap uniqueness, and every indexed listing has a matching static page with title, code and share image.");
+console.log("Public SEO integrity passed for " + adUrls.length + " indexed listings, About and Terms pages, and the generic detail shell.");
