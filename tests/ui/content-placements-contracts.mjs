@@ -103,7 +103,9 @@ assert.ok(featuredPageSource.includes('featuredRows("featured_services", "market
 assert.doesNotMatch(featuredPageSource, /SERVICE_CATEGORIES/, "all approved service categories must be eligible for admin featured placement");
 assert.ok(featuredHtml.includes("./featured.js?v=20261202-2"), "featured page must bust the cached script after ordering changes");
 const sw = read("sw.js");
-assert.ok(sw.includes("v208-preview-fixture-filter-20261207"), "service worker cache must be bumped for the guest service intake release");
+assert.ok(sw.includes("asyut-aqar-shell-v209-unified-first-visit-install-header-20261208") &&
+  sw.includes("./admin-guest-intake.js?v=20261207-admin-guest-service-matching-1"),
+  "service worker cache must retain guest service intake assets in the refreshed PWA shell");
 assert.ok(sw.includes("content-placements.js?v=20261202-1"), "public placement helper must be cached");
 
 const rowsBySlot = {
