@@ -177,7 +177,7 @@ function listingPage(template, row) {
 function areaPage(template, [slug, name, intro], rows) {
   const pageUrl = `${SITE}/areas/${slug}.html`;
   const title = `عقارات ${name} للبيع والإيجار والتنازل`;
-  const description = `${intro} تصفح العروض المنشورة في ${name} على أسيوط عقار وتواصل مباشرة مع المعلن بدون عمولة.`.slice(0, 160);
+  const description = `${intro} تصفح العروض المنشورة في ${name} على أسيوط عقار وتواصل مباشرة مع المعلن.`.slice(0, 160);
   let html = template;
   const swap = (pattern, value) => {
     if (!pattern.test(html)) throw new Error("Offers template is missing " + pattern);
