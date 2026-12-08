@@ -206,6 +206,10 @@ assert.ok(installPages.every(page => page.includes("pwa.js?v=20261207-first-visi
   "Every page that displays the install invitation must load the refreshed first-visit PWA script.");
 assert.ok(installPages.every(page => !page.includes("dismissInstallBtn") && !page.includes("install-dismiss")),
   "The install invitation must not show a close control on any public page.");
+const listingPagesBuilder = await read("scripts/build-listing-pages.mjs");
+assert.ok(installPages.slice(3).every(page => !page.includes("بدون عمولة") && !page.includes("لا تتقاضى عمولة على البيع أو التنازل")) &&
+  !listingPagesBuilder.includes("بدون عمولة"),
+  "Scheduled area-page generation must not restore unsupported no-commission claims.");
 const staticAdFiles = (await readdir(new URL("../../ads/", import.meta.url))).filter(file => /\.html$/i.test(file));
 const staticAdPages = await Promise.all(staticAdFiles.map(file => read("ads/" + file)));
 assert.ok(propertyTemplate.includes("pwa.js?v=20261207-first-visit-install-2") &&
