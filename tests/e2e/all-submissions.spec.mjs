@@ -332,3 +332,29 @@ test("synthetic test-property fixtures are hidden from public preview pages", as
   await expect(grid).not.toContainText("محل تجاري وهمي");
   await expect(grid.locator(".empty-state")).toContainText("لا توجد عروض منشورة حاليًا");
 });
+
+test("homepage hub presents six primary sections and four compact shortcuts", async ({ page }) => {
+  await page.goto("/");
+  const grid = page.locator("#sections .home-hub-grid");
+  const cards = grid.locator(".home-hub-card");
+  const shortcuts = page.locator("#sections .home-hub-quicklinks a");
+
+  await expect(cards).toHaveCount(6);
+  await expect(shortcuts).toHaveCount(4);
+  await expect(cards.nth(0)).toContainText("العقارات");
+  await expect(cards.nth(1)).toContainText("سوق الخدمات");
+  await expect(cards.nth(2)).toContainText("الشركات");
+  await expect(cards.nth(3)).toContainText("الدليل العقاري");
+  await expect(cards.nth(4)).toContainText("دليل الأسعار");
+  await expect(cards.nth(5)).toContainText("اطلب عقارك");
+
+  const columns = await grid.evaluate(element =>
+    getComputedStyle(element).gridTemplateColumns.trim().split(/\\s+/).length
+  );
+  expect(columns).toBe(3);
+  await expect(shortcuts.nth(0)).toContainText("طلبات العملاء");
+  await expect(shortcuts.nth(1)).toContainText("حاسبة التنازل");
+  await expect(shortcuts.nth(2)).toContainText("إعلاناتي");
+  await expect(shortcuts.nth(3)).toContainText("أعلن معنا");
+});
+
