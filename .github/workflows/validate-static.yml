@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - integration/guest-service-property-matching-20261207
       - feat/unified-email-auth-notifications-20261116
       - fix/property-location-and-admin-feedback-20261115
       - feat/buyer-notifications-all-and-matched
