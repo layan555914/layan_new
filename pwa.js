@@ -1,5 +1,5 @@
 // ASYUT AQAR — app mode (PWA): offline shell + the «تطبيق أسيوط عقار» install bar.
-// The bar sits beside the homepage brand and invites installation from the first visit,
+// The bar sits beside the public-page brand and invites installation from the first visit,
 // never inside the installed app. The visitor can use the install button whenever ready.
 // Android / Chrome: «تثبيت» opens the browser's own install window.
 // iPhone / Safari (no install window for websites): «تثبيت» opens a two-step guide.
@@ -42,8 +42,8 @@
   ensureManifest();
   const banner = ensureInstallBanner();
   const mountInstallBannerBesideBrand = element => {
-    const header = document.querySelector("header.topbar");
-    const brand = header?.querySelector(".brand");
+    const header = document.querySelector("header.topbar, header.info-topbar");
+    const brand = header?.querySelector(".brand, .info-brand");
     if (!header || !brand || !element) return;
 
     let group = brand.parentElement;
