@@ -121,7 +121,7 @@
 
 
 /* Keep the app-install action beside the brand in every public-page header. */
-header.topbar > .brand-install-group {
+header.topbar > .brand-install-group, header.info-topbar > .brand-install-group {
   display: flex;
   flex: 0 1 auto;
   align-items: center;
@@ -129,11 +129,11 @@ header.topbar > .brand-install-group {
   min-width: 0;
   max-width: 100%;
 }
-header.topbar > .brand-install-group > .brand {
+header.topbar > .brand-install-group, header.info-topbar > .brand-install-group > .brand {
   flex: 0 0 auto;
   min-width: 0;
 }
-header.topbar > .brand-install-group > .install-app-banner {
+header.topbar > .brand-install-group, header.info-topbar > .brand-install-group > .install-app-banner {
   position: static !important;
   inset: auto !important;
   z-index: auto !important;
@@ -152,22 +152,22 @@ header.topbar > .brand-install-group > .install-app-banner {
   box-shadow: none !important;
   gap: 0 !important;
 }
-header.topbar > .brand-install-group .install-app-icon,
-header.topbar > .brand-install-group .install-app-banner > span {
+header.topbar > .brand-install-group, header.info-topbar > .brand-install-group .install-app-icon,
+header.topbar > .brand-install-group, header.info-topbar > .brand-install-group .install-app-banner > span {
   display: none !important;
 }
-header.topbar > .brand-install-group #installAppBtn {
+header.topbar > .brand-install-group, header.info-topbar > .brand-install-group #installAppBtn {
   min-height: 36px;
   padding: 7px 12px;
   border-radius: 999px;
   white-space: nowrap;
 }
 @media (max-width: 520px) {
-  header.topbar > .brand-install-group {
+  header.topbar > .brand-install-group, header.info-topbar > .brand-install-group {
     gap: 8px;
     align-self: flex-start;
   }
-  header.topbar > .brand-install-group #installAppBtn {
+  header.topbar > .brand-install-group, header.info-topbar > .brand-install-group #installAppBtn {
     min-height: 34px;
     padding: 6px 9px;
     font-size: 11px;
