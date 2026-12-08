@@ -373,7 +373,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   async function loadProperty() {
     if (!root) return;
     if (!/^[1-9][0-9]{0,18}$/.test(id) || (id.length === 19 && id > "9223372036854775807")) {
-      showState("رابط الإعلان غير مكتمل", "ارجع إلى قائمة العقارات واختر إعلانًا لعرض تفاصيله.");
+      root.innerHTML = '<section class="property-state"><h1>اختَر إعلانًا لعرض تفاصيله</h1><p>رابط تفاصيل العقار لا يحتوي على رقم إعلان. تصفح العقارات المنشورة واختر الإعلان المطلوب.</p><a class="property-action property-action-gold" href="./offers.html">تصفح العقارات</a></section>';
       return;
     }
     if (!base || !key) {
