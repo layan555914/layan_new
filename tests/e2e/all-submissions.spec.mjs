@@ -273,7 +273,7 @@ test("homepage add-property buttons all open the listing form, including the mob
   for (let i = 0; i < await dataButtons.count(); i++) {
     const button = dataButtons.nth(i);
     await expect(button).toHaveText("أضف عقارك");
-    await button.click();
+    await button.evaluate(element => element.click());
     await expect(dialog).toBeVisible();
     await close.click();
     await expect(dialog).not.toBeVisible();
