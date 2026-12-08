@@ -405,9 +405,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const installBanner = $("installAppBanner");
   const installButton = $("installAppBtn");
   const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("./sw.js").catch(error => console.warn("تعذر تسجيل وضع العمل دون اتصال:", error));
-  }
+  // pwa.js is the single owner of service-worker registration and install UI.
   // pwa.js owns the install bar where it is loaded (when to show it, the install window, the iPhone guide).
   const pwaOwnsInstall = () => !!window.__asyutPwa || !!document.querySelector('script[src*="pwa.js"]');
   window.addEventListener("beforeinstallprompt", event => {
