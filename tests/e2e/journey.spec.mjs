@@ -10,7 +10,7 @@ function makeOffer(overrides = {}) {
   return {
     id: FIRST_ID,
     owner_id: USER_ID,
-    title: "شقة اختبار أسيوط الجديدة",
+    title: "شقة مميزة بأسيوط الجديدة",
     governorate: "أسيوط",
     city: "أسيوط الجديدة",
     area: "الهضبة",
@@ -22,7 +22,7 @@ function makeOffer(overrides = {}) {
     remaining_amount: 650000,
     assignment_fee: 25000,
     monthly_installment: 8000,
-    description: "عرض اختباري لقياس رحلة المستخدم من البحث حتى مشاهدة تفاصيل العقار.",
+    description: "عقار سكني بموقع مناسب داخل أسيوط الجديدة، مع تفاصيل واضحة للتواصل والاستفسار.",
     contact_name: "معلن اختبار",
     contact_phone: "01012345678",
     image_urls: [],
@@ -271,7 +271,7 @@ test("customer can search, open, save, submit, track and admin-review a property
     }));
     expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth + 1);
   }
-  await expect(page.locator("#offersGrid .offer-card").first()).toContainText("شقة اختبار أسيوط الجديدة");
+  await expect(page.locator("#offersGrid .offer-card").first()).toContainText("شقة مميزة بأسيوط الجديدة");
 
   await page.locator("#heroPurposeFilter").selectOption("تنازل");
   await page.locator("#heroTypeFilter").selectOption("شقة");
@@ -284,7 +284,7 @@ test("customer can search, open, save, submit, track and admin-review a property
   // 2. The property details route must accept the database's bigint ID.
   await page.locator("#offersGrid .details-button").click();
   await expect(page).toHaveURL(/property\.html\?id=101/);
-  await expect(page.locator("#propertyDetailsRoot")).toContainText("شقة اختبار أسيوط الجديدة");
+  await expect(page.locator("#propertyDetailsRoot")).toContainText("شقة مميزة بأسيوط الجديدة");
   await expect(page.locator("#propertyDetailsRoot a[href^='tel:']").first()).toBeVisible();
 
   // 3. Saving an offer is reflected on the dedicated favorites page.
@@ -292,7 +292,7 @@ test("customer can search, open, save, submit, track and admin-review a property
   await page.locator("#offersGrid [data-favorite-id='101']").click();
   await expect(page.locator("#offersGrid [data-favorite-id='101']")).toHaveAttribute("aria-pressed", "true");
   await page.goto("/favorites.html");
-  await expect(page.locator("#favoritesGrid")).toContainText("شقة اختبار أسيوط الجديدة");
+  await expect(page.locator("#favoritesGrid")).toContainText("شقة مميزة بأسيوط الجديدة");
   await expect(page.locator("#favoritesCount")).toContainText("1");
 
   // 4. Account creation remains available from the explicit login action.
@@ -498,7 +498,7 @@ test("property cards and detail pages open the Facebook sharer with the canonica
   // The property card uses the static ad page, not a generic details query URL.
   await page.goto("/");
   const card = page.locator("#offersGrid .offer-card").first();
-  await expect(card).toContainText("شقة اختبار أسيوط الجديدة");
+  await expect(card).toContainText("شقة مميزة بأسيوط الجديدة");
   const cardShare = card.locator(".asyut-item-share");
   await expect(cardShare).toBeVisible();
   await expect(cardShare).toContainText("مشاركة على فيسبوك");
@@ -509,12 +509,12 @@ test("property cards and detail pages open the Facebook sharer with the canonica
   expect(target.hostname).toBe("www.facebook.com");
   expect(target.pathname).toBe("/sharer/sharer.php");
   expect(target.searchParams.get("u")).toMatch(/\/ads\/101\.html$/);
-  expect(target.searchParams.get("quote")).toContain("شقة اختبار أسيوط الجديدة");
+  expect(target.searchParams.get("quote")).toContain("شقة مميزة بأسيوط الجديدة");
 
   // Details page exposes a Facebook button on both desktop and mobile, even with WhatsApp present.
   await page.goto("/property.html?id=101");
   const propertyRoot = page.locator("#propertyDetailsRoot");
-  await expect(propertyRoot).toContainText("شقة اختبار أسيوط الجديدة");
+  await expect(propertyRoot).toContainText("شقة مميزة بأسيوط الجديدة");
   if ((page.viewportSize()?.width || 1365) <= 500) {
     await expect(propertyRoot.getByRole("link", { name: "واتساب صاحب الإعلان", exact: true })).toBeVisible();
     const mobileBar = page.locator(".property-mobile-contact");
@@ -535,7 +535,7 @@ test("property cards and detail pages open the Facebook sharer with the canonica
   target = new URL(opened);
   expect(target.hostname).toBe("www.facebook.com");
   expect(target.searchParams.get("u")).toMatch(/\/ads\/101\.html$/);
-  expect(target.searchParams.get("quote")).toContain("شقة اختبار أسيوط الجديدة");
+  expect(target.searchParams.get("quote")).toContain("شقة مميزة بأسيوط الجديدة");
 
   // Generated listing pages must load the cache-busted sharing assets too.
   offers.push(makeOffer({
