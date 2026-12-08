@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v208-preview-fixture-filter-20261207";
+const CACHE_NAME = "asyut-aqar-shell-v209-home-install-visible-20261208";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -99,6 +99,7 @@ const APP_SHELL = [
   "./assets/brand/mascot.webp",
   "./manifest.json",
   "./pwa.js?v=20261207-first-visit-install-2",
+  "./assets/theme/home-footer-opportunities-compact.css?v=20261208-home-install-next-to-brand-2",
   "./assets/theme/install-app.css?v=20261207-first-visit-1",
   "./icon.svg",
   "./assets/build/home.min.css?v=324ba89cabdce679",
