@@ -204,6 +204,8 @@ assert.ok(homeTopbarStart >= 0 && homeBrandEnd > homeTopbarStart &&
   "The homepage first-visit install action must sit beside the logo in the top navigation, before the main menu.");
 assert.ok(installPages.every(page => page.includes("pwa.js?v=20261207-first-visit-install-2")),
   "Every page that displays the install invitation must load the refreshed first-visit PWA script.");
+assert.ok(installPages.every(page => !page.includes("dismissInstallBtn") && !page.includes("install-dismiss")),
+  "The install invitation must not show a close control on any public page.");
 const staticAdFiles = (await readdir(new URL("../../ads/", import.meta.url))).filter(file => /\.html$/i.test(file));
 const staticAdPages = await Promise.all(staticAdFiles.map(file => read("ads/" + file)));
 assert.ok(propertyTemplate.includes("pwa.js?v=20261207-first-visit-install-2") &&
