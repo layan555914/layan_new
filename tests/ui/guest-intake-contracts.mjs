@@ -152,7 +152,7 @@ assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requ
   sw.includes('"./buyer-requests.js?v=20261201-consent-only-1"') &&
   sw.includes('"./admin-buyer-board.js?v=20261201-consent-review-1"'),
   "The public buyer board must be linked from navigation/forms and included in the PWA shell.");
-assert.ok(sw.includes("asyut-aqar-shell-v209-unified-first-visit-install-header-20261208") &&
+assert.ok(sw.includes("asyut-aqar-shell-v210-install-prompt-dismissal-20261209") &&
   sw.includes("./pwa.js?v=20261208-unified-header-install-1"),
   "The service worker must install the refreshed shell containing the unified first-visit PWA script.");
 const appShellMatch = sw.match(/const APP_SHELL = \[([\s\S]*?)\];/);
@@ -201,6 +201,12 @@ assert.ok(pwa.includes("views >= 1") && !pwa.includes("views >= 2") &&
   pwa.includes("} else {\n    // Show the site invitation on the first visit on every supported browser.") &&
   pwa.includes("showBanner();"),
   "The PWA install invitation must be shown from the first visit on browsers with or without a native install prompt event.");
+const installHandler = pwa.slice(pwa.indexOf("async function install()"), pwa.indexOf("installButton?.addEventListener"));
+assert.ok(installHandler.includes('if (choice?.outcome === "accepted") hide();') &&
+  installHandler.includes("else showBanner();") &&
+  installHandler.includes("catch (error)") &&
+  !installHandler.includes("await promptEvent.userChoice;\\n      installPrompt = null;\\n      hide();"),
+  "Dismissing or failing the native install prompt must keep the install action visible; hide it only after acceptance or appinstalled.");
 const homeTopbarStart = index.indexOf('<header class="topbar">');
 const homeBrandEnd = index.indexOf('</a>', index.indexOf('<a class="brand"', homeTopbarStart));
 const homeInstallAt = index.indexOf('id="installAppBanner"', homeTopbarStart);
