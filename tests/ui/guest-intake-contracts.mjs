@@ -202,7 +202,7 @@ assert.ok(homeTopbarStart >= 0 && homeBrandEnd > homeTopbarStart &&
   homeInstallAt > homeBrandEnd && homeInstallAt < homeNavAt &&
   index.indexOf('id="installAppBanner"') === homeInstallAt,
   "The homepage first-visit install action must sit beside the logo in the top navigation, before the main menu.");
-assert.ok(installPages.every(page => page.includes("pwa.js?v=20261207-first-visit-install-2")),
+assert.ok(installPages.every(page => page.includes("pwa.js?v=20261208-unified-header-install-1")),
   "Every page that displays the install invitation must load the refreshed first-visit PWA script.");
 assert.ok(installPages.every(page => !page.includes("dismissInstallBtn") && !page.includes("install-dismiss")),
   "The install invitation must not show a close control on any public page.");
@@ -212,9 +212,9 @@ assert.ok(installPages.slice(3).every(page => !page.includes("بدون عمول�
   "Scheduled area-page generation must not restore unsupported no-commission claims.");
 const staticAdFiles = (await readdir(new URL("../../ads/", import.meta.url))).filter(file => /\.html$/i.test(file));
 const staticAdPages = await Promise.all(staticAdFiles.map(file => read("ads/" + file)));
-assert.ok(propertyTemplate.includes("pwa.js?v=20261207-first-visit-install-2") &&
+assert.ok(propertyTemplate.includes("pwa.js?v=20261208-unified-header-install-1") &&
   staticAdPages.length > 0 &&
-  staticAdPages.every(page => page.includes("pwa.js?v=20261207-first-visit-install-2")),
+  staticAdPages.every(page => page.includes("pwa.js?v=20261208-unified-header-install-1")),
   "New listing pages must use the refreshed PWA script, and every existing static listing page must load it.");
 assert.ok(offers.includes("الإعلان العادي مجاني") &&
   offers.includes("عمولة تلقائية") &&
@@ -228,7 +228,7 @@ assert.ok(index.includes("عرض تعريفي للشركة") &&
   !index.includes("شركاء أسيوط عقار") &&
   !featured.includes("الراعي الرسمي لمنصة أسيوط عقار") &&
   !area.includes("لا تتقاضى عمولة على البيع أو التنازل") &&
-  priceGuide.includes("pwa.js?v=20261207-first-visit-install-2"),
+  priceGuide.includes("pwa.js?v=20261208-unified-header-install-1"),
   "Public copy must not imply official sponsorship or partnerships and area-page commission claims must be corrected.");
 
 assert.ok(serviceMigration.includes("private.guest_service_submissions") &&
