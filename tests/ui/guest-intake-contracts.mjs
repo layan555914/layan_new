@@ -152,7 +152,7 @@ assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requ
   sw.includes('"./buyer-requests.js?v=20261201-consent-only-1"') &&
   sw.includes('"./admin-buyer-board.js?v=20261201-consent-review-1"'),
   "The public buyer board must be linked from navigation/forms and included in the PWA shell.");
-assert.ok(sw.includes("asyut-aqar-shell-v207-guest-service-intake-first-visit-install-20261207") &&
+assert.ok(sw.includes("asyut-aqar-shell-v208-preview-fixture-filter-20261207") &&
   sw.includes("./pwa.js?v=20261207-first-visit-install-2"),
   "The service worker must install a fresh shell containing the first-visit PWA script.");
 assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261207-admin-guest-service-matching-1"),
@@ -160,11 +160,11 @@ assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-gu
 assert.ok(requests.includes("اعتمدتها الإدارة") && requests.includes("لا يظهر طلب العميل للعامة إلا بموافقته وبعد مراجعة الإدارة"),
   "The buyer request page must explain admin-only intake and consent-gated public summaries.");
 assert.ok(offers.includes("gubabase.js?v=20261203-property-video-details-1") &&
-  offers.includes("app.js?v=20261204-submit-feedback-1") &&
+  offers.includes("app.js?v=20261207-preview-fixture-filter-1") &&
   offers.includes("buyer.js?v=20261203-building-tower-1") &&
   index.includes("buyer.js?v=20261203-building-tower-1") &&
   sw.includes("./gubabase.js?v=20261203-property-video-details-1") &&
-  sw.includes("./app.js?v=20261204-submit-feedback-1") &&
+  sw.includes("./app.js?v=20261207-preview-fixture-filter-1") &&
   sw.includes("./buyer.js?v=20261203-building-tower-1"),
   "Guest submission helpers and forms must use matching versioned PWA assets.");
 
@@ -264,7 +264,7 @@ assert.ok(admin.includes("function serviceCard(row)") &&
   adminHtml.includes('data-guest-service-count') &&
   adminGuestCss.includes("grid-template-columns:repeat(3,minmax(0,1fr))"),
   "Guest service submissions must appear in the admin review workspace with owner approval controls.");
-assert.ok(sw.includes("asyut-aqar-shell-v207-guest-service-intake-first-visit-install-20261207") &&
+assert.ok(sw.includes("asyut-aqar-shell-v208-preview-fixture-filter-20261207") &&
   sw.includes("./marketplace.js?v=20261207-guest-service-intake-1") &&
   sw.includes("./gubabase.js?v=20261207-guest-service-intake-1") &&
   sw.includes("./admin-guest-intake.js?v=20261207-admin-guest-service-matching-1"),
