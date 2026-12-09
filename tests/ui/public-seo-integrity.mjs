@@ -44,11 +44,17 @@ for (const item of [
   assert.ok(metaContent(item.html, "name", "description").length >= 60, item.path + " must have a useful search description");
   assert.ok(item.html.includes("<title>" + item.title), item.path + " must have a descriptive title");
   assert.ok(item.html.includes("<main") && item.html.includes("<h1"), item.path + " must contain real visible page content");
+  assert.ok(!item.html.includes("01007044265") && !item.html.includes("tel:+201007044265"), item.path + " must not expose the outdated contact number");
+  assert.ok(!item.html.includes("الشراكات"), item.path + " must not describe the platform's optional promotion as partnerships");
 }
+
+assert.ok(about.includes("دون إنشاء حساب") && about.includes("رمز تحقق"), "About page must explain guest submissions and email-code account linking");
+assert.ok(terms.includes("دون إنشاء حساب") && terms.includes("رمز تحقق"), "Terms must describe guest submissions and email-code verification");
+assert.ok(!terms.includes("سرية كلمة المرور") && !terms.includes("تحتاج حسابًا مؤكدًا"), "Terms must not describe the retired password-required flow");
 
 assert.equal(canonical(genericProperty), "https://www.asyutq.com/property.html", "generic detail shell must have a self-referencing canonical");
 assert.ok(genericProperty.includes('name="robots" content="noindex,follow"'), "generic property shell must be excluded from search results");
-assert.ok(propertyRuntime.includes("تصفح العقارات"), "missing listing IDs must lead to the actual listings page");
+assert.ok(propertyRuntime.includes("تصفح العقارات") && propertyRuntime.includes('href="./offers.html"'), "missing listing IDs must link to the actual published listings page");
 assert.ok(!propertyRuntime.includes("noindex"), "real listing runtime must not disable indexing globally");
 
 const adUrls = sitemapUrls.filter(url => url.startsWith("https://www.asyutq.com/ads/") && url.endsWith(".html"));
