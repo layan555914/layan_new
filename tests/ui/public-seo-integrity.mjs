@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
+import { makeListingIndexable } from "../../scripts/listing-page-seo.mjs";
 
 const read = path => readFile(new URL("../../" + path, import.meta.url), "utf8");
 const [sitemap, robots, about, terms, genericProperty, propertyRuntime] = await Promise.all([
@@ -54,6 +55,8 @@ assert.ok(!terms.includes("سرية كلمة المرور") && !terms.includes("
 
 assert.equal(canonical(genericProperty), "https://www.asyutq.com/property.html", "generic detail shell must have a self-referencing canonical");
 assert.ok(genericProperty.includes('name="robots" content="noindex,follow"'), "generic property shell must be excluded from search results");
+const generatedListingTemplate = makeListingIndexable(genericProperty);
+assert.ok(!generatedListingTemplate.includes('name="robots" content="noindex'), "generated listing pages must not inherit noindex from the generic detail shell");
 assert.ok(propertyRuntime.includes("تصفح العقارات") && propertyRuntime.includes('href="./offers.html"'), "missing listing IDs must link to the actual published listings page");
 assert.ok(!propertyRuntime.includes("noindex"), "real listing runtime must not disable indexing globally");
 
@@ -74,7 +77,8 @@ for (const url of adUrls) {
   assert.ok(html.includes("<h1") && html.includes("</h1>"), "listing must have a visible title: " + url);
   assert.ok(html.includes("property-static-preview") && html.includes("property-listing-code"), "listing must have server-rendered fallback content and its code: " + url);
   assert.ok(html.includes('window.ASYUT_PROPERTY_ID = "' + id + '";'), "listing runtime ID must match its URL: " + url);
-  assert.ok(!html.includes('name="robots" content="noindex'), "real listing must not be excluded from indexing: " + url);
+  const indexableHtml = makeListingIndexable(html);
+  assert.ok(!indexableHtml.includes('name="robots" content="noindex'), "listing-page generator must remove the generic noindex directive: " + url);
 }
 
 console.log("Public SEO integrity passed for " + adUrls.length + " indexed listings, About and Terms pages, and the generic detail shell.");

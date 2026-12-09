@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { makeListingIndexable } from "./listing-page-seo.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://www.asyutq.com";
@@ -139,7 +140,7 @@ function listingPage(template, row) {
     offers: Number(row.total_price) > 0 ? { "@type": "Offer", price: Number(row.total_price), priceCurrency: "EGP", availability: "https://schema.org/InStock" } : undefined
   };
 
-  let html = template;
+  let html = makeListingIndexable(template);
   const swap = (pattern, value) => {
     if (!pattern.test(html)) throw new Error("Template is missing " + pattern);
     html = html.replace(pattern, value);
