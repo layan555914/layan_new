@@ -103,7 +103,7 @@ assert.ok(featuredPageSource.includes('featuredRows("featured_services", "market
 assert.doesNotMatch(featuredPageSource, /SERVICE_CATEGORIES/, "all approved service categories must be eligible for admin featured placement");
 assert.ok(featuredHtml.includes("./featured.js?v=20261202-2"), "featured page must bust the cached script after ordering changes");
 const sw = read("sw.js");
-assert.ok(sw.includes("asyut-aqar-shell-v210-install-prompt-dismissal-20261209") &&
+assert.ok(sw.includes("asyut-aqar-shell-v211-hide-install-flash-20261209") &&
   sw.includes("./admin-guest-intake.js?v=20261207-admin-guest-service-matching-1"),
   "service worker cache must retain guest service intake assets in the refreshed PWA shell");
 assert.ok(sw.includes("content-placements.js?v=20261202-1"), "public placement helper must be cached");

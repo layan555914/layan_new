@@ -37,3 +37,35 @@ test("native install prompt dismissal keeps the install action visible; acceptan
   await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
   await expect(banner).toBeHidden();
 });
+
+test("standalone launch never flashes the install action", async ({ browser, request }) => {
+  const response = await request.get("/");
+  expect(response.ok()).toBeTruthy();
+  const html = await response.text();
+  expect(html).toMatch(/<div\b(?=[^>]*\bid=["']installAppBanner["'])(?=[^>]*\bhidden(?:\s|>|=))[^>]*>/);
+
+  const context = await browser.newContext();
+  await context.addInitScript(() => {
+    const browserMatchMedia = window.matchMedia.bind(window);
+    window.matchMedia = query => {
+      if (query === "(display-mode: standalone)") {
+        return {
+          matches: true,
+          media: query,
+          onchange: null,
+          addListener() {},
+          removeListener() {},
+          addEventListener() {},
+          removeEventListener() {},
+          dispatchEvent() { return true; }
+        };
+      }
+      return browserMatchMedia(query);
+    };
+  });
+
+  const standalonePage = await context.newPage();
+  await standalonePage.goto("/");
+  await expect(standalonePage.locator("#installAppBanner")).toBeHidden();
+  await context.close();
+});
