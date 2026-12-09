@@ -215,6 +215,8 @@ assert.ok(homeTopbarStart >= 0 && homeBrandEnd > homeTopbarStart &&
   homeInstallAt > homeBrandEnd && homeInstallAt < homeNavAt &&
   index.indexOf('id="installAppBanner"') === homeInstallAt,
   "The homepage first-visit install action must sit beside the logo in the top navigation, before the main menu.");
+assert.ok(/<div\\b(?=[^>]*\\bid="installAppBanner")(?=[^>]*\\bhidden\\b)[^>]*>/.test(index),
+  "The static homepage install action must start hidden to prevent a flash in standalone app mode.");
 assert.ok(installPages.every(page => page.includes("pwa.js?v=20261208-unified-header-install-1")),
   "Every page that displays the install invitation must load the refreshed first-visit PWA script.");
 assert.ok(installPages.every(page => !page.includes("dismissInstallBtn") && !page.includes("install-dismiss")),
