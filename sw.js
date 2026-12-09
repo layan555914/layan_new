@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v210-install-prompt-dismissal-20261209";
+const CACHE_NAME = "asyut-aqar-shell-v211-hide-install-flash-20261209";
 const APP_SHELL = [
   "./",
   "./index.html",
