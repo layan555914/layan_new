@@ -7,25 +7,29 @@ test("native install prompt dismissal keeps the install action visible; acceptan
   await expect(banner).toBeVisible();
   await expect(install).toBeVisible();
 
-  const dispatchPrompt = outcome => page.evaluate(value => {
+  const dispatchPrompt = (outcome, rejectPrompt = false) => page.evaluate(({ value, fail }) => {
     const event = new Event("beforeinstallprompt", { cancelable: true });
     event.prompt = () => {
       window.__asyutInstallPromptCalls = (window.__asyutInstallPromptCalls || 0) + 1;
+      return fail ? Promise.reject(new Error("Install prompt unavailable")) : Promise.resolve();
     };
     event.userChoice = Promise.resolve({ outcome: value });
     window.dispatchEvent(event);
     return event.defaultPrevented;
-  }, outcome);
+  }, { value: outcome, fail: rejectPrompt });
+
+  expect(await dispatchPrompt("dismissed", true)).toBe(true);
+  await install.click();
+  await expect(banner).toBeVisible();
 
   expect(await dispatchPrompt("dismissed")).toBe(true);
   await install.click();
   await expect(banner).toBeVisible();
-  expect(await page.evaluate(() => window.__asyutInstallPromptCalls)).toBe(1);
 
   expect(await dispatchPrompt("accepted")).toBe(true);
   await install.click();
   await expect(banner).toBeHidden();
-  expect(await page.evaluate(() => window.__asyutInstallPromptCalls)).toBe(2);
+  expect(await page.evaluate(() => window.__asyutInstallPromptCalls)).toBe(3);
 
   // The browser may report installation independently of the prompt result.
   await dispatchPrompt("dismissed");
