@@ -134,7 +134,7 @@
       const promptEvent = installPrompt;
       installPrompt = null;
       try {
-        promptEvent.prompt();
+        await promptEvent.prompt();
         const choice = await promptEvent.userChoice;
         if (choice?.outcome === "accepted") hide();
         else showBanner();
