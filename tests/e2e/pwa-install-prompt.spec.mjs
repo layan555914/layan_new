@@ -42,7 +42,7 @@ test("standalone launch never flashes the install action", async ({ browser, req
   const response = await request.get("/");
   expect(response.ok()).toBeTruthy();
   const html = await response.text();
-  expect(html).toMatch(/<div\\b(?=[^>]*\\bid=["']installAppBanner["'])(?=[^>]*\\bhidden(?:\\s|>|=))[^>]*>/);
+  expect(html).toMatch(/<div\b(?=[^>]*\bid=["']installAppBanner["'])(?=[^>]*\bhidden(?:\s|>|=))[^>]*>/);
 
   const context = await browser.newContext();
   await context.addInitScript(() => {
