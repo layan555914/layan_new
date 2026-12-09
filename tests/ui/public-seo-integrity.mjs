@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
+import { makeListingIndexable } from "../../scripts/listing-page-seo.mjs";
 
 const read = path => readFile(new URL("../../" + path, import.meta.url), "utf8");
 const [sitemap, robots, about, terms, genericProperty, propertyRuntime] = await Promise.all([
