@@ -9,6 +9,8 @@
 /* One Arabic/Latin family across public pages and the admin dashboard. */
 html body {
   font-family: var(--aa-font-ar) !important;
+  font-size: var(--aa-font-size-body) !important;
+  line-height: 1.75 !important;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
