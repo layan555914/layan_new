@@ -112,7 +112,7 @@
   if (!document.querySelector('link[data-asyut-villa-bright="global"]')) {
     const villaBright = document.createElement("link");
     villaBright.rel = "stylesheet";
-    villaBright.href = "/assets/theme/villa-bright-unified.css?v=20261120-1";
+    villaBright.href = "/assets/theme/villa-bright-unified.css?v=20261210-sitewide-brighter-1";
     villaBright.dataset.asyutVillaBright = "global";
     document.head.appendChild(villaBright);
   }
