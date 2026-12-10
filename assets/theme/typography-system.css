@@ -1,0 +1,100 @@
+/* ASYUT AQAR — typography-only system.
+   Readex Pro, consistent Arabic hierarchy and text weights.
+   Typography properties only: no color, spacing, positioning, sizing, grid or layout rules. */
+:root {
+  --aa-font-ar: "Readex Pro", "Alexandria", Tahoma, Arial, sans-serif;
+  --aa-font-size-body: 15px;
+}
+
+/* One Arabic/Latin family across public pages and the admin dashboard. */
+html body {
+  font-family: var(--aa-font-ar) !important;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+html body :is(
+  h1, h2, h3, h4, h5, h6,
+  p, li, a, label, small, strong, b, em,
+  blockquote, figcaption, summary, dt, dd, th, td,
+  legend, caption, button, input, select, textarea,
+  span:not(.material-icons):not([class*="icon"]):not([class^="fa"]),
+  .eyebrow, .section-heading, .topbar nav, .brand small,
+  .btn, .muted, .text-muted, .description, .form-note,
+  .offer-price-main, .details-price-highlight, .listing-price,
+  .property-price-highlight, .status-message
+) {
+  font-family: var(--aa-font-ar) !important;
+  letter-spacing: 0 !important;
+}
+
+/* Desktop hierarchy: H1 30px, H2 24px, H3 19px. */
+html body :is(h1) {
+  font-size: 30px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+}
+html body :is(h2) {
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  line-height: 1.42 !important;
+}
+html body :is(h3) {
+  font-size: 19px !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+}
+html body :is(h4) {
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+}
+html body :is(h5, h6) {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  line-height: 1.55 !important;
+}
+
+/* Supporting text, controls, navigation and prices. */
+html body :is(p, li, .description, .muted, .text-muted, .form-note) {
+  line-height: 1.8 !important;
+}
+html body :is(small, .small, .eyebrow) {
+  font-size: 12px !important;
+  line-height: 1.65 !important;
+}
+html body :is(header nav a, .topbar nav a, .info-topbar nav a, .adm-top-actions a) {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.55 !important;
+}
+html body :is(button, .btn, .adm-btn, input, select, textarea) {
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+}
+html body :is(button, .btn, .adm-btn) {
+  font-weight: 600 !important;
+}
+html body :is(input, select, textarea, label) {
+  font-weight: 500 !important;
+}
+html body :is(.offer-price-main, .details-price-highlight, .listing-price, .property-price-highlight) {
+  font-size: 19px !important;
+  font-weight: 700 !important;
+  line-height: 1.5 !important;
+}
+
+/* Compact but legible mobile scale, without changing component geometry. */
+@media (max-width: 600px) {
+  html body :is(h1) {
+    font-size: 22px !important;
+    line-height: 1.45 !important;
+  }
+  html body :is(h2) {
+    font-size: 20px !important;
+    line-height: 1.5 !important;
+  }
+  html body :is(h3) {
+    font-size: 18px !important;
+    line-height: 1.5 !important;
+  }
+}
