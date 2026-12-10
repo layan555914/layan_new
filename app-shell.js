@@ -38,7 +38,7 @@
     font.dataset.asyutFont = "readex-pro";
     document.head.appendChild(font);
   }
-  
+  if (!document.querySelector('link[data-asyut-typography="global"]')) {
     const type = document.createElement("link");
     type.rel = "stylesheet";
     type.href = "/assets/theme/sitewide-typography.css?v=20261116-1";
