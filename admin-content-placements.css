@@ -1,3 +1,4 @@
+@import url("./assets/theme/brand-system.css?v=20261210-brand-system-1");
 /* ASYUT AQAR — unified content placement controls */
 .cp-workspace { margin-top: 18px; }
 .cp-summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:14px 0; }
