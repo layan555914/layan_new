@@ -1,0 +1,140 @@
+/* ASYUT AQAR — single brand source of truth
+   Bright warm surfaces, espresso-brown navigation, champagne-gold actions,
+   terracotta highlights, and one Readex Pro Arabic font family. */
+html:root {
+  color-scheme: light;
+  --aa-page:#FFFCF8;
+  --aa-surface:#FFFFFF;
+  --aa-surface-soft:#FFF8F1;
+  --aa-surface-warm:#FFF3E5;
+  --aa-ink:#352920;
+  --aa-muted:#705D4E;
+  --aa-line:#EAD8C6;
+  --aa-brand:#A94F32;
+  --aa-brand-hover:#873E28;
+  --aa-brand-soft:#FCEDE4;
+  --aa-accent:#E8B75F;
+  --aa-accent-soft:#FFF0D1;
+  --aa-danger:#B6503A;
+  --aa-success:#397451;
+  --aa-espresso:#654832;
+  --aa-espresso-2:#7B5A42;
+  --aa-sand:#FFF4E8;
+  --aa-cream:#FFFCF8;
+  --aa-peach:#F5DDBF;
+  --aa-copper:#E8B75F;
+  --aa-terracotta:var(--aa-brand);
+  --aa-terracotta-dark:var(--aa-brand-hover);
+  --aa-font-ar:"Readex Pro","Alexandria",Tahoma,Arial,sans-serif;
+  --aa-head:var(--aa-font-ar);
+  --aa-body:var(--aa-font-ar);
+  --aa-font-size-body:16px;
+  --aa-line-body:1.78;
+  /* Compatibility aliases for existing platform components. */
+  --navy:var(--aa-espresso);
+  --blue:var(--aa-espresso-2);
+  --gold:var(--aa-accent);
+  --gold-light:var(--aa-peach);
+  --red:var(--aa-danger);
+  --bg:var(--aa-page);
+  --text:var(--aa-ink);
+  --muted:var(--aa-muted);
+  --border:var(--aa-line);
+  --paper:var(--aa-surface);
+  --line:var(--aa-line);
+  --ink:var(--aa-ink);
+  --aa-shadow:0 8px 24px rgba(74,48,31,.075);
+  --aa-shadow-hover:0 14px 30px rgba(74,48,31,.12);
+}
+html body {
+  color:var(--aa-ink);
+  background-color:var(--aa-page);
+  font-family:var(--aa-font-ar)!important;
+  font-size:var(--aa-font-size-body);
+  line-height:var(--aa-line-body);
+  font-synthesis:none;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+}
+html body :is(h1,h2,h3,h4,h5,h6) {
+  color:var(--aa-ink);
+  font-family:var(--aa-font-ar)!important;
+  font-weight:700;
+  letter-spacing:0;
+  text-wrap:balance;
+}
+html body main h1 {font-size:clamp(1.65rem,2.9vw,2.35rem);line-height:1.38}
+html body main h2 {font-size:clamp(1.28rem,2.1vw,1.7rem);line-height:1.45}
+html body main h3 {font-size:clamp(1.02rem,1.4vw,1.2rem);line-height:1.5;font-weight:650}
+html body :is(p,li,dd,dt,figcaption) {line-height:1.78}
+html body :is(label,button,.btn,input,select,textarea,.eyebrow,.section-heading,.offer-price-main,.details-price-highlight) {
+  font-family:var(--aa-font-ar);
+  letter-spacing:0;
+}
+html body :is(input,select,textarea) {color:var(--aa-ink);background:#fff;border-color:#DFCBB7}
+html body :is(input,select,textarea)::placeholder {color:#887566;opacity:1}
+html body :is(input,select,textarea):focus-visible {
+  border-color:var(--aa-brand);
+  box-shadow:0 0 0 3px rgba(169,79,50,.14);
+}
+html body :is(header.topbar,header.info-topbar,.cd-topbar,.dir-admin-head) {
+  color:#FFFCF8;
+  background:linear-gradient(112deg,#806047 0%,#72533D 58%,#654832 100%);
+  border-bottom:2px solid var(--aa-accent);
+}
+html body :is(header.topbar,header.info-topbar,.cd-topbar,.dir-admin-head) :is(a,.brand,.brand strong,.info-brand,nav a) {color:#FFFCF8}
+html body :is(header.topbar,header.info-topbar) :is(.brand small,.info-brand small) {color:#F8E2C2}
+html body :is(header.topbar,header.info-topbar) nav a:is(:hover,.active,[aria-current="page"]) {
+  color:#fff;
+  background:rgba(255,255,255,.14);
+}
+html body :is(
+  .offer-card,.listing-card,.company-directory-card,.directory-card,.featured-card,
+  .mk-profile-card,.marketplace-card,.category-tile,.how-card,.audience-card,
+  .pricing-card,.company-card,.calculator-card,.details-panel,.filter-panel,
+  .search-panel,.directory-browser,.directory-method,.company-map-panel,
+  .directory-map-panel,.info-card,.info-doc,.info-grid article
+) {
+  background-color:#fff;
+  border-color:var(--aa-line);
+  box-shadow:var(--aa-shadow);
+}
+html body :is(.offer-card,.listing-card,.company-directory-card,.directory-card,.featured-card,.marketplace-card):hover {
+  box-shadow:var(--aa-shadow-hover);
+}
+html body :is(.offer-card h3,.listing-card h3,.company-directory-card h3,.directory-card h3,.featured-card h3) {
+  color:var(--aa-ink);
+  font-weight:700;
+}
+html body :is(.listing-price,.offer-price-main,.details-price-highlight,.directory-stat strong) {color:var(--aa-brand)}
+html body :is(.btn-gold,.btn-primary,.cd-live-action:not(.cd-live-action--secondary),.cd-primary-link) {
+  color:#382719;
+  background:linear-gradient(135deg,#F5D28A 0%,#E8B75F 100%);
+  border-color:#E8B75F;
+}
+html body :is(.btn-red,.property-action-gold,.company-contact-primary) {
+  color:#fff;
+  background:linear-gradient(135deg,#BD6948 0%,#A94F32 100%);
+  border-color:#A94F32;
+}
+html body :is(.category,.detail-chip,.directory-tag,.company-service-list li,.mk-chip,.filter-chip) {
+  color:#654B39;
+  background:#FFF8F1;
+  border-color:var(--aa-line);
+}
+html body :is(.category.active,.category[aria-pressed="true"],.directory-tabs button.is-active,.mk-chip.is-active,.mk-chip[aria-pressed="true"],.filter-chip.is-active,.filter-chip[aria-pressed="true"]) {
+  color:#fff;
+  background:var(--aa-brand);
+  border-color:var(--aa-brand);
+}
+html body :is(.notice,.status-message,.know-note,.company-review-note,.directory-results-note,.form-note) {
+  color:#654B3A;
+  background:var(--aa-surface-warm);
+  border-color:#EBD8C5;
+}
+@media(max-width:760px) {
+  html body {font-size:15px;line-height:1.75}
+  html body main h1 {font-size:clamp(1.5rem,5.8vw,1.95rem)}
+  html body main h2 {font-size:clamp(1.2rem,4.7vw,1.5rem)}
+  html body main h3 {font-size:clamp(.98rem,4vw,1.12rem)}
+}
