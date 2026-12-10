@@ -1,6 +1,6 @@
 // ASYUT AQAR usage log (for the admin dashboard): page views, listing views and contact
 // clicks (call / WhatsApp). No IP address, no exact location, no form contents.
-// The region is a coarse guess from the browser time zone. Sent through one narrow RPC;
+// The region is visitor-selected or country-level from the browser time zone. Sent through one narrow RPC;
 // if the database update is not applied yet, the first failure switches tracking off.
 (() => {
   "use strict";
@@ -27,9 +27,6 @@
     if (home) return home.slice(0, 80);
     return country === "مصر" ? "مصر · غير محدد" : country;
   };
-  // Freeze region for this browser session so asynchronous changes cannot split one session
-  // across multiple governorates in the analytics report.
-  const sessionRegion = regionNow();
 
   // ---- Where the visitor is ----
   // Places used to name a position: Assiut centers, Egyptian governorates, Gulf cities.
@@ -55,9 +52,7 @@
       resolve(name);
     }, reject, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
   });
-  // Approximate location from the internet connection, once a week per visitor. Only the city
-  // name is kept. Phone networks in Egypt often appear as Cairo, so the visitor's own choice wins.
-  const device = /Mobi|Android|iPhone/i.test(navigator.userAgent) ? "موبايل" : /iPad|Tablet/i.test(navigator.userAgent) ? "تابلت" : "كمبيوتر";
+    const device = /Mobi|Android|iPhone/i.test(navigator.userAgent) ? "موبايل" : /iPad|Tablet/i.test(navigator.userAgent) ? "تابلت" : "كمبيوتر";
   const page = (location.pathname.replace(/^\//, "") || "index.html").slice(0, 120);
   const listingId = () => {
     const id = Number(window.ASYUT_PROPERTY_ID || new URLSearchParams(location.search).get("id"));
@@ -68,7 +63,7 @@
   let disabled = false;
   function send(event, extra = {}) {
     if (disabled) return;
-    const body = JSON.stringify({ p_event: event, p_session: session, p_page: page, p_listing: extra.listing ?? null, p_target: extra.target ?? null, p_referrer: document.referrer && new URL(document.referrer).hostname !== location.hostname ? new URL(document.referrer).hostname.slice(0, 120) : null, p_device: device, p_region: sessionRegion || null });
+    const body = JSON.stringify({ p_event: event, p_session: session, p_page: page, p_listing: extra.listing ?? null, p_target: extra.target ?? null, p_referrer: document.referrer && new URL(document.referrer).hostname !== location.hostname ? new URL(document.referrer).hostname.slice(0, 120) : null, p_device: device, p_region: regionNow() || null });
     fetch(base + "/rest/v1/rpc/layan_track_event", { method: "POST", keepalive: true, headers: { apikey: key, Authorization: "Bearer " + token(), "Content-Type": "application/json" }, body })
       .then(r => { if (r.status === 404 || r.status === 400) { disabled = true; try { store.setItem(OFF, "1"); } catch (_) {} } })
       .catch(() => {});
