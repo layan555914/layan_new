@@ -21,19 +21,14 @@
     preconnect.crossOrigin = "anonymous";
     document.head.appendChild(preconnect);
   }
-  if (!document.querySelector('link[data-asyut-font="ibm-plex-arabic"]')) {
+  const oldFont = document.querySelector('link[data-asyut-font="ibm-plex-arabic"]');
+  if (oldFont) oldFont.remove();
+  if (!document.querySelector('link[data-asyut-font="readex-pro"]')) {
     const font = document.createElement("link");
     font.rel = "stylesheet";
-    font.href = "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap";
-    font.dataset.asyutFont = "ibm-plex-arabic";
+    font.href = "https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700;800&display=swap";
+    font.dataset.asyutFont = "readex-pro";
     document.head.appendChild(font);
-  }
-  if (!document.querySelector('link[data-asyut-typography="global"]')) {
-    const typography = document.createElement("link");
-    typography.rel = "stylesheet";
-    typography.href = "/assets/theme/sitewide-typography.css?v=20261116-1";
-    typography.dataset.asyutTypography = "global";
-    document.head.appendChild(typography);
   }
   if (!document.querySelector('link[data-asyut-visual="global"]')) {
     const visual = document.createElement("link");
@@ -77,14 +72,6 @@
     document.head.appendChild(lightTheme);
   }
 
-  // Shared brighter clarity layer across every page using the common navigation script.
-  if (!document.querySelector('link[data-asyut-clarity="global"]')) {
-    const clarity = document.createElement("link");
-    clarity.rel = "stylesheet";
-    clarity.href = "/assets/theme/unified-bright-clarity.css?v=20261118-brand-identity-1";
-    clarity.dataset.asyutClarity = "global";
-    document.head.appendChild(clarity);
-  }
   // Shared component foundation is intentionally loaded last.
   if (!document.querySelector('link[data-asyut-design-foundation="global"]')) {
     const designSystem = document.createElement("link");
@@ -116,6 +103,14 @@
     villaBright.dataset.asyutVillaBright = "global";
     document.head.appendChild(villaBright);
   }
+
+  // Final canonical theme: explicitly re-append after every legacy layer so
+  // browser cascade order is deterministic on every page using the shared nav.
+  const brandSystem = document.querySelector('link[data-asyut-brand-system="global"]') || document.createElement("link");
+  brandSystem.rel = "stylesheet";
+  brandSystem.href = "/assets/theme/brand-system.css?v=20261210-brand-system-2";
+  brandSystem.dataset.asyutBrandSystem = "global";
+  document.head.appendChild(brandSystem);
 
   // ---------- 1) unified menu ----------
   const firstHref = (nav.querySelector("a") || {}).getAttribute?.("href") || "./";

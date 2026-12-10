@@ -28,19 +28,14 @@
     if (crossOrigin) link.crossOrigin = "anonymous";
     document.head.appendChild(link);
   });
-  if (!document.querySelector('link[data-asyut-font="ibm-plex-arabic"]')) {
+  const oldFont = document.querySelector('link[data-asyut-font="ibm-plex-arabic"]');
+  if (oldFont) oldFont.remove();
+  if (!document.querySelector('link[data-asyut-font="readex-pro"]')) {
     const font = document.createElement("link");
     font.rel = "stylesheet";
-    font.href = "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap";
-    font.dataset.asyutFont = "ibm-plex-arabic";
+    font.href = "https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700;800&display=swap";
+    font.dataset.asyutFont = "readex-pro";
     document.head.appendChild(font);
-  }
-  if (!document.querySelector('link[data-asyut-typography="global"]')) {
-    const type = document.createElement("link");
-    type.rel = "stylesheet";
-    type.href = "/assets/theme/sitewide-typography.css?v=20261116-1";
-    type.dataset.asyutTypography = "global";
-    document.head.appendChild(type);
   }
   if (!document.querySelector('link[data-asyut-visual="global"]')) {
     const visual = document.createElement("link");
@@ -74,6 +69,13 @@
     lightTheme.dataset.asyutLightTheme = "global";
     document.head.appendChild(lightTheme);
   }
+
+  // Canonical palette and type scale always win over legacy component layers.
+  const brandSystem = document.createElement("link");
+  brandSystem.rel = "stylesheet";
+  brandSystem.href = "/assets/theme/brand-system.css?v=20261210-brand-system-2";
+  brandSystem.dataset.asyutBrandSystem = "global";
+  document.head.appendChild(brandSystem);
 
 
   const ITEMS = [
