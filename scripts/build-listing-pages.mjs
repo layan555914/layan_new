@@ -219,6 +219,9 @@ function sitemap(rows) {
 
 const template = fs.readFileSync(path.join(root, "property.html"), "utf8");
 const rows = (await loadOffers()).filter(row => /^[1-9][0-9]{0,18}$/.test(String(row?.id ?? "")));
+if (rows.length === 0) {
+  throw new Error("Production returned zero available listings; refusing to remove generated listing pages or empty the sitemap.");
+}
 fs.mkdirSync(ADS_DIR, { recursive: true });
 
 // Only files this script created before are removed when a listing is no longer published.

@@ -4,7 +4,8 @@ name: Listing pages
 # shared links show each listing's photo and price and search engines can index them.
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    # Run at staggered 10-minute intervals; GitHub may delay scheduled runs under load.
+    - cron: "7,17,27,37,47,57 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -32,6 +33,22 @@ jobs:
           node-version: 22
       - name: Generate listing pages
         run: node scripts/build-listing-pages.mjs
+      - name: Verify generated pages and sitemap
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const manifest = JSON.parse(fs.readFileSync("ads/manifest.json", "utf8"));
+          const sitemap = fs.readFileSync("sitemap.xml", "utf8");
+          if (!Array.isArray(manifest.files) || manifest.files.length === 0) {
+            throw new Error("No listing pages were generated; refusing to publish an empty listing set.");
+          }
+          const missingFiles = manifest.files.filter(file => !fs.existsSync("ads/" + file));
+          const missingUrls = manifest.files.filter(file => !sitemap.includes("https://www.asyutq.com/ads/" + file));
+          if (missingFiles.length || missingUrls.length) {
+            throw new Error(JSON.stringify({ missingFiles, missingUrls }));
+          }
+          console.log(`Verified ${manifest.files.length} listing pages and sitemap URLs.`);
+          NODE
       - name: Commit changes
         id: commit
         run: |
