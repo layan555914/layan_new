@@ -37,6 +37,13 @@
     font.dataset.asyutFont = "readex-pro";
     document.head.appendChild(font);
   }
+  if (!document.querySelector('link[data-asyut-typography="global"]')) {
+    const type = document.createElement("link");
+    type.rel = "stylesheet";
+    type.href = "/assets/theme/sitewide-typography.css?v=20261116-1";
+    type.dataset.asyutTypography = "global";
+    document.head.appendChild(type);
+  }
   if (!document.querySelector('link[data-asyut-visual="global"]')) {
     const visual = document.createElement("link");
     visual.rel = "stylesheet";
@@ -70,13 +77,13 @@
     document.head.appendChild(lightTheme);
   }
 
-  // Canonical palette and type scale always win over legacy component layers.
-  const brandSystem = document.createElement("link");
+
+  // Final shared identity layer. Re-append so it always wins over earlier page/theme styles.
+  const brandSystem = document.querySelector('link[data-asyut-brand-system="global"]') || document.createElement("link");
   brandSystem.rel = "stylesheet";
-  brandSystem.href = "/assets/theme/brand-system.css?v=20261210-brand-system-2";
+  brandSystem.href = "/assets/theme/brand-system.css?v=20261210-brand-system-3";
   brandSystem.dataset.asyutBrandSystem = "global";
   document.head.appendChild(brandSystem);
-
 
   const ITEMS = [
     { href: "./", match: /^\/?(index\.html)?$/, icon: "⌂", label: "الرئيسية" },
