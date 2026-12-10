@@ -1,4 +1,3 @@
-@import url("./brand-system.css?v=20261210-brand-system-1");
 /* Transaction-specific controls: keep the existing site palette and only clarify the structure. */
 .deal-type-tabs{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 14px}
 .deal-type-tabs button{min-height:42px;padding:8px 18px;border:1px solid var(--border);border-radius:999px;background:var(--white,#fff);color:var(--navy);font:inherit;font-weight:700;cursor:pointer;transition:background-color .16s ease,border-color .16s ease,color .16s ease}
