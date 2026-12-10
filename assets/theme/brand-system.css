@@ -662,3 +662,406 @@ html body table tr:last-child td { border-bottom:0; }
 @media(prefers-reduced-motion:reduce) {
   html body *,html body *::before,html body *::after { scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important; }
 }
+
+
+/* Page-specific finishing: homepage, listing cards, property detail and admin console. */
+
+/* Homepage benefits, category hub and editorial sections */
+html body.page-home .design-benefits {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  padding:16px clamp(16px,5vw,70px);
+  color:#493326;
+  background:linear-gradient(110deg,#F4D6A6 0%,#E8B75F 100%);
+  border-bottom:1px solid #D3A052;
+}
+html body.page-home .design-benefits>div {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  padding:10px 12px;
+  border:1px solid rgba(115,78,39,.18);
+  border-radius:12px;
+  background:rgba(255,252,248,.4);
+}
+html body.page-home .design-benefits>div>span,
+html body.page-home .design-benefits>div>i {
+  display:grid;
+  place-items:center;
+  flex:0 0 34px;
+  width:34px;
+  height:34px;
+  border-radius:10px;
+  color:#70472B;
+  background:#FFF6E6;
+  border:1px solid rgba(115,78,39,.18);
+}
+html body.page-home .design-benefits strong {color:#493326;font-size:12px;font-weight:800}
+html body.page-home .design-benefits small {display:block;color:#684D36;font-size:10px}
+html body.page-home :is(.home-areas,.home-partners,.home-hub,.ab,.hw) {
+  padding-inline:clamp(16px,5vw,72px);
+}
+html body.page-home .area-chips {display:flex;flex-wrap:wrap;gap:8px}
+html body.page-home .area-chip {padding:8px 13px;background:#FFF;border-color:#E7D5C3}
+html body.page-home .home-hub-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+}
+html body.page-home .home-hub-card {
+  min-height:132px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:8px;
+  padding:18px;
+  text-align:start;
+}
+html body.page-home .home-hub-icon {
+  display:grid;
+  place-items:center;
+  width:42px;
+  height:42px;
+  border-radius:13px;
+  color:#83522F;
+  background:#FFF0D8;
+  border:1px solid #F0D7AC;
+}
+html body.page-home .home-hub-card>b {color:#453326;font-size:14px;font-weight:800}
+html body.page-home .home-hub-card small {color:#786858;font-size:11px}
+html body.page-home .ab,
+html body.page-home .hw {padding-block:clamp(28px,4vw,50px)}
+html body.page-home .ab-mission,
+html body.page-home .ab-block,
+html body.page-home .hw-panel,
+html body.page-home .hw-trust {
+  background:#FFF;
+  border:1px solid #EAD8C6;
+  border-radius:16px;
+  box-shadow:0 5px 18px rgba(74,48,31,.05);
+}
+html body.page-home :is(.ab-title,.ab-head h2,.hw-head h2,.hw-step h3) {
+  color:#453326;
+  font-weight:800;
+}
+html body.page-home :is(.ab p,.hw p,.hw-step p) {color:#776657;font-size:12px;line-height:1.85}
+html body.page-home .hw-tabs [role="tab"] {
+  color:#684C36;
+  background:#FFF8F1;
+  border:1px solid #EAD8C6;
+  border-radius:10px;
+  padding:8px 13px;
+  font-size:12px;
+  font-weight:700;
+}
+html body.page-home .hw-tabs [role="tab"].is-active {
+  color:#FFF;
+  background:#A94F32;
+  border-color:#A94F32;
+}
+html body.page-home .launch-campaign {
+  background:linear-gradient(115deg,#654832,#806047);
+  border:1px solid #E8B75F;
+  border-radius:18px;
+}
+html body.page-home .launch-campaign :is(h2,p,small) {color:#FFFCF8}
+html body.page-home .launch-pill {color:#F5DDBF;background:rgba(255,255,255,.10)}
+
+/* Offer cards used in the home preview and all listings */
+html body :is(.offer-card,.listing-card) {
+  padding:0;
+  overflow:hidden;
+}
+html body :is(.offer-card,.listing-card) .offer-image,
+html body :is(.offer-card,.listing-card) .offer-card-media img,
+html body :is(.offer-card,.listing-card) img.offer-image {
+  display:block;
+  width:100%;
+  aspect-ratio:16/10;
+  min-height:0;
+  object-fit:cover;
+  background:#F2E6D8;
+}
+html body :is(.offer-card,.listing-card) .offer-image-placeholder {
+  display:grid;
+  place-items:center;
+  min-height:170px;
+  color:#8D745C;
+  background:linear-gradient(135deg,#FBF1E6,#EED9C0);
+}
+html body :is(.offer-card,.listing-card) .offer-card-content {padding:15px}
+html body :is(.offer-card,.listing-card) .offer-details {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px;
+  margin:10px 0;
+}
+html body :is(.offer-card,.listing-card) .offer-details>div {
+  padding:7px 9px;
+  border-radius:8px;
+  background:#FFF8F1;
+  border:1px solid #F0E3D7;
+}
+html body :is(.offer-card,.listing-card) .offer-details span {
+  display:block;
+  color:#897665;
+  font-size:10px;
+}
+html body :is(.offer-card,.listing-card) .offer-details strong {
+  color:#57402D;
+  font-size:12px;
+  font-weight:800;
+}
+html body :is(.offer-card,.listing-card) .btn,
+html body :is(.offer-card,.listing-card) .details-button {
+  width:100%;
+  margin-top:8px;
+}
+html body .filters {
+  background:#FFF;
+  border:1px solid #EAD8C6;
+  border-radius:15px;
+  box-shadow:0 5px 18px rgba(74,48,31,.05);
+}
+html body .filters-toggle {
+  color:#754E31;
+  background:#FFF3E2;
+  border:1px solid #EBD5B7;
+  border-radius:9px;
+}
+html body .results-toolbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  color:#705D4E;
+}
+
+/* Property detail: gallery and facts read as one polished listing page */
+html body .property-page-shell {
+  width:min(1180px,calc(100% - 32px));
+  margin:26px auto 48px;
+}
+html body .property-breadcrumbs {
+  color:#7B6857;
+  font-size:11px;
+  margin-bottom:14px;
+}
+html body .property-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);
+  gap:18px;
+  align-items:start;
+}
+html body .property-gallery-card,
+html body .property-summary-card,
+html body .property-section-card {
+  padding:16px;
+  background:#FFF;
+  border:1px solid #EAD8C6;
+  border-radius:16px;
+  box-shadow:0 6px 20px rgba(74,48,31,.055);
+}
+html body .property-gallery-main {
+  overflow:hidden;
+  border-radius:12px;
+  background:#F3E7D9;
+}
+html body .property-gallery-main img {
+  display:block;
+  width:100%;
+  aspect-ratio:4/3;
+  object-fit:cover;
+}
+html body .property-summary-card h1 {color:#453326;font-size:clamp(1.5rem,2.4vw,2rem)}
+html body .property-listing-code {color:#887260;font-size:11px}
+html body .property-location {color:#796758;font-size:12px}
+html body .property-key-figures {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  margin:14px 0;
+}
+html body .property-key-figure {
+  padding:10px;
+  background:#FFF8F1;
+  border:1px solid #EAD8C6;
+  border-radius:10px;
+}
+html body .property-key-figure span {display:block;color:#887260;font-size:10px}
+html body .property-key-figure strong {color:#493326;font-size:14px;font-weight:800}
+html body .property-facts-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+html body .property-fact {padding:10px 12px;background:#FFF9F3;border:1px solid #EFE1D3;border-radius:10px}
+html body .property-fact span {display:block;color:#887260;font-size:10px}
+html body .property-fact strong {color:#493326;font-size:12px;font-weight:750}
+html body .property-description {color:#5E4A39;line-height:1.9;font-size:13px}
+html body .property-contact-actions {display:grid;gap:8px}
+html body .property-action {min-height:44px;border-radius:10px;font-weight:800}
+html body .property-mobile-contact {
+  background:rgba(255,252,248,.97);
+  border-top:1px solid #EAD8C6;
+  box-shadow:0 -8px 24px rgba(53,41,32,.10);
+}
+
+/* Directory / company page refinements */
+html body :is(.directory-stat,.company-directory-card,.directory-card,.cd-company-card) {
+  background:#FFF;
+  border-color:#EAD8C6;
+}
+html body :is(.directory-stat strong,.directory-hero-mark strong) {color:#9D4B2F}
+html body :is(.directory-tabs button,.directory-results-toolbar button) {border-radius:9px}
+html body .company-contact-primary {
+  color:#FFF;
+  background:linear-gradient(135deg,#BD6948,#A94F32);
+  border-color:#984329;
+}
+html body .company-profile-hero {
+  background:linear-gradient(120deg,#654832,#8A6547);
+  border-bottom:3px solid #E8B75F;
+}
+html body .company-profile-hero :is(h1,p,small) {color:#FFFCF8}
+
+/* Admin: bind the existing admin-specific design tokens to the canonical palette. */
+html body.adm-body {
+  --adm-ink:#352920;
+  --adm-ink-2:#654832;
+  --adm-muted:#796758;
+  --adm-bg:#FFFCF8;
+  --adm-card:#FFFFFF;
+  --adm-soft:#FFF8F1;
+  --adm-line:#EAD8C6;
+  --adm-accent:#A94F32;
+  --adm-accent-2:#E8B75F;
+  --adm-peach:#F5DDBF;
+  --adm-ok:#397451;
+  --adm-radius:15px;
+  --adm-shadow:0 7px 22px rgba(74,48,31,.065);
+  background:#F8F3EC;
+  color:#352920;
+  font-family:var(--aa-font-ar);
+}
+html body.adm-body .adm-top {
+  background:linear-gradient(112deg,#735238,#654832 58%,#533B2A);
+  color:#FFFCF8;
+  border-bottom:3px solid #E8B75F;
+  box-shadow:0 7px 22px rgba(53,41,32,.13);
+}
+html body.adm-body :is(.adm-brand,.adm-brand b,.adm-brand small) {color:#FFFCF8}
+html body.adm-body .adm-brand small {color:#F5DDBF}
+html body.adm-body .adm-top-actions .adm-btn-ghost {
+  color:#FFF;
+  background:rgba(255,255,255,.08);
+  border-color:rgba(255,255,255,.36);
+}
+html body.adm-body .adm-btn {
+  min-height:40px;
+  border-radius:9px;
+  font-family:var(--aa-font-ar);
+  font-weight:750;
+}
+html body.adm-body .adm-btn:not(.adm-btn-ghost) {
+  color:#3D2B18;
+  background:linear-gradient(135deg,#F6D58F,#E8B75F);
+  border:1px solid #D9A74F;
+}
+html body.adm-body .adm-wrap {width:min(1360px,calc(100% - 32px));margin:24px auto 48px}
+html body.adm-body .adm-login-card,
+html body.adm-body .adm-side,
+html body.adm-body .adm-card,
+html body.adm-body .adm-todo-item,
+html body.adm-body .adm-quick-card {
+  color:#352920;
+  background:#FFF;
+  border-color:#EAD8C6;
+  border-radius:15px;
+  box-shadow:0 6px 20px rgba(74,48,31,.06);
+}
+html body.adm-body .adm-side {padding:14px}
+html body.adm-body .adm-side-title,
+html body.adm-body .adm-kicker {color:#A94F32}
+html body.adm-body .adm-steps button {
+  color:#614A37;
+  border-color:transparent;
+  border-radius:10px;
+  background:transparent;
+}
+html body.adm-body .adm-steps button:hover,
+html body.adm-body .adm-steps button[aria-current] {
+  color:#8A482E;
+  background:#FFF3E5;
+  border-color:#EAD8C6;
+}
+html body.adm-body .adm-steps button[aria-current] i {
+  color:#67482F;
+  background:#E8B75F;
+}
+html body.adm-body .adm-view-head h1 {color:#352920;font-size:clamp(1.5rem,2.8vw,2rem)}
+html body.adm-body .adm-view-head p {color:#796758;font-size:12px}
+html body.adm-body .adm-card-title {color:#453326;font-size:16px;font-weight:800}
+html body.adm-body .adm-card-lead {color:#796758;font-size:12px}
+html body.adm-body .adm-todo-item {
+  background:#FFF9F2;
+  border-color:#EAD8C6;
+}
+html body.adm-body .adm-todo-item:hover,
+html body.adm-body .adm-quicklink:hover {
+  border-color:#E1BC86;
+  background:#FFF3E5;
+}
+html body.adm-body .adm-quicklink {
+  color:#684C36;
+  background:#FFF8F1;
+  border-color:#EAD8C6;
+  border-radius:10px;
+}
+html body.adm-body .admin-stat,
+html body.adm-body .admin-kpis>div {
+  background:#FFF;
+  border:1px solid #EAD8C6;
+  border-radius:13px;
+}
+html body.adm-body .admin-stat strong,
+html body.adm-body .admin-kpis strong {color:#9D4B2F}
+html body.adm-body .admin-chip,
+html body.adm-body .adm-status {
+  color:#765433;
+  background:#FFF1D8;
+  border:1px solid #F0D7AC;
+  border-radius:999px;
+}
+html body.adm-body .admin-table th {color:#684C36;background:#FFF5E9}
+html body.adm-body .admin-table td {color:#574737;border-color:#EFE3D7}
+html body.adm-body :is(.as-item,.as-card-head,.as-list) {border-color:#EAD8C6}
+html body.adm-body .as-item {
+  background:#FFF;
+  border:1px solid #EAD8C6;
+  border-radius:13px;
+}
+html body.adm-body .as-chip {color:#704D2E;background:#FFF1D8;border:1px solid #F0D7AC}
+html body.adm-body .adm-collapse summary {color:#5F4834}
+html body.adm-body :is(.adm-form,.as-form,.as-grid) label {color:#614A37;font-weight:700}
+html body.adm-body :is(.adm-form input,.as-grid input,.as-grid select,.as-grid textarea) {
+  background:#FFFEFC;border-color:#E4D2C0;color:#352920;
+}
+html body.adm-body .adm-login-card h1 {color:#453326}
+html body.adm-body .adm-login-card>p {color:#796758}
+
+/* Responsive detail and admin layouts */
+@media(max-width:760px) {
+  html body.page-home .design-benefits {grid-template-columns:1fr;gap:7px;padding:12px 15px}
+  html body.page-home .home-hub-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  html body .property-layout {grid-template-columns:minmax(0,1fr)}
+  html body .property-key-figures {grid-template-columns:repeat(3,minmax(0,1fr))}
+  html body.adm-body .adm-wrap {width:calc(100% - 18px);margin:12px auto 30px}
+  html body.adm-body .adm-card {padding:15px}
+  html body.adm-body .adm-steps button {min-height:58px;padding:6px 3px}
+}
+@media(max-width:430px) {
+  html body.page-home .home-hub-grid {grid-template-columns:minmax(0,1fr)}
+  html body .property-facts-grid {grid-template-columns:minmax(0,1fr)}
+  html body.adm-body .adm-steps {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
