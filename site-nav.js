@@ -105,13 +105,6 @@
     document.head.appendChild(platformTheme);
   }
 
-  // Final shared identity layer. Re-append after all legacy/component stylesheets.
-  const brandSystem = document.querySelector('link[data-asyut-brand-system="global"]') || document.createElement("link");
-  brandSystem.rel = "stylesheet";
-  brandSystem.href = "/assets/theme/brand-system.css?v=20261210-brand-system-3";
-  brandSystem.dataset.asyutBrandSystem = "global";
-  document.head.appendChild(brandSystem);
-
   const header = document.querySelector("header.topbar");
   if (!header) return;
   const nav = header.querySelector("nav");
@@ -286,6 +279,14 @@
   window.addEventListener("load", fit);
   // Buttons appear/disappear after sign-in (إعلاناتي, تسجيل الخروج, ...): re-check the fit.
   new MutationObserver(fit).observe(header, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
+
+  // The brand stylesheet must be the LAST shared visual layer: the
+  // legacy component/theme sheets above may override old tokens.
+  const brandSystem = document.querySelector('link[data-asyut-brand-system="global"]') || document.createElement("link");
+  brandSystem.rel = "stylesheet";
+  brandSystem.href = "/assets/theme/brand-system.css?v=20261210-brand-system-3";
+  brandSystem.dataset.asyutBrandSystem = "global";
+  document.head.appendChild(brandSystem);
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { refreshAdmin(); fit(); });
   else { refreshAdmin(); fit(); }
