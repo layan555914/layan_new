@@ -66,7 +66,7 @@
       }).join("") : '<li class="admin-empty">لا توجد بيانات بعد.</li>';
       panel.innerHTML = toolbar(`<label>الفترة <select data-overview-days>${[7, 30, 90, 365].map(d => `<option value="${d}" ${d === days ? "selected" : ""}>آخر ${d} يوم</option>`).join("")}</select></label>`) +
         `<div class="admin-kpis">
-          <div><strong>${esc(s.visitors)}</strong><span>زائر (جلسات مختلفة)</span></div>
+          <div><strong>${esc(s.visitors)}</strong><span>جلسة زائر بها فتح صفحة</span></div>
           <div><strong>${esc(s.visits)}</strong><span>زيارة صفحة</span></div>
           <div><strong>${esc(s.contacts)}</strong><span>تواصل (اتصال + واتساب)</span></div>
           <div><strong>${esc(s.new_users)}</strong><span>حساب جديد</span></div>
@@ -77,9 +77,9 @@
           <section class="adm-span"><h3>المراكز الأكثر طلبًا (صفحات المراكز والبحث بالمدينة)</h3><ul class="admin-bars">${bar(await centerInterest(s, days), "label", "visits")}</ul></section>
           <section><h3>أكثر الصفحات زيارة</h3><ul class="admin-bars">${bar(s.by_page || [], "page", "views")}</ul></section>
           <section><h3>أكثر الإعلانات تواصلًا</h3><ul class="admin-bars">${bar((s.top_listings || []).map(x => ({ ...x, label: "ASY-" + String(x.listing_id).padStart(4, "0") + " · " + x.views + " مشاهدة" })), "label", "contacts")}</ul></section>
-          <section><h3>الزوار يوميًا</h3><ul class="admin-bars">${bar((s.by_day || []).slice(-14), "day", "visitors")}</ul></section>
+          <section><h3>جلسات الزوار يوميًا</h3><ul class="admin-bars">${bar((s.by_day || []).slice(-14), "day", "visitors")}</ul></section>
         </div>
-        <p class="admin-note">المحافظة والمركز يختارهما الزائر بنفسه بضغطة من التميمة («إنت منين؟»)؛ «غير محدد» = زائر من مصر لم يختر بعد. لا تُجمع عناوين IP أو مواقع GPS. «المراكز الأكثر طلبًا» من زيارات صفحات المراكز والبحث بالمدينة.</p>`;
+        <p class="admin-note">المحافظة والمركز يظهران عند اختيار الزائر للمنطقة أو السماح بتحديد موقعه؛ وإلا يظهر «مصر · غير محدد». لا نستخدم تحديد المدينة عبر IP لأنه قد يخطئ مع شبكات الهاتف. عدد الزوار هنا جلسات متصفح بها فتح صفحة، وليس أشخاصًا فريدين. «المراكز الأكثر طلبًا» من زيارات صفحات المراكز والبحث بالمدينة.</p>`;
     } catch (error) {
       panel.innerHTML = needsMigration(error) ? pendingNote : `<p class="admin-empty">${esc(error.message)}</p>`;
     }

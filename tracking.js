@@ -1,6 +1,6 @@
 // ASYUT AQAR usage log (for the admin dashboard): page views, listing views and contact
 // clicks (call / WhatsApp). No IP address, no exact location, no form contents.
-// The region is a coarse guess from the browser time zone. Sent through one narrow RPC;
+// The region is visitor-selected or country-level from the browser time zone. Sent through one narrow RPC;
 // if the database update is not applied yet, the first failure switches tracking off.
 (() => {
   "use strict";
@@ -20,11 +20,11 @@
   // Governorate / center: what the visitor chose (one tap in the mascot welcome), e.g.
   // "أسيوط · أبنوب" or "القاهرة". Otherwise the country, with "غير محدد" for Egypt.
   const local = key => { try { return localStorage.getItem(key) || ""; } catch (_) { return ""; } };
+  // Use only a visitor-selected area (including opt-in GPS) or the browser time-zone country.
+  // Do not infer a city from IP: mobile carriers often map users to the wrong governorate.
   const regionNow = () => {
-    const home = local("asyutHomeArea");           // chosen by the visitor or from GPS (precise)
+    const home = local("asyutHomeArea");
     if (home) return home.slice(0, 80);
-    const ip = local("asyutIpArea");               // from the internet connection (approximate)
-    if (ip) return (ip + " (تقريبي)").slice(0, 80);
     return country === "مصر" ? "مصر · غير محدد" : country;
   };
 
@@ -52,24 +52,7 @@
       resolve(name);
     }, reject, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
   });
-  // Approximate location from the internet connection, once a week per visitor. Only the city
-  // name is kept. Phone networks in Egypt often appear as Cairo, so the visitor's own choice wins.
-  const IP_CITY = { "Asyut": "أسيوط", "Assiut": "أسيوط", "Cairo": "القاهرة", "Giza": "الجيزة", "Alexandria": "الإسكندرية", "Sohag": "سوهاج", "Minya": "المنيا", "Al Minya": "المنيا", "Qena": "قنا", "Luxor": "الأقصر", "Aswan": "أسوان", "Abu Dhabi": "الإمارات · أبوظبي", "Dubai": "الإمارات · دبي", "Sharjah": "الإمارات · الشارقة", "Ajman": "الإمارات · عجمان", "Al Ain": "الإمارات · العين", "Riyadh": "السعودية · الرياض", "Jeddah": "السعودية · جدة", "Kuwait City": "الكويت", "Doha": "قطر · الدوحة", "Muscat": "عُمان · مسقط", "Manama": "البحرين · المنامة" };
-  (async () => {
-    if (local("asyutHomeArea")) return;
-    const checked = Number(local("asyutIpAreaAt")) || 0;
-    if (local("asyutIpArea") && Date.now() - checked < 7 * 864e5) return;
-    try {
-      const r = await fetch("https://ipapi.co/json/", { cache: "no-store" });
-      if (!r.ok) return;
-      const j = await r.json();
-      let name = "";
-      if (typeof j.latitude === "number" && typeof j.longitude === "number") name = placeOf(j.latitude, j.longitude);
-      if (!name) name = IP_CITY[j.city] || IP_CITY[j.region] || [j.country_name, j.city].filter(Boolean).join(" · ");
-      if (name) { localStorage.setItem("asyutIpArea", name.slice(0, 60)); localStorage.setItem("asyutIpAreaAt", String(Date.now())); }
-    } catch (_) {}
-  })();
-  const device = /Mobi|Android|iPhone/i.test(navigator.userAgent) ? "موبايل" : /iPad|Tablet/i.test(navigator.userAgent) ? "تابلت" : "كمبيوتر";
+    const device = /Mobi|Android|iPhone/i.test(navigator.userAgent) ? "موبايل" : /iPad|Tablet/i.test(navigator.userAgent) ? "تابلت" : "كمبيوتر";
   const page = (location.pathname.replace(/^\//, "") || "index.html").slice(0, 120);
   const listingId = () => {
     const id = Number(window.ASYUT_PROPERTY_ID || new URLSearchParams(location.search).get("id"));
