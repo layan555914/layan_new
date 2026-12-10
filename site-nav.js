@@ -95,15 +95,6 @@
   const nav = header.querySelector("nav");
   if (!nav) return;
 
-  // Final brighter villa identity: same brand family, shared background, typography and photo fallbacks.
-  if (!document.querySelector('link[data-asyut-villa-bright="global"]')) {
-    const villaBright = document.createElement("link");
-    villaBright.rel = "stylesheet";
-    villaBright.href = "/assets/theme/villa-bright-unified.css?v=20261120-1";
-    villaBright.dataset.asyutVillaBright = "global";
-    document.head.appendChild(villaBright);
-  }
-
   // Final canonical theme: explicitly re-append after every legacy layer so
   // browser cascade order is deterministic on every page using the shared nav.
   const brandSystem = document.querySelector('link[data-asyut-brand-system="global"]') || document.createElement("link");
