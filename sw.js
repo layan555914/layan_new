@@ -66,6 +66,7 @@ const APP_SHELL = [
   "./company-profile.js?v=20261125-directory-media-1",
   "./styles.css",
   "./assets/theme/sitewide-typography.css?v=20261116-1",
+  "./assets/theme/typography-system.css?v=20261210-1",
   "./assets/theme/visual-refresh.css?v=20261116-1",
   "./assets/theme/photo-covers.css?v=20261116-2",
   "./assets/theme/warm-light-theme.css?v=20261116-5",

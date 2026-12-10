@@ -28,11 +28,14 @@
     if (crossOrigin) link.crossOrigin = "anonymous";
     document.head.appendChild(link);
   });
-  if (!document.querySelector('link[data-asyut-font="ibm-plex-arabic"]')) {
+  const legacyArabicFont = document.querySelector('link[data-asyut-font="ibm-plex-arabic"]');
+  if (legacyArabicFont) legacyArabicFont.remove();
+  const pageLoadsReadex = document.querySelector('link[rel="stylesheet"][href*="fonts.googleapis.com"][href*="Readex"]');
+  if (!pageLoadsReadex && !document.querySelector('link[data-asyut-font="readex-pro"]')) {
     const font = document.createElement("link");
     font.rel = "stylesheet";
-    font.href = "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap";
-    font.dataset.asyutFont = "ibm-plex-arabic";
+    font.href = "https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap";
+    font.dataset.asyutFont = "readex-pro";
     document.head.appendChild(font);
   }
   if (!document.querySelector('link[data-asyut-typography="global"]')) {
@@ -74,6 +77,13 @@
     lightTheme.dataset.asyutLightTheme = "global";
     document.head.appendChild(lightTheme);
   }
+
+  // Shared text-only typography, kept separate from all color and layout layers.
+  const typographySystem = document.querySelector('link[data-asyut-typography-system="global"]') || document.createElement("link");
+  typographySystem.rel = "stylesheet";
+  typographySystem.href = "/assets/theme/typography-system.css?v=20261210-1";
+  typographySystem.dataset.asyutTypographySystem = "global";
+  document.head.appendChild(typographySystem);
 
 
   const ITEMS = [
