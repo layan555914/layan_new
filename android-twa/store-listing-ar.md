@@ -34,10 +34,10 @@
 
 The live authentication flow uses email + one-time verification code. It does not provide a reusable static password for reviewers.
 
-- Use a dedicated standard (non-admin) test account.
-- Provide the reviewer with the test email address and a working way to retrieve its one-time code, or approved instructions that guarantee reviewer access.
-- Do not provide administrator credentials.
-- No reviewer email or credentials have been created in this branch.
+- Google Play requires reusable reviewer access that remains valid and can bypass OTP/2-step challenges. A mailbox that only receives expiring codes is not a reliable substitute.
+- Use a dedicated standard (non-admin) reviewer account and a policy-compliant reusable sign-in method approved for this app.
+- Do not provide administrator credentials or production owner access.
+- The current email-OTP flow does not yet provide a compliant static reviewer login. No reviewer email, bypass method, or credentials have been created in this branch.
 
 ## Important pre-submission check
 
