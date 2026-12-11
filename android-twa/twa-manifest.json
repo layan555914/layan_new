@@ -1,0 +1,28 @@
+{
+  "packageId": "com.asyutaqar.app",
+  "host": "www.asyutq.com",
+  "name": "ASYUT AQAR | أسيوط عقار",
+  "launcherName": "أسيوط عقار",
+  "display": "standalone",
+  "themeColor": "#2B211B",
+  "backgroundColor": "#F3ECE1",
+  "navigationColor": "#2B211B",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://www.asyutq.com/assets/brand/icon-512.png",
+  "maskableIconUrl": "https://www.asyutq.com/assets/brand/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "android"
+  },
+  "appVersion": "1.0.0",
+  "appVersionCode": 1,
+  "webManifestUrl": "https://www.asyutq.com/manifest.json",
+  "fullScopeUrl": "https://www.asyutq.com/",
+  "fallbackType": "customtabs",
+  "minSdkVersion": 21,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": []
+}
