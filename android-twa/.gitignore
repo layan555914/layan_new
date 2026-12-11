@@ -1,0 +1,14 @@
+# Local signing material — never commit private keys or passwords
+android.keystore
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+
+# Generated Android build outputs
+.gradle/
+build/
+app/build/
+*.aab
+*.apk
