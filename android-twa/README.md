@@ -25,7 +25,7 @@ The application ID is proposed and must be checked/confirmed in Play Console bef
 
 ## Important build and release gates
 
-1. Use Bubblewrap CLI `@bubblewrap/cli` version `1.27.0` or newer. Version 1.27.0 uses an Android 16 / API 36 project template.
+1. Use the pinned Bubblewrap CLI `@bubblewrap/cli@1.28.1`. Its current Android project template targets Android 16 / API 36.
 2. Run Bubblewrap initialization against the live manifest and confirm every prompt, especially the application ID `com.asyutaqar.app`.
 3. Generate the Android project and verify its Gradle configuration targets API 36 or higher. Google Play requires API 36 for new apps and updates submitted from August 31, 2026.
 4. Create and safeguard the signing/upload keystore outside version control. Never commit `android.keystore`, passwords, or signing secrets.
@@ -42,5 +42,5 @@ The currently published privacy page at `https://www.asyutq.com/privacy.html` st
 
 ## Current status
 
-This branch contains a build specification and store-listing draft only. It is **not** a generated Android Studio project and it is **not** an AAB. The signing keystore, assetlinks fingerprint, real device screenshots, feature graphic, and reviewer mailbox/account are still outstanding.
+This branch contains a TWA reference manifest, Android build runbook, store-listing draft, and build settings only. It is **not** a generated Android Studio project and it is **not** an AAB. The signing keystore, assetlinks fingerprint, real device screenshots, feature graphic, reusable reviewer access, and account-deletion path are still outstanding.
 No website, production deployment, database, Supabase settings, or secrets were changed.
