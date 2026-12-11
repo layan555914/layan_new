@@ -36,7 +36,11 @@ The application ID is proposed and must be checked/confirmed in Play Console bef
 9. Capture real screenshots from the tested app. For the phone listing, prepare 2–8 genuine phone screenshots (PNG/JPEG, 320–3840 px per side); Google recommends at least four 1080px screenshots for broader promotional eligibility. Do not use mockups as Play Store screenshots.
 10. Prepare a dedicated reviewer account that does not have administrator permissions. The current site login uses email verification codes, so reviewer access must be tested with the actual OTP flow.
 
+## Privacy policy review blocker
+
+The currently published privacy page at `https://www.asyutq.com/privacy.html` still describes password-based sign-in and password recovery. The current product flow is email plus verification code. Before Play review, reconcile the published privacy notice and the Play Console Data safety answers with the actual live data and authentication behavior. Do not change the production privacy page as part of this Android-only branch without separate approval.
+
 ## Current status
 
-This is a build specification only. It is **not** a generated Android Studio project and it is **not** an AAB.
+This branch contains a build specification and store-listing draft only. It is **not** a generated Android Studio project and it is **not** an AAB. The signing keystore, assetlinks fingerprint, real device screenshots, feature graphic, and reviewer mailbox/account are still outstanding.
 No website, production deployment, database, Supabase settings, or secrets were changed.
