@@ -1,0 +1,16 @@
+{
+  "applicationId": "com.asyutaqar.app",
+  "bubblewrapCli": "1.28.1",
+  "nodeMinimum": "18.0.0",
+  "androidCompileSdk": 36,
+  "androidTargetSdk": 36,
+  "androidMinSdk": 24,
+  "versionName": "1.0.0",
+  "versionCode": 1,
+  "buildType": "Android App Bundle",
+  "signing": "Required; keep upload keystore private and backed up",
+  "websiteOrigin": "https://www.asyutq.com",
+  "webManifest": "https://www.asyutq.com/manifest.json",
+  "assetLinksPath": "/.well-known/assetlinks.json",
+  "buildStatus": "Not generated yet"
+}
