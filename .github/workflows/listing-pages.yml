@@ -7,6 +7,15 @@ on:
     # Run at staggered 10-minute intervals; GitHub may delay scheduled runs under load.
     - cron: "7,17,27,37,47,57 * * * *"
   workflow_dispatch:
+  # Reliable event-driven fallback: refresh after the main-branch validation
+  # workflow succeeds, even when GitHub delays or drops a scheduled run.
+  workflow_run:
+    workflows:
+      - Validate ASYUT AQAR platform
+    types:
+      - completed
+    branches:
+      - main
   push:
     branches: [main]
     paths:
@@ -24,6 +33,8 @@ concurrency:
 
 jobs:
   build:
+    # Do not publish after a failed main validation run.
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
