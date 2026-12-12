@@ -17,7 +17,7 @@
   --aa-accent: #F2B632;
   --aa-accent-soft: #FFF0B8;
   --aa-danger: #B9432B;
-  --aa-success: #397451;
+  --aa-success: #287047;
 
   --aa-espresso: #56351F;
   --aa-espresso-2: #7A4B25;
@@ -256,7 +256,7 @@ html body :is(input, select, textarea):focus-visible {
 html body :is(.btn-gold, .btn-primary, .cd-live-action:not(.cd-live-action--secondary), .cd-primary-link) {
   color: #4B2D16;
   background: linear-gradient(135deg, #FFE18A 0%, #F6C34C 48%, #EBA52B 100%);
-  border-color: #E1AB5E;
+  border-color: #EBA52B;
   box-shadow: 0 5px 15px rgba(157, 98, 45, .18);
 }
 html body :is(.btn-red, .property-action-gold, .company-contact-primary) {
