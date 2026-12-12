@@ -3,46 +3,46 @@
 
 :root {
   /* Existing espresso / terracotta / copper / cream identity, lifted in brightness and saturation. */
-  --aa-page: #FBF5EE;
-  --aa-surface: #FFFEFC;
-  --aa-surface-soft: #F9EFE4;
-  --aa-surface-warm: #FFF4E8;
-  --aa-ink: #3D2F26;
-  --aa-muted: #71594A;
-  --aa-line: #E9D5C2;
+  --aa-page: #FFF9F0;
+  --aa-surface: #FFFFFF;
+  --aa-surface-soft: #FFF1D9;
+  --aa-surface-warm: #FFE8C2;
+  --aa-ink: #302116;
+  --aa-muted: #634B38;
+  --aa-line: #E7C698;
 
-  --aa-brand: #B65D3D;
-  --aa-brand-hover: #984B32;
-  --aa-brand-soft: #FCE9DE;
-  --aa-accent: #E4B26E;
-  --aa-accent-soft: #F9E8CC;
-  --aa-danger: #B6503A;
+  --aa-brand: #C65B32;
+  --aa-brand-hover: #A94323;
+  --aa-brand-soft: #FCE4D5;
+  --aa-accent: #F2B632;
+  --aa-accent-soft: #FFF0B8;
+  --aa-danger: #B9432B;
   --aa-success: #397451;
 
-  --aa-espresso: #654A37;
-  --aa-espresso-2: #7B5A42;
-  --aa-sand: #F8EDE1;
-  --aa-cream: #FFFAF4;
-  --aa-peach: #F3D5B7;
-  --aa-copper: #E4B26E;
-  --aa-terracotta: #B65D3D;
-  --aa-terracotta-dark: #984B32;
+  --aa-espresso: #56351F;
+  --aa-espresso-2: #7A4B25;
+  --aa-sand: #FCE9CB;
+  --aa-cream: #FFFEF8;
+  --aa-peach: #FFD49A;
+  --aa-copper: #E99A2E;
+  --aa-terracotta: #C65B32;
+  --aa-terracotta-dark: #A94323;
 
-  --navy: #654A37;
-  --blue: #7B5A42;
-  --gold: #E4B26E;
-  --gold-light: #F3D5B7;
-  --red: #B6503A;
-  --bg: #FBF5EE;
-  --text: #3D2F26;
-  --muted: #71594A;
-  --border: #E9D5C2;
-  --paper: #FFFCF8;
-  --line: #E9D5C2;
-  --ink: #3D2F26;
+  --navy: #56351F;
+  --blue: #7A4B25;
+  --gold: #F2B632;
+  --gold-light: #FFD49A;
+  --red: #B9432B;
+  --bg: #FFF9F0;
+  --text: #302116;
+  --muted: #634B38;
+  --border: #E7C698;
+  --paper: #FFFEF8;
+  --line: #E7C698;
+  --ink: #302116;
 
-  --aa-shadow: 0 9px 26px rgba(74, 48, 31, .085);
-  --aa-shadow-hover: 0 15px 34px rgba(74, 48, 31, .14);
+  --aa-shadow: 0 9px 26px rgba(86, 53, 31, .11);
+  --aa-shadow-hover: 0 15px 34px rgba(86, 53, 31, .18);
 }
 
 /* The approved villa photo becomes the quiet, shared page backdrop.
@@ -56,7 +56,7 @@ html body:not([class]) {
   color: var(--aa-ink);
   background-color: var(--aa-page);
   background-image:
-    linear-gradient(rgba(251, 245, 238, .87), rgba(251, 245, 238, .87)),
+    linear-gradient(rgba(255, 249, 240, .90), rgba(255, 249, 240, .90)),
     url("/assets/demo/hero-villa.webp?v=20261116-home-villa-restore-1");
   background-position: center top, center top;
   background-size: cover, cover;
@@ -118,10 +118,10 @@ html body :is(.section-heading p, .directory-section-heading p, .company-directo
 /* Brighter shared navigation without changing its layout or links. */
 html body header.topbar,
 html body header.info-topbar {
-  background: linear-gradient(112deg, #76563E 0%, #684B37 58%, #5B4232 100%);
+  background: linear-gradient(112deg, #4B2D1B 0%, #68401F 58%, #7A4B25 100%);
   color: var(--aa-cream);
   border-bottom: 2px solid var(--aa-accent);
-  box-shadow: 0 6px 22px rgba(67, 43, 28, .16);
+  box-shadow: 0 6px 22px rgba(86, 53, 31, .22);
 }
 html body header.topbar :is(.brand, .brand strong, nav a),
 html body header.info-topbar :is(.info-brand, nav a) {
@@ -129,19 +129,19 @@ html body header.info-topbar :is(.info-brand, nav a) {
 }
 html body header.topbar .brand small,
 html body header.info-topbar .brand small {
-  color: #F5DAB8;
+  color: #FFD49A;
 }
 html body header.topbar nav a:is(:hover, .active, [aria-current="page"]),
 html body header.info-topbar nav a:is(:hover, .active, [aria-current="page"]) {
   color: #FFFFFF;
-  background: rgba(255, 255, 255, .16);
+  background: rgba(255, 193, 67, .22);
 }
 html body header.topbar .btn-gold,
 html body header.info-topbar .btn-gold {
-  color: #4A3526;
-  background: linear-gradient(135deg, #F1CB83 0%, #E1AB5E 100%);
-  border-color: #F1CB83;
-  box-shadow: 0 4px 12px rgba(29, 19, 12, .12);
+  color: #4B2D16;
+  background: linear-gradient(135deg, #FFE18A 0%, #F6C34C 48%, #EBA52B 100%);
+  border-color: #F2B632;
+  box-shadow: 0 4px 12px rgba(181, 112, 25, .28);
 }
 
 /* All main section covers now use the same approved villa photograph. */
@@ -163,7 +163,7 @@ html body :is(
   color: #FFFCF8;
   background-color: var(--aa-espresso);
   background-image:
-    linear-gradient(270deg, rgba(66, 45, 31, .76) 0%, rgba(66, 45, 31, .60) 48%, rgba(66, 45, 31, .22) 100%),
+    linear-gradient(270deg, rgba(69, 39, 19, .88) 0%, rgba(92, 52, 23, .74) 48%, rgba(125, 72, 28, .38) 100%),
     url("/assets/demo/hero-villa.webp?v=20261116-home-villa-restore-1");
   background-position: center 48%;
   background-size: cover;
@@ -201,7 +201,7 @@ html body :is(
   .marketplace-page-hero,
   .know-page .know-hero
 ) :is(.eyebrow, .directory-eyebrow) {
-  color: #F4D5AC;
+  color: #FFD36D;
 }
 html body.page-home .hero.design-hero::before {
   filter: saturate(1.08) brightness(1.06);
@@ -210,7 +210,7 @@ html body.page-home .hero.design-hero :is(h1, p, .eyebrow) {
   color: #FFFCF8;
 }
 html body.page-home .hero.design-hero h1 span {
-  color: #F5D7A7;
+  color: #FFD36D;
 }
 
 /* Empty photo/logo placeholders retain the same villa fallback, now with brighter detail. */
@@ -249,29 +249,29 @@ html body :is(input, select, textarea) {
 }
 html body :is(input, select, textarea):focus-visible {
   border-color: var(--aa-brand);
-  box-shadow: 0 0 0 3px rgba(182, 93, 61, .16);
+  box-shadow: 0 0 0 3px rgba(242, 182, 50, .25);
 }
 
 /* Buttons: copper-gold for key actions, livelier terracotta for primary alternatives. */
 html body :is(.btn-gold, .btn-primary, .cd-live-action:not(.cd-live-action--secondary), .cd-primary-link) {
-  color: #4A3526;
-  background: linear-gradient(135deg, #F1CB83 0%, #E1AB5E 100%);
+  color: #4B2D16;
+  background: linear-gradient(135deg, #FFE18A 0%, #F6C34C 48%, #EBA52B 100%);
   border-color: #E1AB5E;
   box-shadow: 0 5px 15px rgba(157, 98, 45, .18);
 }
 html body :is(.btn-red, .property-action-gold, .company-contact-primary) {
   color: #FFFFFF;
-  background: linear-gradient(135deg, #C9704E 0%, #B65D3D 100%);
-  border-color: #B65D3D;
-  box-shadow: 0 5px 15px rgba(150, 67, 42, .16);
+  background: linear-gradient(135deg, #D96B3D 0%, #C65B32 100%);
+  border-color: #C65B32;
+  box-shadow: 0 5px 15px rgba(169, 67, 35, .20);
 }
 html body :is(.btn-gold, .btn-primary, .btn-red, .property-action-gold, .company-contact-primary):hover {
   filter: brightness(1.04) saturate(1.07);
 }
 html body :is(.category, .detail-chip, .directory-tag, .company-service-list li, .mk-chip, .filter-chip) {
-  border-color: #E9D8C7;
-  background-color: #FFF8F0;
-  color: #654B39;
+  border-color: #E8C38F;
+  background-color: #FFF1D9;
+  color: #684321;
 }
 html body :is(.category.active, .category[aria-pressed="true"], .directory-tabs button.is-active, .mk-chip.is-active, .mk-chip[aria-pressed="true"], .filter-chip.is-active, .filter-chip[aria-pressed="true"]) {
   color: #FFFFFF;
@@ -286,9 +286,9 @@ html body :is(dialog, .company-dialog, .company-claim-dialog, .marketplace-form-
   border-color: var(--aa-line);
 }
 html body :is(.notice, .status-message, .know-note, .company-review-note, .directory-results-note, .form-note) {
-  color: #654B3A;
+  color: #56351F;
   background: var(--aa-surface-warm);
-  border-color: #EBD8C5;
+  border-color: #E3B568;
 }
 html body :is(.empty-state, .empty-state-card, .empty-card, .empty-results, .directory-empty, .mk-sponsored-empty) {
   background-image:
@@ -301,16 +301,19 @@ html body :is(.empty-state, .empty-state-card, .empty-card, .empty-results, .dir
 
 /* Footer and mobile navigation keep the same brand family. */
 html body :is(footer, .footer, .footer-pro, .info-footer, .project-footer) {
-  border-top-color: rgba(228, 178, 110, .55);
+  border-top-color: rgba(242, 182, 50, .70);
 }
 html body .mobile-nav,
 html body .aa-appnav {
-  background: rgba(255, 250, 244, .98);
-  border-color: var(--aa-line);
-  box-shadow: 0 -8px 24px rgba(74, 48, 31, .11);
+  background: linear-gradient(112deg, #4B2D1B, #7A4B25);
+  border-color: #F2B632;
+  box-shadow: 0 -8px 24px rgba(74, 48, 31, .18);
+}
+html body :is(.mobile-nav, .aa-appnav) :is(a, button) {
+  color: #FFFEF8;
 }
 html body :is(.mobile-nav, .aa-appnav) :is(a.is-current, a[aria-current="page"]) {
-  color: var(--aa-brand);
+  color: #FFD36D;
 }
 
 /* Compact but readable on phones; respect reduced-motion settings. */
