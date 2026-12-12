@@ -6,36 +6,36 @@
   color-scheme: light;
 
   /* Shared palette */
-  --aa-page: #FAF8F5;
+  --aa-page: #FFF9F0;
   --aa-surface: #FFFFFF;
-  --aa-surface-soft: #F5F0EA;
-  --aa-surface-warm: #FCF6EF;
-  --aa-ink: #40362F;
-  --aa-muted: #786B61;
-  --aa-line: #E8DED5;
+  --aa-surface-soft: #FFF1D9;
+  --aa-surface-warm: #FFE8C2;
+  --aa-ink: #302116;
+  --aa-muted: #634B38;
+  --aa-line: #E7C698;
 
-  --aa-brand: #A65C40;
-  --aa-brand-hover: #8D4B35;
-  --aa-brand-soft: #F7ECE5;
-  --aa-accent: #D2A477;
-  --aa-accent-soft: #F2E1D0;
-  --aa-danger: #A34F3E;
-  --aa-success: #397451;
+  --aa-brand: #C65B32;
+  --aa-brand-hover: #A94323;
+  --aa-brand-soft: #FCE4D5;
+  --aa-accent: #F2B632;
+  --aa-accent-soft: #FFF0B8;
+  --aa-danger: #B9432B;
+  --aa-success: #287047;
 
-  --aa-espresso: #514237;
-  --aa-espresso-2: #6A5445;
-  --aa-sand: #F5EEE6;
-  --aa-cream: #FFF9F3;
-  --aa-peach: #EBD0B9;
-  --aa-copper: #D2A477;
-  --aa-terracotta: #A65C40;
-  --aa-terracotta-dark: #8D4B35;
+  --aa-espresso: #56351F;
+  --aa-espresso-2: #7A4B25;
+  --aa-sand: #FCE9CB;
+  --aa-cream: #FFFEF8;
+  --aa-peach: #FFD49A;
+  --aa-copper: #E99A2E;
+  --aa-terracotta: #C65B32;
+  --aa-terracotta-dark: #A94323;
 
   --aa-radius-sm: 10px;
   --aa-radius: 16px;
   --aa-radius-lg: 22px;
-  --aa-shadow: 0 8px 24px rgba(64, 54, 47, .07);
-  --aa-shadow-hover: 0 14px 30px rgba(64, 54, 47, .11);
+  --aa-shadow: 0 8px 24px rgba(86, 53, 31, .10);
+  --aa-shadow-hover: 0 14px 30px rgba(86, 53, 31, .17);
 
   /* Compatibility aliases for existing page styles */
   --navy: var(--aa-espresso);
@@ -47,13 +47,13 @@
   --text: var(--aa-ink);
   --muted: var(--aa-muted);
   --border: var(--aa-line);
-  --paper: #FFFCF8;
+  --paper: #FFFEF8;
   --line: var(--aa-line);
   --ink: var(--aa-ink);
 
   /* Page-specific tokens mapped to the same shared palette */
   --cd-ink: var(--aa-ink);
-  --cd-ink-soft: #594A40;
+  --cd-ink-soft: #56351F;
   --cd-muted: var(--aa-muted);
   --cd-canvas: var(--aa-page);
   --cd-card: var(--aa-surface);
@@ -84,8 +84,8 @@
   --hw-accent-bg: var(--aa-brand-soft);
 
   --adm-ink: var(--aa-espresso);
-  --adm-ink-2: #6B584B;
-  --adm-muted: #85766B;
+  --adm-ink-2: #634B38;
+  --adm-muted: #634B38;
   --adm-bg: var(--aa-page);
   --adm-card: var(--aa-surface);
   --adm-soft: var(--aa-surface-soft);
@@ -109,10 +109,10 @@ html body {
 /* A consistent navigation and footer anchor across public pages. */
 html body header.topbar,
 html body .project-profile-page .topbar {
-  background: linear-gradient(110deg, #594638 0%, #514237 58%, #493A30 100%);
+  background: linear-gradient(110deg, #4B2D1B 0%, #68401F 58%, #7A4B25 100%);
   color: var(--aa-cream);
   border-bottom: 2px solid var(--aa-accent);
-  box-shadow: 0 5px 18px rgba(64, 49, 39, .12);
+  box-shadow: 0 5px 18px rgba(86, 53, 31, .22);
 }
 
 html body header.topbar .brand strong,
@@ -145,20 +145,20 @@ html body .project-profile-page .topbar .btn-outline {
 html body footer.footer,
 html body footer.footer-pro,
 html body .project-footer {
-  background: #40342B;
-  color: #F4EDE5;
-  border-color: rgba(210, 164, 119, .34);
+  background: #56351F;
+  color: #FFFEF8;
+  border-color: rgba(242, 182, 50, .62);
 }
 
 html body footer.footer a,
 html body footer.footer-pro a,
 html body .project-footer a {
-  color: #EBD0B9;
+  color: #FFD49A;
 }
 
 html body .mobile-nav,
 html body .aa-appnav {
-  background: rgba(255, 252, 248, .98);
+  background: linear-gradient(112deg, #4B2D1B, #7A4B25);
   border-color: var(--aa-line);
   box-shadow: 0 -7px 22px rgba(64, 54, 47, .08);
 }
@@ -167,13 +167,13 @@ html body .mobile-nav a,
 html body .mobile-nav button,
 html body .aa-appnav a,
 html body .aa-appnav button {
-  color: #6D5D52;
+  color: #FFFEF8;
 }
 
 html body .mobile-nav a.is-current,
 html body .mobile-nav a[aria-current="page"],
 html body .aa-appnav a.is-current {
-  color: var(--aa-brand);
+  color: #FFD36D;
 }
 
 /* Shared page canvas, text hierarchy and links. */
@@ -206,7 +206,7 @@ html body :is(input, select, textarea) {
 }
 
 html body :is(input, select, textarea)::placeholder {
-  color: #92857A;
+  color: #80664F;
   opacity: 1;
 }
 
@@ -214,7 +214,7 @@ html body :is(input, select, textarea):focus,
 html body :is(input, select, textarea):focus-visible,
 html body button:focus-visible,
 html body a:focus-visible {
-  outline-color: rgba(166, 92, 64, .35);
+  outline-color: rgba(242, 182, 50, .42);
   border-color: var(--aa-brand);
 }
 
