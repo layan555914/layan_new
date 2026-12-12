@@ -2090,7 +2090,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const scriptId = "offersItemListStructuredData";
     const existing = document.getElementById(scriptId);
     const items = (Array.isArray(rows) ? rows : [])
-      .filter(offer => /^\\d+$/.test(String(offer?.id || "")) && String(offer?.title || "").trim())
+      .filter(offer => String(offer?.id || "").trim() && Number.isSafeInteger(Number(offer.id)) && String(offer?.title || "").trim())
       .map((offer, index) => ({
         "@type": "ListItem",
         position: index + 1,
