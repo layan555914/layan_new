@@ -1,0 +1,385 @@
+/* ASYUT AQAR — shared visual identity, applied to the existing page layouts.
+   Scope: palette, typography, text scale, borders and component colors only.
+   No layout, spacing, sizing, grid, positioning or content rules are defined here. */
+:root {
+  color-scheme: light;
+
+  /* Brand palette */
+  --aa-page: #FFFCF8;
+  --aa-surface: #FFFFFF;
+  --aa-surface-soft: #FFF8F1;
+  --aa-surface-warm: #FFF3E5;
+  --aa-ink: #352920;
+  --aa-muted: #705D4E;
+  --aa-line: #EAD8C6;
+  --aa-brand: #A94F32;
+  --aa-brand-hover: #873E28;
+  --aa-brand-soft: #FCEDE4;
+  --aa-accent: #E8B75F;
+  --aa-accent-soft: #FFF0D1;
+  --aa-danger: #B6503A;
+  --aa-success: #397451;
+  --aa-espresso: #654832;
+  --aa-espresso-2: #7B5A42;
+  --aa-sand: #FFF4E8;
+  --aa-cream: #FFFCF8;
+  --aa-peach: #F5DDBF;
+  --aa-copper: #E8B75F;
+  --aa-terracotta: var(--aa-brand);
+  --aa-terracotta-dark: var(--aa-brand-hover);
+
+  /* Arabic typography */
+  --aa-font-ar: "Readex Pro", "Alexandria", Tahoma, Arial, sans-serif;
+  --aa-font-size-body: 15px;
+  --aa-line-body: 1.8;
+
+  /* Compatibility aliases used by existing pages */
+  --navy: var(--aa-espresso);
+  --blue: var(--aa-espresso-2);
+  --gold: var(--aa-accent);
+  --gold-light: var(--aa-accent-soft);
+  --red: var(--aa-danger);
+  --bg: var(--aa-page);
+  --text: var(--aa-ink);
+  --muted: var(--aa-muted);
+  --border: var(--aa-line);
+  --paper: var(--aa-cream);
+  --line: var(--aa-line);
+  --ink: var(--aa-ink);
+
+  /* Existing feature-specific tokens, mapped to the same palette */
+  --cd-ink: var(--aa-ink);
+  --cd-ink-soft: var(--aa-espresso);
+  --cd-muted: var(--aa-muted);
+  --cd-canvas: var(--aa-page);
+  --cd-card: var(--aa-surface);
+  --cd-line: var(--aa-line);
+  --cd-accent: var(--aa-accent);
+  --cd-accent-dark: var(--aa-brand);
+  --cd-accent-soft: var(--aa-brand-soft);
+  --cd-green: var(--aa-success);
+
+  --project-ink: var(--aa-ink);
+  --project-dark: var(--aa-espresso);
+  --project-gold: var(--aa-accent);
+  --project-paper: var(--aa-page);
+  --project-muted: var(--aa-muted);
+  --project-line: var(--aa-line);
+
+  --ab-ink: var(--aa-ink);
+  --ab-ink-2: var(--aa-muted);
+  --ab-line: var(--aa-line);
+  --ab-soft: var(--aa-surface-soft);
+  --ab-accent: var(--aa-brand);
+  --ab-accent-bg: var(--aa-brand-soft);
+
+  --hw-ink: var(--aa-ink);
+  --hw-ink-2: var(--aa-muted);
+  --hw-line: var(--aa-line);
+  --hw-accent: var(--aa-brand);
+  --hw-accent-bg: var(--aa-brand-soft);
+
+  --adm-ink: var(--aa-ink);
+  --adm-ink-2: var(--aa-espresso);
+  --adm-muted: var(--aa-muted);
+  --adm-bg: var(--aa-page);
+  --adm-card: var(--aa-surface);
+  --adm-soft: var(--aa-surface-soft);
+  --adm-line: var(--aa-line);
+  --adm-accent: var(--aa-brand);
+  --adm-accent-2: var(--aa-accent);
+  --adm-peach: var(--aa-peach);
+  --adm-ok: var(--aa-success);
+}
+
+/* Base reading canvas and Arabic font */
+html body {
+  background-color: var(--aa-page);
+  color: var(--aa-ink);
+  font-family: var(--aa-font-ar);
+  font-size: var(--aa-font-size-body);
+  line-height: var(--aa-line-body);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+html body :is(p, li, label, small, strong, b, em, blockquote, figcaption,
+  summary, dt, dd, th, td, legend, caption, button, input, select, textarea,
+  .btn, .muted, .text-muted, .description, .form-note, .eyebrow) {
+  font-family: var(--aa-font-ar);
+}
+html body :is(.muted, .text-muted, .description, .form-note, .text-secondary) {
+  color: var(--aa-muted);
+}
+
+/* A compact, consistent heading scale — deliberately smaller than the old hierarchy. */
+html body :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--aa-ink);
+  font-family: var(--aa-font-ar);
+  letter-spacing: 0;
+  text-wrap: pretty;
+}
+html body :is(h1) {
+  font-size: clamp(1.625rem, 2.55vw, 1.875rem);
+  font-weight: 700;
+  line-height: 1.38;
+}
+html body :is(h2) {
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.45;
+}
+html body :is(h3) {
+  font-size: clamp(1.1rem, 1.55vw, 1.1875rem);
+  font-weight: 600;
+  line-height: 1.5;
+}
+html body :is(h4, h5, h6) {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+/* Keep navigation and dark hero treatments in the same brown-gold family. */
+html body :is(header.topbar, header.info-topbar, .cd-topbar) {
+  background-color: var(--aa-espresso);
+  color: var(--aa-cream);
+  border-bottom-color: var(--aa-accent);
+}
+html body :is(header.topbar, header.info-topbar, .cd-topbar) :is(a, .brand, .brand strong, .brand small) {
+  color: var(--aa-cream);
+}
+html body :is(header.topbar, header.info-topbar) nav a:is(:hover, .active, [aria-current="page"]) {
+  color: var(--aa-cream);
+  background-color: rgba(232,183,95,.16);
+}
+html body :is(.hero, .page-hero, .info-hero, .marketplace-page-hero,
+  .companies-hero, .directory-hero, .featured-hero) {
+  color: var(--aa-cream);
+  background-color: var(--aa-espresso);
+  border-bottom-color: var(--aa-accent);
+}
+
+/* Existing cards and fields keep their dimensions; only their visual finish is unified. */
+html body :is(.offer-card, .listing-card, .marketplace-card, .marketplace-listing-card,
+  .company-directory-card, .directory-card, .featured-card, .mk-card, .mk-profile-card,
+  .company-card, .info-card, .info-doc, .home-hub-card, .category-tile,
+  .property-summary-card, .property-section-card, .property-key-figure,
+  .cd-company-card, .cd-stat-card, .cd-quick-card, .cd-project-card,
+  .adm-card, .admin-card) {
+  background-color: var(--aa-surface);
+  border-color: var(--aa-line);
+  box-shadow: 0 5px 18px rgba(74,48,31,.055);
+  border-radius: 14px;
+}
+html body :is(input, select, textarea) {
+  color: var(--aa-ink);
+  background-color: var(--aa-surface);
+  border-color: var(--aa-line);
+  font-family: var(--aa-font-ar);
+}
+html body :is(input, select, textarea):focus-visible {
+  outline-color: var(--aa-brand);
+  border-color: var(--aa-brand);
+}
+html body :is(.btn-primary, .btn-main, .button-primary) {
+  color: #FFFFFF;
+  background-color: var(--aa-brand);
+  border-color: var(--aa-brand);
+}
+html body :is(.btn-primary, .btn-main, .button-primary):hover {
+  background-color: var(--aa-brand-hover);
+  border-color: var(--aa-brand-hover);
+}
+html body :is(.btn-gold, .button-gold) {
+  color: var(--aa-espresso);
+  background-color: var(--aa-accent);
+  border-color: var(--aa-accent);
+}
+html body :is(.btn-outline, .button-outline) {
+  border-color: var(--aa-brand);
+  color: var(--aa-brand);
+}
+html body :is(.offer-price-main, .details-price-highlight, .listing-price, .property-price-highlight) {
+  color: var(--aa-brand);
+}
+html body :is(.offer-type, .featured-badge, .offer-published-badge, .property-purpose-badge,
+  .property-featured-badge, .directory-tag, .company-source-label) {
+  color: var(--aa-espresso);
+  background-color: var(--aa-accent-soft);
+  border-color: var(--aa-peach);
+}
+
+/* Fluid mobile type only; no changes to page or component layout. */
+@media (max-width: 600px) {
+  html body {
+    font-size: 14.5px;
+    line-height: 1.75;
+  }
+  html body :is(h1) { font-size: 1.55rem; }
+  html body :is(h2) { font-size: 1.25rem; }
+  html body :is(h3) { font-size: 1.1rem; }
+}
+
+
+/* ---------------------------------------------------------
+   Homepage visual reconciliation.
+   The homepage uses the legacy compiled home bundle; map its
+   unique visual colors to the same shared brand palette.
+   No section order, layout, sizing, spacing or image changes.
+   --------------------------------------------------------- */
+
+/* One shared top-bar finish on every page, including the homepage. */
+html body header.topbar {
+  background: linear-gradient(112deg, var(--aa-espresso) 0%, var(--aa-espresso-2) 100%) !important;
+  color: var(--aa-cream) !important;
+  border-bottom-color: var(--aa-accent) !important;
+  box-shadow: 0 7px 22px rgba(53,41,32,.12) !important;
+}
+html body header.topbar :is(.brand strong, .brand small, nav a) {
+  color: var(--aa-cream) !important;
+}
+html body header.topbar nav a:is(:hover, .active, [aria-current="page"]) {
+  color: var(--aa-accent) !important;
+  background-color: rgba(232,183,95,.12);
+}
+html body header.topbar .btn-gold,
+html body .hero-actions .btn-gold,
+html body .top-actions .btn-gold {
+  color: var(--aa-espresso) !important;
+  background: var(--aa-accent) !important;
+  border-color: var(--aa-accent) !important;
+  box-shadow: 0 4px 12px rgba(101,72,50,.12) !important;
+}
+html body header.topbar .btn-gold:hover,
+html body .hero-actions .btn-gold:hover,
+html body .top-actions .btn-gold:hover {
+  color: var(--aa-espresso) !important;
+  background: #DDAE55 !important;
+  border-color: #DDAE55 !important;
+}
+html body header.topbar .btn-outline {
+  color: var(--aa-cream) !important;
+  border-color: rgba(255,252,248,.62) !important;
+  background: transparent !important;
+}
+
+/* Homepage hero keeps its existing villa image and shape; only colors and type are unified. */
+html body.page-home .hero.design-hero {
+  background-color: var(--aa-espresso) !important;
+  border-bottom-color: var(--aa-accent) !important;
+}
+html body.page-home .hero.design-hero::after {
+  background: linear-gradient(
+    270deg,
+    var(--aa-espresso) 0%,
+    var(--aa-espresso) 38%,
+    rgba(101,72,50,.88) 54%,
+    rgba(101,72,50,0) 84%
+  ) !important;
+}
+html body.page-home .hero.design-hero :is(h1, .design-hero-lead) {
+  color: var(--aa-cream) !important;
+}
+html body.page-home .hero.design-hero h1 span,
+html body.page-home .hero.design-hero .eyebrow {
+  color: var(--aa-accent) !important;
+}
+html body.page-home .hero.design-hero .eyebrow {
+  background: rgba(101,72,50,.42) !important;
+  border-color: rgba(232,183,95,.42) !important;
+}
+html body.page-home .hero.design-hero .design-hero-sub {
+  color: #F5EBDD !important;
+}
+
+/* Reduce the oversized home headline while keeping its existing position and wrapping. */
+html body.page-home main .hero.design-hero h1 {
+  font-size: clamp(1.75rem, 3.2vw, 2.375rem) !important;
+  line-height: 1.32 !important;
+  font-weight: 700 !important;
+}
+@media (max-width: 560px) {
+  html body.page-home main .hero.design-hero h1 {
+    font-size: 1.625rem !important;
+    line-height: 1.38 !important;
+  }
+  html body.page-home .hero.design-hero::after {
+    background: linear-gradient(
+      180deg,
+      rgba(101,72,50,.04) 0%,
+      rgba(101,72,50,.58) 58%,
+      var(--aa-espresso) 100%
+    ) !important;
+  }
+}
+
+/* Benefits, area links and quick-navigation cards use the shared surfaces. */
+html body.page-home .design-benefits {
+  background: linear-gradient(180deg, var(--aa-surface-soft), var(--aa-page)) !important;
+}
+html body.page-home .design-benefits > div {
+  border-color: var(--aa-line) !important;
+}
+html body.page-home .design-benefits > div > span,
+html body.page-home .home-hub-icon {
+  color: var(--aa-accent) !important;
+  background: var(--aa-espresso) !important;
+}
+html body.page-home .design-benefits strong,
+html body.page-home .home-hub-card,
+html body.page-home .home-hub-card b {
+  color: var(--aa-ink) !important;
+}
+html body.page-home .design-benefits small,
+html body.page-home .home-hub-card small {
+  color: var(--aa-muted) !important;
+}
+html body.page-home .home-hub-card {
+  background: var(--aa-surface) !important;
+  border-color: var(--aa-line) !important;
+}
+html body.page-home .home-hub-card:hover {
+  border-color: var(--aa-accent) !important;
+}
+
+/* Secondary homepage campaign and partner surfaces use the same brown/gold identity. */
+html body.page-home .launch-campaign {
+  color: var(--aa-cream) !important;
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(232,183,95,.12), transparent 45%),
+    linear-gradient(125deg, var(--aa-espresso), var(--aa-espresso-2)) !important;
+  border-color: var(--aa-accent) !important;
+}
+html body.page-home .launch-campaign-copy h2,
+html body.page-home .launch-pill {
+  color: var(--aa-accent) !important;
+}
+html body.page-home .launch-pill {
+  background: rgba(232,183,95,.12) !important;
+  border-color: rgba(232,183,95,.44) !important;
+}
+html body.page-home .launch-campaign-copy p,
+html body.page-home .launch-campaign-copy small,
+html body.page-home .launch-benefits span {
+  color: var(--aa-cream) !important;
+}
+html body.page-home .launch-benefits > div {
+  border-color: rgba(255,252,248,.18) !important;
+}
+html body.page-home .launch-benefits strong {
+  color: var(--aa-accent) !important;
+}
+
+/* Shared phone navigation and install action colors. */
+html body .mobile-nav {
+  color: var(--aa-cream);
+  background: linear-gradient(112deg, var(--aa-espresso), var(--aa-espresso-2)) !important;
+  border-top-color: var(--aa-accent) !important;
+}
+html body .mobile-nav :is(a, button) { color: var(--aa-cream); }
+html body .mobile-nav span { color: var(--aa-accent); }
+html body .install-app-banner #installAppBtn {
+  color: var(--aa-espresso) !important;
+  background: var(--aa-accent) !important;
+  border-color: var(--aa-accent) !important;
+}
