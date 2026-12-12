@@ -85,6 +85,12 @@
   typographySystem.dataset.asyutTypographySystem = "global";
   document.head.appendChild(typographySystem);
 
+  // Shared bright brown/gold identity, applied after older theme layers.
+  const brandSystem = document.querySelector('link[data-asyut-brand-system="global"]') || document.createElement("link");
+  brandSystem.rel = "stylesheet";
+  brandSystem.href = "/assets/theme/brand-system.css?v=20261212-bright-1";
+  brandSystem.dataset.asyutBrandSystem = "global";
+  document.head.appendChild(brandSystem);
 
   const ITEMS = [
     { href: "./", match: /^\/?(index\.html)?$/, icon: "⌂", label: "الرئيسية" },
@@ -246,4 +252,11 @@
     window.addEventListener("focus", refresh);
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+
+  // Ensure the identity layer remains last after app-shell setup.
+  const finalBrandSystem = document.querySelector('link[data-asyut-brand-system="global"]') || document.createElement("link");
+  finalBrandSystem.rel = "stylesheet";
+  finalBrandSystem.href = "/assets/theme/brand-system.css?v=20261212-bright-1";
+  finalBrandSystem.dataset.asyutBrandSystem = "global";
+  document.head.appendChild(finalBrandSystem);
 })();
