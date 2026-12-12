@@ -113,6 +113,13 @@
   typographySystem.dataset.asyutTypographySystem = "global";
   document.head.appendChild(typographySystem);
 
+  // Shared palette is also required on informational pages without a top navigation.
+  const brandSystem = document.querySelector('link[data-asyut-brand-system="global"]') || document.createElement("link");
+  brandSystem.rel = "stylesheet";
+  brandSystem.href = "/assets/theme/brand-system.css?v=20261212-bright-1";
+  brandSystem.dataset.asyutBrandSystem = "global";
+  document.head.appendChild(brandSystem);
+
   const header = document.querySelector("header.topbar");
   if (!header) return;
   const nav = header.querySelector("nav");
@@ -290,4 +297,11 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { refreshAdmin(); fit(); });
   else { refreshAdmin(); fit(); }
+
+  // Re-append after optional install-navigation styles to keep the brand layer last.
+  const finalBrandSystem = document.querySelector('link[data-asyut-brand-system="global"]') || document.createElement("link");
+  finalBrandSystem.rel = "stylesheet";
+  finalBrandSystem.href = "/assets/theme/brand-system.css?v=20261212-bright-1";
+  finalBrandSystem.dataset.asyutBrandSystem = "global";
+  document.head.appendChild(finalBrandSystem);
 })();
