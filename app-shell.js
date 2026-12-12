@@ -84,7 +84,8 @@
   typographySystem.href = "/assets/theme/typography-system.css?v=20261210-1";
   typographySystem.dataset.asyutTypographySystem = "global";
   document.head.appendChild(typographySystem);
-const ITEMS = [
+
+  const ITEMS = [
     { href: "./", match: /^\/?(index\.html)?$/, icon: "⌂", label: "الرئيسية" },
     { href: "./offers.html", match: /offers|property|advertiser|areas\/|ads\//, icon: "▦", label: "العقارات" },
     { href: "./marketplace.html", match: /marketplace|companies|company|directory/, icon: "◇", label: "الخدمات" },
