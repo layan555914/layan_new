@@ -112,7 +112,8 @@
   typographySystem.href = "/assets/theme/typography-system.css?v=20261210-1";
   typographySystem.dataset.asyutTypographySystem = "global";
   document.head.appendChild(typographySystem);
-const header = document.querySelector("header.topbar");
+
+  const header = document.querySelector("header.topbar");
   if (!header) return;
   const nav = header.querySelector("nav");
   if (!nav) return;
