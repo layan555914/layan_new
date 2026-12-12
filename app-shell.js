@@ -85,6 +85,7 @@
   typographySystem.dataset.asyutTypographySystem = "global";
   document.head.appendChild(typographySystem);
 
+
   const ITEMS = [
     { href: "./", match: /^\/?(index\.html)?$/, icon: "⌂", label: "الرئيسية" },
     { href: "./offers.html", match: /offers|property|advertiser|areas\/|ads\//, icon: "▦", label: "العقارات" },
