@@ -1,8 +1,7 @@
-const CACHE_NAME = "asyut-aqar-shell-v211-hide-install-flash-20261209";
+const CACHE_NAME = "asyut-aqar-shell-v212-brighter-palette-20261212";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./assets/theme/brand-system.css?v=20261212-bright-1",
   "./offers.html",
   "./requests.html",
   "./buyer-requests.html",
