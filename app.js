@@ -2086,6 +2086,34 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
+  function updateOffersStructuredData(rows) {
+    const scriptId = "offersItemListStructuredData";
+    const existing = document.getElementById(scriptId);
+    const items = (Array.isArray(rows) ? rows : [])
+      .filter(offer => /^\\d+$/.test(String(offer?.id || "")) && String(offer?.title || "").trim())
+      .map((offer, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: String(offer.title).trim(),
+        url: new URL("ads/" + encodeURIComponent(String(offer.id)) + ".html", window.location.origin).href
+      }));
+    if (!items.length) {
+      existing?.remove();
+      return;
+    }
+    const script = existing || document.createElement("script");
+    script.id = scriptId;
+    script.type = "application/ld+json";
+    script.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      name: "العقارات المنشورة في أسيوط عقار",
+      numberOfItems: items.length,
+      itemListElement: items
+    });
+    if (!existing) document.head.appendChild(script);
+  }
+
   async function loadOffers() {
     setStatus("جارٍ تحميل العروض...");
 
@@ -2119,6 +2147,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       } catch (placementError) {
         console.warn("ASYUT AQAR content placement order unavailable; retaining the default offer order:", placementError);
       }
+      updateOffersStructuredData(offers);
       window.ASYUT_OFFERS = offers.slice();
       window.dispatchEvent(new CustomEvent("asyut:offers-loaded"));
       updateAreaFilter();
