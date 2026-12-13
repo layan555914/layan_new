@@ -82,7 +82,9 @@
   document.addEventListener("click", event => {
     const link = event.target.closest('a[href^="tel:"], a[href*="wa.me/"], a[href*="api.whatsapp.com"]');
     if (!link) return;
-    if (/201024334156/.test(link.href)) return; // the admin's own WhatsApp is not a listing contact
+    const contactDigits = link.href.replace(/\\D/g, "");
+    // Platform contact numbers are not advertiser leads; keep the KPI for listing/service contacts.
+    if (/(?:201024334156|201007044265)/.test(contactDigits)) return;
     const card = link.closest("[data-listing-id], [data-property-id], [id^='marketplace-listing-'], .mk-card, .company-card");
     const title = (card?.querySelector("h1, h2, h3")?.textContent || document.querySelector("h1")?.textContent || "").trim().slice(0, 120);
     const cardId = Number(card?.dataset.listingId || card?.dataset.propertyId);
