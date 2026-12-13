@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v211-hide-install-flash-20261209";
+const CACHE_NAME = "asyut-aqar-shell-v212-sitewide-bright-readable-20261213";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -67,6 +67,7 @@ const APP_SHELL = [
   "./styles.css",
   "./assets/theme/sitewide-typography.css?v=20261116-1",
   "./assets/theme/typography-system.css?v=20261210-1",
+  "./assets/theme/sitewide-light-finish.css?v=20261213-1",
   "./assets/theme/visual-refresh.css?v=20261116-1",
   "./assets/theme/photo-covers.css?v=20261116-2",
   "./assets/theme/warm-light-theme.css?v=20261116-5",
