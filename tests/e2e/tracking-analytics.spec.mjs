@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 const TRACKER_SCRIPT = "/tracking.js?v=20261213-region-bot-filter-1";
-const TRACKER_ORIGIN = "https://tracking.test";
+const TRACKER_ORIGIN = "http://127.0.0.1:4173";
 
 async function startTracker(browser, options = {}) {
   const context = await browser.newContext({
