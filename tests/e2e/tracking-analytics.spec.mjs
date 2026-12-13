@@ -55,6 +55,28 @@ test("tracking records page views, calls and WhatsApp clicks", async ({ browser 
 
     await page.getByText("Test WhatsApp", { exact: true }).click();
     await expect.poll(async () => (await getEvents()).some(event => event.p_event === "contact_whatsapp")).toBe(true);
+
+    // Platform-owned contact numbers are support contacts, not advertiser leads.
+    await page.evaluate(() => {
+      const platformCall = document.createElement("a");
+      platformCall.href = "tel:+201007044265";
+      platformCall.textContent = "Platform call";
+      platformCall.addEventListener("click", event => event.preventDefault());
+      document.body.append(platformCall);
+
+      const platformWhatsApp = document.createElement("a");
+      platformWhatsApp.href = "https://wa.me/201024334156";
+      platformWhatsApp.textContent = "Platform WhatsApp";
+      platformWhatsApp.addEventListener("click", event => event.preventDefault());
+      document.body.append(platformWhatsApp);
+    });
+
+    await page.getByText("Platform call", { exact: true }).click();
+    await page.getByText("Platform WhatsApp", { exact: true }).click();
+    const contactEvents = (await getEvents()).filter(event =>
+      event.p_event === "contact_call" || event.p_event === "contact_whatsapp"
+    );
+    expect(contactEvents).toHaveLength(2);
   } finally {
     await context.close();
   }
