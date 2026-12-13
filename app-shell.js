@@ -81,7 +81,7 @@
   // Shared text-only typography, kept separate from all color and layout layers.
   const typographySystem = document.querySelector('link[data-asyut-typography-system="global"]') || document.createElement("link");
   typographySystem.rel = "stylesheet";
-  typographySystem.href = "/assets/theme/typography-system.css?v=20261210-1";
+  typographySystem.href = "/assets/theme/typography-system.css?v=20261214-heading-scale-1";
   typographySystem.dataset.asyutTypographySystem = "global";
   document.head.appendChild(typographySystem);
 

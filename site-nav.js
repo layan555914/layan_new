@@ -109,7 +109,7 @@
   // Final text-only layer: font family, heading scale and text weights only.
   const typographySystem = document.querySelector('link[data-asyut-typography-system="global"]') || document.createElement("link");
   typographySystem.rel = "stylesheet";
-  typographySystem.href = "/assets/theme/typography-system.css?v=20261210-1";
+  typographySystem.href = "/assets/theme/typography-system.css?v=20261214-heading-scale-1";
   typographySystem.dataset.asyutTypographySystem = "global";
   document.head.appendChild(typographySystem);
 
@@ -122,10 +122,13 @@
   if (!document.querySelector('link[data-asyut-villa-bright="global"]')) {
     const villaBright = document.createElement("link");
     villaBright.rel = "stylesheet";
-    villaBright.href = "/assets/theme/villa-bright-unified.css?v=20261120-1";
+    villaBright.href = "/assets/theme/villa-bright-unified.css?v=20261214-brightness-1";
     villaBright.dataset.asyutVillaBright = "global";
     document.head.appendChild(villaBright);
   }
+
+  // Keep typography as the final visual layer so heading sizes override the shared theme.
+  document.head.appendChild(typographySystem);
 
   // ---------- 1) unified menu ----------
   const firstHref = (nav.querySelector("a") || {}).getAttribute?.("href") || "./";
