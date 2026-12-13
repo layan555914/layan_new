@@ -127,6 +127,13 @@
     document.head.appendChild(villaBright);
   }
 
+  // Final site-wide light finish: move it last so it wins over page-specific styling.
+  const sitewideFinish = document.querySelector('link[data-asyut-sitewide-finish="global"]') || document.createElement("link");
+  sitewideFinish.rel = "stylesheet";
+  sitewideFinish.href = "/assets/theme/sitewide-light-finish.css?v=20261213-1";
+  sitewideFinish.dataset.asyutSitewideFinish = "global";
+  document.head.appendChild(sitewideFinish);
+
   // ---------- 1) unified menu ----------
   const firstHref = (nav.querySelector("a") || {}).getAttribute?.("href") || "./";
   const prefix = /^\.\.\//.test(firstHref) ? "../" : "./";
