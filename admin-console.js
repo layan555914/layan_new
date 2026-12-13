@@ -79,7 +79,7 @@
           <section><h3>أكثر الإعلانات تواصلًا</h3><ul class="admin-bars">${bar((s.top_listings || []).map(x => ({ ...x, label: "ASY-" + String(x.listing_id).padStart(4, "0") + " · " + x.views + " مشاهدة" })), "label", "contacts")}</ul></section>
           <section><h3>جلسات الزوار يوميًا</h3><ul class="admin-bars">${bar((s.by_day || []).slice(-14), "day", "visitors")}</ul></section>
         </div>
-        <p class="admin-note">المحافظة والمركز يظهران عند اختيار الزائر للمنطقة أو السماح بتحديد موقعه؛ وإلا يظهر «مصر · غير محدد». لا نستخدم تحديد المدينة عبر IP لأنه قد يخطئ مع شبكات الهاتف. عدد الزوار هنا جلسات متصفح بها فتح صفحة، وليس أشخاصًا فريدين. «المراكز الأكثر طلبًا» من زيارات صفحات المراكز والبحث بالمدينة.</p>`;
+        <p class="admin-note">تظهر المحافظة أو المركز عند اختيار الزائر للمنطقة أو موافقته على GPS. المنطقة الزمنية لا تثبت مكان الزائر؛ لذلك السجلات القديمة المقدّرة أو أسماء المدن الناتجة عنها تُعرض ضمن «غير محدد» ولا تدخل في ترتيب المحافظات والمراكز. لا نستخدم IP لتخمين المدينة. عدد الزوار هنا جلسات متصفح بها فتح صفحة، وليس أشخاصًا فريدين. «المراكز الأكثر طلبًا» من زيارات صفحات المراكز والبحث بالمدينة.</p>`;
     } catch (error) {
       panel.innerHTML = needsMigration(error) ? pendingNote : `<p class="admin-empty">${esc(error.message)}</p>`;
     }
@@ -120,13 +120,18 @@
   };
   const regionGov = region => {
     const r = String(region || "").trim();
-    if (!r || r === "غير معروف") return "غير محدد";
+    // Historical IP estimates and timezone city names are not confirmed visitor locations.
+    // Keep their sessions in the overall totals, but do not present these labels as governorates.
+    if (!r || r === "غير معروف" || r.includes("(تقريبي)") || !/[\u0600-\u06FF]/.test(r)) return "غير محدد";
     if (r.startsWith("أسيوط ·")) return "أسيوط";
     if (r === "مصر" || r === "مصر · غير محدد") return "مصر — لم يحدد المحافظة";
     return r;
   };
   const byGovernorate = rows => sumBy(rows, r => regionGov(r.region), "visitors");
-  const byCenter = rows => sumBy(rows.filter(r => String(r.region || "").startsWith("أسيوط ·")), r => String(r.region).split("·")[1].trim(), "visitors");
+  const byCenter = rows => sumBy(rows.filter(r => {
+    const region = String(r.region || "");
+    return region.startsWith("أسيوط ·") && !region.includes("(تقريبي)");
+  }), r => String(r.region).split("·")[1].trim(), "visitors");
   async function centerInterest(summary, days) {
     const fromPages = (summary.by_page || []).map(p => { const m = String(p.page || "").match(/areas\/([\w-]+)\.html/); return m && AREA_PAGES[m[1]] ? { label: AREA_PAGES[m[1]], visits: Number(p.views) || 0 } : null; }).filter(Boolean);
     let fromSearch = [];
