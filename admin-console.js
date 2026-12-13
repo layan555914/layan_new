@@ -68,7 +68,7 @@
         `<div class="admin-kpis">
           <div><strong>${esc(s.visitors)}</strong><span>جلسة زائر بها فتح صفحة</span></div>
           <div><strong>${esc(s.visits)}</strong><span>زيارة صفحة</span></div>
-          <div><strong>${esc(s.contacts)}</strong><span>تواصل (اتصال + واتساب)</span></div>
+          <div><strong>${esc(s.contacts)}</strong><span>نقرات تواصل (اتصال + واتساب)</span></div>
           <div><strong>${esc(s.new_users)}</strong><span>حساب جديد</span></div>
         </div>
         <div class="admin-columns">
@@ -76,10 +76,10 @@
           <section><h3>زوار محافظة أسيوط حسب المركز</h3><ul class="admin-bars">${bar(byCenter(s.by_region || []), "label", "visitors")}</ul></section>
           <section class="adm-span"><h3>المراكز الأكثر طلبًا (صفحات المراكز والبحث بالمدينة)</h3><ul class="admin-bars">${bar(await centerInterest(s, days), "label", "visits")}</ul></section>
           <section><h3>أكثر الصفحات زيارة</h3><ul class="admin-bars">${bar(s.by_page || [], "page", "views")}</ul></section>
-          <section><h3>أكثر الإعلانات تواصلًا</h3><ul class="admin-bars">${bar((s.top_listings || []).map(x => ({ ...x, label: "ASY-" + String(x.listing_id).padStart(4, "0") + " · " + x.views + " مشاهدة" })), "label", "contacts")}</ul></section>
+          <section><h3>أكثر الإعلانات تلقيًا لنقرات التواصل</h3><ul class="admin-bars">${bar((s.top_listings || []).map(x => ({ ...x, label: "ASY-" + String(x.listing_id).padStart(4, "0") + " · " + x.views + " مشاهدة" })), "label", "contacts")}</ul></section>
           <section><h3>جلسات الزوار يوميًا</h3><ul class="admin-bars">${bar((s.by_day || []).slice(-14), "day", "visitors")}</ul></section>
         </div>
-        <p class="admin-note">تظهر المحافظة أو المركز عند اختيار الزائر للمنطقة أو موافقته على GPS. المنطقة الزمنية لا تثبت مكان الزائر؛ لذلك السجلات القديمة المقدّرة أو أسماء المدن الناتجة عنها تُعرض ضمن «غير محدد» ولا تدخل في ترتيب المحافظات والمراكز. لا نستخدم IP لتخمين المدينة. عدد الزوار هنا جلسات متصفح بها فتح صفحة، وليس أشخاصًا فريدين. «المراكز الأكثر طلبًا» من زيارات صفحات المراكز والبحث بالمدينة.</p>`;
+        <p class="admin-note">تظهر المحافظة أو المركز عند اختيار الزائر للمنطقة أو موافقته على GPS. المنطقة الزمنية لا تثبت مكان الزائر؛ لذلك السجلات القديمة المقدّرة أو أسماء المدن الناتجة عنها تُعرض ضمن «غير محدد» ولا تدخل في ترتيب المحافظات والمراكز. لا نستخدم IP لتخمين المدينة. عدد الزوار هنا جلسات تبويب متصفح بها فتح صفحة، وليس أشخاصًا فريدين؛ وقد يظهر الشخص في أكثر من جلسة عند فتح تبويب أو جهاز آخر. أرقام الاتصال وواتساب تسجل النقر على الرابط فقط، ولا تثبت إتمام المكالمة أو إرسال الرسالة. «المراكز الأكثر طلبًا» من زيارات صفحات المراكز والبحث بالمدينة.</p>`;
     } catch (error) {
       panel.innerHTML = needsMigration(error) ? pendingNote : `<p class="admin-empty">${esc(error.message)}</p>`;
     }
