@@ -100,3 +100,41 @@ html body :is(.offer-price-main, .details-price-highlight, .listing-price, .prop
     line-height: 1.5 !important;
   }
 }
+
+/* Final, higher-specificity heading scale for content pages.
+   This intentionally wins over the shared villa hero heading rules. */
+html body main :is(h1) {
+  font-size: 26px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+}
+html body main :is(h2) {
+  font-size: 21px !important;
+  font-weight: 700 !important;
+  line-height: 1.42 !important;
+}
+html body main :is(h3) {
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+}
+html body main :is(h4) {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+}
+
+@media (max-width: 600px) {
+  html body main :is(h1) {
+    font-size: 21px !important;
+    line-height: 1.45 !important;
+  }
+  html body main :is(h2) {
+    font-size: 18px !important;
+    line-height: 1.5 !important;
+  }
+  html body main :is(h3) {
+    font-size: 16px !important;
+    line-height: 1.5 !important;
+  }
+}
