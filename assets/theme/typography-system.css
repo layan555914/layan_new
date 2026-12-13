@@ -29,19 +29,19 @@ html body :is(
   letter-spacing: 0 !important;
 }
 
-/* Desktop hierarchy: H1 30px, H2 24px, H3 19px. */
+/* Refined hierarchy: compact, balanced headings across public pages and admin. */
 html body :is(h1) {
-  font-size: 30px !important;
+  font-size: 26px !important;
   font-weight: 700 !important;
   line-height: 1.4 !important;
 }
 html body :is(h2) {
-  font-size: 24px !important;
+  font-size: 21px !important;
   font-weight: 700 !important;
   line-height: 1.42 !important;
 }
 html body :is(h3) {
-  font-size: 19px !important;
+  font-size: 16px !important;
   font-weight: 600 !important;
   line-height: 1.5 !important;
 }
@@ -88,11 +88,11 @@ html body :is(.offer-price-main, .details-price-highlight, .listing-price, .prop
 /* Compact but legible mobile scale, without changing component geometry. */
 @media (max-width: 600px) {
   html body :is(h1) {
-    font-size: 22px !important;
+    font-size: 21px !important;
     line-height: 1.45 !important;
   }
   html body :is(h2) {
-    font-size: 20px !important;
+    font-size: 16px !important;
     line-height: 1.5 !important;
   }
   html body :is(h3) {
