@@ -16,7 +16,9 @@
 
   const zone = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (_) { return ""; } })();
   const REGIONS = { "Africa/Cairo": "مصر", "Asia/Riyadh": "السعودية", "Asia/Dubai": "الإمارات", "Asia/Kuwait": "الكويت", "Asia/Qatar": "قطر", "Asia/Bahrain": "البحرين", "Asia/Muscat": "عُمان", "Asia/Amman": "الأردن", "Africa/Tripoli": "ليبيا", "Europe/London": "المملكة المتحدة" };
-  const country = REGIONS[zone] || (zone ? zone.split("/").pop().replace(/_/g, " ") : "");
+  // A time-zone name is not a reliable country identifier. Unknown zones stay unknown;
+  // never display a city/time-zone label as if it were a country or governorate.
+  const country = REGIONS[zone] || "";
   // Governorate / center: what the visitor chose (one tap in the mascot welcome), e.g.
   // "أسيوط · أبنوب" or "القاهرة". Otherwise the country, with "غير محدد" for Egypt.
   const local = key => { try { return localStorage.getItem(key) || ""; } catch (_) { return ""; } };
@@ -25,7 +27,7 @@
   const regionNow = () => {
     const home = local("asyutHomeArea");
     if (home) return home.slice(0, 80);
-    return country === "مصر" ? "مصر · غير محدد" : country;
+    return country === "مصر" ? "مصر · غير محدد" : (country || "غير محدد");
   };
 
   // ---- Where the visitor is ----
