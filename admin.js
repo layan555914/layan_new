@@ -563,7 +563,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (el) el.textContent = String(value);
     };
     const results = await Promise.allSettled([
-      request("/rest/v1/property_offers?select=id&status=eq.pending"),
+      request("/rest/v1/property_offers?select=id&status=eq.pending&or=(verification_status.eq.pending,verification_status.eq.under_review)"),
       request("/rest/v1/marketplace_listings?select=id&status=eq.pending"),
       request("/rest/v1/rpc/layan_admin_pending_company_profile_count", { method: "POST", body: "{}" }),
       request("/rest/v1/marketplace_listings?select=id&status=eq.approved")
