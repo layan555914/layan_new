@@ -85,6 +85,13 @@
   typographySystem.dataset.asyutTypographySystem = "global";
   document.head.appendChild(typographySystem);
 
+  // Platform-wide light surfaces and balanced contrast.
+  const sitewideFinish = document.querySelector('link[data-asyut-sitewide-finish="global"]') || document.createElement("link");
+  sitewideFinish.rel = "stylesheet";
+  sitewideFinish.href = "/assets/theme/sitewide-light-finish.css?v=20261213-1";
+  sitewideFinish.dataset.asyutSitewideFinish = "global";
+  document.head.appendChild(sitewideFinish);
+
 
   const ITEMS = [
     { href: "./", match: /^\/?(index\.html)?$/, icon: "⌂", label: "الرئيسية" },
