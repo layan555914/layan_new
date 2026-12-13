@@ -1,0 +1,76 @@
+/* ASYUT AQAR — platform-wide bright finish.
+   Presentation only: warm light surfaces and clearer contrast.
+   No layout, spacing, structure, content, or application behavior changes. */
+:root {
+  --aa-page: #FFFEFC;
+  --aa-surface: #FFFFFF;
+  --aa-surface-soft: #FBF8F3;
+  --aa-surface-warm: #FFF8F1;
+  --aa-ink: #43382F;
+  --aa-muted: #786D63;
+  --aa-line: #EAE1D8;
+}
+
+html {
+  color-scheme: light;
+}
+
+html body {
+  background-color: #FFFEFC !important;
+  color: #43382F;
+}
+
+/* Shared content surfaces: cleaner white, soft warm borders and restrained depth. */
+html body :is(
+  .offer-card, .listing-card, .company-directory-card, .directory-card,
+  .featured-card, .mk-profile-card, .know-card, .info-card, .info-doc,
+  .info-grid article, .how-card, .audience-card, .pricing-card, .company-card,
+  .calculator-card, .details-panel, .filter-panel, .search-panel,
+  .directory-browser, .directory-method, .company-map-panel, .directory-map-panel,
+  .adm-card, .adm-login-card
+) {
+  background-color: #FFFFFF;
+  border-color: #EAE1D8;
+  box-shadow: 0 8px 24px rgba(67, 52, 40, .055);
+}
+
+/* Light inner-page title surfaces; photographic backgrounds remain intact. */
+html body :is(
+  .page-hero:not(.design-hero), .companies-hero, .directory-hero,
+  .featured-hero, .info-hero, .project-hero, .my-listings-hero
+) {
+  background-color: #FFFCF8;
+  border-color: #E9DED3;
+}
+
+/* Form fields stay crisp and easy to distinguish from their surroundings. */
+html body :is(input, select, textarea) {
+  background-color: #FFFFFF;
+  border-color: #E5D9CE;
+}
+
+html body :is(input, select, textarea)::placeholder {
+  color: #85786D;
+  opacity: 1;
+}
+
+/* Warm notices remain distinct without looking grey or dim. */
+html body :is(.notice, .status-message, .form-note, .know-note, .company-review-note, .directory-results-note) {
+  background-color: #FFF8F1;
+  border-color: #EEDCCB;
+  color: #5C4A3D;
+}
+
+/* Preserve the platform's brown-and-gold navigation and footer identity. */
+html body header.topbar,
+html body header.info-topbar {
+  border-bottom-color: #D7AD75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body *, html body *::before, html body *::after {
+    transition-duration: .01ms;
+    animation-duration: .01ms;
+    animation-iteration-count: 1;
+  }
+}
