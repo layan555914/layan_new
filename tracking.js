@@ -7,7 +7,11 @@
   const cfg = window.LAYAN_CONFIG || {};
   const base = String(cfg.SUPABASE_URL || "").replace(/\/$/, "");
   const key = cfg.SUPABASE_PUBLISHABLE_KEY || "";
-  if (!base || !key || navigator.doNotTrack === "1" || /admin/.test(location.pathname)) return;
+  const userAgent = String(navigator.userAgent || "");
+  // Exclude known crawlers, link unfurlers, headless browsers and audit bots from human traffic.
+  // This is a conservative UA filter; it does not attempt fingerprinting or IP-based detection.
+  const automatedClient = /(?:bot(?:[\\/; )-]|$)|crawler|spider|headlesschrome|phantomjs|lighthouse|pagespeed|facebookexternalhit|facebot|twitterbot|linkedinbot|slackbot|discordbot|telegrambot|pinterestbot|google-inspectiontool)/i.test(userAgent);
+  if (!base || !key || navigator.doNotTrack === "1" || /admin/.test(location.pathname) || automatedClient) return;
   const OFF = "asyutTrackOff";
   const store = window.sessionStorage;
   try { if (store.getItem(OFF)) return; } catch (_) {}
@@ -16,7 +20,7 @@
 
   const zone = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (_) { return ""; } })();
   const REGIONS = { "Africa/Cairo": "مصر", "Asia/Riyadh": "السعودية", "Asia/Dubai": "الإمارات", "Asia/Kuwait": "الكويت", "Asia/Qatar": "قطر", "Asia/Bahrain": "البحرين", "Asia/Muscat": "عُمان", "Asia/Amman": "الأردن", "Africa/Tripoli": "ليبيا", "Europe/London": "المملكة المتحدة" };
-  const country = REGIONS[zone] || (zone ? zone.split("/").pop().replace(/_/g, " ") : "");
+  // Never turn an unknown IANA time zone into a city name (for example, Los Angeles).\n  const country = REGIONS[zone] || "";
   // Governorate / center: what the visitor chose (one tap in the mascot welcome), e.g.
   // "أسيوط · أبنوب" or "القاهرة". Otherwise the country, with "غير محدد" for Egypt.
   const local = key => { try { return localStorage.getItem(key) || ""; } catch (_) { return ""; } };
@@ -25,7 +29,7 @@
   const regionNow = () => {
     const home = local("asyutHomeArea");
     if (home) return home.slice(0, 80);
-    return country === "مصر" ? "مصر · غير محدد" : country;
+    return country === "مصر" ? "مصر · غير محدد" : (country || "غير محدد");
   };
 
   // ---- Where the visitor is ----
