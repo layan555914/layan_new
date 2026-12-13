@@ -127,6 +127,9 @@
     document.head.appendChild(villaBright);
   }
 
+  // Keep typography as the final visual layer so heading sizes override the shared theme.
+  document.head.appendChild(typographySystem);
+
   // ---------- 1) unified menu ----------
   const firstHref = (nav.querySelector("a") || {}).getAttribute?.("href") || "./";
   const prefix = /^\.\.\//.test(firstHref) ? "../" : "./";
