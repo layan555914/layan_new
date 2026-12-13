@@ -20,7 +20,8 @@
 
   const zone = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (_) { return ""; } })();
   const REGIONS = { "Africa/Cairo": "مصر", "Asia/Riyadh": "السعودية", "Asia/Dubai": "الإمارات", "Asia/Kuwait": "الكويت", "Asia/Qatar": "قطر", "Asia/Bahrain": "البحرين", "Asia/Muscat": "عُمان", "Asia/Amman": "الأردن", "Africa/Tripoli": "ليبيا", "Europe/London": "المملكة المتحدة" };
-  // Never turn an unknown IANA time zone into a city name (for example, Los Angeles).\n  const country = REGIONS[zone] || "";
+  // Never turn an unknown IANA time zone into a city name (for example, Los Angeles).
+  const country = REGIONS[zone] || "";
   // Governorate / center: what the visitor chose (one tap in the mascot welcome), e.g.
   // "أسيوط · أبنوب" or "القاهرة". Otherwise the country, with "غير محدد" for Egypt.
   const local = key => { try { return localStorage.getItem(key) || ""; } catch (_) { return ""; } };
