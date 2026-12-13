@@ -130,8 +130,9 @@
   const byGovernorate = rows => sumBy(rows, r => regionGov(r.region), "visitors");
   const byCenter = rows => sumBy(rows.filter(r => {
     const region = String(r.region || "");
-    return region.startsWith("أسيوط ·") && !region.includes("(تقريبي)");
-  }), r => String(r.region).split("·")[1].trim(), "visitors");
+    const center = region.startsWith("أسيوط ·") ? region.split("·").slice(1).join("·").trim() : "";
+    return center && center !== "غير محدد" && center !== "غير معروف" && !center.includes("(تقريبي)");
+  }), r => String(r.region).split("·").slice(1).join("·").trim(), "visitors");
   async function centerInterest(summary, days) {
     const fromPages = (summary.by_page || []).map(p => { const m = String(p.page || "").match(/areas\/([\w-]+)\.html/); return m && AREA_PAGES[m[1]] ? { label: AREA_PAGES[m[1]], visits: Number(p.views) || 0 } : null; }).filter(Boolean);
     let fromSearch = [];
