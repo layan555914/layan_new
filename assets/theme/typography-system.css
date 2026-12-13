@@ -29,7 +29,7 @@ html body :is(
   letter-spacing: 0 !important;
 }
 
-/* Desktop hierarchy: H1 30px, H2 24px, H3 19px. */
+/* Desktop hierarchy: H1 28px, H2 22px, H3 19px. */
 html body :is(h1) {
   font-size: 30px !important;
   font-weight: 700 !important;
