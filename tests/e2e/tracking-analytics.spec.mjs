@@ -6,7 +6,7 @@ const TRACKER_ORIGIN = "https://tracking.test";
 async function startTracker(browser, options = {}) {
   const context = await browser.newContext({
     timezoneId: options.timezoneId || "Africa/Cairo",
-    ...(options.userAgent ? { userAgent: options.userAgent } : {})
+    userAgent: options.userAgent || "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
   });
   const page = await context.newPage();
   const events = [];
