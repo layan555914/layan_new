@@ -88,11 +88,11 @@ html body :is(.offer-price-main, .details-price-highlight, .listing-price, .prop
 /* Compact but legible mobile scale, without changing component geometry. */
 @media (max-width: 600px) {
   html body :is(h1) {
-    font-size: 18px !important;
+    font-size: 20px !important;
     line-height: 1.45 !important;
   }
   html body :is(h2) {
-    font-size: 20px !important;
+    font-size: 18px !important;
     line-height: 1.5 !important;
   }
   html body :is(h3) {
