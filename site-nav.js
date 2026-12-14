@@ -113,6 +113,15 @@
   typographySystem.dataset.asyutTypographySystem = "global";
   document.head.appendChild(typographySystem);
 
+  // Final platform-wide visual system: load after page-specific and shared styles.
+  if (!document.querySelector('link[data-asyut-sitewide-consistency="global"]')) {
+    const consistency = document.createElement("link");
+    consistency.rel = "stylesheet";
+    consistency.href = "/assets/theme/sitewide-consistency.css?v=20261214-1";
+    consistency.dataset.asyutSitewideConsistency = "global";
+    document.head.appendChild(consistency);
+  }
+
   const header = document.querySelector("header.topbar");
   if (!header) return;
   const nav = header.querySelector("nav");
