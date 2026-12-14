@@ -3,43 +3,43 @@
 
 :root {
   /* Existing espresso / terracotta / copper / cream identity, lifted in brightness and saturation. */
-  --aa-page: #FBF5EE;
+  --aa-page: #FFF9F2;
   --aa-surface: #FFFEFC;
-  --aa-surface-soft: #F9EFE4;
-  --aa-surface-warm: #FFF4E8;
-  --aa-ink: #3D2F26;
-  --aa-muted: #71594A;
-  --aa-line: #E9D5C2;
+  --aa-surface-soft: #FFF1E4;
+  --aa-surface-warm: #FFF6EB;
+  --aa-ink: #433126;
+  --aa-muted: #765C4B;
+  --aa-line: #EEDBC7;
 
-  --aa-brand: #B65D3D;
-  --aa-brand-hover: #984B32;
-  --aa-brand-soft: #FCE9DE;
-  --aa-accent: #E4B26E;
-  --aa-accent-soft: #F9E8CC;
+  --aa-brand: #C36A47;
+  --aa-brand-hover: #A65337;
+  --aa-brand-soft: #FCEDE3;
+  --aa-accent: #EBC17E;
+  --aa-accent-soft: #FBEBD3;
   --aa-danger: #B6503A;
   --aa-success: #397451;
 
-  --aa-espresso: #654A37;
-  --aa-espresso-2: #7B5A42;
-  --aa-sand: #F8EDE1;
+  --aa-espresso: #76563E;
+  --aa-espresso-2: #89664A;
+  --aa-sand: #F9EFE5;
   --aa-cream: #FFFAF4;
-  --aa-peach: #F3D5B7;
-  --aa-copper: #E4B26E;
-  --aa-terracotta: #B65D3D;
-  --aa-terracotta-dark: #984B32;
+  --aa-peach: #F5DDBE;
+  --aa-copper: #EBC17E;
+  --aa-terracotta: #C36A47;
+  --aa-terracotta-dark: #A65337;
 
-  --navy: #654A37;
-  --blue: #7B5A42;
-  --gold: #E4B26E;
-  --gold-light: #F3D5B7;
+  --navy: #76563E;
+  --blue: #89664A;
+  --gold: #EBC17E;
+  --gold-light: #F5DDBE;
   --red: #B6503A;
-  --bg: #FBF5EE;
-  --text: #3D2F26;
-  --muted: #71594A;
-  --border: #E9D5C2;
+  --bg: #FFF9F2;
+  --text: #433126;
+  --muted: #765C4B;
+  --border: #EEDBC7;
   --paper: #FFFCF8;
-  --line: #E9D5C2;
-  --ink: #3D2F26;
+  --line: #EEDBC7;
+  --ink: #433126;
 
   --aa-shadow: 0 9px 26px rgba(74, 48, 31, .085);
   --aa-shadow-hover: 0 15px 34px rgba(74, 48, 31, .14);
@@ -118,7 +118,7 @@ html body :is(.section-heading p, .directory-section-heading p, .company-directo
 /* Brighter shared navigation without changing its layout or links. */
 html body header.topbar,
 html body header.info-topbar {
-  background: linear-gradient(112deg, #76563E 0%, #684B37 58%, #5B4232 100%);
+  background: linear-gradient(112deg, #806047 0%, #72533D 58%, #654936 100%);
   color: var(--aa-cream);
   border-bottom: 2px solid var(--aa-accent);
   box-shadow: 0 6px 22px rgba(67, 43, 28, .16);
@@ -163,7 +163,7 @@ html body :is(
   color: #FFFCF8;
   background-color: var(--aa-espresso);
   background-image:
-    linear-gradient(270deg, rgba(66, 45, 31, .66) 0%, rgba(66, 45, 31, .46) 48%, rgba(66, 45, 31, .14) 100%),
+    linear-gradient(270deg, rgba(74, 49, 32, .58) 0%, rgba(74, 49, 32, .38) 48%, rgba(74, 49, 32, .10) 100%),
     url("/assets/demo/hero-villa.webp?v=20261116-home-villa-restore-1");
   background-position: center 48%;
   background-size: cover;
@@ -261,8 +261,8 @@ html body :is(.btn-gold, .btn-primary, .cd-live-action:not(.cd-live-action--seco
 }
 html body :is(.btn-red, .property-action-gold, .company-contact-primary) {
   color: #FFFFFF;
-  background: linear-gradient(135deg, #C9704E 0%, #B65D3D 100%);
-  border-color: #B65D3D;
+  background: linear-gradient(135deg, #C9704E 0%, #C36A47 100%);
+  border-color: #C36A47;
   box-shadow: 0 5px 15px rgba(150, 67, 42, .16);
 }
 html body :is(.btn-gold, .btn-primary, .btn-red, .property-action-gold, .company-contact-primary):hover {
@@ -296,7 +296,7 @@ html body :is(.empty-state, .empty-state-card, .empty-card, .empty-results, .dir
     url("/assets/demo/hero-villa.webp?v=20261116-home-villa-restore-1");
   background-position: center;
   background-size: cover;
-  border-color: #E9D5C2;
+  border-color: #EEDBC7;
 }
 
 /* Footer and mobile navigation keep the same brand family. */
