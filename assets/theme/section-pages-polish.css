@@ -1,0 +1,208 @@
+/* ASYUT AQAR — focused visual alignment for the service, companies, directory and featured pages.
+   Keeps each page's existing sections, content, controls and data flow. */
+:root {
+  --aa-pages-ink: #46392F;
+  --aa-pages-muted: #76695F;
+  --aa-pages-line: #E9DFD6;
+  --aa-pages-surface: #FFFFFF;
+  --aa-pages-soft: #FBF8F4;
+  --aa-pages-brand: #4B392D;
+  --aa-pages-accent: #C8963E;
+}
+
+html body.page-marketplace,
+html body.page-companies,
+html body.directory-page,
+html body.page-featured {
+  background: #FFFCF8;
+  color: var(--aa-pages-ink);
+}
+
+/* One warm-brown hero treatment, while preserving each page's own hero geometry. */
+html body.page-marketplace .page-hero,
+html body.page-companies .companies-hero,
+html body.directory-page .directory-hero,
+html body.page-featured .featured-hero.page-hero {
+  background:
+    radial-gradient(ellipse at 12% 18%, rgba(232, 201, 158, .18), transparent 42%),
+    linear-gradient(118deg, #594638 0%, #4B392D 58%, #72563F 100%);
+  border-bottom: 4px solid var(--aa-pages-accent);
+  color: #FFFAF4;
+  box-shadow: 0 12px 30px rgba(67, 52, 40, .10);
+}
+
+html body.page-marketplace .page-hero :is(h1, h2, p),
+html body.page-companies .companies-hero :is(h1, h2, p),
+html body.directory-page .directory-hero :is(h1, h2, p),
+html body.page-featured .featured-hero :is(h1, h2, p) {
+  color: #FFFAF4;
+}
+
+html body.page-marketplace .page-hero .eyebrow,
+html body.page-companies .companies-hero .eyebrow,
+html body.directory-page .directory-hero .directory-eyebrow,
+html body.page-featured .featured-hero .eyebrow {
+  color: #E8C99E;
+}
+
+html body.page-marketplace .page-hero p,
+html body.page-companies .companies-hero p,
+html body.directory-page .directory-hero p,
+html body.page-featured .featured-hero p {
+  color: #F3EADF;
+}
+
+/* Shared section surfaces and quieter borders. */
+html body.page-marketplace :is(.mk-section, .mk-directory-block, .section),
+html body.page-companies :is(.company-directory-section, .company-map-panel, .company-sponsored-section),
+html body.directory-page :is(.directory-browser, .directory-map-panel, .directory-notice),
+html body.page-featured :is(.featured-section, .featured-company-note) {
+  border-color: var(--aa-pages-line);
+}
+
+html body.page-marketplace :is(.listing-card, .mk-profile-card, .category-tile),
+html body.page-companies .company-directory-card,
+html body.directory-page .directory-card,
+html body.page-featured .featured-card {
+  border-color: var(--aa-pages-line);
+  box-shadow: 0 7px 22px rgba(67, 52, 40, .07);
+}
+
+html body.page-marketplace :is(.listing-card, .mk-profile-card, .category-tile):hover,
+html body.page-companies .company-directory-card:hover,
+html body.directory-page .directory-card:hover,
+html body.page-featured .featured-card:hover {
+  border-color: #D5B98F;
+  box-shadow: 0 10px 26px rgba(67, 52, 40, .10);
+}
+
+html body.page-marketplace :is(.listing-body h3, .mk-profile-content strong, .category-tile strong),
+html body.page-companies :is(.company-directory-heading h2, .company-directory-group-heading h3, .company-directory-card h3),
+html body.directory-page :is(.directory-section-heading h2, .directory-card h3),
+html body.page-featured :is(.featured-heading h2, .featured-card-body h3) {
+  color: var(--aa-pages-brand);
+}
+
+html body.page-marketplace :is(.listing-body p, .mk-profile-content span),
+html body.page-companies :is(.company-directory-heading p, .company-directory-group-heading p, .company-directory-card p),
+html body.directory-page :is(.directory-card p, .directory-section-heading p),
+html body.page-featured :is(.featured-heading p, .featured-card-desc) {
+  color: var(--aa-pages-muted);
+}
+
+/* Company sections and directory tabs use the same gold/brown focus state. */
+html body.page-companies .company-directory-group,
+html body.page-companies .company-map-panel,
+html body.directory-page .directory-stat {
+  border-color: var(--aa-pages-line);
+  background: #FFFFFF;
+}
+
+html body.page-companies .company-card-cover,
+html body.page-companies .company-directory-card--directory .company-card-cover--directory {
+  background: linear-gradient(125deg, #594638, #4B392D 65%, #72563F);
+}
+
+html body.directory-page .directory-tabs button.is-active,
+html body.directory-page .directory-tabs button[aria-selected="true"] {
+  border-color: var(--aa-pages-brand);
+  background: var(--aa-pages-brand);
+  color: #FFFFFF;
+}
+
+html body.directory-page .directory-refresh,
+html body.directory-page .directory-map-link,
+html body.directory-page .directory-card a,
+html body.page-featured .featured-more,
+html body.page-marketplace .marketplace-pagination button {
+  color: var(--aa-pages-brand);
+}
+
+html body.page-featured .featured-card-actions a {
+  border-color: var(--aa-pages-brand);
+  background: var(--aa-pages-brand);
+}
+
+html body.page-featured .featured-card-actions a.secondary {
+  border-color: var(--aa-pages-accent);
+  background: #FFFFFF;
+  color: var(--aa-pages-brand);
+}
+
+/* Keep search controls readable and aligned across all four pages. */
+html body.page-marketplace :is(.mk-filters, .mk-filters label),
+html body.page-companies .company-search-tools,
+html body.directory-page .directory-filters {
+  color: var(--aa-pages-ink);
+}
+
+html body.page-marketplace :is(input, select, textarea),
+html body.page-companies .company-search-tools :is(input, select),
+html body.directory-page .directory-filters :is(input, select) {
+  min-width: 0;
+  border-color: #E2D6CA;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: var(--aa-pages-ink);
+}
+
+html body.page-marketplace :is(input, select, textarea):focus-visible,
+html body.page-companies .company-search-tools :is(input, select):focus-visible,
+html body.directory-page .directory-filters :is(input, select):focus-visible {
+  border-color: #B98748;
+  outline: 3px solid rgba(200, 150, 62, .22);
+  outline-offset: 1px;
+}
+
+/* The install action stays beside the logo on all four pages, including narrow phones. */
+html body:is(.page-marketplace, .page-companies, .directory-page, .page-featured) header.topbar > .brand-install-group {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 9px;
+}
+
+html body:is(.page-marketplace, .page-companies, .directory-page, .page-featured) header.topbar > .brand-install-group #installAppBtn {
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid #D6AE68;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #F0D18B, #D2A34D);
+  color: #382718;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+html body:is(.page-marketplace, .page-companies, .directory-page, .page-featured) header.topbar > .brand-install-group #installAppBtn:focus-visible {
+  outline: 3px solid rgba(200, 150, 62, .35);
+  outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+  html body.page-marketplace .page-hero,
+  html body.page-companies .companies-hero,
+  html body.directory-page .directory-hero,
+  html body.page-featured .featured-hero.page-hero {
+    box-shadow: none;
+  }
+
+  html body:is(.page-marketplace, .page-companies, .directory-page, .page-featured) header.topbar > .brand-install-group {
+    gap: 7px;
+  }
+
+  html body:is(.page-marketplace, .page-companies, .directory-page, .page-featured) header.topbar > .brand-install-group #installAppBtn {
+    min-height: 34px;
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body.page-marketplace *,
+  html body.page-companies *,
+  html body.directory-page *,
+  html body.page-featured * {
+    transition-duration: .01ms !important;
+  }
+}
