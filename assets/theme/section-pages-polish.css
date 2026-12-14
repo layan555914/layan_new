@@ -281,38 +281,7 @@ html body:is(.page-marketplace, .page-companies, .directory-page, .page-featured
 }
 
 
-/* Screenshot-driven mobile correction: make the install action sit beside the logo,
-   on the logo's right side, and prevent the button from stretching across the header. */
-@media (max-width: 560px) {
-  html body:is(.page-marketplace, .page-companies, .directory-page, .page-featured) header.topbar > .brand-install-group {
-    direction: ltr !important;
-    flex-direction: row !important;
-    justify-content: flex-end !important;
-    align-items: center;
-    width: max-content !important;
-    max-width: 100% !important;
-    flex: 0 0 auto !important;
-    margin-inline: 0 !important;
-  }
-  html body:is(.page-marketplace, .page-companies, .directory-page, .page-featured) header.topbar > .brand-install-group > .brand {
-    direction: rtl;
-    width: auto !important;
-    flex: 0 0 auto !important;
-  }
-  html body:is(.page-marketplace, .page-companies, .directory-page, .page-featured) header.topbar > .brand-install-group > #installAppBanner {
-    width: auto !important;
-    min-width: 0 !important;
-    max-width: fit-content !important;
-    flex: 0 0 auto !important;
-  }
-  html body:is(.page-marketplace, .page-companies, .directory-page, .page-featured) header.topbar > .brand-install-group #installAppBtn {
-    width: max-content !important;
-    min-width: 0 !important;
-    max-width: fit-content !important;
-    flex: 0 0 auto !important;
-    padding-inline: 12px !important;
-  }
-}
+/* Preserve the page's native RTL header flow; do not force a separate LTR flex order. */
 
 /* Richer warm surfaces on featured cards, keeping the photographic media untouched. */
 html body.page-featured .featured-card {
