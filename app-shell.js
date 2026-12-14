@@ -86,6 +86,16 @@
   document.head.appendChild(typographySystem);
 
 
+  // Pages without the shared top navigation still receive the platform visual system.
+  const hasSharedSiteNav = Array.from(document.scripts).some(script => /(?:^|\\/)site-nav\\.js(?:[?#]|$)/.test(script.src));
+  if (!hasSharedSiteNav && !document.querySelector('link[data-asyut-sitewide-consistency="global"]')) {
+    const consistency = document.createElement("link");
+    consistency.rel = "stylesheet";
+    consistency.href = "/assets/theme/sitewide-consistency.css?v=20261214-1";
+    consistency.dataset.asyutSitewideConsistency = "global";
+    document.head.appendChild(consistency);
+  }
+
   const ITEMS = [
     { href: "./", match: /^\/?(index\.html)?$/, icon: "⌂", label: "الرئيسية" },
     { href: "./offers.html", match: /offers|property|advertiser|areas\/|ads\//, icon: "▦", label: "العقارات" },
