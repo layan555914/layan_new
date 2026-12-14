@@ -87,7 +87,7 @@
 
 
   // Pages without the shared top navigation still receive the platform visual system.
-  const hasSharedSiteNav = Array.from(document.scripts).some(script => /(?:^|\\/)site-nav\\.js(?:[?#]|$)/.test(script.src));
+  const hasSharedSiteNav = Array.from(document.scripts).some(script => script.src.includes("site-nav.js"));
   if (!hasSharedSiteNav && !document.querySelector('link[data-asyut-sitewide-consistency="global"]')) {
     const consistency = document.createElement("link");
     consistency.rel = "stylesheet";
