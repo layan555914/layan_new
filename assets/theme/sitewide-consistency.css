@@ -1,0 +1,204 @@
+/* ASYUT AQAR — platform-wide visual consistency layer.
+   Visual-only: no markup, layout geometry, content, data, navigation or behaviour changes.
+   Keep each page's existing composition and photography; unify only the shared visual language. */
+:root {
+  color-scheme: light;
+
+  --aa-page: #FFFEFC;
+  --aa-surface: #FFFFFF;
+  --aa-surface-soft: #FBF8F4;
+  --aa-surface-warm: #FFF8F0;
+  --aa-ink: #46392F;
+  --aa-muted: #76695F;
+  --aa-line: #E9DFD6;
+
+  --aa-brand: #725137;
+  --aa-brand-hover: #523A2A;
+  --aa-brand-soft: #F6EDE3;
+  --aa-accent: #C8963E;
+  --aa-accent-soft: #F6E8CE;
+  --aa-danger: #A34F3E;
+  --aa-success: #397451;
+
+  --aa-espresso: #4B392D;
+  --aa-espresso-2: #695548;
+  --aa-sand: #F5EEE6;
+  --aa-cream: #FFFAF4;
+  --aa-peach: #E8C99E;
+  --aa-copper: #C8963E;
+  --aa-terracotta: #A65C40;
+  --aa-terracotta-dark: #8D4B35;
+
+  /* Compatibility aliases for existing page styles. */
+  --navy: #4B392D;
+  --blue: #695548;
+  --gold: #C8963E;
+  --gold-light: #E8C99E;
+  --red: #A34F3E;
+  --bg: #FFFEFC;
+  --text: #46392F;
+  --muted: #76695F;
+  --border: #E9DFD6;
+  --paper: #FFFCF8;
+  --line: #E9DFD6;
+  --ink: #46392F;
+}
+
+html {
+  color-scheme: light;
+  background: #FFFEFC;
+}
+
+html body {
+  background-color: #FFFEFC;
+  color: #46392F;
+  font-family: "Readex Pro", "Alexandria", Tahoma, Arial, sans-serif;
+}
+
+html body :is(h1, h2, h3, h4, h5, h6) {
+  color: #46392F;
+  font-family: "Readex Pro", "Alexandria", Tahoma, Arial, sans-serif;
+}
+
+html body :is(.eyebrow, .section-heading .eyebrow, .page-hero .eyebrow) {
+  color: #8B633B;
+}
+
+/* One warm-brown navigation and footer identity; existing page structure stays intact. */
+html body header.topbar,
+html body header.info-topbar,
+html body .project-profile-page .topbar {
+  background: linear-gradient(110deg, #594638 0%, #4B392D 58%, #423126 100%);
+  color: #FFFAF4;
+  border-bottom-color: #C8963E;
+}
+
+html body header.topbar :is(.brand strong, nav a),
+html body header.info-topbar :is(.brand, nav a) {
+  color: #FFFAF4;
+}
+
+html body header.topbar :is(.brand small, nav a:hover, nav a.active, nav a[aria-current="page"]),
+html body header.info-topbar :is(.brand small, nav a:hover, nav a.active) {
+  color: #E8C99E;
+}
+
+html body footer.footer,
+html body footer.footer-pro,
+html body .project-footer {
+  background-color: #35291F;
+  border-color: rgba(200, 150, 62, .5);
+  color: #F5EEE6;
+}
+
+/* Shared cards become clean, bright surfaces without touching their dimensions or content. */
+html body :is(
+  .company-directory-card, .directory-card, .featured-card, .mk-profile-card,
+  .know-card, .info-card, .info-doc, .info-grid article, .how-card,
+  .audience-card, .pricing-card, .company-card, .calculator-card,
+  .details-panel, .filter-panel, .search-panel, .directory-browser,
+  .directory-method, .company-map-panel, .directory-map-panel,
+  .cd-company-card, .cd-stat-card, .cd-quick-card, .cd-request-card,
+  .cd-account-listing, .project-unit-card, .project-unit-offer-card,
+  .marketplace-category-tile, .home-hub-card, .adm-card, .adm-login-card,
+  .dir-admin-provider-link-card, .board-card, .request-card,
+  .buyer-request-card, .service-request-card
+) {
+  background-color: #FFFFFF;
+  border-color: #E9DFD6;
+  box-shadow: 0 8px 24px rgba(67, 52, 40, .065);
+}
+
+/* Search and filter panels share the same surface and field contrast. */
+html body :is(
+  .filters, .filters-primary, .filters-advanced, .search-panel,
+  .results-toolbar, .property-map-panel, .directory-filter-panel,
+  .marketplace-filters, .company-search, .calculator-card
+) {
+  border-color: #E9DFD6;
+}
+
+html body :is(input, select, textarea) {
+  color: #46392F;
+  background-color: #FFFFFF;
+  border-color: #E2D6CA;
+}
+
+html body :is(input, select, textarea)::placeholder {
+  color: #8B7D71;
+  opacity: 1;
+}
+
+html body :is(input, select, textarea):focus,
+html body :is(input, select, textarea):focus-visible {
+  border-color: #B98748;
+  outline-color: rgba(200, 150, 62, .35);
+}
+
+/* The same brown/gold hierarchy for actions across public, service and admin pages. */
+html body :is(.btn-gold, .btn-primary, .adm-btn-primary) {
+  background-color: #C8963E;
+  border-color: #B78736;
+  color: #2B211B;
+}
+
+html body :is(.btn-gold, .btn-primary, .adm-btn-primary):hover {
+  background-color: #D5A64E;
+  border-color: #B78736;
+  color: #2B211B;
+}
+
+html body :is(.btn-dark, .details-button, .compare-details-btn, .adm-btn-dark) {
+  background-color: #4B392D;
+  border-color: #4B392D;
+  color: #FFFFFF;
+}
+
+html body :is(.btn-dark, .details-button, .compare-details-btn, .adm-btn-dark):hover {
+  background-color: #654B37;
+  border-color: #654B37;
+  color: #FFFFFF;
+}
+
+html body :is(.btn-outline-dark, .compare-clear-btn, .adm-btn-outline) {
+  color: #594638;
+  border-color: #D8C5B1;
+  background-color: #FFFFFF;
+}
+
+html body :is(.notice, .status-message, .form-note, .know-note,
+  .company-review-note, .directory-results-note, .pricing-note) {
+  background-color: #FFF8F0;
+  border-color: #EEDCC6;
+  color: #5C4A3D;
+}
+
+/* Shared data tables and compact metadata. */
+html body :is(table thead th, .admin-table th, .compare-table thead th) {
+  background-color: #F7F0E7;
+  color: #4B392D;
+  border-color: #E9DFD6;
+}
+
+html body :is(.badge, .pill, .status-pill, .admin-pill) {
+  border-color: #E6D5C2;
+}
+
+/* Focus treatment remains visible for keyboard and accessibility users. */
+html body :is(button, a, input, select, textarea):focus-visible {
+  outline-color: #C8963E;
+}
+
+@media (max-width: 600px) {
+  html body :is(.section-heading h2, .page-hero h1) {
+    letter-spacing: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body *, html body *::before, html body *::after {
+    transition-duration: .01ms;
+    animation-duration: .01ms;
+    animation-iteration-count: 1;
+  }
+}
