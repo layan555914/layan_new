@@ -206,3 +206,76 @@ html body:is(.page-marketplace, .page-companies, .directory-page, .page-featured
     transition-duration: .01ms !important;
   }
 }
+
+
+/* 2026-12-14: mobile header placement, stronger featured-ad surfaces and compact type scale. */
+@media (max-width: 560px) {
+  html body:is(.page-marketplace, .page-companies, .directory-page, .page-featured) header.topbar > .brand-install-group {
+    width: auto !important;
+    max-width: 100%;
+    flex: 0 1 auto !important;
+    align-self: flex-start;
+    justify-content: flex-start;
+    direction: rtl;
+    gap: 8px;
+    margin-inline-end: auto;
+    margin-inline-start: 0;
+  }
+  html body:is(.page-marketplace, .page-companies, .directory-page, .page-featured) header.topbar > .brand-install-group > .brand {
+    width: auto !important;
+    max-width: max-content;
+    flex: 0 0 auto !important;
+    margin: 0;
+  }
+  html body:is(.page-marketplace, .page-companies, .directory-page, .page-featured) header.topbar > .brand-install-group #installAppBtn {
+    position: static;
+    flex: 0 0 auto;
+    margin: 0;
+    font-size: 11px;
+  }
+}
+
+/* More contrast for premium placements: warm, visible surfaces instead of washed-out white. */
+html body.page-featured .featured-card,
+html body.page-featured .sponsor-card.sp-ad,
+html body.page-companies .sponsor-card.sp-ad,
+html body.page-marketplace .sponsor-card.sp-ad,
+html body.directory-page .sponsor-card.sp-ad {
+  background: linear-gradient(180deg, #FFF9EF 0%, #F2E2CC 100%) !important;
+  border: 1px solid #C9A16A !important;
+  box-shadow: 0 9px 24px rgba(75, 57, 45, .13);
+}
+html body.page-featured .featured-card-body,
+html body:is(.page-featured, .page-companies, .page-marketplace, .directory-page) .sp-ad-body {
+  background: linear-gradient(180deg, #FFF9F0 0%, #F6EBDD 100%);
+}
+html body.page-featured .featured-card:hover,
+html body:is(.page-featured, .page-companies, .page-marketplace, .directory-page) .sponsor-card.sp-ad:hover {
+  border-color: #A8793F !important;
+  box-shadow: 0 13px 30px rgba(75, 57, 45, .18);
+}
+
+/* Compact heading hierarchy across the four requested pages. */
+html body:is(.page-marketplace, .page-companies, .directory-page, .page-featured) main h1 {
+  font-size: clamp(23px, 3vw, 32px) !important;
+  line-height: 1.35;
+}
+html body:is(.page-marketplace, .page-companies, .directory-page, .page-featured) main h2 {
+  font-size: clamp(18px, 2vw, 21px) !important;
+  line-height: 1.45;
+}
+html body:is(.page-marketplace, .page-companies, .directory-page, .page-featured) main h3 {
+  font-size: clamp(14px, 1.5vw, 16px) !important;
+  line-height: 1.5;
+}
+@media (max-width: 560px) {
+  html body:is(.page-marketplace, .page-companies, .directory-page, .page-featured) main h1 {
+    font-size: 23px !important;
+  }
+  html body:is(.page-marketplace, .page-companies, .directory-page, .page-featured) main h2 {
+    font-size: 18px !important;
+  }
+  html body:is(.page-marketplace, .page-companies, .directory-page, .page-featured) main h3 {
+    font-size: 15px !important;
+  }
+}
