@@ -172,6 +172,7 @@ header.info-topbar > .brand-install-group #installAppBtn {
   padding: 7px 12px;
   border-radius: 999px;
   white-space: nowrap;
+  transform: translateX(-8px); /* two small visual steps left on every page */
 }
 @media (max-width: 520px) {
   header.topbar > .brand-install-group,
