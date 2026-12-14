@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v214-mobile-header-featured-contrast-20261214";
+const CACHE_NAME = "asyut-aqar-shell-v215-mobile-header-featured-contrast-20261214";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -46,7 +46,7 @@ const APP_SHELL = [
   "./project.js?v=20261125-media-gallery-2",
   "./directory-public.json",
   "./marketplace.html",
-  "./assets/theme/section-pages-polish.css?v=20261214-mobile-fix-2",
+  "./assets/theme/section-pages-polish.css?v=20261214-mobile-fix-3",
   "./assets/theme/mobile-app.css?v=20261111-1",
   "./assets/theme/sponsors-premium.css?v=20261110-3",
   "./assets/theme/marketplace-sponsored.css?v=20261120-1",
