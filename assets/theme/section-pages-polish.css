@@ -6,7 +6,7 @@
   --aa-pages-line: #E9DFD6;
   --aa-pages-surface: #FFFFFF;
   --aa-pages-soft: #FBF8F4;
-  --aa-pages-brand: #4B392D;
+  --aa-pages-brand: #684B37;
   --aa-pages-accent: #C8963E;
 }
 
@@ -25,7 +25,7 @@ html body.directory-page .directory-hero,
 html body.page-featured .featured-hero.page-hero {
   background:
     radial-gradient(ellipse at 12% 18%, rgba(232, 201, 158, .18), transparent 42%),
-    linear-gradient(118deg, #594638 0%, #4B392D 58%, #72563F 100%);
+    linear-gradient(118deg, #76563E 0%, #684B37 58%, #89664A 100%);
   border-bottom: 4px solid var(--aa-pages-accent);
   color: #FFFAF4;
   box-shadow: 0 12px 30px rgba(67, 52, 40, .10);
@@ -42,7 +42,7 @@ html body.page-marketplace .page-hero .eyebrow,
 html body.page-companies .companies-hero .eyebrow,
 html body.directory-page .directory-hero .directory-eyebrow,
 html body.page-featured .featured-hero .eyebrow {
-  color: #E8C99E;
+  color: #F2D4A8;
 }
 
 html body.page-marketplace .page-hero p,
@@ -100,7 +100,7 @@ html body.directory-page .directory-stat {
 
 html body.page-companies .company-card-cover,
 html body.page-companies .company-directory-card--directory .company-card-cover--directory {
-  background: linear-gradient(125deg, #594638, #4B392D 65%, #72563F);
+  background: linear-gradient(125deg, #76563E, #684B37 65%, #89664A);
 }
 
 html body.directory-page .directory-tabs button.is-active,
