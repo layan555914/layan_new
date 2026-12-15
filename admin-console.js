@@ -212,7 +212,7 @@
       const listingViews = events.filter(e => e.event_type === "listing_view");
       const contacts = events.filter(e => /^contact_/.test(e.event_type));
       return { ...group, first: events[0]?.created_at, last: events[events.length - 1]?.created_at, pageViews: pageViews.length, listingViews: listingViews.length, contacts, pages: [...new Set(pageViews.map(e => pageName(e.page)))], source: events.find(e => e.referrer)?.referrer || "مباشر / غير معروف" };
-    }).sort((a, b) => new Date(b.last) - new Date(a.last));
+    }).filter(group => group.pageViews > 0).sort((a, b) => new Date(b.last) - new Date(a.last));
   }
   function visitorJourneyMarkup(groups, map) {
     const totalViews = groups.reduce((n, g) => n + g.pageViews, 0);
@@ -236,7 +236,7 @@
     return '<section class="admin-visit-journeys"><header><div><h3>رحلات الزوار</h3><p>كل صف يمثل جلسة متصفح واحدة. افتح التفاصيل لمعرفة ترتيب الصفحات والإعلانات والتفاعلات المسجلة.</p></div></header>' +
       '<div class="admin-visit-kpis"><div><strong>' + groups.length + '</strong><span>جلسة زائر</span></div><div><strong>' + totalViews + '</strong><span>مشاهدة صفحة</span></div><div><strong>' + totalListings + '</strong><span>فتح إعلان</span></div><div><strong>' + totalContacts + '</strong><span>نقرات تواصل</span><small>اتصال ' + totalCalls + ' · واتساب ' + totalWhatsApp + '</small></div></div>' +
       '<div class="admin-table-wrap"><table class="admin-table admin-visit-table"><thead><tr><th>أول ظهور</th><th>آخر نشاط</th><th>الزيارة</th><th>صفحات</th><th>إعلانات</th><th>تواصل</th><th>الجهاز / المنطقة</th><th>المصدر</th><th>التحركات</th></tr></thead><tbody>' + (rows || '<tr><td colspan="9">لا توجد جلسات في الفترة المحددة.</td></tr>') + '</tbody></table></div>' +
-      '<p class="admin-note">الجلسة تعني جلسة متصفح وليست بالضرورة شخصًا واحدًا. الاتصال وواتساب يعنيان الضغط على رابط التواصل فقط، ولا يثبتان إتمام مكالمة أو إرسال رسالة. لا تُعرض عناوين IP أو أرقام الزوار.</p></section>';
+      '<p class="admin-note">الجلسة تعني جلسة متصفح وليست بالضرورة شخصًا واحدًا. الاتصال وواتساب يعنيان الضغط على رابط التواصل فقط، ولا يثبتان إتمام مكالمة أو إرسال رسالة. لا تُعرض عناوين IP أو أرقام الزوار. تُبنى الرحلات من أحدث 5000 حركة كحد أقصى في الفترة المحددة.</p></section>';
   }
   async function loadActivity() {
     const panel = panels.activity;
