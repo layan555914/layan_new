@@ -65,7 +65,8 @@
   let loadFailed = false;
 
   function isDeveloperProjectCategory(value) {
-    return /مطور عقاري|تطوير عقاري|مشروع|real[_\\s-]?estate[_\\s-]?developer/i.test(normalize(value));
+    const category = normalize(value).replace(/[_-]+/g, " ");
+    return /مطور عقاري|تطوير عقاري|مشروع|real estate developer/i.test(category);
   }
 
   function matchesCategory(ad, selected) {
