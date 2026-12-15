@@ -44,7 +44,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const purpose = String(item.listing_purpose || "بيع");
     const type = String(item.property_type || "عقار");
     return '<article class="featured-card"><div class="featured-card-media">' + imageHtml +
-      '<span class="featured-card-badge">★ عقار مميز</span></div><div class="featured-card-body">' +
+      '<span class="featured-card-badge">★ مميز</span></div><div class="featured-card-body">' +
       '<p class="featured-card-category">' + esc(type) + ' · ' + esc(purpose) + '</p><h3>' + esc(title) +
       '</h3><p class="featured-card-meta">⌖ ' + esc(location) + '</p><strong class="featured-card-price">' +
       esc(money(item.total_price)) + '</strong><div class="featured-card-actions"><a href="' + href +
@@ -65,7 +65,7 @@ document.addEventListener("DOMContentLoaded", () => {
       (phone ? '<a href="tel:' + esc(phone) + '">اتصال</a>' : "") +
       (whatsapp ? '<a href="https://wa.me/2' + esc(whatsapp) + '" target="_blank" rel="noopener noreferrer">واتساب</a>' : "");
     return '<article class="featured-card"><div class="featured-card-media">' + imageHtml +
-      '<span class="featured-card-badge">★ خدمة مميزة</span></div><div class="featured-card-body">' +
+      '<span class="featured-card-badge">★ مميز</span></div><div class="featured-card-body">' +
       '<p class="featured-card-category">' + esc(item.category || "خدمات") + '</p><h3>' + esc(title) +
       '</h3><p class="featured-card-desc">' + esc(String(item.description || "").slice(0, 145)) +
       '</p><p class="featured-card-meta">⌖ ' + esc(location) + '</p><strong class="featured-card-price">' +
@@ -82,7 +82,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ? '<img src="' + esc(image) + '" alt="' + esc(item.business_name || item.title || "إعلان ممول") + '" loading="lazy" referrerpolicy="no-referrer">'
       : '<div class="featured-card-placeholder">' + esc(item.business_name || "إعلان تجاري") + '</div>';
     return '<article class="featured-card"><div class="featured-card-media">' + imageHtml +
-      '<span class="featured-card-badge">إعلان ممول</span></div><div class="featured-card-body">' +
+      '<span class="featured-card-badge">★ مميز</span></div><div class="featured-card-body">' +
       '<p class="featured-card-category">' + esc(item.category || "إعلان تجاري") + '</p><h3>' +
       esc(item.title || item.business_name || "إعلان تجاري") + '</h3><p class="featured-card-desc">' +
       esc(item.description || "") + '</p><div class="featured-card-meta">' + esc(item.business_name || "") +

@@ -77,6 +77,7 @@ test("marketplace shows active sponsored ads and filters them by the selected se
   const sponsoredSection = page.locator("#marketplaceFeaturedAds");
   const cards = sponsoredSection.locator(".mk-sponsored-card");
   await expect(cards).toHaveCount(2);
+  await expect(cards.locator(".sp-ad-badge")).toHaveText(["★ مميز", "★ مميز"]);
   await expect(sponsoredSection).toContainText("معرض النخبة");
   await expect(sponsoredSection).toContainText("معرض البيت");
   await expect(sponsoredSection).not.toContainText("شركة تطوير");
@@ -86,6 +87,7 @@ test("marketplace shows active sponsored ads and filters them by the selected se
 
   await page.locator("#marketplaceCategoryFilter").selectOption({ label: "السيراميك والبورسلين والأدوات الصحية" });
   await expect(cards).toHaveCount(1);
+  await expect(cards.locator(".sp-ad-badge")).toHaveText(["★ مميز"]);
   await expect(sponsoredSection).toContainText("معرض النخبة");
   await expect(sponsoredSection).not.toContainText("معرض البيت");
   await expect(sponsoredSection).toContainText("إعلانات مميزة في السيراميك والبورسلين والأدوات الصحية");

@@ -82,7 +82,8 @@ test("home page shows the sponsors and the premium sponsored ad from the databas
   const ad = page.locator(".sp-ad").first();
   await expect(ad).toContainText("معرض سيراميك asuit");
   // The shared premium ad component labels this placement as featured, not a paid "sponsored" disclosure.
-  await expect(ad.locator(".sp-ad-badge")).toContainText("إعلان مميز");
+  await expect(ad.locator(".sp-ad-badge")).toHaveText("★ مميز");
+  await expect(ad.locator(".sp-ad-badge")).toHaveCSS("top", "6px");
   await expect(ad.locator(".sp-ad-monogram")).toBeVisible();
   await expect(ad.locator("a[href^='tel:']")).toBeVisible();
 });
@@ -177,6 +178,7 @@ test("featured commercial ads only include ads assigned to the featured page", a
   await page.goto("/featured.html");
   const grid = page.locator("#featuredSponsorsGrid");
   await expect(grid).toContainText("إعلان مخصص لصفحة الإعلانات المميزة");
+  await expect(grid.locator(".sp-ad-badge")).toHaveText("★ مميز");
   await expect(grid).not.toContainText("معرض سيراميك asuit");
 });
 

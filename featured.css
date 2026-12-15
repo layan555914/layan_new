@@ -19,7 +19,7 @@
 .featured-card-media{position:relative;height:190px;overflow:hidden;background:var(--bg)}
 .featured-card-media img{width:100%;height:100%;object-fit:cover;display:block}
 .featured-card-placeholder{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:20px;background:linear-gradient(135deg,var(--aa-espresso),var(--aa-espresso-2));color:var(--aa-peach);font-weight:800;text-align:center}
-.featured-card-badge{position:absolute;top:11px;right:11px;padding:5px 10px;border:1px solid var(--gold);border-radius:999px;background:#FBF7F1;color:#664633;font-size:11px;font-weight:900}
+.featured-card-badge{position:absolute;top:6px;right:10px;padding:4px 9px;border:1px solid var(--gold);border-radius:999px;background:#FBF7F1;color:#664633;font-size:11px;font-weight:900}
 .featured-card-body{display:flex;flex:1;flex-direction:column;gap:7px;padding:15px}
 .featured-card-category{margin:0;color:var(--gold);font-size:11px;font-weight:800}
 .featured-card-body h3{margin:0;color:var(--aa-espresso);font-size:16px;line-height:1.55}
