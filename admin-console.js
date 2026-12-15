@@ -195,27 +195,70 @@
     }
   }
 
-  // ---- Activity & contacts ----
+  // ---- Activity, visitor journeys & contacts ----
   let activityCache = [];
+  function groupVisitorSessions(rows) {
+    const grouped = new Map();
+    (rows || []).forEach(event => {
+      const sessionId = String(event.session_id || "");
+      if (!sessionId) return;
+      if (!grouped.has(sessionId)) grouped.set(sessionId, { sessionId, events: [] });
+      grouped.get(sessionId).events.push(event);
+    });
+    return [...grouped.values()].map(group => {
+      group.events.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+      const events = group.events;
+      const pageViews = events.filter(e => e.event_type === "page_view");
+      const listingViews = events.filter(e => e.event_type === "listing_view");
+      const contacts = events.filter(e => /^contact_/.test(e.event_type));
+      return { ...group, first: events[0]?.created_at, last: events[events.length - 1]?.created_at, pageViews: pageViews.length, listingViews: listingViews.length, contacts, pages: [...new Set(pageViews.map(e => pageName(e.page)))], source: events.find(e => e.referrer)?.referrer || "مباشر / غير معروف" };
+    }).sort((a, b) => new Date(b.last) - new Date(a.last));
+  }
+  function visitorJourneyMarkup(groups, map) {
+    const totalViews = groups.reduce((n, g) => n + g.pageViews, 0);
+    const totalListings = groups.reduce((n, g) => n + g.listingViews, 0);
+    const totalContacts = groups.reduce((n, g) => n + g.contacts.length, 0);
+    const totalCalls = groups.reduce((n, g) => n + g.contacts.filter(e => e.event_type === "contact_call").length, 0);
+    const totalWhatsApp = groups.reduce((n, g) => n + g.contacts.filter(e => e.event_type === "contact_whatsapp").length, 0);
+    const rows = groups.map((g, index) => {
+      const key = "visit-" + index;
+      const journey = g.events.map(e => {
+        const action = TYPES[e.event_type] || e.event_type;
+        const page = pageName(e.page);
+        const listing = e.listing_id ? " · " + listingCell(e.listing_id, map) : "";
+        const detail = detailText(e) || (e.target && e.event_type !== "contact_call" && e.event_type !== "contact_whatsapp" ? e.target : "");
+        return '<li><time>' + esc(date(e.created_at)) + '</time><span><b>' + esc(action) + '</b> · ' + esc(page) + listing + (detail ? '<small>' + esc(detail) + '</small>' : '') + '</span></li>';
+      }).join("");
+      const contactSummary = g.contacts.length ? g.contacts.map(e => TYPES[e.event_type] || e.event_type).join("، ") : "لا يوجد";
+      return '<tr><td>' + esc(date(g.first)) + '</td><td>' + esc(date(g.last)) + '</td><td><b>زيارة ' + (index + 1) + '</b><small class="admin-visit-muted">جلسة مستقلة</small></td><td>' + g.pageViews + '</td><td>' + g.listingViews + '</td><td>' + g.contacts.length + '</td><td>' + esc(g.events.find(e => e.device)?.device || "—") + '<small class="admin-visit-muted">' + esc(g.events.find(e => e.region)?.region || "منطقة غير محددة") + '</small></td><td>' + esc(g.source) + '</td><td><button type="button" class="btn btn-outline-dark admin-visit-toggle" data-visit-expand="' + key + '" aria-expanded="false">تفاصيل الزيارة</button></td></tr>' +
+        '<tr data-visit-detail="' + key + '" hidden><td colspan="9"><div class="admin-visit-timeline"><b>تسلسل الزيارة</b><p>المشاهدات: ' + esc(g.pages.join(" ← ") || "لا توجد مشاهدة صفحة") + '</p><p>التواصل: ' + esc(contactSummary) + '</p><ol>' + (journey || '<li>لا توجد أحداث مسجلة.</li>') + '</ol></div></td></tr>';
+    }).join("");
+    return '<section class="admin-visit-journeys"><header><div><h3>رحلات الزوار</h3><p>كل صف يمثل جلسة متصفح واحدة. افتح التفاصيل لمعرفة ترتيب الصفحات والإعلانات والتفاعلات المسجلة.</p></div></header>' +
+      '<div class="admin-visit-kpis"><div><strong>' + groups.length + '</strong><span>جلسة زائر</span></div><div><strong>' + totalViews + '</strong><span>مشاهدة صفحة</span></div><div><strong>' + totalListings + '</strong><span>فتح إعلان</span></div><div><strong>' + totalContacts + '</strong><span>نقرات تواصل</span><small>اتصال ' + totalCalls + ' · واتساب ' + totalWhatsApp + '</small></div></div>' +
+      '<div class="admin-table-wrap"><table class="admin-table admin-visit-table"><thead><tr><th>أول ظهور</th><th>آخر نشاط</th><th>الزيارة</th><th>صفحات</th><th>إعلانات</th><th>تواصل</th><th>الجهاز / المنطقة</th><th>المصدر</th><th>التحركات</th></tr></thead><tbody>' + (rows || '<tr><td colspan="9">لا توجد جلسات في الفترة المحددة.</td></tr>') + '</tbody></table></div>' +
+      '<p class="admin-note">الجلسة تعني جلسة متصفح وليست بالضرورة شخصًا واحدًا. الاتصال وواتساب يعنيان الضغط على رابط التواصل فقط، ولا يثبتان إتمام مكالمة أو إرسال رسالة. لا تُعرض عناوين IP أو أرقام الزوار.</p></section>';
+  }
   async function loadActivity() {
     const panel = panels.activity;
     const type = panel.querySelector("[data-activity-type]")?.value ?? "contact";
     const days = Number(panel.querySelector("[data-activity-days]")?.value || 30);
-    panel.innerHTML = '<p class="admin-empty">جارٍ تحميل الحركة...</p>';
+    panel.innerHTML = '<p class="admin-empty">جارٍ تحميل الحركة ورحلات الزوار...</p>';
     try {
-      const rows = await rpc("layan_admin_activity", { p_days: days, p_user: null, p_type: type === "contact" || type === "all" ? null : type, p_limit: 5000 }) || [];
-      activityCache = type === "contact" ? rows.filter(e => /^contact_/.test(e.event_type)) : rows;
+      // Fetch all events so each journey includes page views, listing views and interactions.
+      const rows = await rpc("layan_admin_activity", { p_days: days, p_user: null, p_type: null, p_limit: 5000 }) || [];
+      activityCache = type === "contact" ? rows.filter(e => /^contact_/.test(e.event_type)) : (type === "all" ? rows : rows.filter(e => e.event_type === type));
       const users = new Map(usersCache.map(u => [u.id, u]));
       const map = await titles();
-      panel.innerHTML = toolbar(`<label>النوع <select data-activity-type><option value="contact" ${type === "contact" ? "selected" : ""}>التواصل فقط (اتصال / واتساب)</option><option value="all" ${type === "all" ? "selected" : ""}>كل الحركة</option>${Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${type === k ? "selected" : ""}>${v}</option>`).join("")}</select></label><label>الفترة <select data-activity-days>${[1, 7, 30, 90, 365].map(d => `<option value="${d}" ${d === days ? "selected" : ""}>آخر ${d} يوم</option>`).join("")}</select></label><button class="btn btn-gold" type="button" data-export="activity">تنزيل Excel</button><span class="admin-pill">${activityCache.length} حركة</span>`) +
-        `<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>الوقت</th><th>الحركة</th><th>العميل</th><th>الإعلان</th><th>الصفحة</th><th>التفاصيل</th><th>الجهاز</th><th>المنطقة</th></tr></thead><tbody>` +
-        activityCache.slice(0, 1000).map(e => { const u = users.get(e.user_id); return `<tr><td>${date(e.created_at)}</td><td>${esc(TYPES[e.event_type] || e.event_type)}</td><td>${u ? esc(u.full_name || u.email) : e.user_id ? "حساب مسجل" : "زائر"}</td><td>${listingCell(e.listing_id, map)}</td><td>${esc(pageName(e.page))}</td><td>${esc(detailText(e))}</td><td>${esc(e.device || "")}</td><td>${esc(e.region || "")}</td></tr>`; }).join("") +
-        `</tbody></table></div>`;
+      const groups = groupVisitorSessions(rows);
+      panel.innerHTML = toolbar('<label>النوع <select data-activity-type><option value="contact" ' + (type === "contact" ? "selected" : "") + '>التواصل فقط (اتصال / واتساب)</option><option value="all" ' + (type === "all" ? "selected" : "") + '>كل الحركة</option>' + Object.entries(TYPES).map(([k, v]) => '<option value="' + esc(k) + '" ' + (type === k ? "selected" : "") + '>' + esc(v) + '</option>').join("") + '</select></label><label>الفترة <select data-activity-days>' + [1, 7, 30, 90, 365].map(d => '<option value="' + d + '" ' + (d === days ? "selected" : "") + '>آخر ' + d + ' يوم</option>').join("") + '</select></label><button class="btn btn-gold" type="button" data-export="activity">تنزيل Excel</button><span class="admin-pill">' + activityCache.length + ' حركة مسجلة</span>') +
+        visitorJourneyMarkup(groups, map) +
+        '<section class="admin-activity-log"><h3>سجل الأحداث التفصيلي</h3><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>الوقت</th><th>الحركة</th><th>العميل</th><th>الإعلان</th><th>الصفحة</th><th>التفاصيل</th><th>الجهاز</th><th>المنطقة</th></tr></thead><tbody>' +
+        activityCache.slice(0, 1000).map(e => { const u = users.get(e.user_id); return '<tr><td>' + esc(date(e.created_at)) + '</td><td>' + esc(TYPES[e.event_type] || e.event_type) + '</td><td>' + (u ? esc(u.full_name || u.email) : e.user_id ? "حساب مسجل" : "زائر") + '</td><td>' + listingCell(e.listing_id, map) + '</td><td>' + esc(pageName(e.page)) + '</td><td>' + esc(detailText(e)) + '</td><td>' + esc(e.device || "") + '</td><td>' + esc(e.region || "") + '</td></tr>'; }).join("") +
+        '</tbody></table></div></section>';
     } catch (error) {
-      panel.innerHTML = needsMigration(error) ? pendingNote : `<p class="admin-empty">${esc(error.message)}</p>`;
+      panel.innerHTML = needsMigration(error) ? pendingNote : '<p class="admin-empty">' + esc(error.message) + '</p>';
     }
   }
-
   // ---- Published listings (delete) ----
   let listingsCache = [];
   async function loadListings() {
@@ -305,6 +348,17 @@
 
   root.addEventListener("click", async event => {
     const t = event.target;
+    const visitToggle = t.closest("[data-visit-expand]");
+    if (visitToggle) {
+      const key = visitToggle.dataset.visitExpand;
+      const detail = panels.activity.querySelector('[data-visit-detail="' + key + '"]');
+      if (detail) {
+        detail.hidden = !detail.hidden;
+        visitToggle.setAttribute("aria-expanded", String(!detail.hidden));
+        visitToggle.textContent = detail.hidden ? "تفاصيل الزيارة" : "إخفاء التفاصيل";
+      }
+      return;
+    }
     const tab = t.closest("[data-admin-tab]");
     if (tab) { openTab(tab.dataset.adminTab); return; }
     if (t.closest("[data-user-find]")) { loadUsers(); return; }
