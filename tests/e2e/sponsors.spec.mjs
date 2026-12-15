@@ -54,23 +54,23 @@ async function mock(page) {
     }
     if (path === "/rest/v1/property_offers") return reply(route, [
       {
-        id: 101, title: "شقة اختبار في أسيوط", listing_purpose: "بيع", property_type: "شقة",
+        id: 101, title: "شقة سكنية للبيع في أسيوط", listing_purpose: "بيع", property_type: "شقة",
         city: "أسيوط", area: "حي شرق", area_m2: 120, total_price: 1500000,
-        price_on_request: false, description: "تفاصيل عقار لاختبار موضع الإعلان المميز.",
+        price_on_request: false, description: "وحدة سكنية منشورة للبيع في حي شرق.",
         image_urls: [], contact_phone: "01012345678", is_featured: false,
         created_at: "2026-11-20T10:00:00Z", updated_at: "2026-11-20T10:00:00Z"
       },
       {
-        id: 102, title: "عقار اختبار إضافي أول", listing_purpose: "بيع", property_type: "شقة",
+        id: 102, title: "شقة قريبة من الخدمات بحي غرب", listing_purpose: "بيع", property_type: "شقة",
         city: "أسيوط", area: "حي غرب", area_m2: 135, total_price: 1650000,
-        price_on_request: false, description: "بيانات تجريبية إضافية لاختبار قائمة العقارات.",
+        price_on_request: false, description: "وحدة سكنية بمساحة مناسبة في حي غرب.",
         image_urls: [], contact_phone: "01012345678", is_featured: false,
         created_at: "2026-11-19T10:00:00Z", updated_at: "2026-11-19T10:00:00Z"
       },
       {
-        id: 103, title: "عقار اختبار إضافي ثان", listing_purpose: "بيع", property_type: "بيت",
+        id: 103, title: "منزل مستقل بحي شرق", listing_purpose: "بيع", property_type: "بيت",
         city: "أسيوط", area: "حي شرق", area_m2: 160, total_price: 1900000,
-        price_on_request: false, description: "بيانات تجريبية إضافية لاختبار موضع الإعلان.",
+        price_on_request: false, description: "منزل مستقل متاح للبيع في حي شرق.",
         image_urls: [], contact_phone: "01012345678", is_featured: false,
         created_at: "2026-11-18T10:00:00Z", updated_at: "2026-11-18T10:00:00Z"
       }
@@ -125,6 +125,7 @@ test("offers page inserts only ads explicitly assigned to the offers placement",
   });
 
   await page.goto("/offers.html");
+  await expect(page.locator("#offersGrid .listing-card")).toHaveCount(3);
   const inlineAds = page.locator("#offersGrid [data-sponsor-inline]");
   await expect(inlineAds).toHaveCount(1);
   await expect(inlineAds.first()).toContainText("معرض سيراميك asuit");
