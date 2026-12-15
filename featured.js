@@ -79,10 +79,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const actions = (target ? '<a href="' + esc(target) + '" target="_blank" rel="noopener noreferrer">اعرف التفاصيل</a>' : "") +
       (phone ? '<a class="secondary" href="tel:' + esc(phone) + '">اتصال</a>' : "");
     const imageHtml = image
-      ? '<img src="' + esc(image) + '" alt="' + esc(item.business_name || item.title || "★ مميز") + '" loading="lazy" referrerpolicy="no-referrer">'
+      ? '<img src="' + esc(image) + '" alt="' + esc(item.business_name || item.title || "إعلان ممول") + '" loading="lazy" referrerpolicy="no-referrer">'
       : '<div class="featured-card-placeholder">' + esc(item.business_name || "إعلان تجاري") + '</div>';
     return '<article class="featured-card"><div class="featured-card-media">' + imageHtml +
-      '<span class="featured-card-badge">إعلان ممول</span></div><div class="featured-card-body">' +
+      '<span class="featured-card-badge">★ مميز</span></div><div class="featured-card-body">' +
       '<p class="featured-card-category">' + esc(item.category || "إعلان تجاري") + '</p><h3>' +
       esc(item.title || item.business_name || "إعلان تجاري") + '</h3><p class="featured-card-desc">' +
       esc(item.description || "") + '</p><div class="featured-card-meta">' + esc(item.business_name || "") +
