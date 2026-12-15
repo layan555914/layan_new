@@ -284,3 +284,30 @@ button.adm-todo-item:hover { transform: translateY(-2px); border-color: var(--ad
 .as-placement-field:disabled{opacity:.72}
 .as-ad-placements{color:#8A5638;font-weight:700}
 @media(max-width:700px){.as-placement-options{grid-template-columns:1fr}}
+
+/* Visitor session journeys — compact admin-only timeline */
+.adm-body .admin-visit-journeys { margin: 16px 0 24px; padding: 16px; border: 1px solid var(--adm-line, #e4d8cb); border-radius: 14px; background: var(--adm-card, #fff); }
+.adm-body .admin-visit-journeys > header { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.adm-body .admin-visit-journeys h3, .adm-body .admin-activity-log h3 { margin: 0 0 6px; font-size: 16px; color: var(--adm-ink, #35251a); }
+.adm-body .admin-visit-journeys header p { margin: 0; color: var(--adm-muted, #76685d); font-size: 13px; line-height: 1.7; }
+.adm-body .admin-visit-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin: 12px 0 16px; }
+.adm-body .admin-visit-kpis > div { min-width: 0; padding: 11px; border-radius: 10px; background: #f8f3ed; }
+.adm-body .admin-visit-kpis strong, .adm-body .admin-visit-kpis span, .adm-body .admin-visit-kpis small { display: block; }
+.adm-body .admin-visit-kpis strong { font-size: 21px; color: var(--adm-ink, #35251a); font-variant-numeric: tabular-nums; }
+.adm-body .admin-visit-kpis span { font-size: 12px; color: var(--adm-muted, #76685d); }
+.adm-body .admin-visit-kpis small, .adm-body .admin-visit-muted { color: var(--adm-muted, #76685d); font-size: 11px; display: block; margin-top: 3px; }
+.adm-body .admin-visit-table { min-width: 900px; }
+.adm-body .admin-visit-table td { vertical-align: top; }
+.adm-body .admin-visit-toggle { padding: 7px 10px; white-space: nowrap; }
+.adm-body .admin-visit-timeline { padding: 12px; border-radius: 10px; background: #fbf8f4; line-height: 1.7; }
+.adm-body .admin-visit-timeline > p { margin: 5px 0; font-size: 13px; }
+.adm-body .admin-visit-timeline ol { margin: 10px 0 0; padding-inline-start: 22px; }
+.adm-body .admin-visit-timeline li { padding: 7px 0; border-bottom: 1px solid #eee5dc; font-size: 13px; }
+.adm-body .admin-visit-timeline li time { display: block; color: var(--adm-muted, #76685d); font-size: 11px; }
+.adm-body .admin-visit-timeline li small { display: block; color: var(--adm-muted, #76685d); }
+.adm-body .admin-activity-log { margin-top: 18px; }
+@media (max-width: 640px) {
+  .adm-body .admin-visit-journeys { padding: 11px; }
+  .adm-body .admin-visit-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .adm-body .admin-visit-table { font-size: 12px; }
+}
