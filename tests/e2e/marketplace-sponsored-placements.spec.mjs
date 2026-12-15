@@ -36,8 +36,8 @@ const ads = [
     image_url: null,
     target_url: null,
     contact_phone: "01011112222",
-    placement_keys: ["home", "offers", "featured"],
-    placement_order: { home: 0, featured: 1 },
+    placement_keys: ["home", "offers", "marketplace", "featured"],
+    placement_order: { home: 0, offers: 0, marketplace: 2, featured: 1 },
     created_at: "2026-11-18T10:00:00Z"
   },
   {
@@ -76,14 +76,16 @@ test("marketplace shows active sponsored ads and filters them by the selected se
 
   const sponsoredSection = page.locator("#marketplaceFeaturedAds");
   const cards = sponsoredSection.locator(".mk-sponsored-card");
-  await expect(cards).toHaveCount(2);
-  await expect(cards.locator(".sp-ad-badge")).toHaveText(["★ مميز", "★ مميز"]);
+  await expect(cards).toHaveCount(3);
+  await expect(cards.locator(".sp-ad-badge")).toHaveText(["★ مميز", "★ مميز", "★ مميز"]);
   await expect(sponsoredSection).toContainText("معرض النخبة");
   await expect(sponsoredSection).toContainText("معرض البيت");
-  await expect(sponsoredSection).not.toContainText("شركة تطوير");
+  await expect(sponsoredSection).toContainText("شركة تطوير");
+  await expect(sponsoredSection).toContainText("مطور عقاري / مشروع");
   await expect(sponsoredSection).toContainText("إعلانات مميزة في سوق الخدمات");
   await expect(cards.nth(0)).toContainText("معرض البيت");
   await expect(cards.nth(1)).toContainText("معرض النخبة");
+  await expect(cards.nth(2)).toContainText("شركة تطوير");
 
   await page.locator("#marketplaceCategoryFilter").selectOption({ label: "السيراميك والبورسلين والأدوات الصحية" });
   await expect(cards).toHaveCount(1);
