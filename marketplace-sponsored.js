@@ -93,7 +93,7 @@
     return '<article class="offer-card sponsor-card sp-ad mk-sponsored-card">' +
       '<div class="sp-ad-media">' +
       (image ? '<img src="' + esc(image) + '" alt="' + esc(ad.business_name) + '" loading="lazy">' : '<div class="sp-ad-monogram"><span>★</span><small>' + esc(ad.business_name) + '</small></div>') +
-      '<span class="sp-ad-badge">إعلان مميز</span></div>' +
+      '<span class="sp-ad-badge"><i aria-hidden="true">★</i> مميز</span></div>' +
       '<div class="sp-ad-body"><div class="sp-ad-brand"><strong>' + esc(ad.business_name) + '</strong></div>' +
       '<h3>' + esc(ad.title) + '</h3><p class="sp-ad-desc">' + esc(ad.description) + '</p>' +
       '<div class="sp-ad-actions">' +
