@@ -7,7 +7,7 @@
   const config = window.LAYAN_CONFIG || {};
   let loaded = false, busy = false, role = "unknown", propertyRows = [], serviceRows = [], buyerRows = [];
   let offerRows = [], offersLoaded = false, offersLoading = false, offersError = "";
-  let countBusy = false, countTimer = null, lastPendingIds = null, pendingListRefresh = false;
+  let countBusy = false, countTimer = null, lastPendingIds = null, pendingListRefresh = false, watcherActive = false;
   const guestNavCount = document.querySelector("[data-guest-intake-count]");
   function status(message) { const el=root.querySelector("[data-guest-status]"); if(el) el.textContent=message; }
 
@@ -51,6 +51,7 @@
   }
 
   function stopQueueWatcher() {
+    watcherActive = false;
     if (countTimer) window.clearInterval(countTimer);
     countTimer = null;
     countBusy = false;
@@ -85,6 +86,7 @@
       // Reuse the existing authenticated admin-list endpoint; it already enforces the admin role
       // and returns only pending submissions for the three guest-intake queues.
       const data = await call("admin-list");
+      if (!watcherActive) return;
       const properties = Array.isArray(data.properties) ? data.properties : [];
       const services = Array.isArray(data.services) ? data.services : [];
       const buyers = Array.isArray(data.buyers) ? data.buyers : [];
@@ -105,6 +107,7 @@
 
   function startQueueWatcher() {
     stopQueueWatcher();
+    watcherActive = true;
     refreshQueueCount();
     countTimer = window.setInterval(refreshQueueCount, 60000);
   }
