@@ -80,19 +80,14 @@
 
   async function refreshQueueCount() {
     if (countBusy || document.visibilityState === "hidden") return;
-    const admin = window.AsyutAdmin;
-    if (!admin?.request) return;
     countBusy = true;
     try {
-      const body = JSON.stringify({ p_limit:100 });
-      const [properties, services, buyers] = await Promise.all([
-        admin.request("/rest/v1/rpc/layan_admin_list_guest_property_submissions", { method:"POST", body }),
-        admin.request("/rest/v1/rpc/layan_admin_list_guest_service_submissions", { method:"POST", body }),
-        admin.request("/rest/v1/rpc/layan_admin_list_guest_buyer_requests_with_publication", { method:"POST", body })
-      ]);
-      if (!Array.isArray(properties) || !Array.isArray(services) || !Array.isArray(buyers)) {
-        throw new Error("استجابة عدّاد طلبات الزوار غير صالحة.");
-      }
+      // Reuse the existing authenticated admin-list endpoint; it already enforces the admin role
+      // and returns only pending submissions for the three guest-intake queues.
+      const data = await call("admin-list");
+      const properties = Array.isArray(data.properties) ? data.properties : [];
+      const services = Array.isArray(data.services) ? data.services : [];
+      const buyers = Array.isArray(data.buyers) ? data.buyers : [];
       const newlyArrived = updateQueueCount(properties, services, buyers);
       if (newlyArrived > 0 && guestIntakeViewIsOpen()) {
         if (busy) pendingListRefresh = true;
