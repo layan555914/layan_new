@@ -101,7 +101,7 @@ assert.ok(directory.includes('sortRows("directory_opportunities","directory_oppo
 assert.ok(featuredPageSource.includes('featuredRows("featured_properties", "property_offer", candidates)'), "featured property page must use the dedicated placement");
 assert.ok(featuredPageSource.includes('featuredRows("featured_services", "marketplace_listing", candidates)'), "featured services page must use the dedicated placement");
 assert.doesNotMatch(featuredPageSource, /SERVICE_CATEGORIES/, "all approved service categories must be eligible for admin featured placement");
-assert.ok(featuredHtml.includes("./featured.js?v=20261202-2"), "featured page must bust the cached script after ordering changes");
+assert.ok(featuredHtml.includes("./featured.js?v=20261215-compact-badge-1"), "featured page must load the refreshed featured-card script after badge changes");
 const sw = read("sw.js");
 assert.ok(sw.includes("asyut-aqar-shell-v211-hide-install-flash-20261209") &&
   sw.includes("./admin-guest-intake.js?v=20261207-admin-guest-service-matching-1"),
