@@ -52,13 +52,29 @@ async function mock(page) {
       if (method === "PATCH") { const id = url.searchParams.get("id").replace("eq.", ""); const body = req.postDataJSON(); state.patches.push({ id, ...body }); Object.assign(state.sponsors.find(s => s.id === id) || {}, body); return route.fulfill({ status: 204, body: "" }); }
       return reply(route, state.sponsors);
     }
-    if (path === "/rest/v1/property_offers") return reply(route, [{
-      id: 101, title: "شقة اختبار في أسيوط", listing_purpose: "بيع", property_type: "شقة",
-      city: "أسيوط", area: "حي شرق", area_m2: 120, total_price: 1500000,
-      price_on_request: false, description: "تفاصيل عقار لاختبار موضع الإعلان المميز.",
-      image_urls: [], contact_phone: "01012345678", is_featured: false,
-      created_at: "2026-11-20T10:00:00Z", updated_at: "2026-11-20T10:00:00Z"
-    }]);
+    if (path === "/rest/v1/property_offers") return reply(route, [
+      {
+        id: 101, title: "شقة اختبار في أسيوط", listing_purpose: "بيع", property_type: "شقة",
+        city: "أسيوط", area: "حي شرق", area_m2: 120, total_price: 1500000,
+        price_on_request: false, description: "تفاصيل عقار لاختبار موضع الإعلان المميز.",
+        image_urls: [], contact_phone: "01012345678", is_featured: false,
+        created_at: "2026-11-20T10:00:00Z", updated_at: "2026-11-20T10:00:00Z"
+      },
+      {
+        id: 102, title: "عقار اختبار إضافي أول", listing_purpose: "بيع", property_type: "شقة",
+        city: "أسيوط", area: "حي غرب", area_m2: 135, total_price: 1650000,
+        price_on_request: false, description: "بيانات تجريبية إضافية لاختبار قائمة العقارات.",
+        image_urls: [], contact_phone: "01012345678", is_featured: false,
+        created_at: "2026-11-19T10:00:00Z", updated_at: "2026-11-19T10:00:00Z"
+      },
+      {
+        id: 103, title: "عقار اختبار إضافي ثان", listing_purpose: "بيع", property_type: "بيت",
+        city: "أسيوط", area: "حي شرق", area_m2: 160, total_price: 1900000,
+        price_on_request: false, description: "بيانات تجريبية إضافية لاختبار موضع الإعلان.",
+        image_urls: [], contact_phone: "01012345678", is_featured: false,
+        created_at: "2026-11-18T10:00:00Z", updated_at: "2026-11-18T10:00:00Z"
+      }
+    ]);
     if (path === "/rest/v1/public_active_supplier_ads") return reply(route, state.ads.filter(a => a.status === "active"));
     if (path === "/rest/v1/supplier_ad_company_links") return reply(route, state.links);
     if (path === "/rest/v1/supplier_ads") {
