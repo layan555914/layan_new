@@ -88,6 +88,34 @@ test("home page shows the sponsors and the premium sponsored ad from the databas
   await expect(ad.locator("a[href^='tel:']")).toBeVisible();
 });
 
+test("offers page inserts only ads explicitly assigned to the offers placement", async ({ page }) => {
+  const state = await mock(page);
+  state.ads[0].placement_keys = ["offers"];
+  state.ads.push({
+    id: "home-only-offer",
+    owner_id: USER_ID,
+    business_name: "إعلان الرئيسية فقط",
+    category: "مواد البناء والتشطيب",
+    title: "هذا الإعلان ليس مخصصًا لصفحة العقارات",
+    description: "يجب ألا يظهر داخل قائمة العقارات.",
+    image_url: null,
+    target_url: null,
+    contact_phone: "01022223333",
+    placement_keys: ["home"],
+    placement_order: {},
+    status: "active",
+    price: 0,
+    created_at: "2026-11-10T10:00:00Z"
+  });
+
+  await page.goto("/offers.html");
+  const inlineAds = page.locator("#offersGrid [data-sponsor-inline]");
+  await expect(inlineAds).toHaveCount(1);
+  await expect(inlineAds.first()).toContainText("معرض سيراميك asuit");
+  await expect(inlineAds.first()).not.toContainText("إعلان الرئيسية فقط");
+  await expect(inlineAds.first().locator(".sp-ad-badge")).toHaveText("★ مميز");
+});
+
 test("admin adds, hides and deletes sponsors and publishes a sponsored ad", async ({ page }) => {
   const state = await mock(page);
   page.on("dialog", d => d.accept(d.type() === "prompt" ? "30" : undefined));
