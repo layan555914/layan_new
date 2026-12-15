@@ -64,6 +64,10 @@
   let ads = [];
   let loadFailed = false;
 
+  function isDeveloperProjectCategory(value) {
+    return /مطور عقاري|تطوير عقاري|مشروع|real[_\\s-]?estate[_\\s-]?developer/i.test(normalize(value));
+  }
+
   function matchesCategory(ad, selected) {
     if (Array.isArray(ad.placement_keys) && !ad.placement_keys.includes("marketplace")) return false;
     const category = normalize(ad.category);
@@ -71,9 +75,10 @@
       const aliases = normalizedAliases[selected];
       return !!aliases && aliases.has(category);
     }
-    // Do not mix property-development or unrelated commercial ads into the
-    // services marketplace when the visitor has not selected a category.
-    return Object.values(normalizedAliases).some(aliases => aliases.has(category));
+    // Developer/project ads get their own sponsored placement in the marketplace
+    // without being reclassified as ordinary services or appearing under a service filter.
+    return isDeveloperProjectCategory(ad.category) ||
+      Object.values(normalizedAliases).some(aliases => aliases.has(category));
   }
 
   function matchesSearch(ad, query) {
