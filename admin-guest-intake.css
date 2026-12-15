@@ -2,6 +2,8 @@
 .agi-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .agi-toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}
 .agi-status{margin:0;padding:10px 12px;border-radius:10px;background:#f5f7fa;color:#26384b}
+.agi-alert{margin:0;padding:10px 12px;border:1px solid #ead8bf;border-radius:10px;background:#fff8ed;color:#704515;font-weight:700;line-height:1.7}
+.agi-alert[hidden]{display:none}
 .agi-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .agi-summary>div{display:grid;gap:4px;padding:14px;border:1px solid #e3e8ee;border-radius:12px;background:#fff}
 .agi-summary strong{font-size:24px;color:#102746}

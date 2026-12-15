@@ -7,7 +7,116 @@
   const config = window.LAYAN_CONFIG || {};
   let loaded = false, busy = false, role = "unknown", propertyRows = [], serviceRows = [], buyerRows = [];
   let offerRows = [], offersLoaded = false, offersLoading = false, offersError = "";
+  let countBusy = false, countTimer = null, lastPendingIds = null, pendingListRefresh = false, watcherActive = false;
+  const guestNavCount = document.querySelector("[data-guest-intake-count]");
   function status(message) { const el=root.querySelector("[data-guest-status]"); if(el) el.textContent=message; }
+
+  function updateQueueCount(properties, services, buyers) {
+    const lists = [
+      { key:"property", rows:Array.isArray(properties)?properties:[], target:"[data-guest-property-count]" },
+      { key:"service", rows:Array.isArray(services)?services:[], target:"[data-guest-service-count]" },
+      { key:"buyer", rows:Array.isArray(buyers)?buyers:[], target:"[data-guest-buyer-count]" }
+    ];
+    const pendingIds = new Set();
+    let total = 0;
+    for (const item of lists) {
+      total += item.rows.length;
+      const count = root.querySelector(item.target);
+      if (count) count.textContent = String(item.rows.length);
+      for (const row of item.rows) {
+        if (row?.id !== undefined && row?.id !== null) pendingIds.add(item.key + ":" + String(row.id));
+      }
+    }
+    const newlyArrived = lastPendingIds === null
+      ? 0
+      : [...pendingIds].filter(id => !lastPendingIds.has(id)).length;
+    lastPendingIds = pendingIds;
+
+    if (guestNavCount) {
+      guestNavCount.textContent = total > 99 ? "99+" : String(total);
+      guestNavCount.hidden = total === 0;
+      guestNavCount.setAttribute("aria-label", "طلبات الزوار التي تنتظر الإجراء: " + total);
+      guestNavCount.title = "طلبات الزوار التي تنتظر الإجراء: " + total;
+    }
+    const alert = root.querySelector("[data-guest-alert]");
+    if (alert) {
+      alert.hidden = total === 0;
+      alert.textContent = total === 0
+        ? ""
+        : newlyArrived > 0
+          ? "وصلت طلبات جديدة إلى لوحة الإدارة: " + newlyArrived + " — إجمالي الطلبات المنتظرة: " + total + "."
+          : "توجد " + total + " طلبات زوار تنتظر المراجعة أو التواصل.";
+    }
+    return newlyArrived;
+  }
+
+  function stopQueueWatcher() {
+    watcherActive = false;
+    if (countTimer) window.clearInterval(countTimer);
+    countTimer = null;
+    countBusy = false;
+    lastPendingIds = null;
+    pendingListRefresh = false;
+    if (guestNavCount) {
+      guestNavCount.hidden = true;
+      guestNavCount.textContent = "";
+    }
+    const alert = root.querySelector("[data-guest-alert]");
+    if (alert) { alert.hidden = true; alert.textContent = ""; }
+  }
+
+  function guestIntakeViewIsOpen() {
+    return document.querySelector('[data-view-panel="guest-intake"]')?.hidden === false;
+  }
+
+  async function refreshGuestListForArrival(newlyArrived) {
+    loaded = false;
+    await load(true);
+    const alert = root.querySelector("[data-guest-alert]");
+    if (alert && newlyArrived > 0 && guestIntakeViewIsOpen()) {
+      alert.hidden = false;
+      alert.textContent = "وصلت طلبات جديدة إلى لوحة الإدارة: " + newlyArrived + " — تم تحديث قائمة طلبات الزوار.";
+    }
+  }
+
+  async function refreshQueueCount() {
+    if (countBusy || document.visibilityState === "hidden") return;
+    countBusy = true;
+    try {
+      // Reuse the existing authenticated admin-list endpoint; it already enforces the admin role
+      // and returns only pending submissions for the three guest-intake queues.
+      const data = await call("admin-list");
+      if (!watcherActive) return;
+      const properties = Array.isArray(data.properties) ? data.properties : [];
+      const services = Array.isArray(data.services) ? data.services : [];
+      const buyers = Array.isArray(data.buyers) ? data.buyers : [];
+      const newlyArrived = updateQueueCount(properties, services, buyers);
+      if (newlyArrived > 0 && guestIntakeViewIsOpen()) {
+        if (busy) pendingListRefresh = true;
+        else await refreshGuestListForArrival(newlyArrived);
+      }
+    } catch (error) {
+      console.warn("تعذر تحديث عدّاد طلبات الزوار:", error);
+      if (/انتهت جلسة الإدارة|غير مخوّل|جلسة الإدارة غير صالحة/i.test(String(error?.message || error))) {
+        stopQueueWatcher();
+      }
+    } finally {
+      countBusy = false;
+    }
+  }
+
+  function startQueueWatcher() {
+    stopQueueWatcher();
+    watcherActive = true;
+    refreshQueueCount();
+    countTimer = window.setInterval(refreshQueueCount, 60000);
+  }
+
+  window.addEventListener("asyut:admin-ready", startQueueWatcher);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshQueueCount();
+  });
+  document.getElementById("adminLogout")?.addEventListener("click", stopQueueWatcher);
   async function call(action, extra = {}) {
     const session = window.LAYAN_SUPABASE?.getSession?.();
     if (!session?.access_token) throw new Error("انتهت جلسة الإدارة. سجّل الدخول بالبريد وكود التحقق.");
@@ -249,6 +358,7 @@
       propertyRows=Array.isArray(data.properties)?data.properties:[];
       serviceRows=Array.isArray(data.services)?data.services:[];
       buyerRows=Array.isArray(data.buyers)?data.buyers:[];
+      updateQueueCount(propertyRows, serviceRows, buyerRows);
       if(buyerRows.length) {
         try { await loadMatchingOffers(force); }
         catch(error) { console.warn("تعذر تحديث مطابقة العقارات:", error); }
@@ -260,7 +370,13 @@
         ? baseMessage+" تم فحص "+offerRows.length+" إعلانًا منشورًا، وظهر تطابق لعدد "+withMatches+" من "+buyerRows.length+" طلبًا."
         : offersError ? baseMessage+" تعذّر تحميل العقارات للمطابقة: "+offersError : baseMessage);
     } catch(error) { status(error.message||"تعذر تحميل طلبات الزوار."); }
-    finally { busy=false; }
+    finally {
+      busy=false;
+      if (pendingListRefresh) {
+        pendingListRefresh = false;
+        if (guestIntakeViewIsOpen()) refreshGuestListForArrival(1);
+      }
+    }
   }
   root.addEventListener("click",async event=>{
     const cleanupButton=event.target.closest("[data-guest-cleanup]");
