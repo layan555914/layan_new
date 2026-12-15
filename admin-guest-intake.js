@@ -7,7 +7,7 @@
   const config = window.LAYAN_CONFIG || {};
   let loaded = false, busy = false, role = "unknown", propertyRows = [], serviceRows = [], buyerRows = [];
   let offerRows = [], offersLoaded = false, offersLoading = false, offersError = "";
-  let countBusy = false, countTimer = null, lastPendingIds = null;
+  let countBusy = false, countTimer = null, lastPendingIds = null, pendingListRefresh = false;
   const guestNavCount = document.querySelector("[data-guest-intake-count]");
   function status(message) { const el=root.querySelector("[data-guest-status]"); if(el) el.textContent=message; }
 
@@ -55,6 +55,7 @@
     countTimer = null;
     countBusy = false;
     lastPendingIds = null;
+    pendingListRefresh = false;
     if (guestNavCount) {
       guestNavCount.hidden = true;
       guestNavCount.textContent = "";
@@ -65,6 +66,16 @@
 
   function guestIntakeViewIsOpen() {
     return document.querySelector('[data-view-panel="guest-intake"]')?.hidden === false;
+  }
+
+  async function refreshGuestListForArrival(newlyArrived) {
+    loaded = false;
+    await load(true);
+    const alert = root.querySelector("[data-guest-alert]");
+    if (alert && newlyArrived > 0 && guestIntakeViewIsOpen()) {
+      alert.hidden = false;
+      alert.textContent = "وصلت طلبات جديدة إلى لوحة الإدارة: " + newlyArrived + " — تم تحديث قائمة طلبات الزوار.";
+    }
   }
 
   async function refreshQueueCount() {
@@ -83,9 +94,9 @@
         throw new Error("استجابة عدّاد طلبات الزوار غير صالحة.");
       }
       const newlyArrived = updateQueueCount(properties, services, buyers);
-      if (newlyArrived > 0 && !busy && guestIntakeViewIsOpen()) {
-        loaded = false;
-        await load(true);
+      if (newlyArrived > 0 && guestIntakeViewIsOpen()) {
+        if (busy) pendingListRefresh = true;
+        else await refreshGuestListForArrival(newlyArrived);
       }
     } catch (error) {
       console.warn("تعذر تحديث عدّاد طلبات الزوار:", error);
@@ -361,7 +372,13 @@
         ? baseMessage+" تم فحص "+offerRows.length+" إعلانًا منشورًا، وظهر تطابق لعدد "+withMatches+" من "+buyerRows.length+" طلبًا."
         : offersError ? baseMessage+" تعذّر تحميل العقارات للمطابقة: "+offersError : baseMessage);
     } catch(error) { status(error.message||"تعذر تحميل طلبات الزوار."); }
-    finally { busy=false; }
+    finally {
+      busy=false;
+      if (pendingListRefresh && guestIntakeViewIsOpen()) {
+        pendingListRefresh = false;
+        refreshGuestListForArrival(1);
+      }
+    }
   }
   root.addEventListener("click",async event=>{
     const cleanupButton=event.target.closest("[data-guest-cleanup]");
