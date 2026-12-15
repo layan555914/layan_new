@@ -374,9 +374,9 @@
     } catch(error) { status(error.message||"تعذر تحميل طلبات الزوار."); }
     finally {
       busy=false;
-      if (pendingListRefresh && guestIntakeViewIsOpen()) {
+      if (pendingListRefresh) {
         pendingListRefresh = false;
-        refreshGuestListForArrival(1);
+        if (guestIntakeViewIsOpen()) refreshGuestListForArrival(1);
       }
     }
   }
