@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v211-hide-install-flash-20261209";
+const CACHE_NAME = "asyut-aqar-shell-v212-tracking-fix-20261213";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -94,7 +94,7 @@ const APP_SHELL = [
   "./mascot.js",
   "./camera.js",
   "./listing-form.js?v=20261204-submit-feedback-1",
-  "./tracking.js",
+  "./tracking.js?v=20261213-region-bot-filter-1",
   "./app-shell.js",
   "./site-nav.js?v=20261208-unified-header-install-1",
   "./assets/theme/app-install-nav.css?v=20261208-unified-header-install-1",
