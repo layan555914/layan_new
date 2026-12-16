@@ -567,7 +567,7 @@ async function dispatchDailyPropertyDigest(admin: any, siteUrl: string) {
     };
   });
 
-  const cardsHtml = cards.map(item =>
+  const cardsHtml = cards.map((item: { title: string; details: string; location: string; href: string }) =>
     '<div style="border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin:12px 0">' +
     '<h3 style="margin:0 0 8px;color:#102746">' + escapeHtml(item.title) + '</h3>' +
     (item.details ? '<p style="margin:4px 0">' + escapeHtml(item.details) + '</p>' : '') +
@@ -584,7 +584,7 @@ async function dispatchDailyPropertyDigest(admin: any, siteUrl: string) {
     '<hr><p style="font-size:12px;color:#687386">تصلك الرسالة لأنك فعّلت إشعارات البريد في حسابك. <a href="{{UNSUBSCRIBE_URL}}">إلغاء الاشتراك</a>.</p></div>';
 
   const textBody = "ملخص العقارات الجديدة على أسيوط عقار اليوم\n\n" +
-    cards.map(item => [item.title, item.details, item.location, item.href].filter(Boolean).join("\n")).join("\n\n") +
+    cards.map((item: { title: string; details: string; location: string; href: string }) => [item.title, item.details, item.location, item.href].filter(Boolean).join("\n")).join("\n\n") +
     "\n\nكل العقارات: " + siteUrl + "/offers.html";
 
   let sent = 0;
