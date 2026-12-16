@@ -144,15 +144,18 @@ assert.ok(edge.includes('action === "submit-buyer-offer"') &&
 assert.ok(adminBoard.includes('call("admin-list")') &&
   adminBoard.includes('"admin-publish-buyer"') &&
   adminBoard.includes('"admin-review-buyer-offer"') &&
-  adminHtml.includes('admin-buyer-board.js'),
-  "The admin dashboard must load publication and offer moderation controls.");
+  adminBoard.includes('row.public_listing_consent===true') &&
+  adminBoard.includes('const action=!consent?') &&
+  adminBoard.includes("الطلب ظاهر للإدارة للمراجعة") &&
+  adminHtml.includes('admin-buyer-board.js?v=20261216-consent-review-2'),
+  "Admin buyer review must show active requests, block publication without explicit consent, and load the fresh script.");
 assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requests.html') &&
   index.includes('buyer-requests.html') &&
   sw.includes('"./buyer-requests.html"') &&
   sw.includes('"./buyer-requests.js?v=20261201-consent-only-1"') &&
-  sw.includes('"./admin-buyer-board.js?v=20261201-consent-review-1"'),
+  sw.includes('"./admin-buyer-board.js?v=20261216-consent-review-2"'),
   "The public buyer board must be linked from navigation/forms and included in the PWA shell.");
-assert.ok(sw.includes("asyut-aqar-shell-v212-tracking-fix-20261213") &&
+assert.ok(sw.includes("asyut-aqar-shell-v213-buyer-consent-review-20261216") &&
   sw.includes("./pwa.js?v=20261208-unified-header-install-1"),
   "The service worker must install the refreshed shell containing the unified first-visit PWA script.");
 const appShellMatch = sw.match(/const APP_SHELL = \[([\s\S]*?)\];/);
@@ -296,7 +299,7 @@ assert.ok(admin.includes("function serviceCard(row)") &&
   adminHtml.includes('data-guest-service-count') &&
   adminGuestCss.includes("grid-template-columns:repeat(3,minmax(0,1fr))"),
   "Guest service submissions must appear in the admin review workspace with owner approval controls.");
-assert.ok(sw.includes("asyut-aqar-shell-v212-tracking-fix-20261213") &&
+assert.ok(sw.includes("asyut-aqar-shell-v213-buyer-consent-review-20261216") &&
   sw.includes("./marketplace.js?v=20261207-guest-service-intake-1") &&
   sw.includes("./gubabase.js?v=20261207-guest-service-intake-1") &&
   sw.includes("./admin-guest-intake.js?v=20261215-admin-guest-intake-live-counter-1"),

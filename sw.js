@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v212-tracking-fix-20261213";
+const CACHE_NAME = "asyut-aqar-shell-v213-buyer-consent-review-20261216";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -14,7 +14,7 @@ const APP_SHELL = [
   "./admin-crm.css?v=20261121-1",
   "./admin-crm.js?v=20261121-1",
   "./admin-guest-intake.js?v=20261215-admin-guest-intake-live-counter-1",
-  "./admin-buyer-board.js?v=20261201-consent-review-1",
+  "./admin-buyer-board.js?v=20261216-consent-review-2",
   "./admin-guest-intake.css?v=20261215-admin-guest-intake-live-counter-1",
   "./admin.js?v=20261203-property-video-details-1",
   "./admin-layout.js?v=20261201-guest-intake-refresh-1",

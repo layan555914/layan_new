@@ -766,6 +766,13 @@ BEGIN
     RAISE EXCEPTION 'Buyer public listing and admin-only request RPC permissions are incorrect';
   END IF;
 
+  IF to_regprocedure('public.layan_admin_list_guest_buyer_publication_candidates(integer)') IS NULL
+     OR has_function_privilege('anon','public.layan_admin_list_guest_buyer_publication_candidates(integer)','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.layan_admin_list_guest_buyer_publication_candidates(integer)','EXECUTE')
+     OR NOT has_function_privilege('service_role','public.layan_admin_list_guest_buyer_publication_candidates(integer)','EXECUTE') THEN
+    RAISE EXCEPTION 'Buyer publication candidate review RPC must be denied to anon and available to authenticated/service_role';
+  END IF;
+
   SELECT pg_get_functiondef('public.layan_admin_publish_guest_buyer_request(uuid,text)'::regprocedure)
     INTO v_definition;
   IF v_definition NOT ILIKE '%public_listing_consent is distinct from true%'

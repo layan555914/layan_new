@@ -171,3 +171,64 @@ PR 184 (`feature/crm-on-current-main-20261121`) is a draft and remains unmerged 
 - No `supabase db push`, migration repair, baseline, or guessed historical SQL was run.
 - This update changes documentation only. It does not authorize production database changes, merging PR 184, or deploying application code.
 - The older November 15 missing-source inventory remains a historical record. A fresh complete source-to-ledger reconciliation is still required before any migration-history repair or `db push` operation. Never infer that a recorded migration name proves its exact original SQL source is present or identical.
+
+
+## Production source recovery — 2026-12-16
+
+A fresh read-only recovery was performed for production migration version `20261216145340`, name `show_active_buyer_requests_in_admin_publication_review`.
+
+### Exact SQL recorded by production
+
+The exact statement was recovered from `supabase_migrations.schema_migrations.statements` and independently matched the PostgreSQL log entry at `2026-12-16 14:53:40.537 UTC`:
+
+```sql
+create or replace function public.layan_admin_list_guest_buyer_publication_candidates(p_limit integer default 100)
+returns table(
+  id uuid,
+  payload jsonb,
+  public_listing_consent boolean,
+  publication_status text,
+  created_at timestamp with time zone,
+  review_note text
+)
+language plpgsql
+stable
+security definer
+set search_path to ''
+as $function$
+begin
+  if auth.uid() is null or not private.layan_is_admin() then
+    raise exception 'هذا الإجراء متاح لإدارة أسيوط عقار فقط' using errcode='42501';
+  end if;
+
+  return query
+  select
+    r.id,
+    r.payload,
+    r.public_listing_consent,
+    coalesce(p.status, 'not_submitted'),
+    r.created_at,
+    p.review_note
+  from private.guest_buyer_requests r
+  left join private.guest_buyer_publications p on p.request_id = r.id
+  where r.status in ('pending', 'contacted')
+  order by r.created_at desc
+  limit greatest(1, least(coalesce(p_limit, 100), 200));
+end
+$function$;
+```
+
+### Access-control verification
+
+A separate read-only check of the live function ACL confirmed `anon` cannot execute this function, while `authenticated` and `service_role` can. The recorded migration statement above contains only `CREATE OR REPLACE FUNCTION`; it does not contain a `GRANT` or `REVOKE`. Because `CREATE OR REPLACE` preserves an existing function's privileges, do not append guessed grant statements to this historical migration. Validate the effective ACL on the isolated clean-install chain before considering source reconciliation complete.
+
+### Recovery status and safety
+
+- The SQL body was recovered from the actual production migration record and PostgreSQL log.
+- The executable source file is now present at `supabase/migrations/20261216145340_show_active_buyer_requests_in_admin_publication_review.sql`.
+- The file was scaffolded with the repository-pinned Supabase CLI `2.84.2`, using `supabase migration new show_active_buyer_requests_in_admin_publication_review` in a short-lived GitHub Actions job. The CLI-generated timestamp was then aligned to the exact version already recorded in production.
+- The committed SQL text was compared with `supabase_migrations.schema_migrations.statements[1]` for version `20261216145340`: both contain the same 928-character statement after normalizing the terminal newline. No speculative SQL or ACL statements were added.
+- The effective production ACL remains a read-only observation: `anon` has no EXECUTE privilege; `authenticated` and `service_role` do. The historical statement itself contains only `CREATE OR REPLACE FUNCTION`; do not append guessed `GRANT/REVOKE` statements.
+- The isolated clean-install assertion suite was extended in `tests/db/current-state-schema.assertions.sql` to check that the restored RPC exists, denies EXECUTE to `anon`, and permits `authenticated` and `service_role`. This assertion must pass in the current PR rehearsal before the access-control recovery is marked complete.
+- The migration file restores source traceability for this one already-applied production migration. It is not authorization to run `db push`, `migration repair`, or apply this statement to production.
+- No production SQL, schema, data, grants, migration history, or settings were changed during recovery.
