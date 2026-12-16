@@ -34,6 +34,7 @@ const shortListingDescription = ensureListingDescription(
   ""
 );
 assert.ok(shortListingDescription.length >= 45, "short listing specs must receive a useful fallback description");
+assert.ok(!ensureListingDescription("محل   للبيع", "").includes("  "), "fallback must normalize repeated whitespace");
 assert.ok(shortListingDescription.startsWith("محل · بيع · أسيوط الجديدة · الرحاب · 950 م²"), "fallback must preserve the supplied listing facts");
 assert.ok(shortListingDescription.includes("شاهد تفاصيل الإعلان والصور المتاحة على أسيوط عقار"), "fallback must stay generic and must not invent property details");
 
