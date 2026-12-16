@@ -4,13 +4,16 @@ import { readFile, readdir } from "node:fs/promises";
 import { makeListingIndexable, ensureListingDescription } from "../../scripts/listing-page-seo.mjs";
 
 const read = path => readFile(new URL("../../" + path, import.meta.url), "utf8");
-const [sitemap, robots, about, terms, genericProperty, propertyRuntime] = await Promise.all([
+const [sitemap, robots, about, terms, genericProperty, propertyRuntime, directory, priceGuide, sitemapBuilder] = await Promise.all([
   read("sitemap.xml"),
   read("robots.txt"),
   read("about.html"),
   read("terms.html"),
   read("property.html"),
-  read("property.js")
+  read("property.js"),
+  read("directory.html"),
+  read("price-guide.html"),
+  read("scripts/build-listing-pages.mjs")
 ]);
 
 function metaContent(html, attribute, value) {
@@ -44,6 +47,13 @@ assert.equal(new Set(sitemapUrls).size, sitemapUrls.length, "sitemap.xml must no
 assert.ok(!sitemapUrls.includes("https://www.asyutq.com/property.html"), "generic property.html shell must stay out of the sitemap");
 assert.ok(sitemapUrls.includes("https://www.asyutq.com/about.html"), "About page must remain in the sitemap");
 assert.ok(sitemapUrls.includes("https://www.asyutq.com/terms.html"), "Terms page must remain in the sitemap");
+assert.ok(sitemapUrls.includes("https://www.asyutq.com/price-guide.html"), "Public price guide must remain in the sitemap");
+assert.ok(sitemapBuilder.includes('["/price-guide.html", "monthly", "0.6"]'), "Listing-page builder must preserve the price guide in regenerated sitemaps");
+assert.equal(canonical(directory), "https://www.asyutq.com/directory.html", "Directory page must declare the www canonical URL");
+assert.equal(metaContent(directory, "property", "og:url"), "https://www.asyutq.com/directory.html", "Directory Open Graph URL must match its canonical URL");
+assert.ok(metaContent(directory, "name", "description").length >= 60, "Directory page must keep a useful search description");
+assert.equal(canonical(priceGuide), "https://www.asyutq.com/price-guide.html", "Price guide canonical URL must match its public URL");
+assert.ok(metaContent(priceGuide, "name", "description").length >= 60, "Price guide must keep a useful search description");
 assert.ok(robots.includes("Sitemap: https://www.asyutq.com/sitemap.xml"), "robots.txt must advertise the canonical sitemap");
 
 for (const item of [
