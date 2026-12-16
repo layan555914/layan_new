@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v213-sitewide-lighting-20261216";
+const CACHE_NAME = "asyut-aqar-shell-v214-install-position-20261216";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -107,7 +107,7 @@ const APP_SHELL = [
   "./manifest.json",
   "./pwa.js?v=20261208-unified-header-install-1",
   "./assets/theme/home-footer-opportunities-compact.css?v=20261208-home-install-no-dismiss-3",
-  "./assets/theme/install-app.css?v=20261208-unified-header-install-1",
+  "./assets/theme/install-app.css?v=20261216-install-position-right-1",
   "./icon.svg",
   "./assets/build/home.min.css?v=324ba89cabdce679",
   "./assets/build/companies.min.css?v=d0d6846f715691ed",
