@@ -85,6 +85,13 @@
   typographySystem.dataset.asyutTypographySystem = "global";
   document.head.appendChild(typographySystem);
 
+  // One canonical brown/gold lighting layer across every public page using the app shell.
+  const unifiedTheme = document.querySelector('link[data-asyut-unified-theme="global"]') || document.createElement("link");
+  unifiedTheme.rel = "stylesheet";
+  unifiedTheme.href = "/assets/theme/platform-unified-theme.css?v=20261216-sitewide-lighting-1";
+  unifiedTheme.dataset.asyutUnifiedTheme = "global";
+  document.head.appendChild(unifiedTheme);
+
 
   const ITEMS = [
     { href: "./", match: /^\/?(index\.html)?$/, icon: "⌂", label: "الرئيسية" },
