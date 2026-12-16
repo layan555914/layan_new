@@ -250,19 +250,43 @@ html body :is(.offer-card p, .listing-card p, .directory-card p,
   color: var(--aa-muted);
 }
 
-/* Brand actions share one terracotta treatment; gold is an accent, not a competing theme. */
-html body :is(.btn-gold, .btn-primary, .cd-live-action:not(.cd-live-action--secondary),
-  .cd-primary-link, .project-profile-page .btn-gold) {
+/* Primary actions use terracotta; gold-labelled actions retain the platform's gold identity. */
+html body :is(.btn-primary, .cd-live-action:not(.cd-live-action--secondary), .cd-primary-link) {
   background: var(--aa-brand);
   border-color: var(--aa-brand);
   color: #FFFFFF;
 }
 
-html body :is(.btn-gold, .btn-primary, .cd-live-action:not(.cd-live-action--secondary),
-  .cd-primary-link, .project-profile-page .btn-gold):hover {
+html body :is(.btn-primary, .cd-live-action:not(.cd-live-action--secondary), .cd-primary-link):hover {
   background: var(--aa-brand-hover);
   border-color: var(--aa-brand-hover);
   color: #FFFFFF;
+}
+
+/* Gold actions: warm gold fill with dark text for clear contrast. */
+html body .btn-gold,
+html body header.topbar .btn-gold,
+html body header.info-topbar .btn-gold,
+html body .project-profile-page .btn-gold {
+  color: #4A3526;
+  background: linear-gradient(135deg, #F1CB83 0%, #E1AB5E 100%);
+  border-color: #E1AB5E;
+  box-shadow: 0 5px 15px rgba(157, 98, 45, .18);
+}
+
+html body .btn-gold:hover:not(:disabled),
+html body .btn-gold:focus-visible:not(:disabled) {
+  color: #40342B;
+  background: linear-gradient(135deg, #F4D394 0%, #E8B66D 100%);
+  border-color: #D79D4F;
+  filter: saturate(1.04);
+}
+
+html body .btn-gold:disabled,
+html body .btn-gold[aria-disabled="true"] {
+  opacity: .62;
+  filter: none;
+  cursor: not-allowed;
 }
 
 html body :is(.btn-outline-dark, .ab-link, .project-breadcrumbs a,
