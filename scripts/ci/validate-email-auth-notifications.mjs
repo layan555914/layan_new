@@ -9,6 +9,7 @@ const admin = read("admin.js");
 const directoryAdmin = read("directory-admin.js");
 const edge = read("supabase/functions/email-notifications/index.ts");
 const migration = read("supabase/migrations/20261116193000_email_notification_subscriptions.sql");
+const dailyDigestMigration = read("supabase/migrations/20261216120000_daily_11pm_property_digest.sql");
 const template = read("supabase/email-templates/magic-link.html");
 const unsubscribe = read("email-unsubscribe.html");
 const config = read("supabase/config.toml");
@@ -61,6 +62,17 @@ for (const type of ["directory_entity", "directory_project", "directory_opportun
 }
 assert.match(edge, /user\.rpc\("layan_is_admin"\)/, "dispatch must be restricted to platform admins");
 assert.match(edge, /RESEND_API_KEY/, "email provider key must be read only by the server function");
+assert.match(edge, /async function dispatchDailyPropertyDigest/, "property email must be delivered through a daily digest");
+assert.match(edge, /action === "daily_property_digest"/, "daily property digest must have a cron-only action");
+assert.match(edge, /timeZone: "Africa\\/Cairo"/, "daily digest must use Cairo local time");
+assert.match(edge, /eq\\("is_enabled", true\\)/, "daily digest must require an enabled email preference");
+assert.match(edge, /not\\("email_confirmed_at", "is", null\\)/, "daily digest must exclude unconfirmed email addresses");
+assert.doesNotMatch(edge, /weekly_digest|dispatchWeeklyDigest/, "weekly report dispatch must be removed");
+assert.match(edge, /queued_for_daily_digest: true/, "single-property dispatch must not send an immediate email");
+assert.match(admin, /recordType === "property_offer"[\\s\\S]*?11 مساءً/, "admin approval must defer property emails to the daily digest");
+assert.match(dailyDigestMigration, /asyut-aqar-thursday-email-digest/, "migration must remove the weekly scheduled report");
+assert.match(dailyDigestMigration, /0 20,21 \\* \\* \\*/, "migration must schedule Cairo 23:00 through GMT slots");
+assert.match(dailyDigestMigration, /daily_property_digest/, "migration must invoke the daily property digest");
 
 const senderResolver = edge.slice(edge.indexOf("function resolveEmailFrom"), edge.indexOf("async function reserveEmailSendSlot"));
 assert.ok(senderResolver.includes("configured.match(/^([^<>]+?)\\s*<([^<>]+)>$/)"), "sender display-name parsing must handle Name <address>");
