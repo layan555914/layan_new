@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
-import { makeListingIndexable } from "../../scripts/listing-page-seo.mjs";
+import { makeListingIndexable, ensureListingDescription } from "../../scripts/listing-page-seo.mjs";
 
 const read = path => readFile(new URL("../../" + path, import.meta.url), "utf8");
 const [sitemap, robots, about, terms, genericProperty, propertyRuntime] = await Promise.all([
@@ -28,6 +28,14 @@ function canonical(html) {
   const tag = tags.find(part => part.includes('rel="canonical"') || part.includes("rel='canonical'"));
   return tag?.split('href="')[1]?.split('"')[0] || tag?.split("href='")[1]?.split("'")[0] || "";
 }
+
+const shortListingDescription = ensureListingDescription(
+  "محل · بيع · أسيوط الجديدة · الرحاب · 950 م²",
+  ""
+);
+assert.ok(shortListingDescription.length >= 45, "short listing specs must receive a useful fallback description");
+assert.ok(shortListingDescription.startsWith("محل · بيع · أسيوط الجديدة · الرحاب · 950 م²"), "fallback must preserve the supplied listing facts");
+assert.ok(shortListingDescription.includes("شاهد تفاصيل الإعلان والصور المتاحة على أسيوط عقار"), "fallback must stay generic and must not invent property details");
 
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
 assert.ok(sitemapUrls.length > 0, "sitemap.xml must contain public URLs");
