@@ -60,7 +60,7 @@
       "has": [
         {
           "type": "host",
-          "value": "asyutq.com"
+          "value": "asyutq\\.com"
         }
       ],
       "destination": "https://www.asyutq.com/:path*",
