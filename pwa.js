@@ -14,7 +14,7 @@
     if (document.querySelector('link[data-asyut-install-style]')) return;
     const style = document.createElement("link");
     style.rel = "stylesheet";
-    style.href = appAssetUrl("./assets/theme/install-app.css?v=20261208-unified-header-install-1");
+    style.href = appAssetUrl("./assets/theme/install-app.css?v=20261216-install-position-right-1");
     style.dataset.asyutInstallStyle = "true";
     document.head.appendChild(style);
   };
