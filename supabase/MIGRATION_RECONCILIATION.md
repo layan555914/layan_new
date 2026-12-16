@@ -224,7 +224,10 @@ A separate read-only check of the live function ACL confirmed `anon` cannot exec
 
 ### Recovery status and safety
 
-- The SQL body is now recovered from the actual production migration record and PostgreSQL log.
-- This section is an evidence copy in documentation, **not** a runnable migration file.
-- The Supabase CLI is not installed in the current working environment, and fetching the project's pinned CLI version failed because DNS resolution for the npm registry was unavailable. The canonical migration file has therefore not yet been scaffolded.
-- No production SQL, schema, data, grants, migration history, or settings were changed. Do not run `db push`, `migration repair`, or apply this statement to production as part of source recovery.
+- The SQL body was recovered from the actual production migration record and PostgreSQL log.
+- The executable source file is now present at `supabase/migrations/20261216145340_show_active_buyer_requests_in_admin_publication_review.sql`.
+- The file was scaffolded with the repository-pinned Supabase CLI `2.84.2`, using `supabase migration new show_active_buyer_requests_in_admin_publication_review` in a short-lived GitHub Actions job. The CLI-generated timestamp was then aligned to the exact version already recorded in production.
+- The committed SQL text was compared with `supabase_migrations.schema_migrations.statements[1]` for version `20261216145340`: both contain the same 928-character statement after normalizing the terminal newline. No speculative SQL or ACL statements were added.
+- The effective production ACL remains a read-only observation: `anon` has no EXECUTE privilege; `authenticated` and `service_role` do. The historical statement itself contains only `CREATE OR REPLACE FUNCTION`; do not append guessed `GRANT/REVOKE` statements.
+- The migration file restores source traceability for this one already-applied production migration. It is not authorization to run `db push`, `migration repair`, or apply this statement to production.
+- No production SQL, schema, data, grants, migration history, or settings were changed during recovery.
