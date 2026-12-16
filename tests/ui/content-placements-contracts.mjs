@@ -104,7 +104,7 @@ assert.doesNotMatch(featuredPageSource, /SERVICE_CATEGORIES/, "all approved serv
 assert.ok(featuredHtml.includes("./featured.js?v=20261215-compact-badge-1"), "featured page must load the refreshed featured-card script after badge changes");
 const sw = read("sw.js");
 assert.ok(sw.includes("asyut-aqar-shell-v212-tracking-fix-20261213") &&
-  sw.includes("./admin-guest-intake.js?v=20261207-admin-guest-service-matching-1"),
+  sw.includes("./admin-guest-intake.js?v=20261215-admin-guest-intake-live-counter-1"),
   "service worker cache must retain guest service intake assets in the refreshed PWA shell");
 assert.ok(sw.includes("content-placements.js?v=20261202-1"), "public placement helper must be cached");
 
