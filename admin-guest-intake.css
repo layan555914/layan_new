@@ -45,3 +45,6 @@
 .agi-match-chip.is-miss{background:#f8e9e5;color:#93473b}
 .agi-match-link{justify-self:start;color:#86551e;font-size:12px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:640px){.agi-match-panel>summary{padding:11px}.agi-match-content{padding:0 9px 9px}.agi-match-card{padding:10px}.agi-match-chips{gap:4px}}
+
+/* Consent guard notice in the administrator-only buyer publication review. */
+.agi-consent-notice{margin:0;padding:10px 12px;border:1px solid #ead8bf;border-inline-start:4px solid #c8963e;border-radius:10px;background:#fff8ed;color:#704515;font-weight:700;line-height:1.8}
