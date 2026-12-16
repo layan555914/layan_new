@@ -162,7 +162,7 @@ const appShellUrls = Array.from(appShellMatch[1].matchAll(/^\s*["\']([^"\']+)["\
 );
 assert.equal(new Set(appShellUrls).size, appShellUrls.length,
   "The PWA cache list must not contain duplicate URLs, which would reject cache.addAll() and prevent service worker installation.");
-assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261207-admin-guest-service-matching-1"),
+assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261215-admin-guest-intake-live-counter-1"),
   "The Edge Function and admin moderation PWA assets must be configured.");
 assert.ok(requests.includes("اعتمدتها الإدارة") && requests.includes("لا يظهر طلب العميل للعامة إلا بموافقته وبعد مراجعة الإدارة"),
   "The buyer request page must explain admin-only intake and consent-gated public summaries.");
@@ -299,7 +299,7 @@ assert.ok(admin.includes("function serviceCard(row)") &&
 assert.ok(sw.includes("asyut-aqar-shell-v212-tracking-fix-20261213") &&
   sw.includes("./marketplace.js?v=20261207-guest-service-intake-1") &&
   sw.includes("./gubabase.js?v=20261207-guest-service-intake-1") &&
-  sw.includes("./admin-guest-intake.js?v=20261207-admin-guest-service-matching-1"),
+  sw.includes("./admin-guest-intake.js?v=20261215-admin-guest-intake-live-counter-1"),
   "The refreshed PWA shell must cache the guest service client, marketplace form, and admin review code.");
 
 assert.ok(admin.includes("payload?.request_purpose") &&
