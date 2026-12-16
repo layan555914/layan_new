@@ -15,7 +15,7 @@ export function makeListingIndexable(template) {
  */
 export function ensureListingDescription(specs, rawDescription) {
   const base = (String(specs ?? "") + ". " + String(rawDescription ?? ""))
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .trim()
     .slice(0, 155);
   if (base.length >= 45) return base;
