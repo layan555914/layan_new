@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v212-tracking-fix-20261213";
+const CACHE_NAME = "asyut-aqar-shell-v213-sitewide-lighting-20261216";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -67,6 +67,7 @@ const APP_SHELL = [
   "./styles.css",
   "./assets/theme/sitewide-typography.css?v=20261116-1",
   "./assets/theme/typography-system.css?v=20261210-1",
+  "./assets/theme/platform-unified-theme.css?v=20261216-sitewide-lighting-1",
   "./assets/theme/visual-refresh.css?v=20261116-1",
   "./assets/theme/photo-covers.css?v=20261116-2",
   "./assets/theme/warm-light-theme.css?v=20261116-5",
