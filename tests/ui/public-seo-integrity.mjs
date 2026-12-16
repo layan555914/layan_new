@@ -4,7 +4,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { makeListingIndexable, ensureListingDescription } from "../../scripts/listing-page-seo.mjs";
 
 const read = path => readFile(new URL("../../" + path, import.meta.url), "utf8");
-const [sitemap, robots, about, terms, genericProperty, propertyRuntime, directory, priceGuide, sitemapBuilder] = await Promise.all([
+const [sitemap, robots, about, terms, genericProperty, propertyRuntime, directory, priceGuide, sitemapBuilder, vercelConfigText] = await Promise.all([
   read("sitemap.xml"),
   read("robots.txt"),
   read("about.html"),
@@ -13,8 +13,10 @@ const [sitemap, robots, about, terms, genericProperty, propertyRuntime, director
   read("property.js"),
   read("directory.html"),
   read("price-guide.html"),
-  read("scripts/build-listing-pages.mjs")
+  read("scripts/build-listing-pages.mjs"),
+  read("vercel.json")
 ]);
+const vercelConfig = JSON.parse(vercelConfigText);
 
 function metaContent(html, attribute, value) {
   const tags = html.split("<meta").slice(1).map(part => part.split(">")[0]);
@@ -55,6 +57,13 @@ assert.ok(metaContent(directory, "name", "description").length >= 60, "Directory
 assert.equal(canonical(priceGuide), "https://www.asyutq.com/price-guide.html", "Price guide canonical URL must match its public URL");
 assert.ok(metaContent(priceGuide, "name", "description").length >= 60, "Price guide must keep a useful search description");
 assert.ok(robots.includes("Sitemap: https://www.asyutq.com/sitemap.xml"), "robots.txt must advertise the canonical sitemap");
+const apexRedirect = (vercelConfig.redirects || []).find(rule =>
+  rule.source === "/:path*" &&
+  rule.destination === "https://www.asyutq.com/:path*" &&
+  rule.permanent === true &&
+  (rule.has || []).some(condition => condition.type === "host" && condition.value === "asyutq\\.com")
+);
+assert.ok(apexRedirect, "apex host redirect must match the exact asyutq.com hostname and preserve paths");
 
 for (const item of [
   { html: about, path: "about.html", url: "https://www.asyutq.com/about.html", title: "عن أسيوط عقار" },
