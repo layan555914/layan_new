@@ -146,6 +146,9 @@ document.addEventListener("DOMContentLoaded", () => {
     return " لا يوجد مشترك مفعّل بإشعارات البريد لهذا التحديث.";
   }
   async function tryEmailAnnouncement(recordType, recordId) {
+    if (recordType === "property_offer") {
+      return " سيتم إدراج العقار في ملخص البريد اليومي الساعة 11 مساءً.";
+    }
     try { return emailDispatchMessage(await sendEmailAnnouncement(recordType, recordId)); }
     catch (error) {
       console.warn("ASYUT AQAR email announcement failed:", recordType, recordId, error);
