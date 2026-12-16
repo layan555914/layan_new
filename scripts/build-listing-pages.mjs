@@ -10,7 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { makeListingIndexable } from "./listing-page-seo.mjs";
+import { makeListingIndexable, ensureListingDescription } from "./listing-page-seo.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://www.asyutq.com";
@@ -126,7 +126,7 @@ function listingPage(template, row) {
     purpose === "إيجار" && Number(row.rental_security_deposit) > 0 ? "التأمين " + money(row.rental_security_deposit) : "",
     purpose === "إيجار" && Number(row.rental_minimum_months) > 0 ? "الحد الأدنى " + row.rental_minimum_months + " شهر" : ""
   ].filter(Boolean).join(" · ");
-  const description = (specs + ". " + String(row.description || "")).replace(/\s+/g, " ").trim().slice(0, 155);
+  const description = ensureListingDescription(specs, row.description || "");
   const schema = {
     "@context": "https://schema.org",
     "@type": "RealEstateListing",

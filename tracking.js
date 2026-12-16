@@ -7,7 +7,11 @@
   const cfg = window.LAYAN_CONFIG || {};
   const base = String(cfg.SUPABASE_URL || "").replace(/\/$/, "");
   const key = cfg.SUPABASE_PUBLISHABLE_KEY || "";
-  if (!base || !key || navigator.doNotTrack === "1" || /admin/.test(location.pathname)) return;
+  const userAgent = String(navigator.userAgent || "");
+  // Exclude known crawlers, link unfurlers, headless browsers and audit bots from human traffic.
+  // This is a conservative UA filter; it does not attempt fingerprinting or IP-based detection.
+  const automatedClient = /(?:bot(?:[\\/; )-]|$)|crawler|spider|headlesschrome|phantomjs|lighthouse|pagespeed|facebookexternalhit|facebot|twitterbot|linkedinbot|slackbot|discordbot|telegrambot|pinterestbot|google-inspectiontool)/i.test(userAgent);
+  if (!base || !key || navigator.doNotTrack === "1" || /admin/.test(location.pathname) || automatedClient) return;
   const OFF = "asyutTrackOff";
   const store = window.sessionStorage;
   try { if (store.getItem(OFF)) return; } catch (_) {}
@@ -16,8 +20,7 @@
 
   const zone = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (_) { return ""; } })();
   const REGIONS = { "Africa/Cairo": "مصر", "Asia/Riyadh": "السعودية", "Asia/Dubai": "الإمارات", "Asia/Kuwait": "الكويت", "Asia/Qatar": "قطر", "Asia/Bahrain": "البحرين", "Asia/Muscat": "عُمان", "Asia/Amman": "الأردن", "Africa/Tripoli": "ليبيا", "Europe/London": "المملكة المتحدة" };
-  // A time-zone name is not a reliable country identifier. Unknown zones stay unknown;
-  // never display a city/time-zone label as if it were a country or governorate.
+  // Never turn an unknown IANA time zone into a city name (for example, Los Angeles).
   const country = REGIONS[zone] || "";
   // Governorate / center: what the visitor chose (one tap in the mascot welcome), e.g.
   // "أسيوط · أبنوب" or "القاهرة". Otherwise the country, with "غير محدد" for Egypt.
@@ -79,7 +82,9 @@
   document.addEventListener("click", event => {
     const link = event.target.closest('a[href^="tel:"], a[href*="wa.me/"], a[href*="api.whatsapp.com"]');
     if (!link) return;
-    if (/201024334156/.test(link.href)) return; // the admin's own WhatsApp is not a listing contact
+    const contactDigits = link.href.replace(/\D/g, "");
+    // Platform contact numbers are not advertiser leads; keep the KPI for listing/service contacts.
+    if (/(?:201024334156|201007044265)/.test(contactDigits)) return;
     const card = link.closest("[data-listing-id], [data-property-id], [id^='marketplace-listing-'], .mk-card, .company-card");
     const title = (card?.querySelector("h1, h2, h3")?.textContent || document.querySelector("h1")?.textContent || "").trim().slice(0, 120);
     const cardId = Number(card?.dataset.listingId || card?.dataset.propertyId);

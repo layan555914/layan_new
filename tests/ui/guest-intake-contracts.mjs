@@ -152,7 +152,7 @@ assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requ
   sw.includes('"./buyer-requests.js?v=20261201-consent-only-1"') &&
   sw.includes('"./admin-buyer-board.js?v=20261201-consent-review-1"'),
   "The public buyer board must be linked from navigation/forms and included in the PWA shell.");
-assert.ok(sw.includes("asyut-aqar-shell-v211-hide-install-flash-20261209") &&
+assert.ok(sw.includes("asyut-aqar-shell-v212-tracking-fix-20261213") &&
   sw.includes("./pwa.js?v=20261208-unified-header-install-1"),
   "The service worker must install the refreshed shell containing the unified first-visit PWA script.");
 const appShellMatch = sw.match(/const APP_SHELL = \[([\s\S]*?)\];/);
@@ -162,7 +162,7 @@ const appShellUrls = Array.from(appShellMatch[1].matchAll(/^\s*["\']([^"\']+)["\
 );
 assert.equal(new Set(appShellUrls).size, appShellUrls.length,
   "The PWA cache list must not contain duplicate URLs, which would reject cache.addAll() and prevent service worker installation.");
-assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261207-admin-guest-service-matching-1"),
+assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-guest-intake.js?v=20261215-admin-guest-intake-live-counter-1"),
   "The Edge Function and admin moderation PWA assets must be configured.");
 assert.ok(requests.includes("اعتمدتها الإدارة") && requests.includes("لا يظهر طلب العميل للعامة إلا بموافقته وبعد مراجعة الإدارة"),
   "The buyer request page must explain admin-only intake and consent-gated public summaries.");
@@ -296,10 +296,10 @@ assert.ok(admin.includes("function serviceCard(row)") &&
   adminHtml.includes('data-guest-service-count') &&
   adminGuestCss.includes("grid-template-columns:repeat(3,minmax(0,1fr))"),
   "Guest service submissions must appear in the admin review workspace with owner approval controls.");
-assert.ok(sw.includes("asyut-aqar-shell-v211-hide-install-flash-20261209") &&
+assert.ok(sw.includes("asyut-aqar-shell-v212-tracking-fix-20261213") &&
   sw.includes("./marketplace.js?v=20261207-guest-service-intake-1") &&
   sw.includes("./gubabase.js?v=20261207-guest-service-intake-1") &&
-  sw.includes("./admin-guest-intake.js?v=20261207-admin-guest-service-matching-1"),
+  sw.includes("./admin-guest-intake.js?v=20261215-admin-guest-intake-live-counter-1"),
   "The refreshed PWA shell must cache the guest service client, marketplace form, and admin review code.");
 
 assert.ok(admin.includes("payload?.request_purpose") &&
