@@ -230,10 +230,10 @@
 }
 
 
-/* Keep Favorites centered in the final menu row, regardless of hidden admin links. */
+/* Place Favorites beside "اعرف أكثر" in the same final navigation row. */
 @media (max-width: 560px) {
   html body.page-home header.topbar nav > a[href$="favorites.html"] {
-    grid-column: 2 !important;
+    grid-column: 1 !important;
     justify-self: stretch !important;
     align-self: stretch !important;
     width: auto !important;
