@@ -139,13 +139,13 @@ test("new accounts use email + OTP only; optional profile completion is separate
   await page.locator("#loginBtn").click();
   await page.locator("#authToggle").click();
   await expect(page.locator("#authEmail")).toBeVisible();
-  await expect(page.locator("#authOtpCode")).toBeVisible();
-  await expect(page.locator("#authOtpCode")).toBeDisabled();
+  await expect(page.locator("#authOtpCode")).toBeHidden();
   await expect(page.locator("#authFullName")).toHaveCount(0);
   await expect(page.locator("#authPhone")).toHaveCount(0);
   await expect(page.locator("#authTerms")).toHaveCount(0);
   await page.locator("#authEmail").fill("signup@example.invalid");
   await page.locator("#authSubmit").click();
+  await expect(page.locator("#authOtpCode")).toBeVisible();
   await expect(page.locator("#authOtpCode")).toBeEnabled();
   expect(state.otpRequests[0]).toEqual({ email: "signup@example.invalid", create_user: true });
 
@@ -194,9 +194,12 @@ test("all public account access is email OTP only with no password or recovery c
   await page.goto("/");
   await page.locator("#loginBtn").click();
   await expect(page.locator("#authEmail")).toBeVisible();
-  await expect(page.locator("#authOtpCode")).toBeVisible();
-  await expect(page.locator("#authOtpCode")).toBeDisabled();
+  await expect(page.locator("#authOtpCode")).toBeHidden();
   await expect(page.locator("#authToggle")).toBeVisible();
+  await page.locator("#authEmail").fill("signin@example.invalid");
+  await page.locator("#authSubmit").click();
+  await expect(page.locator("#authOtpCode")).toBeVisible();
+  await expect(page.locator("#authOtpCode")).toBeEnabled();
   await expect(page.locator("#authPassword")).toHaveCount(0);
   await expect(page.locator("#forgotPasswordBtn")).toHaveCount(0);
   await expect(page.locator("#authSubmit")).toHaveText("إرسال كود الدخول");
