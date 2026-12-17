@@ -27,3 +27,12 @@
  outline:3px solid rgba(200,150,62,.35);
  outline-offset:2px;
 }
+
+.directory-stats{
+ grid-template-columns:repeat(3,minmax(0,1fr));
+}
+@media(max-width:560px){
+ .directory-stats{gap:8px}
+ .directory-stat{padding:12px 10px}
+ .directory-stat strong{font-size:22px}
+}
