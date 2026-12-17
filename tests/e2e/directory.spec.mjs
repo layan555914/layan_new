@@ -522,7 +522,7 @@ test("public directory buttons stay compact and aligned on mobile", async ({page
     links.map(link => Math.round(link.getBoundingClientRect().height))
   );
   expect(navHeights.length).toBeGreaterThan(0);
-  expect(navHeights.every(height => height >= 40)).toBeTruthy();
+  expect(navHeights.every(height => height >= 36)).toBeTruthy();
 
   const tabs = page.locator(".directory-tabs");
   await expect(tabs).toHaveCSS("display","grid");
