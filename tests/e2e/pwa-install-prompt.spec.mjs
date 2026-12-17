@@ -63,7 +63,7 @@ test("mobile homepage header keeps the install action clear of the brand and bal
   await expect(page.locator("header.topbar .top-actions #loginBtn")).toHaveCSS("grid-row", "2");
   await expect(page.locator("header.topbar nav")).toHaveCSS("display", "grid");
   const columns = await page.locator("header.topbar nav").evaluate(el =>
-    getComputedStyle(el).gridTemplateColumns.trim().split(/\\s+/).length
+    getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length
   );
   expect(columns).toBe(3);
 });
