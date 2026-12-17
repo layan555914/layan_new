@@ -23,3 +23,24 @@ test("homepage keeps one balanced sign-in entry and a clean email-code dialog", 
   await expect(page.locator("#authDialog input[type='password']")).toHaveCount(0);
   await expect(page.locator("#authToggle")).toBeVisible();
 });
+
+
+test("homepage Favorites sits beside Know More on the last mobile menu row", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const knowMore = page.locator('header.topbar nav a[href$="know-more.html"]');
+  const favorites = page.locator('header.topbar nav a[href$="favorites.html"]');
+  await expect(knowMore).toBeVisible();
+  await expect(favorites).toBeVisible();
+
+  const [knowMoreBox, favoritesBox] = await Promise.all([
+    knowMore.boundingBox(),
+    favorites.boundingBox()
+  ]);
+  expect(knowMoreBox).not.toBeNull();
+  expect(favoritesBox).not.toBeNull();
+  expect(Math.abs(favoritesBox.y - knowMoreBox.y)).toBeLessThan(3);
+  expect(favoritesBox.x + favoritesBox.width / 2).toBeLessThan(
+    knowMoreBox.x + knowMoreBox.width / 2
+  );
+});
