@@ -497,6 +497,48 @@ test("directory admin page has no horizontal overflow on a phone viewport", asyn
   expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth + 1);
 });
 
+test("public directory buttons stay compact and aligned on mobile", async ({page}) => {
+  await mockDirectoryApi(page);
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/directory.html");
+
+  const header = page.locator("header.topbar");
+  await expect(header).toHaveCSS("flex-direction","column");
+  await expect(header.locator(".top-actions")).toHaveCSS("display","grid");
+
+  const actionColumns = await header.locator(".top-actions").evaluate(el =>
+    getComputedStyle(el).gridTemplateColumns.trim().split(/\\s+/).length
+  );
+  expect(actionColumns).toBe(2);
+
+  const nav = header.locator("nav");
+  await expect(nav).toHaveCSS("display","grid");
+  const navColumns = await nav.evaluate(el =>
+    getComputedStyle(el).gridTemplateColumns.trim().split(/\\s+/).length
+  );
+  expect(navColumns).toBe(3);
+
+  const navHeights = await nav.locator("a").evaluateAll(links =>
+    links.map(link => Math.round(link.getBoundingClientRect().height))
+  );
+  expect(navHeights.length).toBeGreaterThan(0);
+  expect(navHeights.every(height => height >= 40)).toBeTruthy();
+
+  const tabs = page.locator(".directory-tabs");
+  await expect(tabs).toHaveCSS("display","grid");
+  const tabColumns = await tabs.evaluate(el =>
+    getComputedStyle(el).gridTemplateColumns.trim().split(/\\s+/).length
+  );
+  expect(tabColumns).toBe(2);
+  await expect(page.locator(".directory-tabs button")).toHaveCount(4);
+
+  const dimensions = await page.evaluate(() => ({
+    clientWidth:document.documentElement.clientWidth,
+    scrollWidth:document.documentElement.scrollWidth
+  }));
+  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth + 1);
+});
+
 test("public directory uses the populated offline snapshot when Supabase is unavailable", async ({page})=>{
   await page.route(SUPABASE + "/rest/v1/**", route => route.abort());
   await page.goto("/directory.html");
