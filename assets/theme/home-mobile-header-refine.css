@@ -230,10 +230,11 @@
 }
 
 
-/* Place Favorites beside "اعرف أكثر" in the same final navigation row. */
+/* Place Favorites in the remaining left cell beside "اعرف أكثر". */
 @media (max-width: 560px) {
   html body.page-home header.topbar nav > a[href$="favorites.html"] {
-    grid-column: 1 !important;
+    grid-column: 3 !important;
+    grid-row: 3 !important;
     justify-self: stretch !important;
     align-self: stretch !important;
     width: auto !important;
