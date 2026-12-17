@@ -59,6 +59,24 @@ test("directory shows reference entities only and excludes companies and service
   await expect(page.locator("#directoryResults")).toContainText("هيئة اختبار عامة");
 });
 
+test("published company and authority cards open their matching profile pages", async ({page})=>{
+  await mockDirectoryApi(page);
+  await page.goto("/directory.html");
+
+  const companyCard=page.locator("#directoryResults .directory-card").filter({hasText:"شركة اختبار التطوير"});
+  await expect(companyCard.locator("a.directory-card-profile-link"))
+    .toHaveAttribute("href","./company.html?entity_id=entity-1");
+  await expect(companyCard.locator("a.directory-card-profile-link"))
+    .toHaveText("عرض ملف الشركة ↗");
+
+  await page.locator("#directoryTypeFilter").selectOption("public_authority");
+  const authorityCard=page.locator("#directoryResults .directory-card").filter({hasText:"هيئة اختبار عامة"});
+  await expect(authorityCard.locator("a.directory-card-profile-link"))
+    .toHaveAttribute("href","./company.html?entity_id=entity-2");
+  await expect(authorityCard.locator("a.directory-card-profile-link"))
+    .toHaveText("عرض ملف الجهة ↗");
+});
+
 test("all five directory tabs search, filter and open sources correctly", async ({page})=>{
   await mockDirectoryApi(page);
   await page.goto("/directory.html");
