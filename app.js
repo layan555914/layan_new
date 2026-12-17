@@ -453,7 +453,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         <button class="btn btn-outline-dark" id="authVerifyOtpBtn" type="button" hidden>تأكيد الكود والدخول</button>
         <button class="btn btn-outline-dark" id="authResendOtpBtn" type="button" hidden disabled>إعادة إرسال الكود بعد دقيقة</button>
         <button class="btn btn-outline-dark" id="authBackOtpBtn" type="button" hidden>تغيير البريد الإلكتروني</button>
-        <button class="btn btn-outline-dark" id="authToggle" type="button">مستخدم جديد؟ إنشاء حساب جديد</button>
+        <button class="auth-switch" id="authToggle" type="button">لأول مرة؟ إنشاء حساب بالبريد والكود</button>
       </form>`;
     document.body.appendChild(authDialog);
     let mode = "login";
@@ -476,7 +476,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (resendTimer) window.clearTimeout(resendTimer);
       resendTimer = null;
       emailInput.readOnly = false;
-      otpCodeField.hidden = false;
+      otpCodeField.hidden = true;
       otpCode.disabled = true;
       otpCode.value = "";
       otpVerifyButton.hidden = true;
@@ -484,6 +484,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       otpResendButton.disabled = true;
       otpResendButton.textContent = "إعادة إرسال الكود بعد دقيقة";
       otpBackButton.hidden = true;
+      toggle.hidden = false;
       submit.hidden = false;
       submit.disabled = false;
     }
@@ -504,7 +505,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         : "إنشاء الحساب يتم بالبريد الإلكتروني وكود التحقق فقط.";
       title.textContent = mode === "login" ? "تسجيل الدخول إلى أسيوط عقار" : "إنشاء حساب مجاني";
       submit.textContent = mode === "login" ? "إرسال كود الدخول" : "إرسال كود إنشاء الحساب";
-      toggle.textContent = mode === "login" ? "مستخدم جديد؟ إنشاء حساب جديد" : "لديك حساب بالفعل؟ تسجيل الدخول";
+      toggle.textContent = mode === "login" ? "لأول مرة؟ إنشاء حساب بالبريد والكود" : "لديك حساب بالفعل؟ تسجيل الدخول";
       status.textContent = "";
     }
     toggle.addEventListener("click", () => { mode = mode === "login" ? "signup" : "login"; paintMode(); });
@@ -584,6 +585,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         otpVerifyButton.disabled = false;
         otpResendButton.hidden = false;
         otpBackButton.hidden = false;
+        toggle.hidden = true;
         status.textContent = "تم إرسال كود من 6 أرقام إلى بريدك. اكتب الكود لإكمال الدخول. إعادة الإرسال متاحة بعد دقيقة.";
         applyOtpCooldown();
       } catch (error) {
@@ -649,8 +651,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const user = api.getUser();
     // Short, fixed-width label so the header never overflows with long e-mails; the address stays in the tooltip.
     button.textContent = user ? "تسجيل الخروج" : "تسجيل الدخول";
-    button.title = user ? "مسجّل الدخول باسم " + (user.email || "حسابك") + " — اضغط لتسجيل الخروج" : "تسجيل الدخول أو إنشاء حساب";
-    button.setAttribute("aria-label", user ? "تسجيل الخروج من حساب " + (user.email || "") : "تسجيل الدخول أو إنشاء حساب");
+    button.title = user ? "مسجّل الدخول باسم " + (user.email || "حسابك") + " — اضغط لتسجيل الخروج" : "تسجيل الدخول بالبريد الإلكتروني وكود التحقق";
+    button.setAttribute("aria-label", user ? "تسجيل الخروج من حساب " + (user.email || "") : "تسجيل الدخول بالبريد الإلكتروني وكود التحقق");
     if (listingsLink) listingsLink.hidden = !user;
   }
   window.addEventListener("layan:auth-ready", () => {

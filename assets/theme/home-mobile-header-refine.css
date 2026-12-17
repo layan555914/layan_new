@@ -1,0 +1,243 @@
+/* ASYUT AQAR — homepage mobile header and first-screen balance */
+@media (max-width: 560px) {
+  body.page-home header.topbar {
+    box-sizing: border-box;
+    gap: 12px !important;
+    padding: 12px 14px 14px !important;
+  }
+  body.page-home header.topbar > .brand-install-group {
+    width: 100%;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 12px !important;
+    min-height: 54px;
+  }
+  body.page-home header.topbar .brand {
+    min-width: 0;
+    gap: 8px !important;
+  }
+  body.page-home header.topbar .brand img,
+  body.page-home header.topbar .brand-logo {
+    width: 42px !important;
+    height: 42px !important;
+    object-fit: contain;
+  }
+  body.page-home header.topbar .brand strong { font-size: 14px !important; }
+  body.page-home header.topbar .brand small { font-size: 11px !important; }
+  body.page-home header.topbar .install-app-banner {
+    flex: 0 0 auto;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    transform: translateX(8px);
+  }
+  body.page-home header.topbar .install-app-banner #installAppBtn {
+    min-height: 38px !important;
+    padding: 7px 12px !important;
+    font-size: 12px !important;
+  }
+  body.page-home header.topbar .top-actions {
+    gap: 8px !important;
+    margin: 0 !important;
+  }
+  body.page-home header.topbar .top-actions > * {
+    min-height: 42px !important;
+    padding: 8px 10px !important;
+    border-radius: 14px !important;
+    font-size: 14px !important;
+  }
+  body.page-home header.topbar nav {
+    gap: 7px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body.page-home header.topbar nav a {
+    min-height: 42px !important;
+    padding: 7px 5px !important;
+    border-radius: 13px !important;
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+    box-shadow: 0 2px 7px rgba(35,23,16,.10);
+  }
+  /* Keep the tenth menu item centered instead of stranded at the RTL edge. */
+  body.page-home header.topbar nav a:last-child:nth-child(3n + 1) {
+    grid-column: 2;
+  }
+  body.page-home header.topbar nav a.nav-admin {
+    background: linear-gradient(135deg,#F1D49C,#E7B96F) !important;
+    color: #382719 !important;
+  }
+  body.page-home main { padding-bottom: 82px; }
+}
+@media (max-width: 380px) {
+  body.page-home header.topbar { padding-inline: 10px !important; gap: 10px !important; }
+  body.page-home header.topbar nav a { font-size: 11.5px !important; }
+  body.page-home header.topbar .install-app-banner #installAppBtn { font-size: 10.5px !important; padding-inline: 8px !important; }
+}
+
+
+/* Sign-in entry: two balanced actions on one row, without a second signup CTA. */
+@media (max-width: 560px) {
+  body.page-home header.topbar .top-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    width: 100% !important;
+  }
+  html body.page-home header.topbar .top-actions #addOfferTop:not([hidden]) {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+  }
+  html body.page-home header.topbar .top-actions #loginBtn:not([hidden]) {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    justify-self: stretch !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+}
+
+/* Email + six-digit code dialog: calm, focused, and mobile-friendly. */
+.auth-dialog {
+  box-sizing: border-box;
+  width: min(440px, calc(100% - 28px));
+  max-width: 440px;
+  padding: 22px;
+  border: 1px solid #E9D8C7;
+  border-radius: 22px;
+  background: #FFFCF8;
+  color: #382B23;
+  box-shadow: 0 22px 60px rgba(38,30,25,.22);
+}
+.auth-dialog::backdrop { background: rgba(35,25,19,.58); }
+.auth-dialog .auth-brand-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+.auth-dialog .auth-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #6B422E;
+  font-size: 15px;
+  font-weight: 800;
+}
+.auth-dialog .auth-brand img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+.auth-dialog #closeAuthDialog {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #EADFD4;
+  border-radius: 50%;
+  background: #F8F1E9;
+  color: #574334;
+  font-size: 24px;
+  line-height: 1;
+}
+.auth-dialog .auth-title {
+  margin: 0 0 8px;
+  color: #382B23;
+  font-size: 21px;
+  line-height: 1.45;
+}
+.auth-dialog .auth-intro {
+  margin: 0 0 18px;
+  color: #796657;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.auth-dialog .auth-form {
+  display: grid;
+  gap: 12px;
+}
+.auth-dialog .auth-form label {
+  display: grid;
+  gap: 7px;
+  color: #594535;
+  font-size: 13px;
+  font-weight: 800;
+}
+.auth-dialog .auth-form input {
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid #E5D7C9;
+  border-radius: 13px;
+  background: #FFFFFF;
+  color: #382B23;
+  font-size: 16px;
+}
+.auth-dialog .auth-form input:focus {
+  border-color: #C9955C;
+  box-shadow: 0 0 0 3px rgba(201,149,92,.18);
+}
+.auth-dialog .auth-form > button:not(.auth-switch) {
+  min-height: 46px;
+  border-radius: 13px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.auth-dialog .auth-form #authSubmit,
+.auth-dialog .auth-form #authVerifyOtpBtn {
+  border: 1px solid #C58B57;
+  background: linear-gradient(135deg,#EBCB8B,#D6A85E);
+  color: #392819;
+}
+.auth-dialog .auth-form #authResendOtpBtn,
+.auth-dialog .auth-form #authBackOtpBtn {
+  border: 1px solid #E8D8C8;
+  background: #F8F2EA;
+  color: #634A37;
+}
+.auth-dialog .auth-form .auth-switch {
+  justify-self: center;
+  width: auto;
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: #925A37;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.auth-dialog .auth-form #authStatus {
+  color: #8E4C36;
+  font-size: 12px;
+  line-height: 1.75;
+}
+.auth-dialog .auth-form #authOtpCode {
+  letter-spacing: .28em;
+  text-align: center;
+  font-size: 21px;
+  font-weight: 800;
+}
+.auth-dialog .auth-otp-only[hidden] { display: none !important; }
+
+@media (max-width: 520px) {
+  .auth-dialog { padding: 19px; border-radius: 20px; }
+  .auth-dialog .auth-title { font-size: 19px; }
+}
+
+
+/* Pin Favorites into the left cell of row three, directly beside Know More. */
+@media (max-width: 560px) {
+  html body.page-home header.topbar nav > a[href$="favorites.html"] {
+    grid-column: 3 !important;
+    grid-row: 3 !important;
+    justify-self: stretch !important;
+    align-self: stretch !important;
+    width: auto !important;
+    min-width: 0 !important;
+  }
+}
