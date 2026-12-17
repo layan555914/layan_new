@@ -38,6 +38,15 @@ test("native install prompt dismissal keeps the install action visible; acceptan
   await expect(banner).toBeHidden();
 });
 
+test("mobile header install action moves two small steps right", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const banner = page.locator("header.topbar > .brand-install-group > .install-app-banner");
+  await expect(page.locator("#installAppBtn")).toBeVisible();
+  await expect.poll(() => banner.evaluate(el => getComputedStyle(el).transform))
+    .toBe("matrix(1, 0, 0, 1, 8, 0)");
+});
+
 test("standalone launch never flashes the install action", async ({ browser, request }) => {
   const response = await request.get("/");
   expect(response.ok()).toBeTruthy();
