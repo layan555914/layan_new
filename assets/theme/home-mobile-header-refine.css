@@ -228,3 +228,15 @@
   .auth-dialog { padding: 19px; border-radius: 20px; }
   .auth-dialog .auth-title { font-size: 19px; }
 }
+
+
+/* Keep Favorites centered in the final menu row, regardless of hidden admin links. */
+@media (max-width: 560px) {
+  html body.page-home header.topbar nav > a[href$="favorites.html"] {
+    grid-column: 2 !important;
+    justify-self: stretch !important;
+    align-self: stretch !important;
+    width: auto !important;
+    min-width: 0 !important;
+  }
+}
