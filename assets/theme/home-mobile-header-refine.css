@@ -84,12 +84,12 @@
     align-items: stretch !important;
     width: 100% !important;
   }
-  body.page-home header.topbar .top-actions #addOfferTop {
+  html body.page-home header.topbar .top-actions #addOfferTop {
     grid-column: 1 !important;
     grid-row: 1 !important;
     width: 100% !important;
   }
-  body.page-home header.topbar .top-actions #loginBtn {
+  html body.page-home header.topbar .top-actions #loginBtn {
     grid-column: 2 !important;
     grid-row: 1 !important;
     justify-self: stretch !important;
