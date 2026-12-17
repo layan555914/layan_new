@@ -77,9 +77,13 @@ test("published company and authority cards open their matching profile pages", 
     .toHaveText("عرض ملف الجهة ↗");
 });
 
-test("all five directory tabs search, filter and open sources correctly", async ({page})=>{
+test("public directory has four visitor-facing tabs and no sources section", async ({page})=>{
   await mockDirectoryApi(page);
   await page.goto("/directory.html");
+
+  await expect(page.locator(".directory-tabs button")).toHaveCount(4);
+  await expect(page.locator("[data-view='sources']")).toHaveCount(0);
+  await expect(page.locator("#statSources")).toHaveCount(0);
 
   await page.locator("[data-view='projects']").click();
   await expect(page.locator("#directoryResults .directory-card")).toHaveCount(1);
@@ -98,11 +102,6 @@ test("all five directory tabs search, filter and open sources correctly", async 
   await page.locator("#directorySearch").fill("");
   await page.locator("#directoryAreaFilter").selectOption("area-1");
   await expect(page.locator("#directoryResults .directory-card")).toHaveCount(1);
-
-  await page.locator("[data-view='sources']").click();
-  await page.locator("#directorySearch").fill("المصدر الرسمي التجريبي");
-  await expect(page.locator("#directoryResults .directory-card")).toHaveCount(1);
-  await expect(page.locator("#directoryResults a[href='https://example.org/source']")).toBeVisible();
 });
 
 
