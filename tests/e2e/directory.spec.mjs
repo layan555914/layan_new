@@ -518,7 +518,7 @@ test("public directory buttons stay compact and aligned on mobile", async ({page
   );
   expect(navColumns).toBe(3);
 
-  const navHeights = await nav.locator("a").evaluateAll(links =>
+  const navHeights = await nav.locator("a:visible").evaluateAll(links =>
     links.map(link => Math.round(link.getBoundingClientRect().height))
   );
   expect(navHeights.length).toBeGreaterThan(0);
