@@ -109,7 +109,6 @@ function stats(){
  $("#statEntities").textContent=c.entities??0;
  $("#statProjects").textContent=c.projects??0;
  $("#statAreas").textContent=c.areas??state.data.areas.length;
- $("#statSources").textContent=c.sources??state.data.sources.length;
 }
 
 function validPublicMapPoint(record){
@@ -247,7 +246,7 @@ function card(title,desc,tag,detail,url,refs,record,recordType){
 }
 function setFilterAvailability(){
  $("#directoryTypeFilter").disabled=state.view!=="entities";
- $("#directoryAreaFilter").disabled=state.view==="sources";
+ $("#directoryAreaFilter").disabled=false;
 }
 function render(){
  if(!state.data)return;
@@ -266,8 +265,8 @@ function render(){
   rows=(state.data.opportunities||[]).filter(x=>matches(x,"opportunities"));
   out=rows.map(x=>card(x.name_ar,x.activity,x.opportunity_type||"طرح حكومي",[x.city,x.size_description,x.terms_as_published,x.announcement_date,x.source_claimed_status].filter(Boolean).join(" · "),null,linkedSources(x.id,"opportunities"),x.id,"opportunities")).join("");
  }else{
-  rows=state.data.sources.filter(x=>matches(x,"sources"));
-  out=rows.map(x=>card(x.title,x.publisher,x.source_type||"مصدر عام",x.id||"مرجع عام",x.source_url,null,x.id,"sources")).join("");
+  rows=[];
+  out="";
  }
  $("#directoryResults").innerHTML=out;
  const sharedRecord=location.hash.slice(1);
@@ -281,8 +280,7 @@ function render(){
    entities:"لا توجد جهات متاحة في هذا التصنيف حاليًا.",
    projects:"لا توجد مشروعات متاحة في هذا التصنيف حاليًا.",
    areas:"لا توجد مناطق مطابقة للبحث الحالي.",
-   opportunities:"لا توجد طروحات حكومية متاحة حاليًا.",
-   sources:"لا توجد مصادر مطابقة للبحث الحالي."
+   opportunities:"لا توجد طروحات حكومية متاحة حاليًا."
   };
   setStatus(messages[state.view]||"لا توجد نتائج.");
  }else{
@@ -290,7 +288,7 @@ function render(){
  }
 }
 const requestedView=new URLSearchParams(location.search).get("view");
-const validViews=["entities","projects","areas","opportunities","sources"];
+const validViews=["entities","projects","areas","opportunities"];
 if(validViews.includes(requestedView)){
  state.view=requestedView;
  document.querySelectorAll(".directory-tabs button").forEach(tab=>{
