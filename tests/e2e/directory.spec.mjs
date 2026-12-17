@@ -507,14 +507,14 @@ test("public directory buttons stay compact and aligned on mobile", async ({page
   await expect(header.locator(".top-actions")).toHaveCSS("display","grid");
 
   const actionColumns = await header.locator(".top-actions").evaluate(el =>
-    getComputedStyle(el).gridTemplateColumns.trim().split(/\\s+/).length
+    getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length
   );
   expect(actionColumns).toBe(2);
 
   const nav = header.locator("nav");
   await expect(nav).toHaveCSS("display","grid");
   const navColumns = await nav.evaluate(el =>
-    getComputedStyle(el).gridTemplateColumns.trim().split(/\\s+/).length
+    getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length
   );
   expect(navColumns).toBe(3);
 
@@ -527,7 +527,7 @@ test("public directory buttons stay compact and aligned on mobile", async ({page
   const tabs = page.locator(".directory-tabs");
   await expect(tabs).toHaveCSS("display","grid");
   const tabColumns = await tabs.evaluate(el =>
-    getComputedStyle(el).gridTemplateColumns.trim().split(/\\s+/).length
+    getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length
   );
   expect(tabColumns).toBe(2);
   await expect(page.locator(".directory-tabs button")).toHaveCount(4);
