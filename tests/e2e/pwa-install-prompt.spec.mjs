@@ -47,6 +47,27 @@ test("mobile header install action moves two small steps right", async ({ page }
     .toBe("matrix(1, 0, 0, 1, 8, 0)");
 });
 
+
+
+test("mobile homepage header keeps the install action clear of the brand and balances actions/menu", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const gap = await page.locator("header.topbar > .brand-install-group").evaluate(group => {
+    const brand = group.querySelector(":scope > .brand").getBoundingClientRect();
+    const install = group.querySelector(":scope > .install-app-banner").getBoundingClientRect();
+    return brand.left - install.right;
+  });
+  expect(gap).toBeGreaterThanOrEqual(8);
+
+  await expect(page.locator("header.topbar .top-actions #loginBtn")).toHaveCSS("grid-row", "2");
+  await expect(page.locator("header.topbar nav")).toHaveCSS("display", "grid");
+  const columns = await page.locator("header.topbar nav").evaluate(el =>
+    getComputedStyle(el).gridTemplateColumns.trim().split(/\\s+/).length
+  );
+  expect(columns).toBe(3);
+});
+
 test("standalone launch never flashes the install action", async ({ browser, request }) => {
   const response = await request.get("/");
   expect(response.ok()).toBeTruthy();
