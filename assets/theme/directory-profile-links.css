@@ -1,0 +1,29 @@
+/* ASYUT AQAR — clear, mobile-friendly entry from directory cards to company profiles */
+.directory-card .directory-card-profile-link{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ width:100%;
+ min-height:42px;
+ margin-top:8px;
+ padding:9px 12px;
+ border:1px solid #b88534;
+ border-radius:10px;
+ background:#c8963e;
+ color:#fff!important;
+ text-align:center;
+ text-decoration:none;
+ font-size:12px;
+ font-weight:800;
+ line-height:1.5;
+}
+.directory-card .directory-card-profile-link:hover,
+.directory-card .directory-card-profile-link:focus-visible{
+ background:#ad792b;
+ border-color:#9d6c25;
+ color:#fff!important;
+}
+.directory-card .directory-card-profile-link:focus-visible{
+ outline:3px solid rgba(200,150,62,.35);
+ outline-offset:2px;
+}
