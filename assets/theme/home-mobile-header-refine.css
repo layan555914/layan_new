@@ -230,14 +230,14 @@
 }
 
 
-/* Hidden admin link must not reserve a cell in the mobile navigation grid.
-   With the placeholder removed, Favorites naturally occupies the open cell beside Know More. */
+/* Pin Favorites into the left cell of row three, directly beside Know More. */
 @media (max-width: 560px) {
-  html body.page-home header.topbar nav > #adminDashboardLink[hidden] {
-    display: none !important;
-  }
   html body.page-home header.topbar nav > a[href$="favorites.html"] {
-    grid-column: auto !important;
-    grid-row: auto !important;
+    grid-column: 3 !important;
+    grid-row: 3 !important;
+    justify-self: stretch !important;
+    align-self: stretch !important;
+    width: auto !important;
+    min-width: 0 !important;
   }
 }
