@@ -7,6 +7,10 @@
 -- ---------------------------------------------------------------------------
 -- 1) Stable activity pagination
 -- ---------------------------------------------------------------------------
+-- Supports the deterministic created_at/id cursor and descending ordering.
+CREATE INDEX IF NOT EXISTS layan_activity_events_created_id_idx
+  ON public.layan_activity_events (created_at DESC, id DESC);
+
 CREATE OR REPLACE FUNCTION public.layan_admin_activity_page(
   p_days integer DEFAULT 30,
   p_user uuid DEFAULT NULL,
