@@ -17,6 +17,47 @@
   const pendingNote = '<p class="admin-empty admin-pending">هذه الأداة تحتاج تطبيق تحديث قاعدة البيانات «مركز التحكم» (20261108120000) بعد موافقة المدير. باقي أقسام الإدارة تعمل كالمعتاد.</p>';
   const rpc = (name, body = {}) => A.request("/rest/v1/rpc/" + name, { method: "POST", body: JSON.stringify(body) });
 
+  // Read every matching event in stable, cursor-based batches. The legacy fallback keeps the
+  // preview usable until the companion SQL migration is applied to its isolated TEST database.
+  let activityCursorSupported = true;
+  async function fetchAllActivity({ days = 30, user = null, type = null, pageSize = 5000 } = {}) {
+    const limit = Math.min(Math.max(Number(pageSize) || 5000, 1), 5000);
+    const readLegacyPage = async () => {
+      const rows = await rpc("layan_admin_activity", { p_days: days, p_user: user, p_type: type, p_limit: 5000 }) || [];
+      if (!Array.isArray(rows)) throw new Error("استجابة سجل الزيارات غير صالحة.");
+      return rows;
+    };
+    if (!activityCursorSupported) return readLegacyPage();
+
+    const all = [];
+    let beforeCreatedAt = null;
+    let beforeId = null;
+    while (true) {
+      let batch;
+      try {
+        batch = await rpc("layan_admin_activity_page", {
+          p_days: days, p_user: user, p_type: type, p_limit: limit,
+          p_before_created_at: beforeCreatedAt, p_before_id: beforeId
+        });
+      } catch (error) {
+        const message = String(error?.message || error);
+        if (beforeCreatedAt === null && /PGRST202|Could not find the function|schema cache/i.test(message)) {
+          activityCursorSupported = false;
+          return readLegacyPage();
+        }
+        throw error;
+      }
+      if (!Array.isArray(batch)) throw new Error("استجابة سجل الزيارات غير صالحة.");
+      all.push(...batch);
+      if (batch.length < limit) break;
+      const last = batch[batch.length - 1];
+      if (!last?.created_at || last.id == null) throw new Error("تعذر متابعة ترقيم سجل الزيارات بأمان.");
+      beforeCreatedAt = last.created_at;
+      beforeId = last.id;
+    }
+    return all;
+  }
+
   // ---- Excel export (SheetJS loaded on demand; CSV fallback) ----
   let xlsxPromise = null;
   const loadXlsx = () => xlsxPromise || (xlsxPromise = new Promise((resolve, reject) => {
@@ -137,7 +178,7 @@
     const fromPages = (summary.by_page || []).map(p => { const m = String(p.page || "").match(/areas\/([\w-]+)\.html/); return m && AREA_PAGES[m[1]] ? { label: AREA_PAGES[m[1]], visits: Number(p.views) || 0 } : null; }).filter(Boolean);
     let fromSearch = [];
     try {
-      const rows = await rpc("layan_admin_activity", { p_days: days, p_user: null, p_type: "search", p_limit: 5000 }) || [];
+      const rows = await fetchAllActivity({ days, user: null, type: "search", pageSize: 5000 });
       fromSearch = rows.map(e => { const m = String(e.target || "").match(/^مركز:\s*(.+)$/); return m ? { label: m[1].trim(), visits: 1 } : null; }).filter(Boolean);
     } catch (_) {}
     return sumBy([...fromPages, ...fromSearch], r => r.label, "visits").slice(0, 13);
@@ -172,7 +213,7 @@
     box.innerHTML = '<p class="admin-empty">جارٍ تحميل ملف العميل...</p>';
     box.scrollIntoView({ behavior: "smooth", block: "start" });
     try {
-      const events = await rpc("layan_admin_activity", { p_days: 365, p_user: id, p_type: null, p_limit: 1000 }) || [];
+      const events = await fetchAllActivity({ days: 365, user: id, type: null, pageSize: 5000 });
       const map = await titles();
       const contacts = events.filter(e => /^contact_/.test(e.event_type));
       const views = events.filter(e => e.event_type === "listing_view" && e.listing_id);
@@ -197,6 +238,18 @@
 
   // ---- Activity, visitor journeys & contacts ----
   let activityCache = [];
+  let activityRenderedLimit = 1000;
+  let activityUsersLookup = new Map();
+  let activityListingLookup = new Map();
+  function activityLogRowsMarkup() {
+    return activityCache.slice(0, activityRenderedLimit).map(e => {
+      const u = activityUsersLookup.get(e.user_id);
+      return '<tr><td>' + esc(date(e.created_at)) + '</td><td>' + esc(TYPES[e.event_type] || e.event_type) + '</td><td>' +
+        (u ? esc(u.full_name || u.email) : e.user_id ? "حساب مسجل" : "زائر") + '</td><td>' +
+        listingCell(e.listing_id, activityListingLookup) + '</td><td>' + esc(pageName(e.page)) + '</td><td>' +
+        esc(detailText(e)) + '</td><td>' + esc(e.device || "") + '</td><td>' + esc(e.region || "") + '</td></tr>';
+    }).join("");
+  }
   function groupVisitorSessions(rows) {
     const grouped = new Map();
     (rows || []).forEach(event => {
@@ -236,25 +289,29 @@
     return '<section class="admin-visit-journeys"><header><div><h3>رحلات الزوار</h3><p>كل صف يمثل جلسة متصفح واحدة. افتح التفاصيل لمعرفة ترتيب الصفحات والإعلانات والتفاعلات المسجلة.</p></div></header>' +
       '<div class="admin-visit-kpis"><div><strong>' + groups.length + '</strong><span>جلسة زائر</span></div><div><strong>' + totalViews + '</strong><span>مشاهدة صفحة</span></div><div><strong>' + totalListings + '</strong><span>فتح إعلان</span></div><div><strong>' + totalContacts + '</strong><span>نقرات تواصل</span><small>اتصال ' + totalCalls + ' · واتساب ' + totalWhatsApp + '</small></div></div>' +
       '<div class="admin-table-wrap"><table class="admin-table admin-visit-table"><thead><tr><th>أول ظهور</th><th>آخر نشاط</th><th>الزيارة</th><th>صفحات</th><th>إعلانات</th><th>تواصل</th><th>الجهاز / المنطقة</th><th>المصدر</th><th>التحركات</th></tr></thead><tbody>' + (rows || '<tr><td colspan="9">لا توجد جلسات في الفترة المحددة.</td></tr>') + '</tbody></table></div>' +
-      '<p class="admin-note">الجلسة تعني جلسة متصفح وليست بالضرورة شخصًا واحدًا. الاتصال وواتساب يعنيان الضغط على رابط التواصل فقط، ولا يثبتان إتمام مكالمة أو إرسال رسالة. لا تُعرض عناوين IP أو أرقام الزوار. تُبنى الرحلات من أحدث 5000 حركة كحد أقصى في الفترة المحددة.</p></section>';
+      '<p class="admin-note">الجلسة تعني جلسة متصفح وليست بالضرورة شخصًا واحدًا. الاتصال وواتساب يعنيان الضغط على رابط التواصل فقط، ولا يثبتان إتمام مكالمة أو إرسال رسالة. لا تُعرض عناوين IP أو أرقام الزوار. تُبنى الرحلات من كل الأحداث المسترجعة للفترة المحددة.</p></section>';
   }
   async function loadActivity() {
     const panel = panels.activity;
-    const type = panel.querySelector("[data-activity-type]")?.value ?? "contact";
+    const type = panel.querySelector("[data-activity-type]")?.value ?? "all";
     const days = Number(panel.querySelector("[data-activity-days]")?.value || 30);
     panel.innerHTML = '<p class="admin-empty">جارٍ تحميل الحركة ورحلات الزوار...</p>';
     try {
       // Fetch all events so each journey includes page views, listing views and interactions.
-      const rows = await rpc("layan_admin_activity", { p_days: days, p_user: null, p_type: null, p_limit: 5000 }) || [];
+      const rows = await fetchAllActivity({ days, user: null, type: null, pageSize: 5000 });
       activityCache = type === "contact" ? rows.filter(e => /^contact_/.test(e.event_type)) : (type === "all" ? rows : rows.filter(e => e.event_type === type));
-      const users = new Map(usersCache.map(u => [u.id, u]));
+      activityRenderedLimit = 1000;
+      activityUsersLookup = new Map(usersCache.map(u => [u.id, u]));
       const map = await titles();
+      activityListingLookup = map;
       const groups = groupVisitorSessions(rows);
-      panel.innerHTML = toolbar('<label>النوع <select data-activity-type><option value="contact" ' + (type === "contact" ? "selected" : "") + '>التواصل فقط (اتصال / واتساب)</option><option value="all" ' + (type === "all" ? "selected" : "") + '>كل الحركة</option>' + Object.entries(TYPES).map(([k, v]) => '<option value="' + esc(k) + '" ' + (type === k ? "selected" : "") + '>' + esc(v) + '</option>').join("") + '</select></label><label>الفترة <select data-activity-days>' + [1, 7, 30, 90, 365].map(d => '<option value="' + d + '" ' + (d === days ? "selected" : "") + '>آخر ' + d + ' يوم</option>').join("") + '</select></label><button class="btn btn-gold" type="button" data-export="activity">تنزيل Excel</button><span class="admin-pill">' + activityCache.length + ' حركة مسجلة</span>') +
+      panel.innerHTML = (activityCursorSupported ? "" : '<p class="admin-note">ترقيم الصفحات الكامل ينتظر تطبيق تحديث قاعدة البيانات المرفق. المعاينة الحالية تعرض أول 5000 حركة فقط.</p>') + toolbar('<label>النوع <select data-activity-type><option value="all" ' + (type === "all" ? "selected" : "") + '>كل الحركة</option><option value="contact" ' + (type === "contact" ? "selected" : "") + '>التواصل فقط (اتصال / واتساب)</option>' + Object.entries(TYPES).map(([k, v]) => '<option value="' + esc(k) + '" ' + (type === k ? "selected" : "") + '>' + esc(v) + '</option>').join("") + '</select></label><label>الفترة <select data-activity-days>' + [1, 7, 30, 90, 365].map(d => '<option value="' + d + '" ' + (d === days ? "selected" : "") + '>آخر ' + d + ' يوم</option>').join("") + '</select></label><button class="btn btn-gold" type="button" data-export="activity">تنزيل Excel</button><span class="admin-pill">' + activityCache.length + ' حركة مسجلة</span>') +
         visitorJourneyMarkup(groups, map) +
-        '<section class="admin-activity-log"><h3>سجل الأحداث التفصيلي</h3><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>الوقت</th><th>الحركة</th><th>العميل</th><th>الإعلان</th><th>الصفحة</th><th>التفاصيل</th><th>الجهاز</th><th>المنطقة</th></tr></thead><tbody>' +
-        activityCache.slice(0, 1000).map(e => { const u = users.get(e.user_id); return '<tr><td>' + esc(date(e.created_at)) + '</td><td>' + esc(TYPES[e.event_type] || e.event_type) + '</td><td>' + (u ? esc(u.full_name || u.email) : e.user_id ? "حساب مسجل" : "زائر") + '</td><td>' + listingCell(e.listing_id, map) + '</td><td>' + esc(pageName(e.page)) + '</td><td>' + esc(detailText(e)) + '</td><td>' + esc(e.device || "") + '</td><td>' + esc(e.region || "") + '</td></tr>'; }).join("") +
-        '</tbody></table></div></section>';
+        '<section class="admin-activity-log"><h3>سجل الأحداث التفصيلي</h3><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>الوقت</th><th>الحركة</th><th>العميل</th><th>الإعلان</th><th>الصفحة</th><th>التفاصيل</th><th>الجهاز</th><th>المنطقة</th></tr></thead><tbody data-activity-rows>' +
+        activityLogRowsMarkup() +
+        '</tbody></table></div>' +
+        (activityCache.length > activityRenderedLimit ? '<button class="btn btn-outline-dark" type="button" data-activity-more>عرض 1000 حدث إضافي (' + (activityCache.length - activityRenderedLimit) + ' متبقي)</button>' : '') +
+        '</section>';
     } catch (error) {
       panel.innerHTML = needsMigration(error) ? pendingNote : '<p class="admin-empty">' + esc(error.message) + '</p>';
     }
@@ -348,6 +405,15 @@
 
   root.addEventListener("click", async event => {
     const t = event.target;
+    const moreActivity = t.closest("[data-activity-more]");
+    if (moreActivity) {
+      activityRenderedLimit = Math.min(activityCache.length, activityRenderedLimit + 1000);
+      const body = panels.activity.querySelector("[data-activity-rows]");
+      if (body) body.innerHTML = activityLogRowsMarkup();
+      if (activityRenderedLimit >= activityCache.length) moreActivity.remove();
+      else moreActivity.textContent = "عرض 1000 حدث إضافي (" + (activityCache.length - activityRenderedLimit) + " متبقي)";
+      return;
+    }
     const visitToggle = t.closest("[data-visit-expand]");
     if (visitToggle) {
       const key = visitToggle.dataset.visitExpand;
