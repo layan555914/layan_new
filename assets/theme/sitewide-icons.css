@@ -1,0 +1,21 @@
+/* ASYUT AQAR — dependable site-wide SVG icon system */
+.site-nav-icon{width:18px;height:18px;flex:0 0 18px;display:inline-block;vertical-align:middle;color:currentColor}
+.topbar nav a,.topbar nav .nav-admin{display:inline-flex;align-items:center;gap:6px}
+.site-nav-label{display:inline-block}
+.home-hub-icon svg,.home-hub-quicklinks svg,.mobile-nav svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.home-hub-icon svg{width:25px;height:25px}
+.home-hub-quicklinks a{display:inline-flex;align-items:center;gap:8px}
+.home-hub-quicklinks svg{width:18px;height:18px;flex:0 0 18px;color:currentColor}
+.mobile-nav a>span,.mobile-nav button>span{display:grid;place-items:center;min-width:27px;min-height:27px}
+.mobile-nav span svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mobile-nav button span svg{width:19px;height:19px}
+.design-benefits>div>span svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){.topbar nav a,.topbar nav .nav-admin{gap:4px}.site-nav-icon{width:16px;height:16px;flex-basis:16px}.mobile-nav a,.mobile-nav button{gap:3px}}
+
+/* Legacy and secondary public-page navigation */
+.site-nav-icon{width:18px;height:18px;flex:0 0 18px;display:inline-block;vertical-align:middle;color:currentColor}
+header.info-topbar nav a,header.topbar nav a{display:inline-flex;align-items:center;gap:6px}
+header.info-topbar nav a .site-nav-label,header.topbar nav a .site-nav-label{display:inline-block}
+.mobile-nav span .site-nav-icon{width:22px;height:22px;flex:0 0 22px}
+.aa-appnav span .site-nav-icon{width:21px;height:21px}
+@media(max-width:700px){header.info-topbar nav a,header.topbar nav a{gap:4px}.site-nav-icon{width:16px;height:16px;flex-basis:16px}}

@@ -87,10 +87,10 @@
 
 
   const ITEMS = [
-    { href: "./", match: /^\/?(index\.html)?$/, icon: "⌂", label: "الرئيسية" },
-    { href: "./offers.html", match: /offers|property|advertiser|areas\/|ads\//, icon: "▦", label: "العقارات" },
-    { href: "./marketplace.html", match: /marketplace|companies|company|directory/, icon: "◇", label: "الخدمات" },
-    { href: "./favorites.html", match: /favorites|my-listings/, icon: "☆", label: "المفضلة" }
+    { href: "./", match: /^\/?(index\.html)?$/, icon: "home", label: "الرئيسية" },
+    { href: "./offers.html", match: /offers|property|advertiser|areas\/|ads\//, icon: "property", label: "العقارات" },
+    { href: "./marketplace.html", match: /marketplace|companies|company|directory/, icon: "services", label: "الخدمات" },
+    { href: "./favorites.html", match: /favorites|my-listings/, icon: "favorites", label: "المفضلة" }
   ];
 
   function mountNav() {
@@ -101,14 +101,23 @@
     nav.setAttribute("aria-label", "التنقل السريع");
     nav.innerHTML = ITEMS.map(item => {
       const current = item.match.test(path);
-      return `<a href="${item.href}"${current ? ' aria-current="page" class="is-current"' : ""}><span aria-hidden="true">${item.icon}</span><small>${item.label}</small></a>`;
-    }).join("") + '<button type="button" class="aa-appnav-add"><span aria-hidden="true">＋</span><small>أضف عرضك</small></button>';
+      return `<a href="${item.href}"${current ? ' aria-current="page" class="is-current"' : ""}><span data-asyut-icon="${item.icon}" aria-hidden="true"></span><small>${item.label}</small></a>`;
+    }).join("") + '<button type="button" class="aa-appnav-add"><span data-asyut-icon="add" aria-hidden="true"></span><small>أضف عرضك</small></button>';
     nav.querySelector(".aa-appnav-add").addEventListener("click", () => {
       const opener = document.querySelector("#addOfferTop, [data-open-add-offer], #heroAdd");
       if (opener) opener.click(); else location.href = "./?add=1";
     });
     document.body.appendChild(nav);
     document.body.classList.add("has-appnav");
+  }
+
+
+  function loadSitewideIcons() {
+    if (document.querySelector('script[data-asyut-icons-loader]')) return;
+    const script = document.createElement("script");
+    script.src = new URL("/assets/theme/sitewide-icons.js?v=20261217-2", location.href).href;
+    script.dataset.asyutIconsLoader = "true";
+    document.head.appendChild(script);
   }
 
   function keepUpdated() {
@@ -233,7 +242,7 @@
   }
 
   const start = () => {
-    mountNav(); keepUpdated(); mountMyListings(); mountAuthEntry(); ensureAccountProfile();
+    mountNav(); loadSitewideIcons(); keepUpdated(); mountMyListings(); mountAuthEntry(); ensureAccountProfile();
     const refresh = () => { mountMyListings(); mountAuthEntry(); };
     window.addEventListener("layan:auth-ready", refresh);
     window.addEventListener("layan-auth-state-changed", refresh);
