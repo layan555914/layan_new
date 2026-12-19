@@ -34,8 +34,8 @@ const htmlFiles = walk(".").filter(file =>
 
 for (const file of htmlFiles) {
   const source = fs.readFileSync(file, "utf8");
-  const configAt = source.search(/<script\\b[^>]*src=["'][^"']*config\\.js(?:[?#][^"']*)?["']/i);
-  const trackingAt = source.search(/<script\\b[^>]*src=["'][^"']*tracking\\.js(?:[?#][^"']*)?["']/i);
+  const configAt = source.search(/<script\b[^>]*src=["'][^"']*config\.js(?:[?#][^"']*)?["']/i);
+  const trackingAt = source.search(/<script\b[^>]*src=["'][^"']*tracking\.js(?:[?#][^"']*)?["']/i);
   if (trackingAt < 0) errors.push(file + " is missing tracking.js");
   else if (configAt < 0 || configAt > trackingAt) errors.push(file + " must load config.js before tracking.js");
 }
