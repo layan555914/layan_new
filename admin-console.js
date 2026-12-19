@@ -35,7 +35,7 @@
     while (true) {
       let batch;
       try {
-        batch = await rpc("layan_admin_activity", {
+        batch = await rpc("layan_admin_activity_page", {
           p_days: days, p_user: user, p_type: type, p_limit: limit,
           p_before_created_at: beforeCreatedAt, p_before_id: beforeId
         });
