@@ -112,6 +112,9 @@ jobs:
       - name: Validate public SEO pages and indexed property listings
         run: node tests/ui/public-seo-integrity.mjs
 
+      - name: Validate visitor analytics coverage, pagination and Cairo reporting
+        run: node tests/ui/visitor-analytics-contracts.mjs
+
       - name: Validate pages, local assets, PWA shell and auth UI contracts
         run: |
           node --input-type=commonjs <<'NODE'
