@@ -17,17 +17,36 @@
   const pendingNote = '<p class="admin-empty admin-pending">هذه الأداة تحتاج تطبيق تحديث قاعدة البيانات «مركز التحكم» (20261108120000) بعد موافقة المدير. باقي أقسام الإدارة تعمل كالمعتاد.</p>';
   const rpc = (name, body = {}) => A.request("/rest/v1/rpc/" + name, { method: "POST", body: JSON.stringify(body) });
 
-  // Read every matching event in stable, cursor-based batches so large periods are never truncated.
+  // Read every matching event in stable, cursor-based batches. The legacy fallback keeps the
+  // preview usable until the companion SQL migration is applied to its isolated TEST database.
+  let activityCursorSupported = true;
   async function fetchAllActivity({ days = 30, user = null, type = null, pageSize = 5000 } = {}) {
     const limit = Math.min(Math.max(Number(pageSize) || 5000, 1), 5000);
+    const readLegacyPage = async () => {
+      const rows = await rpc("layan_admin_activity", { p_days: days, p_user: user, p_type: type, p_limit: 5000 }) || [];
+      if (!Array.isArray(rows)) throw new Error("استجابة سجل الزيارات غير صالحة.");
+      return rows;
+    };
+    if (!activityCursorSupported) return readLegacyPage();
+
     const all = [];
     let beforeCreatedAt = null;
     let beforeId = null;
     while (true) {
-      const batch = await rpc("layan_admin_activity", {
-        p_days: days, p_user: user, p_type: type, p_limit: limit,
-        p_before_created_at: beforeCreatedAt, p_before_id: beforeId
-      });
+      let batch;
+      try {
+        batch = await rpc("layan_admin_activity", {
+          p_days: days, p_user: user, p_type: type, p_limit: limit,
+          p_before_created_at: beforeCreatedAt, p_before_id: beforeId
+        });
+      } catch (error) {
+        const message = String(error?.message || error);
+        if (beforeCreatedAt === null && /PGRST202|Could not find the function|schema cache/i.test(message)) {
+          activityCursorSupported = false;
+          return readLegacyPage();
+        }
+        throw error;
+      }
       if (!Array.isArray(batch)) throw new Error("استجابة سجل الزيارات غير صالحة.");
       all.push(...batch);
       if (batch.length < limit) break;
@@ -270,7 +289,7 @@
     return '<section class="admin-visit-journeys"><header><div><h3>رحلات الزوار</h3><p>كل صف يمثل جلسة متصفح واحدة. افتح التفاصيل لمعرفة ترتيب الصفحات والإعلانات والتفاعلات المسجلة.</p></div></header>' +
       '<div class="admin-visit-kpis"><div><strong>' + groups.length + '</strong><span>جلسة زائر</span></div><div><strong>' + totalViews + '</strong><span>مشاهدة صفحة</span></div><div><strong>' + totalListings + '</strong><span>فتح إعلان</span></div><div><strong>' + totalContacts + '</strong><span>نقرات تواصل</span><small>اتصال ' + totalCalls + ' · واتساب ' + totalWhatsApp + '</small></div></div>' +
       '<div class="admin-table-wrap"><table class="admin-table admin-visit-table"><thead><tr><th>أول ظهور</th><th>آخر نشاط</th><th>الزيارة</th><th>صفحات</th><th>إعلانات</th><th>تواصل</th><th>الجهاز / المنطقة</th><th>المصدر</th><th>التحركات</th></tr></thead><tbody>' + (rows || '<tr><td colspan="9">لا توجد جلسات في الفترة المحددة.</td></tr>') + '</tbody></table></div>' +
-      '<p class="admin-note">الجلسة تعني جلسة متصفح وليست بالضرورة شخصًا واحدًا. الاتصال وواتساب يعنيان الضغط على رابط التواصل فقط، ولا يثبتان إتمام مكالمة أو إرسال رسالة. لا تُعرض عناوين IP أو أرقام الزوار. تُبنى الرحلات من أحدث 5000 حركة كحد أقصى في الفترة المحددة.</p></section>';
+      '<p class="admin-note">الجلسة تعني جلسة متصفح وليست بالضرورة شخصًا واحدًا. الاتصال وواتساب يعنيان الضغط على رابط التواصل فقط، ولا يثبتان إتمام مكالمة أو إرسال رسالة. لا تُعرض عناوين IP أو أرقام الزوار. تُبنى الرحلات من كل الأحداث المسترجعة للفترة المحددة.</p></section>';
   }
   async function loadActivity() {
     const panel = panels.activity;
@@ -286,7 +305,7 @@
       const map = await titles();
       activityListingLookup = map;
       const groups = groupVisitorSessions(rows);
-      panel.innerHTML = toolbar('<label>النوع <select data-activity-type><option value="all" ' + (type === "all" ? "selected" : "") + '>كل الحركة</option><option value="contact" ' + (type === "contact" ? "selected" : "") + '>التواصل فقط (اتصال / واتساب)</option>' + Object.entries(TYPES).map(([k, v]) => '<option value="' + esc(k) + '" ' + (type === k ? "selected" : "") + '>' + esc(v) + '</option>').join("") + '</select></label><label>الفترة <select data-activity-days>' + [1, 7, 30, 90, 365].map(d => '<option value="' + d + '" ' + (d === days ? "selected" : "") + '>آخر ' + d + ' يوم</option>').join("") + '</select></label><button class="btn btn-gold" type="button" data-export="activity">تنزيل Excel</button><span class="admin-pill">' + activityCache.length + ' حركة مسجلة</span>') +
+      panel.innerHTML = (activityCursorSupported ? "" : '<p class="admin-note">ترقيم الصفحات الكامل ينتظر تطبيق تحديث قاعدة البيانات المرفق. المعاينة الحالية تعرض أول 5000 حركة فقط.</p>') + toolbar('<label>النوع <select data-activity-type><option value="all" ' + (type === "all" ? "selected" : "") + '>كل الحركة</option><option value="contact" ' + (type === "contact" ? "selected" : "") + '>التواصل فقط (اتصال / واتساب)</option>' + Object.entries(TYPES).map(([k, v]) => '<option value="' + esc(k) + '" ' + (type === k ? "selected" : "") + '>' + esc(v) + '</option>').join("") + '</select></label><label>الفترة <select data-activity-days>' + [1, 7, 30, 90, 365].map(d => '<option value="' + d + '" ' + (d === days ? "selected" : "") + '>آخر ' + d + ' يوم</option>').join("") + '</select></label><button class="btn btn-gold" type="button" data-export="activity">تنزيل Excel</button><span class="admin-pill">' + activityCache.length + ' حركة مسجلة</span>') +
         visitorJourneyMarkup(groups, map) +
         '<section class="admin-activity-log"><h3>سجل الأحداث التفصيلي</h3><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>الوقت</th><th>الحركة</th><th>العميل</th><th>الإعلان</th><th>الصفحة</th><th>التفاصيل</th><th>الجهاز</th><th>المنطقة</th></tr></thead><tbody data-activity-rows>' +
         activityLogRowsMarkup() +
