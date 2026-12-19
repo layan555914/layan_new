@@ -59,7 +59,8 @@ if (!admin.includes('rpc("layan_admin_activity_page"') ||
 if (!admin.includes('?.value ?? "all"') || !admin.includes('data-activity-more')) {
   errors.push("All activity must be the default filter and older event rows must be browseable");
 }
-if (!migration.includes("CREATE OR REPLACE FUNCTION public.layan_admin_activity_page") ||
+if (!migration.includes("CREATE INDEX IF NOT EXISTS layan_activity_events_created_id_idx") ||
+    !migration.includes("CREATE OR REPLACE FUNCTION public.layan_admin_activity_page") ||
     !migration.includes("ORDER BY e.created_at DESC, e.id DESC") ||
     !migration.includes("(e.created_at, e.id) < (p_before_created_at, p_before_id)")) {
   errors.push("The activity migration must preserve stable keyset pagination");
