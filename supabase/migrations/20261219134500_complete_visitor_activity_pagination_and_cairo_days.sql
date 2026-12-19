@@ -1,15 +1,13 @@
 -- ASYUT AQAR visitor analytics follow-up.
 -- This migration is prepared for review only; it is not applied by this change.
--- 1) Replace the capped activity RPC with stable keyset pagination.
+-- 1) Add a cursor-paginated activity RPC without replacing the legacy endpoint.
 -- 2) Group daily visitor sessions by Africa/Cairo calendar date.
 -- Existing activity rows are preserved.
 
 -- ---------------------------------------------------------------------------
 -- 1) Stable activity pagination
 -- ---------------------------------------------------------------------------
-DROP FUNCTION IF EXISTS public.layan_admin_activity(integer, uuid, text, integer);
-
-CREATE FUNCTION public.layan_admin_activity(
+CREATE OR REPLACE FUNCTION public.layan_admin_activity_page(
   p_days integer DEFAULT 30,
   p_user uuid DEFAULT NULL,
   p_type text DEFAULT NULL,
@@ -47,8 +45,8 @@ BEGIN
 END
 $function$;
 
-REVOKE ALL ON FUNCTION public.layan_admin_activity(integer, uuid, text, integer, timestamptz, bigint) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.layan_admin_activity(integer, uuid, text, integer, timestamptz, bigint) TO authenticated;
+REVOKE ALL ON FUNCTION public.layan_admin_activity_page(integer, uuid, text, integer, timestamptz, bigint) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.layan_admin_activity_page(integer, uuid, text, integer, timestamptz, bigint) TO authenticated;
 
 -- ---------------------------------------------------------------------------
 -- 2) Daily summary uses Cairo calendar days, while preserving all existing
