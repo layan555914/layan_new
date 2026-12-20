@@ -321,3 +321,9 @@ header.app-install-topbar > .brand-install-group #installAppBtn {
     font-size: 10px !important;
   }
 }
+
+
+/* One-step left adjustment for the install action on every page (RTL). */
+html[dir="rtl"] .brand-install-group #installAppBtn {
+  transform: translateX(-4px) !important;
+}
