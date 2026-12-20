@@ -150,7 +150,7 @@
     const iconStyles = document.createElement("link");
     iconStyles.rel = "stylesheet";
     const script = Array.from(document.scripts).find(item => item.src.includes("site-nav.js"));
-    iconStyles.href = (script ? new URL("assets/theme/sitewide-icons.css", script.src).href : "/assets/theme/sitewide-icons.css") + "?v=20261217-1";
+    iconStyles.href = (script ? new URL("assets/theme/sitewide-icons.css", script.src).href : "/assets/theme/sitewide-icons.css") + "?v=20261217-2";
     iconStyles.dataset.asyutIcons = "global";
     document.head.appendChild(iconStyles);
   }
