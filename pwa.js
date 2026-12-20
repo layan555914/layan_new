@@ -14,7 +14,7 @@
     if (document.querySelector('link[data-asyut-install-style]')) return;
     const style = document.createElement("link");
     style.rel = "stylesheet";
-    style.href = appAssetUrl("./assets/theme/install-app.css?v=20261220-mobile-align-3");
+    style.href = appAssetUrl("./assets/theme/install-app.css?v=20261220-mobile-align-4");
     style.dataset.asyutInstallStyle = "true";
     document.head.appendChild(style);
   };
