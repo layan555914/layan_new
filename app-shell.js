@@ -11,7 +11,7 @@
   // first-visit install flow even when that page does not include pwa.js explicitly.
   if (!window.__asyutPwa && !Array.from(document.scripts).some(script => /(?:^|\/)pwa\.js(?:[?#]|$)/.test(script.src))) {
     const pwa = document.createElement("script");
-    pwa.src = new URL("/pwa.js?v=20261220-mobile-align-3", location.href).href;
+    pwa.src = new URL("/pwa.js?v=20261220-mobile-align-4", location.href).href;
     pwa.async = false;
     document.head.appendChild(pwa);
   }
@@ -92,6 +92,15 @@
     { href: "./marketplace.html", match: /marketplace|companies|company|directory/, icon: "services", label: "الخدمات" },
     { href: "./favorites.html", match: /favorites|my-listings/, icon: "favorites", label: "المفضلة" }
   ];
+
+  // Reserve enough scroll space for the fixed bottom navigation on every public page.
+  // This shared rule also covers pages with a navigation bar already present in their HTML.
+  if (!document.getElementById("aaBottomNavSafeSpacingStyle")) {
+    const style = document.createElement("style");
+    style.id = "aaBottomNavSafeSpacingStyle";
+    style.textContent = "@media (max-width:700px){body.has-appnav{padding-bottom:calc(84px + env(safe-area-inset-bottom)) !important}}";
+    document.head.appendChild(style);
+  }
 
   function mountNav() {
     const existingNav = document.querySelector(".mobile-nav, .aa-appnav");
