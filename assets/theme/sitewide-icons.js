@@ -86,7 +86,7 @@
     const script = Array.from(document.scripts).find(item => item.src.includes("sitewide-icons.js"));
     const css = document.createElement("link");
     css.rel = "stylesheet";
-    css.href = (script ? new URL("sitewide-icons.css", script.src).href : "/assets/theme/sitewide-icons.css") + "?v=20261217-2";
+    css.href = (script ? new URL("sitewide-icons.css", script.src).href : "/assets/theme/sitewide-icons.css") + "?v=20261220-icons-unified-1";
     css.dataset.asyutIcons = "global";
     document.head.appendChild(css);
   }
