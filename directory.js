@@ -109,7 +109,6 @@ function stats(){
  $("#statEntities").textContent=c.entities??0;
  $("#statProjects").textContent=c.projects??0;
  $("#statAreas").textContent=c.areas??state.data.areas.length;
- $("#statSources").textContent=c.sources??state.data.sources.length;
 }
 
 function validPublicMapPoint(record){
@@ -236,16 +235,18 @@ function card(title,desc,tag,detail,url,refs,record,recordType){
   ?'<a href="./company-albenaa-arabi-star.html">عرض الملف التعريفي وأرقام الفروع ↗</a>':"";
  const projectProfileLink=recordType==="projects"&&recordKey
   ?'<a class="project-profile-link" href="./project.html?id='+encodeURIComponent(recordKey)+'">عرض ملف المشروع ↗</a>':"";
+ const entityProfileLink=recordType==="entities"&&recordKey
+  ?'<a class="directory-card-profile-link" href="./company.html?entity_id='+encodeURIComponent(recordKey)+'">' +(recordObj?.entity_type==="public_authority"?"عرض ملف الجهة ↗":"عرض ملف الشركة ↗") +'</a>':"";
  const tagMarkup=tag?'<span class="directory-tag">'+esc(tag)+'</span>':"";
  const entityBrand=recordType==="entities"&&recordObj?entityBrandMarkup(title,recordObj.public_logo_url,recordObj):"";
  const heading=entityBrand
   ?'<div class="aq-entity-card-head directory-card-head">'+entityBrand+'<div class="aq-entity-card-head__content"><div class="directory-card-meta">'+tagMarkup+'</div><h3>'+esc(title)+'</h3></div></div>'
   :'<div class="directory-card-meta">'+tagMarkup+'</div><h3>'+esc(title)+'</h3>';
- return '<article class="directory-card"'+(recordKey?' id="directory-record-'+esc(encodeURIComponent(recordKey))+'" data-share-url="'+esc(shareUrl)+'"':"")+'>'+heading+(desc?'<p>'+esc(desc)+'</p>':"")+(detail?'<small>'+esc(detail)+'</small>':"")+companyProfileLink+projectProfileLink+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">زيارة الموقع الرسمي ↗</a>':"")+(recordObj?verifiedLocationHtml(recordObj):"")+'</article>';
+ return '<article class="directory-card"'+(recordKey?' id="directory-record-'+esc(encodeURIComponent(recordKey))+'" data-share-url="'+esc(shareUrl)+'"':"")+'>'+heading+(desc?'<p>'+esc(desc)+'</p>':"")+(detail?'<small>'+esc(detail)+'</small>':"")+entityProfileLink+companyProfileLink+projectProfileLink+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">زيارة الموقع الرسمي ↗</a>':"")+(recordObj?verifiedLocationHtml(recordObj):"")+'</article>';
 }
 function setFilterAvailability(){
  $("#directoryTypeFilter").disabled=state.view!=="entities";
- $("#directoryAreaFilter").disabled=state.view==="sources";
+ $("#directoryAreaFilter").disabled=false;
 }
 function render(){
  if(!state.data)return;
@@ -264,8 +265,8 @@ function render(){
   rows=(state.data.opportunities||[]).filter(x=>matches(x,"opportunities"));
   out=rows.map(x=>card(x.name_ar,x.activity,x.opportunity_type||"طرح حكومي",[x.city,x.size_description,x.terms_as_published,x.announcement_date,x.source_claimed_status].filter(Boolean).join(" · "),null,linkedSources(x.id,"opportunities"),x.id,"opportunities")).join("");
  }else{
-  rows=state.data.sources.filter(x=>matches(x,"sources"));
-  out=rows.map(x=>card(x.title,x.publisher,x.source_type||"مصدر عام",x.id||"مرجع عام",x.source_url,null,x.id,"sources")).join("");
+  rows=[];
+  out="";
  }
  $("#directoryResults").innerHTML=out;
  const sharedRecord=location.hash.slice(1);
@@ -279,8 +280,7 @@ function render(){
    entities:"لا توجد جهات متاحة في هذا التصنيف حاليًا.",
    projects:"لا توجد مشروعات متاحة في هذا التصنيف حاليًا.",
    areas:"لا توجد مناطق مطابقة للبحث الحالي.",
-   opportunities:"لا توجد طروحات حكومية متاحة حاليًا.",
-   sources:"لا توجد مصادر مطابقة للبحث الحالي."
+   opportunities:"لا توجد طروحات حكومية متاحة حاليًا."
   };
   setStatus(messages[state.view]||"لا توجد نتائج.");
  }else{
@@ -288,7 +288,7 @@ function render(){
  }
 }
 const requestedView=new URLSearchParams(location.search).get("view");
-const validViews=["entities","projects","areas","opportunities","sources"];
+const validViews=["entities","projects","areas","opportunities"];
 if(validViews.includes(requestedView)){
  state.view=requestedView;
  document.querySelectorAll(".directory-tabs button").forEach(tab=>{

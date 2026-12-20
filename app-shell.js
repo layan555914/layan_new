@@ -222,18 +222,12 @@
       login.textContent = "تسجيل الدخول";
       actions.appendChild(login);
     }
-    if (!actions.querySelector("[data-asyut-auth-signup]")) {
-      const signup = document.createElement("a");
-      signup.className = "btn btn-gold";
-      signup.dataset.asyutAuthSignup = "1";
-      signup.textContent = "إنشاء حساب جديد";
-      actions.appendChild(signup);
-    }
+    // Keep one clear authentication entry point in the shared header.
+    // Account creation remains available as a secondary option inside the email-code dialog.
+    actions.querySelectorAll("[data-asyut-auth-signup]").forEach(signup => signup.remove());
     const loggedIn = Boolean(authSession()?.access_token);
     const login = actions.querySelector("[data-asyut-auth-login]");
-    const signup = actions.querySelector("[data-asyut-auth-signup]");
     if (login) { login.textContent = loggedIn ? "حسابي" : "تسجيل الدخول"; login.href = loggedIn ? "/my-listings.html" : authEntryUrl("login"); }
-    if (signup) { signup.href = authEntryUrl("signup"); signup.hidden = loggedIn; }
   }
 
   // «إعلاناتي» beside the top menu for signed-in users (index.html has its own button).

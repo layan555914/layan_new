@@ -39,3 +39,75 @@
   .install-app-banner{gap:7px;padding:8px}
   .install-app-banner #installAppBtn{padding:6px 8px !important;font-size:10px !important}
 }
+
+/* Mobile header alignment: move the install action two small steps to the right. */
+@media(max-width:520px){
+  header.topbar > .brand-install-group > .install-app-banner,
+  header.info-topbar > .brand-install-group > .install-app-banner,
+  header.app-install-topbar > .brand-install-group > .install-app-banner{
+    transform:translateX(8px);
+  }
+}
+
+
+/* Mobile homepage header: preserve the requested install-button shift without
+   letting it collide with the brand; keep actions and navigation evenly spaced. */
+@media (max-width: 520px) {
+  html body.page-home header.topbar > .brand-install-group {
+    gap: 22px !important;
+  }
+
+  html body.page-home header.topbar .top-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  html body.page-home header.topbar .top-actions #loginBtn {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+    width: min(100%, 320px);
+  }
+
+  html body.page-home header.topbar nav {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    align-items: stretch;
+    justify-content: stretch;
+    gap: 8px !important;
+    width: 100%;
+  }
+
+  html body.page-home header.topbar nav a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 5px !important;
+    line-height: 1.4 !important;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 380px) {
+  html body.page-home header.topbar > .brand-install-group {
+    gap: 14px !important;
+  }
+
+  html body.page-home header.topbar .top-actions {
+    gap: 7px !important;
+  }
+
+  html body.page-home header.topbar nav {
+    gap: 6px !important;
+  }
+
+  html body.page-home header.topbar nav a {
+    padding-inline: 3px !important;
+    font-size: 12px !important;
+  }
+}

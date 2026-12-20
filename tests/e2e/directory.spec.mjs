@@ -59,9 +59,31 @@ test("directory shows reference entities only and excludes companies and service
   await expect(page.locator("#directoryResults")).toContainText("هيئة اختبار عامة");
 });
 
-test("all five directory tabs search, filter and open sources correctly", async ({page})=>{
+test("published company and authority cards open their matching profile pages", async ({page})=>{
   await mockDirectoryApi(page);
   await page.goto("/directory.html");
+
+  const companyCard=page.locator("#directoryResults .directory-card").filter({hasText:"شركة اختبار التطوير"});
+  await expect(companyCard.locator("a.directory-card-profile-link"))
+    .toHaveAttribute("href","./company.html?entity_id=entity-1");
+  await expect(companyCard.locator("a.directory-card-profile-link"))
+    .toHaveText("عرض ملف الشركة ↗");
+
+  await page.locator("#directoryTypeFilter").selectOption("public_authority");
+  const authorityCard=page.locator("#directoryResults .directory-card").filter({hasText:"هيئة اختبار عامة"});
+  await expect(authorityCard.locator("a.directory-card-profile-link"))
+    .toHaveAttribute("href","./company.html?entity_id=entity-2");
+  await expect(authorityCard.locator("a.directory-card-profile-link"))
+    .toHaveText("عرض ملف الجهة ↗");
+});
+
+test("public directory has four visitor-facing tabs and no sources section", async ({page})=>{
+  await mockDirectoryApi(page);
+  await page.goto("/directory.html");
+
+  await expect(page.locator(".directory-tabs button")).toHaveCount(4);
+  await expect(page.locator("[data-view='sources']")).toHaveCount(0);
+  await expect(page.locator("#statSources")).toHaveCount(0);
 
   await page.locator("[data-view='projects']").click();
   await expect(page.locator("#directoryResults .directory-card")).toHaveCount(1);
@@ -80,11 +102,6 @@ test("all five directory tabs search, filter and open sources correctly", async 
   await page.locator("#directorySearch").fill("");
   await page.locator("#directoryAreaFilter").selectOption("area-1");
   await expect(page.locator("#directoryResults .directory-card")).toHaveCount(1);
-
-  await page.locator("[data-view='sources']").click();
-  await page.locator("#directorySearch").fill("المصدر الرسمي التجريبي");
-  await expect(page.locator("#directoryResults .directory-card")).toHaveCount(1);
-  await expect(page.locator("#directoryResults a[href='https://example.org/source']")).toBeVisible();
 });
 
 
@@ -473,6 +490,48 @@ test("directory admin page has no horizontal overflow on a phone viewport", asyn
   await mockDirectoryAdmin(page,{isAdmin:true});
   await page.setViewportSize({width:375,height:812});
   await page.goto("/directory-admin.html");
+  const dimensions = await page.evaluate(() => ({
+    clientWidth:document.documentElement.clientWidth,
+    scrollWidth:document.documentElement.scrollWidth
+  }));
+  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth + 1);
+});
+
+test("public directory buttons stay compact and aligned on mobile", async ({page}) => {
+  await mockDirectoryApi(page);
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/directory.html");
+
+  const header = page.locator("header.topbar");
+  await expect(header).toHaveCSS("flex-direction","column");
+  await expect(header.locator(".top-actions")).toHaveCSS("display","grid");
+
+  const actionColumns = await header.locator(".top-actions").evaluate(el =>
+    getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length
+  );
+  expect(actionColumns).toBe(2);
+
+  const nav = header.locator("nav");
+  await expect(nav).toHaveCSS("display","grid");
+  const navColumns = await nav.evaluate(el =>
+    getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length
+  );
+  expect(navColumns).toBe(3);
+
+  const navHeights = await nav.locator("a:visible").evaluateAll(links =>
+    links.map(link => Math.round(link.getBoundingClientRect().height))
+  );
+  expect(navHeights.length).toBeGreaterThan(0);
+  expect(navHeights.every(height => height >= 36)).toBeTruthy();
+
+  const tabs = page.locator(".directory-tabs");
+  await expect(tabs).toHaveCSS("display","grid");
+  const tabColumns = await tabs.evaluate(el =>
+    getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length
+  );
+  expect(tabColumns).toBe(2);
+  await expect(page.locator(".directory-tabs button")).toHaveCount(4);
+
   const dimensions = await page.evaluate(() => ({
     clientWidth:document.documentElement.clientWidth,
     scrollWidth:document.documentElement.scrollWidth
