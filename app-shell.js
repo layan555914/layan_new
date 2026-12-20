@@ -11,7 +11,7 @@
   // first-visit install flow even when that page does not include pwa.js explicitly.
   if (!window.__asyutPwa && !Array.from(document.scripts).some(script => /(?:^|\/)pwa\.js(?:[?#]|$)/.test(script.src))) {
     const pwa = document.createElement("script");
-    pwa.src = new URL("/pwa.js?v=20261207-first-visit-install-2", location.href).href;
+    pwa.src = new URL("/pwa.js?v=20261220-unified-install-2", location.href).href;
     pwa.async = false;
     document.head.appendChild(pwa);
   }
@@ -115,7 +115,7 @@
   function loadSitewideIcons() {
     if (document.querySelector('script[data-asyut-icons-loader]')) return;
     const script = document.createElement("script");
-    script.src = new URL("/assets/theme/sitewide-icons.js?v=20261217-2", location.href).href;
+    script.src = new URL("/assets/theme/sitewide-icons.js?v=20261220-icons-unified-1", location.href).href;
     script.dataset.asyutIconsLoader = "true";
     document.head.appendChild(script);
   }
