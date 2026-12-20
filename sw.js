@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v216-mobile-install-align-20261220";
+const CACHE_NAME = "asyut-aqar-shell-v217-bottom-nav-spacing-20261220";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -95,7 +95,7 @@ const APP_SHELL = [
   "./camera.js",
   "./listing-form.js?v=20261204-submit-feedback-1",
   "./tracking.js?v=20261213-region-bot-filter-1",
-  "./app-shell.js",
+  "./app-shell.js?v=20261220-bottom-nav-safe-area-2",
   "./site-nav.js?v=20261220-unified-install-2",
   "./assets/theme/app-install-nav.css?v=20261220-mobile-align-3",
   "./assets/theme/sitewide-icons.js?v=20261220-icons-unified-1",
@@ -106,7 +106,7 @@ const APP_SHELL = [
   "./advertiser.js",
   "./assets/brand/mascot.webp",
   "./manifest.json",
-  "./pwa.js?v=20261220-mobile-align-3",
+  "./pwa.js?v=20261220-mobile-align-4",
   "./assets/theme/home-footer-opportunities-compact.css?v=20261208-home-install-no-dismiss-3",
   "./assets/theme/install-app.css?v=20261220-mobile-align-4",
   "./icon.svg",
