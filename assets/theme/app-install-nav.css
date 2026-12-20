@@ -1,5 +1,7 @@
 /* ASYUT AQAR — single top install banner action, matched to the platform gold CTA */
 .install-app-banner #installAppBtn{
+  position:relative;
+  left:-4px; /* Shift the install action one small step to the left. */
   display:inline-flex;
   flex:0 0 auto;
   align-items:center;
