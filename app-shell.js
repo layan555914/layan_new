@@ -94,7 +94,9 @@
   ];
 
   function mountNav() {
-    if (document.querySelector(".mobile-nav") || document.body.classList.contains("no-appnav")) return;
+    const existingNav = document.querySelector(".mobile-nav, .aa-appnav");
+    if (existingNav) { document.body.classList.add("has-appnav"); return; }
+    if (document.body.classList.contains("no-appnav")) return;
     const path = location.pathname.replace(/^\/+/, "");
     const nav = document.createElement("nav");
     nav.className = "mobile-nav aa-appnav";
