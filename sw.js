@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v215-unified-header-20261220";
+const CACHE_NAME = "asyut-aqar-shell-v216-mobile-install-align-20261220";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -97,7 +97,7 @@ const APP_SHELL = [
   "./tracking.js?v=20261213-region-bot-filter-1",
   "./app-shell.js",
   "./site-nav.js?v=20261220-unified-install-2",
-  "./assets/theme/app-install-nav.css?v=20261220-unified-install-2",
+  "./assets/theme/app-install-nav.css?v=20261220-mobile-align-3",
   "./assets/theme/sitewide-icons.js?v=20261220-icons-unified-1",
   "./assets/theme/sitewide-icons.css?v=20261220-icons-unified-1",
   "./advertiser-logos.js",
@@ -106,9 +106,9 @@ const APP_SHELL = [
   "./advertiser.js",
   "./assets/brand/mascot.webp",
   "./manifest.json",
-  "./pwa.js?v=20261220-unified-install-2",
+  "./pwa.js?v=20261220-mobile-align-3",
   "./assets/theme/home-footer-opportunities-compact.css?v=20261208-home-install-no-dismiss-3",
-  "./assets/theme/install-app.css?v=20261220-unified-install-2",
+  "./assets/theme/install-app.css?v=20261220-mobile-align-3",
   "./icon.svg",
   "./assets/build/home.min.css?v=324ba89cabdce679",
   "./assets/build/companies.min.css?v=d0d6846f715691ed",
