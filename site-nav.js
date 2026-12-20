@@ -195,7 +195,7 @@
   if (!document.querySelector('link[data-asyut-install-nav="true"]')) {
     const installNavStyles = document.createElement("link");
     installNavStyles.rel = "stylesheet";
-    installNavStyles.href = appAssetUrl("assets/theme/app-install-nav.css") + "?v=20261208-unified-header-install-1";
+    installNavStyles.href = appAssetUrl("assets/theme/app-install-nav.css") + "?v=20261220-unified-install-2";
     installNavStyles.dataset.asyutInstallNav = "true";
     document.head.appendChild(installNavStyles);
   }
@@ -214,7 +214,7 @@
   const hasPwaScript = Array.from(document.scripts).some(script => script.src.includes("pwa.js"));
   if (!window.__asyutPwa && !hasPwaScript && !document.querySelector("script[data-asyut-pwa-loader]")) {
     const pwaLoader = document.createElement("script");
-    pwaLoader.src = appAssetUrl("pwa.js") + "?v=20261208-unified-header-install-1";
+    pwaLoader.src = appAssetUrl("pwa.js") + "?v=20261220-unified-install-2";
     pwaLoader.async = false;
     pwaLoader.dataset.asyutPwaLoader = "true";
     document.head.appendChild(pwaLoader);
