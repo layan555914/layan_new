@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v213-buyer-consent-review-20261216";
+const CACHE_NAME = "asyut-aqar-shell-v214-sitewide-icons-20261220";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -98,6 +98,8 @@ const APP_SHELL = [
   "./app-shell.js",
   "./site-nav.js?v=20261208-unified-header-install-1",
   "./assets/theme/app-install-nav.css?v=20261208-unified-header-install-1",
+  "./assets/theme/sitewide-icons.js?v=20261217-2",
+  "./assets/theme/sitewide-icons.css?v=20261217-2",
   "./advertiser-logos.js",
   "./admin-edits.js?v=20261203-property-video-details-1",
   "./advertiser.html",
