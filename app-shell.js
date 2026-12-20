@@ -11,7 +11,7 @@
   // first-visit install flow even when that page does not include pwa.js explicitly.
   if (!window.__asyutPwa && !Array.from(document.scripts).some(script => /(?:^|\/)pwa\.js(?:[?#]|$)/.test(script.src))) {
     const pwa = document.createElement("script");
-    pwa.src = new URL("/pwa.js?v=20261220-unified-install-2", location.href).href;
+    pwa.src = new URL("/pwa.js?v=20261220-mobile-align-3", location.href).href;
     pwa.async = false;
     document.head.appendChild(pwa);
   }
