@@ -155,7 +155,7 @@ assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requ
   sw.includes('"./buyer-requests.js?v=20261201-consent-only-1"') &&
   sw.includes('"./admin-buyer-board.js?v=20261216-consent-review-2"'),
   "The public buyer board must be linked from navigation/forms and included in the PWA shell.");
-assert.ok(sw.includes("asyut-aqar-shell-v213-buyer-consent-review-20261216") &&
+assert.ok(sw.includes("asyut-aqar-shell-v214-sitewide-icons-20261220") &&
   sw.includes("./pwa.js?v=20261208-unified-header-install-1"),
   "The service worker must install the refreshed shell containing the unified first-visit PWA script.");
 const appShellMatch = sw.match(/const APP_SHELL = \[([\s\S]*?)\];/);
