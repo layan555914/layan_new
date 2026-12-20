@@ -108,7 +108,7 @@ const APP_SHELL = [
   "./manifest.json",
   "./pwa.js?v=20261220-mobile-align-3",
   "./assets/theme/home-footer-opportunities-compact.css?v=20261208-home-install-no-dismiss-3",
-  "./assets/theme/install-app.css?v=20261220-mobile-align-3",
+  "./assets/theme/install-app.css?v=20261220-mobile-align-4",
   "./icon.svg",
   "./assets/build/home.min.css?v=324ba89cabdce679",
   "./assets/build/companies.min.css?v=d0d6846f715691ed",
