@@ -59,10 +59,6 @@
     line-height: 1.35 !important;
     box-shadow: 0 2px 7px rgba(35,23,16,.10);
   }
-  /* Keep the tenth menu item centered instead of stranded at the RTL edge. */
-  body.page-home header.topbar nav a:last-child:nth-child(3n + 1) {
-    grid-column: 2;
-  }
   body.page-home header.topbar nav a.nav-admin {
     background: linear-gradient(135deg,#F1D49C,#E7B96F) !important;
     color: #382719 !important;
@@ -230,14 +226,3 @@
 }
 
 
-/* Pin Favorites into the left cell of row three, directly beside Know More. */
-@media (max-width: 560px) {
-  html body.page-home header.topbar nav > a[href$="favorites.html"] {
-    grid-column: 3 !important;
-    grid-row: 3 !important;
-    justify-self: stretch !important;
-    align-self: stretch !important;
-    width: auto !important;
-    min-width: 0 !important;
-  }
-}
