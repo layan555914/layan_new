@@ -184,7 +184,7 @@ test("homepage mobile navigation uses exactly three rows of three public links",
   expect(listing.x + listing.width).toBeLessThan(actions.x + actions.width);
 });
 
-test("public pages share the full install action and balanced two-column mobile navigation", async ({ page }) => {
+test("public pages share the full install action and three-column mobile navigation", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const routes = [
     "/", "/offers.html", "/companies.html", "/directory.html",
@@ -209,7 +209,7 @@ test("public pages share the full install action and balanced two-column mobile 
     ).first();
     await expect(nav).toBeVisible();
     await expect.poll(() => nav.evaluate(el =>
-      getComputedStyle(el).gridTemplateColumns.trim().split(/\\s+/).length
+      getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length
     )).toBe(3);
   }
 });
