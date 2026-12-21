@@ -49,7 +49,8 @@
 
 
 
-/* Unified mobile navigation and homepage actions — one cascade per breakpoint. */
+
+/* Shared mobile navigation: three compact columns on every public page. */
 @media (max-width: 520px) {
   html[dir="rtl"] body header.topbar nav,
   html[dir="rtl"] body header.info-topbar nav,
@@ -95,95 +96,13 @@
     flex: 0 0 13px;
   }
 
-  html[dir="rtl"] body.page-home header.topbar .top-actions {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    grid-auto-rows: minmax(0, auto) !important;
-    align-items: stretch !important;
-    gap: 8px !important;
-    width: 100% !important;
-  }
-
-  html[dir="rtl"] body.page-home header.topbar .top-actions > #addOfferTop,
-  html[dir="rtl"] body.page-home header.topbar .top-actions > #loginBtn {
-    box-sizing: border-box !important;
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 9px !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    height: auto !important;
-    min-height: 64px !important;
-    max-height: 76px !important;
-    padding: 10px 8px !important;
-    border-radius: 14px !important;
-    font-size: 13px !important;
-    line-height: 1.35 !important;
-    white-space: normal !important;
-    overflow: hidden !important;
-  }
-
-  html[dir="rtl"] body.page-home header.topbar .top-actions > #addOfferTop { grid-column: 1 !important; grid-row: 1 !important; }
-  html[dir="rtl"] body.page-home header.topbar .top-actions > #loginBtn { grid-column: 2 !important; grid-row: 1 !important; }
-
-  html[dir="rtl"] body.page-home header.topbar .top-actions > #myListingsLink:not([hidden]),
-  html[dir="rtl"] body.page-home header.topbar .top-actions > #adminDashboardLink:not([hidden]) {
-    grid-column: 1 / -1 !important;
-    justify-self: center !important;
-    width: min(100%, 180px) !important;
-    max-width: 180px !important;
-  }
-
-  html[dir="rtl"] body.page-home header.topbar .top-actions > #myListingsLink:not([hidden]) { grid-row: 2 !important; }
-  html[dir="rtl"] body.page-home header.topbar .top-actions > #adminDashboardLink:not([hidden]) { grid-row: 3 !important; }
-
-  html[dir="rtl"] body.page-home header.topbar .top-actions > #addOfferTop .top-action-icon,
-  html[dir="rtl"] body.page-home header.topbar .top-actions > #loginBtn .top-action-icon {
-    display: block !important;
-    box-sizing: border-box !important;
-    flex: 0 0 24px !important;
-    width: 24px !important;
-    min-width: 24px !important;
-    max-width: 24px !important;
-    height: 24px !important;
-    min-height: 24px !important;
-    max-height: 24px !important;
-    fill: none !important;
-    stroke: currentColor !important;
-    stroke-width: 1.8 !important;
-    overflow: visible !important;
-  }
-
-  html[dir="rtl"] body.page-home header.topbar .top-actions > #addOfferTop .top-action-label,
-  html[dir="rtl"] body.page-home header.topbar .top-actions > #loginBtn .top-action-label {
-    display: block !important;
-    flex: 0 1 auto !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    font-size: 13px !important;
-    line-height: 1.45 !important;
-    white-space: normal !important;
-    overflow-wrap: normal !important;
-  }
-
-  html[dir="rtl"] body.page-home header.topbar .top-actions > #addOfferTop .top-action-icon path,
-  html[dir="rtl"] body.page-home header.topbar .top-actions > #loginBtn .top-action-icon path {
-    fill: none !important;
-    stroke: currentColor !important;
-    stroke-width: 1.8 !important;
-    stroke-linecap: round !important;
-    stroke-linejoin: round !important;
-  }
-
   body.page-home .topbar .brand-install-group > .install-app-banner #installAppBtn {
     min-height: 34px !important;
     padding: 6px 10px !important;
     font-size: 11px !important;
   }
 
-  /* Favorites has its own fixed bottom-navigation destination. */
+  /* Favorites is available in the fixed bottom bar, so the header stays 3-by-3. */
   html[dir="rtl"] body.page-home header.topbar nav > a[href="./favorites.html"] {
     display: none !important;
   }
@@ -202,28 +121,5 @@
     min-height: 36px !important;
     padding-inline: 2px !important;
     font-size: 10.5px !important;
-  }
-
-  html[dir="rtl"] body.page-home header.topbar .top-actions {
-    gap: 6px !important;
-  }
-
-  html[dir="rtl"] body.page-home header.topbar .top-actions > #addOfferTop,
-  html[dir="rtl"] body.page-home header.topbar .top-actions > #loginBtn {
-    min-height: 58px !important;
-    max-height: 68px !important;
-    gap: 7px !important;
-    padding: 8px 6px !important;
-  }
-
-  html[dir="rtl"] body.page-home header.topbar .top-actions > #addOfferTop .top-action-icon,
-  html[dir="rtl"] body.page-home header.topbar .top-actions > #loginBtn .top-action-icon {
-    flex-basis: 21px !important;
-    width: 21px !important;
-    min-width: 21px !important;
-    max-width: 21px !important;
-    height: 21px !important;
-    min-height: 21px !important;
-    max-height: 21px !important;
   }
 }
