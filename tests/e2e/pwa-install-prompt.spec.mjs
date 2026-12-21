@@ -99,3 +99,44 @@ test("standalone launch never flashes the install action", async ({ browser, req
   await expect(standalonePage.locator("#installAppBanner")).toBeHidden();
   await context.close();
 });
+
+
+test("mobile install action stays fully inside legacy and shared page headers", async ({ page }) => {
+  for (const width of [360, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const path of ["/companies.html", "/offers.html", "/directory.html", "/marketplace.html", "/about.html"]) {
+      await page.goto(path);
+      const banner = page.locator(
+        "header.topbar > .brand-install-group > .install-app-banner, " +
+        "header.info-topbar > .brand-install-group > .install-app-banner, " +
+        "header.app-install-topbar > .brand-install-group > .install-app-banner"
+      );
+      await expect(page.locator("#installAppBtn")).toBeVisible();
+      const bounds = await banner.evaluate(el => {
+        const group = el.parentElement;
+        const brand = group.querySelector(":scope > .brand, :scope > .info-brand");
+        const button = el.querySelector("#installAppBtn").getBoundingClientRect();
+        const install = el.getBoundingClientRect();
+        const groupRect = group.getBoundingClientRect();
+        const brandRect = brand.getBoundingClientRect();
+        return {
+          buttonLeft: button.left,
+          buttonRight: button.right,
+          groupLeft: groupRect.left,
+          groupRight: groupRect.right,
+          installLeft: install.left,
+          installRight: install.right,
+          brandLeft: brandRect.left,
+          brandRight: brandRect.right,
+          overlap: brandRect.left < install.right && install.left < brandRect.right,
+          viewportWidth: window.innerWidth
+        };
+      });
+      expect(bounds.buttonLeft).toBeGreaterThanOrEqual(0);
+      expect(bounds.buttonRight).toBeLessThanOrEqual(bounds.viewportWidth);
+      expect(bounds.installLeft).toBeGreaterThanOrEqual(bounds.groupLeft - 1);
+      expect(bounds.installRight).toBeLessThanOrEqual(bounds.groupRight + 1);
+      expect(bounds.overlap).toBe(false);
+    }
+  }
+});

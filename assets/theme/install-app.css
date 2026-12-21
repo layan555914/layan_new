@@ -250,3 +250,84 @@ header.app-install-topbar > .brand-install-group #installAppBtn {
     transform: translateX(-4px) !important;
   }
 }
+
+
+/* Mobile header fit: keep the logo and install action inside the same safe row
+   on every public-page header, including legacy company and information pages. */
+@media (max-width: 560px) {
+  html[dir="rtl"] body header.topbar > .brand-install-group,
+  html[dir="rtl"] body header.app-install-topbar > .brand-install-group {
+    box-sizing: border-box;
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    justify-content: space-between !important;
+    padding-left: 4px !important;
+    overflow: visible;
+  }
+
+  html[dir="rtl"] body header.info-topbar > .brand-install-group {
+    box-sizing: border-box;
+    flex: 0 1 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    justify-content: space-between !important;
+    padding-left: 4px !important;
+    overflow: visible;
+  }
+
+  html[dir="rtl"] body header.topbar > .brand-install-group > .brand,
+  html[dir="rtl"] body header.info-topbar > .brand-install-group > .info-brand,
+  html[dir="rtl"] body header.app-install-topbar > .brand-install-group > .brand {
+    box-sizing: border-box;
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    max-width: 100%;
+  }
+
+  html[dir="rtl"] body header.topbar > .brand-install-group > .brand > span,
+  html[dir="rtl"] body header.app-install-topbar > .brand-install-group > .brand > span {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  html[dir="rtl"] body header.topbar > .brand-install-group > .brand .brand-logo,
+  html[dir="rtl"] body header.app-install-topbar > .brand-install-group > .brand .brand-logo {
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+  }
+
+  html[dir="rtl"] body header.info-topbar > .brand-install-group > .info-brand img {
+    max-width: 100%;
+    height: 34px;
+    object-fit: contain;
+  }
+
+  html[dir="rtl"] body header.topbar > .brand-install-group > .install-app-banner,
+  html[dir="rtl"] body header.info-topbar > .brand-install-group > .install-app-banner,
+  html[dir="rtl"] body header.app-install-topbar > .brand-install-group > .install-app-banner {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    max-width: 48%;
+    transform: translateX(-4px) !important;
+  }
+
+  html[dir="rtl"] body header.topbar > .brand-install-group #installAppBtn,
+  html[dir="rtl"] body header.info-topbar > .brand-install-group #installAppBtn,
+  html[dir="rtl"] body header.app-install-topbar > .brand-install-group #installAppBtn {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-height: 34px;
+    padding-inline: 8px;
+    font-size: 11px;
+  }
+
+  html[dir="rtl"] body header.topbar > .brand-install-group > .brand strong,
+  html[dir="rtl"] body header.app-install-topbar > .brand-install-group > .brand strong {
+    font-size: 14px;
+    letter-spacing: .6px;
+  }
+}
