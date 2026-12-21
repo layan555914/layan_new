@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v225-mobile-nav-three-column-fix-20261222";
+const CACHE_NAME = "asyut-aqar-shell-v226-mobile-nav-no-gaps-20261222";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -99,7 +99,7 @@ const APP_SHELL = [
   "./site-nav.js?v=20261222-sitewide-mobile-header-1",
   "./site-nav.js?v=20261117-persistent-auth-session-1",
   "./site-nav.js?v=know-more-20261115",
-  "./assets/theme/app-install-nav.css?v=20261222-mobile-nav-three-column-3",
+  "./assets/theme/app-install-nav.css?v=20261222-mobile-nav-three-column-4",
   "./advertiser-logos.js",
   "./admin-edits.js?v=20261203-property-video-details-1",
   "./advertiser.html",

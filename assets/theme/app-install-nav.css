@@ -57,7 +57,7 @@
 
   html body.page-home header.topbar .top-actions {
     display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     align-items: stretch;
     width: 100%;
   }
@@ -147,32 +147,15 @@
     grid-row: auto !important;
   }
 
-  /* Public visitors: pair Know more with Favorites; center the directory entry below. */
-  html body.page-home header.topbar nav:not(.has-admin-entry)
-    > a[href$="know-more.html"] {
-    grid-column: 1 !important;
-    grid-row: 4 !important;
+  /* All public links flow naturally in the three-column grid. */
+  html body.page-home header.topbar nav:not(.has-admin-entry) > a[href$="know-more.html"],
+  html body.page-home header.topbar nav:not(.has-admin-entry) > a[href$="favorites.html"],
+  html body.page-home header.topbar nav:not(.has-admin-entry) > a[href$="directory.html"] {
+    grid-column: auto !important;
+    grid-row: auto !important;
     justify-self: stretch !important;
     width: 100% !important;
     max-width: none !important;
-  }
-
-  html body.page-home header.topbar nav:not(.has-admin-entry)
-    > a[href$="favorites.html"] {
-    grid-column: 2 !important;
-    grid-row: 4 !important;
-    justify-self: stretch !important;
-    width: 100% !important;
-    max-width: none !important;
-  }
-
-  html body.page-home header.topbar nav:not(.has-admin-entry)
-    > a[href$="directory.html"] {
-    grid-column: 1 / -1 !important;
-    grid-row: 5 !important;
-    justify-self: center !important;
-    width: min(100%, 180px) !important;
-    max-width: 180px !important;
   }
 }
 
