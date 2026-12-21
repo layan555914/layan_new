@@ -117,7 +117,7 @@ body.page-offers header.topbar .top-actions .top-action-icon path {
     text-overflow: ellipsis;
   }
 
-  body.page-offers header.topbar nav {
+  html[dir="rtl"] body.page-offers header.topbar nav {
     order: 2;
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
@@ -129,7 +129,7 @@ body.page-offers header.topbar .top-actions .top-action-icon path {
     padding: 0 !important;
     overflow: visible !important;
   }
-  body.page-offers header.topbar nav > a {
+  html[dir="rtl"] body.page-offers header.topbar nav > a {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -212,7 +212,7 @@ body.page-offers header.topbar .top-actions .top-action-icon path {
     min-height: 17px;
     max-height: 17px;
   }
-  body.page-offers header.topbar nav > a {
+  html[dir="rtl"] body.page-offers header.topbar nav > a {
     min-height: 36px !important;
     padding-inline: 2px !important;
     font-size: 10.5px !important;
