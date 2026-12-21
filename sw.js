@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v232-mobile-actions-20261222";
+const CACHE_NAME = "asyut-aqar-shell-v233-mobile-actions-20261222";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -99,7 +99,7 @@ const APP_SHELL = [
   "./site-nav.js?v=20261222-header-actions-icons-1",
   "./site-nav.js?v=20261117-persistent-auth-session-1",
   "./site-nav.js?v=know-more-20261115",
-  "./assets/theme/app-install-nav.css?v=20261222-mobile-actions-6",
+  "./assets/theme/app-install-nav.css?v=20261222-mobile-actions-7",
   "./advertiser-logos.js",
   "./admin-edits.js?v=20261203-property-video-details-1",
   "./advertiser.html",
@@ -109,6 +109,7 @@ const APP_SHELL = [
   "./pwa.js?v=20261222-mobile-nav-clean-3",
   "./pwa.js?v=20261208-unified-header-install-1",
   "./assets/theme/home-footer-opportunities-compact.css?v=20261208-home-install-no-dismiss-3",
+  "./assets/theme/home-mobile-header-refine.css?v=20261222-mobile-actions-7",
   "./assets/theme/install-app.css?v=20261222-mobile-nav-clean-3",
   "./icon.svg",
   "./assets/build/home.min.css?v=324ba89cabdce679",
