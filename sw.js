@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v228-mobile-nav-clean-20261222";
+const CACHE_NAME = "asyut-aqar-shell-v229-header-actions-icons-20261222";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -81,7 +81,7 @@ const APP_SHELL = [
   "./config.js",
   "./gubabase.js?v=20261207-guest-service-intake-1",
   "./gubabase.js?v=20261203-property-video-details-1",
-  "./app.js?v=20261208-unified-header-install-1",
+  "./app.js?v=20261222-header-actions-icons-1",
   "./assets/theme/property-video-details.css?v=20261203-1",
   "./assets/theme/offer-submit-feedback.css?v=20261204-1",
   "./map.js",
@@ -96,10 +96,10 @@ const APP_SHELL = [
   "./listing-form.js?v=20261204-submit-feedback-1",
   "./tracking.js?v=20261213-region-bot-filter-1",
   "./app-shell.js?v=20261220-bottom-nav-safe-area-2",
-  "./site-nav.js?v=20261222-mobile-nav-clean-4",
+  "./site-nav.js?v=20261222-header-actions-icons-1",
   "./site-nav.js?v=20261117-persistent-auth-session-1",
   "./site-nav.js?v=know-more-20261115",
-  "./assets/theme/app-install-nav.css?v=20261222-mobile-nav-clean-4",
+  "./assets/theme/app-install-nav.css?v=20261222-header-actions-icons-1",
   "./advertiser-logos.js",
   "./admin-edits.js?v=20261203-property-video-details-1",
   "./advertiser.html",

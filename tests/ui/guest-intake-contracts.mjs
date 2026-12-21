@@ -155,7 +155,7 @@ assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requ
   sw.includes('"./buyer-requests.js?v=20261201-consent-only-1"') &&
   sw.includes('"./admin-buyer-board.js?v=20261216-consent-review-2"'),
   "The public buyer board must be linked from navigation/forms and included in the PWA shell.");
-assert.ok(sw.includes("asyut-aqar-shell-v228-mobile-nav-clean-20261222") &&
+assert.ok(sw.includes("asyut-aqar-shell-v229-header-actions-icons-20261222") &&
   sw.includes("./pwa.js?v=20261222-mobile-nav-clean-3"),
   "The service worker must install the refreshed shell containing the unified first-visit PWA script.");
 const appShellMatch = sw.match(/const APP_SHELL = \[([\s\S]*?)\];/);
@@ -170,11 +170,11 @@ assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-gu
 assert.ok(requests.includes("اعتمدتها الإدارة") && requests.includes("لا يظهر طلب العميل للعامة إلا بموافقته وبعد مراجعة الإدارة"),
   "The buyer request page must explain admin-only intake and consent-gated public summaries.");
 assert.ok(offers.includes("gubabase.js?v=20261203-property-video-details-1") &&
-  offers.includes("app.js?v=20261208-unified-header-install-1") &&
+  offers.includes("app.js?v=20261222-header-actions-icons-1") &&
   offers.includes("buyer.js?v=20261203-building-tower-1") &&
   index.includes("buyer.js?v=20261203-building-tower-1") &&
   sw.includes("./gubabase.js?v=20261203-property-video-details-1") &&
-  sw.includes("./app.js?v=20261208-unified-header-install-1") &&
+  sw.includes("./app.js?v=20261222-header-actions-icons-1") &&
   sw.includes("./buyer.js?v=20261203-building-tower-1"),
   "Guest submission helpers and forms must use matching versioned PWA assets.");
 
@@ -299,7 +299,7 @@ assert.ok(admin.includes("function serviceCard(row)") &&
   adminHtml.includes('data-guest-service-count') &&
   adminGuestCss.includes("grid-template-columns:repeat(3,minmax(0,1fr))"),
   "Guest service submissions must appear in the admin review workspace with owner approval controls.");
-assert.ok(sw.includes("asyut-aqar-shell-v228-mobile-nav-clean-20261222") &&
+assert.ok(sw.includes("asyut-aqar-shell-v229-header-actions-icons-20261222") &&
   sw.includes("./marketplace.js?v=20261207-guest-service-intake-1") &&
   sw.includes("./gubabase.js?v=20261207-guest-service-intake-1") &&
   sw.includes("./admin-guest-intake.js?v=20261215-admin-guest-intake-live-counter-1"),

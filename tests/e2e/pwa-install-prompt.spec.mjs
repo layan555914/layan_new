@@ -213,3 +213,31 @@ test("public pages share the full install action and three-column mobile navigat
     )).toBe(3);
   }
 });
+
+
+test("mobile login and add-property actions have clear icons and equal sizing", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  for (const route of ["/", "/offers.html"]) {
+    await page.goto(route);
+    const login = page.locator("#loginBtn");
+    const add = page.locator("#addOfferTop");
+    await expect(login).toBeVisible();
+    await expect(add).toBeVisible();
+    await expect(login.locator("svg.top-action-icon")).toHaveCount(1);
+    await expect(add.locator("svg.top-action-icon")).toHaveCount(1);
+    await expect(login.locator(".top-action-label")).toContainText(/تسجيل الدخول|تسجيل الخروج/);
+    await expect(add.locator(".top-action-label")).not.toBeEmpty();
+
+    const loginBox = await login.boundingBox();
+    const addBox = await add.boundingBox();
+    expect(loginBox).not.toBeNull();
+    expect(addBox).not.toBeNull();
+    expect(Math.abs(loginBox.width - addBox.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(loginBox.height - addBox.height)).toBeLessThanOrEqual(1);
+    expect(Math.abs(loginBox.y - addBox.y)).toBeLessThanOrEqual(1);
+
+    await login.locator(".top-action-label").evaluate(el => { el.textContent = "تسجيل الخروج"; });
+    await expect(login.locator("svg.top-action-icon")).toHaveCount(1);
+  }
+});

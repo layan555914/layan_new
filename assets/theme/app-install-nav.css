@@ -205,3 +205,87 @@
     grid-auto-rows: minmax(38px, auto);
   }
 }
+
+
+/* Refined account actions: clear icons, aligned labels and equal mobile buttons. */
+.topbar .top-actions #loginBtn,
+.topbar .top-actions #addOfferTop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 9px 16px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.topbar .top-actions #loginBtn .top-action-icon,
+.topbar .top-actions #addOfferTop .top-action-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.topbar .top-actions #loginBtn .top-action-label,
+.topbar .top-actions #addOfferTop .top-action-label {
+  display: inline-block;
+  min-width: 0;
+}
+
+@media (max-width: 560px) {
+  html[dir="rtl"] body header.topbar .top-actions:has(> #loginBtn):has(> #addOfferTop) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  html[dir="rtl"] body header.topbar .top-actions:has(> #loginBtn):has(> #addOfferTop) > #addOfferTop,
+  html[dir="rtl"] body header.topbar .top-actions:has(> #loginBtn):has(> #addOfferTop) > #loginBtn {
+    grid-row: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 46px !important;
+    padding: 8px 6px !important;
+    gap: 7px !important;
+    font-size: 13px !important;
+    border-radius: 13px !important;
+  }
+
+  html[dir="rtl"] body header.topbar .top-actions:has(> #loginBtn):has(> #addOfferTop) > #addOfferTop {
+    grid-column: 1 !important;
+  }
+
+  html[dir="rtl"] body header.topbar .top-actions:has(> #loginBtn):has(> #addOfferTop) > #loginBtn {
+    grid-column: 2 !important;
+  }
+
+  html[dir="rtl"] body header.topbar .top-actions #loginBtn .top-action-icon,
+  html[dir="rtl"] body header.topbar .top-actions #addOfferTop .top-action-icon {
+    width: 21px;
+    height: 21px;
+    flex-basis: 21px;
+  }
+}
+
+@media (max-width: 380px) {
+  html[dir="rtl"] body header.topbar .top-actions:has(> #loginBtn):has(> #addOfferTop) {
+    gap: 6px !important;
+  }
+
+  html[dir="rtl"] body header.topbar .top-actions:has(> #loginBtn):has(> #addOfferTop) > #addOfferTop,
+  html[dir="rtl"] body header.topbar .top-actions:has(> #loginBtn):has(> #addOfferTop) > #loginBtn {
+    gap: 5px !important;
+    padding-inline: 4px !important;
+    font-size: 12px !important;
+  }
+}

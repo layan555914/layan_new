@@ -103,7 +103,7 @@ assert.ok(featuredPageSource.includes('featuredRows("featured_services", "market
 assert.doesNotMatch(featuredPageSource, /SERVICE_CATEGORIES/, "all approved service categories must be eligible for admin featured placement");
 assert.ok(featuredHtml.includes("./featured.js?v=20261215-compact-badge-1"), "featured page must load the refreshed featured-card script after badge changes");
 const sw = read("sw.js");
-assert.ok(sw.includes("asyut-aqar-shell-v228-mobile-nav-clean-20261222") &&
+assert.ok(sw.includes("asyut-aqar-shell-v229-header-actions-icons-20261222") &&
   sw.includes("./admin-guest-intake.js?v=20261215-admin-guest-intake-live-counter-1"),
   "service worker cache must retain guest service intake assets in the refreshed PWA shell");
 assert.ok(sw.includes("content-placements.js?v=20261202-1"), "public placement helper must be cached");
@@ -184,6 +184,8 @@ const installNavCss = read("assets/theme/app-install-nav.css");
 const homeMobileHeaderCss = read("assets/theme/home-mobile-header-refine.css");
 const pwaSource = read("pwa.js");
 const siteNavSource = read("site-nav.js");
+const appActionSource = read("app.js");
+const appActionCss = read("assets/theme/app-install-nav.css");
 assert.ok(installShellCss.includes('html[dir="rtl"] header.topbar > .brand-install-group > .install-app-banner') &&
   installShellCss.includes("transform: translateX(-4px) !important") &&
   installNavCss.includes("transform:translateX(-4px)") &&
@@ -197,8 +199,8 @@ assert.ok(installNavCss.includes("grid-template-columns: repeat(3, minmax(0, 1fr
   installNavCss.includes("min-height: 38px !important") &&
   pwaSource.includes("install-app.css?v=20261222-mobile-nav-clean-3") &&
   siteNavSource.includes("app-install-nav.css") &&
-  siteNavSource.includes("v=20261222-mobile-nav-clean-4") &&
-  sw.includes("app-install-nav.css?v=20261222-mobile-nav-clean-4") &&
+  siteNavSource.includes("v=20261222-header-actions-icons-1") &&
+  sw.includes("app-install-nav.css?v=20261222-header-actions-icons-1") &&
   sw.includes("install-app.css?v=20261222-mobile-nav-clean-3"),
   "The refreshed install alignment styles must be loaded and included in the PWA shell.");
 
@@ -208,4 +210,8 @@ assert.ok(installNavCss.includes("grid-template-columns: repeat(3, minmax(0, 1fr
   !installShellCss.includes("consistent two-column layout") &&
   !homeMobileHeaderCss.includes("Pin Favorites into the left cell"),
   "Mobile navigation must flow naturally into three compact rows without fixed extra rows.");
+assert.ok(appActionSource.includes('const label = button.querySelector(".top-action-label")') &&
+  appActionCss.includes(".topbar .top-actions #loginBtn .top-action-icon") &&
+  appActionCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important"),
+  "Login and add-property actions must retain their icons and share a balanced mobile row.");
 console.log("Unified content placement contracts passed.");
