@@ -72,28 +72,6 @@
 }
 
 
-/* Sign-in entry: two balanced actions on one row, without a second signup CTA. */
-@media (max-width: 560px) {
-  body.page-home header.topbar .top-actions {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    align-items: stretch !important;
-    width: 100% !important;
-  }
-  html body.page-home header.topbar .top-actions #addOfferTop:not([hidden]) {
-    grid-column: 1 !important;
-    grid-row: 1 !important;
-    width: 100% !important;
-  }
-  html body.page-home header.topbar .top-actions #loginBtn:not([hidden]) {
-    grid-column: 2 !important;
-    grid-row: 1 !important;
-    justify-self: stretch !important;
-    width: 100% !important;
-    max-width: none !important;
-  }
-}
-
 /* Email + six-digit code dialog: calm, focused, and mobile-friendly. */
 .auth-dialog {
   box-sizing: border-box;
