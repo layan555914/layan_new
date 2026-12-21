@@ -256,3 +256,24 @@
     font-size: 10.5px !important;
   }
 }
+
+
+/* Clear legacy homepage fixed row/column placements: all nine links form 3x3. */
+@media (max-width: 520px) {
+  html[dir="rtl"] body.page-home header.topbar nav:not(.has-admin-entry) > a,
+  html[dir="rtl"] body.page-home header.topbar nav.has-admin-entry > a,
+  html[dir="rtl"] body header.info-topbar nav > a,
+  html[dir="rtl"] body header.app-install-topbar nav > a {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    justify-self: stretch !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  html[dir="rtl"] body.page-home header.topbar nav:not(.has-admin-entry) {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-auto-flow: row !important;
+    grid-auto-rows: minmax(38px, auto);
+  }
+}
