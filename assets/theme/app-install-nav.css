@@ -147,9 +147,9 @@
     grid-row: auto !important;
   }
 
-  /* On the public header, keep Favorites beside Know more; center the directory link below. */
-  html body.page-home header.topbar nav:not(:has(> #adminDashboardLink:not([hidden])))
-    > a[href$="favorites.html"] {
+  /* Public visitors: pair Know more with Favorites; center the directory entry below. */
+  html body.page-home header.topbar nav:not(.has-admin-entry)
+    > a[href$="know-more.html"] {
     grid-column: 1 !important;
     grid-row: 4 !important;
     justify-self: stretch !important;
@@ -157,7 +157,16 @@
     max-width: none !important;
   }
 
-  html body.page-home header.topbar nav:not(:has(> #adminDashboardLink:not([hidden])))
+  html body.page-home header.topbar nav:not(.has-admin-entry)
+    > a[href$="favorites.html"] {
+    grid-column: 2 !important;
+    grid-row: 4 !important;
+    justify-self: stretch !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  html body.page-home header.topbar nav:not(.has-admin-entry)
     > a[href$="directory.html"] {
     grid-column: 1 / -1 !important;
     grid-row: 5 !important;
