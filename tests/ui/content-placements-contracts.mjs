@@ -105,7 +105,7 @@ assert.ok(featuredPageSource.includes('featuredRows("featured_services", "market
 assert.doesNotMatch(featuredPageSource, /SERVICE_CATEGORIES/, "all approved service categories must be eligible for admin featured placement");
 assert.ok(featuredHtml.includes("./featured.js?v=20261215-compact-badge-1"), "featured page must load the refreshed featured-card script after badge changes");
 const sw = read("sw.js");
-assert.ok(sw.includes("asyut-aqar-shell-v235-offers-mobile-clean-20261221") &&
+assert.ok(sw.includes("asyut-aqar-shell-v236-offers-mobile-clean-20261221") &&
   sw.includes("./admin-guest-intake.js?v=20261215-admin-guest-intake-live-counter-1"),
   "service worker cache must retain guest service intake assets in the refreshed PWA shell");
 assert.ok(sw.includes("content-placements.js?v=20261202-1"), "public placement helper must be cached");
@@ -218,7 +218,7 @@ assert.ok(appActionSource.includes('const label = button.querySelector(".top-act
   homeMobileHeaderCss.includes("height: 50px !important") &&
   homeMobileHeaderCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important"),
   "Login and add-property actions must retain their icons and share a balanced mobile row.");
-assert.ok(offersHtml.includes("offers-mobile-refine.css?v=20261221-offers-header-1") &&
+assert.ok(offersHtml.includes("offers-mobile-refine.css?v=20261221-offers-header-2") &&
   offersHtml.includes('fill="none" stroke="currentColor"') &&
   offersHtml.includes('id="loginBtn"') && offersHtml.includes('id="addOfferTop"') &&
   offersMobileCss.includes("body.page-offers header.topbar .top-actions") &&
