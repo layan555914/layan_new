@@ -327,3 +327,10 @@ header.app-install-topbar > .brand-install-group #installAppBtn {
 html[dir="rtl"] .brand-install-group #installAppBtn {
   transform: translateX(-4px) !important;
 }
+
+/* The header's compact layout must not override the native hidden state. */
+html[dir="rtl"] header.topbar > .brand-install-group > .install-app-banner[hidden],
+html[dir="rtl"] header.info-topbar > .brand-install-group > .install-app-banner[hidden],
+html[dir="rtl"] header.app-install-topbar > .brand-install-group > .install-app-banner[hidden] {
+  display: none !important;
+}

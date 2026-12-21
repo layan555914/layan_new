@@ -14,7 +14,7 @@
     if (document.querySelector('link[data-asyut-install-style]')) return;
     const style = document.createElement("link");
     style.rel = "stylesheet";
-    style.href = appAssetUrl("./assets/theme/install-app.css?v=20261220-mobile-align-4");
+    style.href = appAssetUrl("./assets/theme/install-app.css?v=20261208-unified-header-install-1");
     style.dataset.asyutInstallStyle = "true";
     document.head.appendChild(style);
   };
@@ -27,19 +27,15 @@
   };
   const ensureInstallBanner = () => {
     let element = document.getElementById("installAppBanner");
-    if (!element) {
-      if (!document.body) return null;
-      element = document.createElement("div");
-      element.id = "installAppBanner";
-      element.hidden = true;
-      document.body.prepend(element);
-    }
+    if (element || !document.body) return element;
+    element = document.createElement("div");
     element.className = "install-app-banner";
+    element.id = "installAppBanner";
+    element.hidden = true;
     element.innerHTML = '<img class="install-app-icon" src="' + appAssetUrl("./assets/brand/icon-192.png") + '" alt="" width="44" height="44">'
       + '<span><strong>تطبيق أسيوط عقار</strong><small>تصفح العقارات والخدمات وافتح المنصة من شاشة موبايلك</small></span>'
-      + '<button class="btn btn-gold" id="installAppBtn" type="button" aria-label="تثبيت تطبيق أسيوط عقار">'
-      + '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 3v11m-4-4 4 4 4-4M5 17v3h14v-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-      + '<span>تثبيت التطبيق</span></button>';
+      + '<button class="btn btn-gold" id="installAppBtn" type="button">تثبيت التطبيق</button>';
+    document.body.prepend(element);
     return element;
   };
   ensureInstallStyles();

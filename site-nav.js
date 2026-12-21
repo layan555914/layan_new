@@ -130,54 +130,29 @@
   // Keep typography as the final visual layer so heading sizes override the shared theme.
   document.head.appendChild(typographySystem);
 
-
-  // Shared SVG icons: no external font dependency or platform-specific glyphs.
-  const NAV_ICONS = {
-    home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
-    property:'<path d="M3 21V8l9-5 9 5v13M7 21v-7h10v7M8 9h.01M12 9h.01M16 9h.01"/>',
-    requests:'<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>',
-    services:'<path d="M14 6a5 5 0 0 0-6.7 6.7L3 17l4 4 4.3-4.3A5 5 0 0 0 18 10l-3 3-3-1-1-3z"/>',
-    companies:'<path d="M3 21h18M5 21V5h14v16M9 8h2m2 0h2M9 12h2m2 0h2M10 21v-4h4v4"/>',
-    featured:'<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
-    directory:'<path d="M4 21V5l8-3 8 3v16M8 21v-5h8v5M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01"/>',
-    info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
-    favorites:'<path d="m12 20-1.4-1.3C5.5 14 2 10.8 2 7a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 3.8-3.5 7-8.6 11.7z"/>'
-  };
-  function navIcon(name) {
-    return '<svg class="site-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (NAV_ICONS[name] || NAV_ICONS.info) + '</svg>';
-  }
-  if (!document.querySelector('link[data-asyut-icons="global"]')) {
-    const iconStyles = document.createElement("link");
-    iconStyles.rel = "stylesheet";
-    const script = Array.from(document.scripts).find(item => item.src.includes("site-nav.js"));
-    iconStyles.href = (script ? new URL("assets/theme/sitewide-icons.css", script.src).href : "/assets/theme/sitewide-icons.css") + "?v=20261217-2";
-    iconStyles.dataset.asyutIcons = "global";
-    document.head.appendChild(iconStyles);
-  }
-
   // ---------- 1) unified menu ----------
   const firstHref = (nav.querySelector("a") || {}).getAttribute?.("href") || "./";
   const prefix = /^\.\.\//.test(firstHref) ? "../" : "./";
   const LINKS = [
-    ["", "الرئيسية", "home", ["", "index.html"]],
-    ["offers.html", "العقارات", "property", ["offers.html", "property.html"]],
-    ["buyer-requests.html", "طلبات العملاء", "requests", ["buyer-requests.html"]],
-    ["marketplace.html", "سوق الخدمات", "services", ["marketplace.html"]],
-    ["companies.html", "الشركات العقارية", "companies", ["companies.html", "company.html"]],
-    ["featured.html", "الإعلانات المميزة", "featured", ["featured.html"]],
-    ["directory.html", "الدليل العقاري", "directory", ["directory.html"]],
-    ["know-more.html", "اعرف أكثر", "info", ["know-more.html"]],
-    ["favorites.html", "المفضلة", "favorites", ["favorites.html"]]
+    ["", "الرئيسية", ["", "index.html"]],
+    ["offers.html", "العقارات", ["offers.html", "property.html"]],
+    ["buyer-requests.html", "☷ طلبات العملاء", ["buyer-requests.html"]],
+    ["marketplace.html", "سوق الخدمات", ["marketplace.html"]],
+    ["companies.html", "الشركات العقارية", ["companies.html", "company.html"]],
+    ["featured.html", "الإعلانات المميزة", ["featured.html"]],
+    ["directory.html", "الدليل العقاري", ["directory.html"]],
+    ["know-more.html", "اعرف أكثر", ["know-more.html"]],
+    ["favorites.html", "المفضلة", ["favorites.html"]]
   ];
   const inAreas = /\/areas\//.test(location.pathname);
   const page = inAreas ? "areas" : (location.pathname.split("/").pop() || "");
   const existingActive = nav.querySelector("a.active, a[aria-current='page']");
   const activeHref = existingActive ? (existingActive.getAttribute("href") || "").replace(/^\.\.?\//, "") : null;
   const frag = document.createDocumentFragment();
-  LINKS.forEach(([href, label, icon, pages]) => {
+  LINKS.forEach(([href, label, pages]) => {
     const a = document.createElement("a");
     a.href = prefix + href;
-    a.innerHTML = navIcon(icon) + '<span class="site-nav-label">' + label + '</span>';
+    a.textContent = label;
     const isActive = activeHref !== null ? activeHref === href : pages.includes(page);
     if (isActive) { a.className = "active"; a.setAttribute("aria-current", "page"); }
     frag.appendChild(a);
@@ -195,7 +170,7 @@
   if (!document.querySelector('link[data-asyut-install-nav="true"]')) {
     const installNavStyles = document.createElement("link");
     installNavStyles.rel = "stylesheet";
-    installNavStyles.href = appAssetUrl("assets/theme/app-install-nav.css") + "?v=20261220-mobile-align-3";
+    installNavStyles.href = appAssetUrl("assets/theme/app-install-nav.css") + "?v=20261217-mobile-header-balance-3";
     installNavStyles.dataset.asyutInstallNav = "true";
     document.head.appendChild(installNavStyles);
   }
@@ -214,7 +189,7 @@
   const hasPwaScript = Array.from(document.scripts).some(script => script.src.includes("pwa.js"));
   if (!window.__asyutPwa && !hasPwaScript && !document.querySelector("script[data-asyut-pwa-loader]")) {
     const pwaLoader = document.createElement("script");
-    pwaLoader.src = appAssetUrl("pwa.js") + "?v=20261220-mobile-align-4";
+    pwaLoader.src = appAssetUrl("pwa.js") + "?v=20261208-unified-header-install-1";
     pwaLoader.async = false;
     pwaLoader.dataset.asyutPwaLoader = "true";
     document.head.appendChild(pwaLoader);
@@ -229,7 +204,7 @@
   }
   admin.className = "nav-admin";
   admin.href = prefix + "admin.html";
-  admin.innerHTML = navIcon("featured") + '<span class="site-nav-label">لوحة الإدارة</span>';
+  admin.innerHTML = '<i aria-hidden="true">★</i>لوحة الإدارة';
   nav.prepend(admin);
   // admin-entry.js (on some pages) may also reveal it; both use the same server check.
 

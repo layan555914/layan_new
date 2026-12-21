@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v217-bottom-nav-spacing-20261220";
+const CACHE_NAME = "asyut-aqar-shell-v218-install-hidden-state-20261221";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -108,7 +108,7 @@ const APP_SHELL = [
   "./manifest.json",
   "./pwa.js?v=20261220-mobile-align-4",
   "./assets/theme/home-footer-opportunities-compact.css?v=20261208-home-install-no-dismiss-3",
-  "./assets/theme/install-app.css?v=20261220-mobile-align-4",
+  "./assets/theme/install-app.css?v=20261221-hidden-state-1",
   "./icon.svg",
   "./assets/build/home.min.css?v=324ba89cabdce679",
   "./assets/build/companies.min.css?v=d0d6846f715691ed",

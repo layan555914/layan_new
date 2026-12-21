@@ -11,7 +11,7 @@
   // first-visit install flow even when that page does not include pwa.js explicitly.
   if (!window.__asyutPwa && !Array.from(document.scripts).some(script => /(?:^|\/)pwa\.js(?:[?#]|$)/.test(script.src))) {
     const pwa = document.createElement("script");
-    pwa.src = new URL("/pwa.js?v=20261220-mobile-align-4", location.href).href;
+    pwa.src = new URL("/pwa.js?v=20261207-first-visit-install-2", location.href).href;
     pwa.async = false;
     document.head.appendChild(pwa);
   }
@@ -87,48 +87,28 @@
 
 
   const ITEMS = [
-    { href: "./", match: /^\/?(index\.html)?$/, icon: "home", label: "الرئيسية" },
-    { href: "./offers.html", match: /offers|property|advertiser|areas\/|ads\//, icon: "property", label: "العقارات" },
-    { href: "./marketplace.html", match: /marketplace|companies|company|directory/, icon: "services", label: "الخدمات" },
-    { href: "./favorites.html", match: /favorites|my-listings/, icon: "favorites", label: "المفضلة" }
+    { href: "./", match: /^\/?(index\.html)?$/, icon: "⌂", label: "الرئيسية" },
+    { href: "./offers.html", match: /offers|property|advertiser|areas\/|ads\//, icon: "▦", label: "العقارات" },
+    { href: "./marketplace.html", match: /marketplace|companies|company|directory/, icon: "◇", label: "الخدمات" },
+    { href: "./favorites.html", match: /favorites|my-listings/, icon: "☆", label: "المفضلة" }
   ];
 
-  // Reserve enough scroll space for the fixed bottom navigation on every public page.
-  // This shared rule also covers pages with a navigation bar already present in their HTML.
-  if (!document.getElementById("aaBottomNavSafeSpacingStyle")) {
-    const style = document.createElement("style");
-    style.id = "aaBottomNavSafeSpacingStyle";
-    style.textContent = "@media (max-width:700px){body.has-appnav{padding-bottom:calc(84px + env(safe-area-inset-bottom)) !important}}";
-    document.head.appendChild(style);
-  }
-
   function mountNav() {
-    const existingNav = document.querySelector(".mobile-nav, .aa-appnav");
-    if (existingNav) { document.body.classList.add("has-appnav"); return; }
-    if (document.body.classList.contains("no-appnav")) return;
+    if (document.querySelector(".mobile-nav") || document.body.classList.contains("no-appnav")) return;
     const path = location.pathname.replace(/^\/+/, "");
     const nav = document.createElement("nav");
     nav.className = "mobile-nav aa-appnav";
     nav.setAttribute("aria-label", "التنقل السريع");
     nav.innerHTML = ITEMS.map(item => {
       const current = item.match.test(path);
-      return `<a href="${item.href}"${current ? ' aria-current="page" class="is-current"' : ""}><span data-asyut-icon="${item.icon}" aria-hidden="true"></span><small>${item.label}</small></a>`;
-    }).join("") + '<button type="button" class="aa-appnav-add"><span data-asyut-icon="add" aria-hidden="true"></span><small>أضف عرضك</small></button>';
+      return `<a href="${item.href}"${current ? ' aria-current="page" class="is-current"' : ""}><span aria-hidden="true">${item.icon}</span><small>${item.label}</small></a>`;
+    }).join("") + '<button type="button" class="aa-appnav-add"><span aria-hidden="true">＋</span><small>أضف عرضك</small></button>';
     nav.querySelector(".aa-appnav-add").addEventListener("click", () => {
       const opener = document.querySelector("#addOfferTop, [data-open-add-offer], #heroAdd");
       if (opener) opener.click(); else location.href = "./?add=1";
     });
     document.body.appendChild(nav);
     document.body.classList.add("has-appnav");
-  }
-
-
-  function loadSitewideIcons() {
-    if (document.querySelector('script[data-asyut-icons-loader]')) return;
-    const script = document.createElement("script");
-    script.src = new URL("/assets/theme/sitewide-icons.js?v=20261220-icons-unified-1", location.href).href;
-    script.dataset.asyutIconsLoader = "true";
-    document.head.appendChild(script);
   }
 
   function keepUpdated() {
@@ -253,7 +233,7 @@
   }
 
   const start = () => {
-    mountNav(); loadSitewideIcons(); keepUpdated(); mountMyListings(); mountAuthEntry(); ensureAccountProfile();
+    mountNav(); keepUpdated(); mountMyListings(); mountAuthEntry(); ensureAccountProfile();
     const refresh = () => { mountMyListings(); mountAuthEntry(); };
     window.addEventListener("layan:auth-ready", refresh);
     window.addEventListener("layan-auth-state-changed", refresh);
