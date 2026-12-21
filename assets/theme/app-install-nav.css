@@ -105,10 +105,6 @@
     font-size: 11px !important;
   }
 
-  /* Favorites remains available in the fixed bottom bar. */
-  html[dir="rtl"] body.page-home header.topbar nav > a[href="./favorites.html"] {
-    display: none !important;
-  }
 }
 
 @media (max-width: 380px) {
