@@ -46,6 +46,63 @@
     border-radius: 14px !important;
     font-size: 14px !important;
   }
+  /* Keep the two main account actions compact and on one line. */
+  body.page-home header.topbar .top-actions > #loginBtn,
+  body.page-home header.topbar .top-actions > #addOfferTop {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 50px !important;
+    min-height: 50px !important;
+    max-height: 50px !important;
+    padding: 6px 8px !important;
+    border-radius: 12px !important;
+    font-size: 12.5px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+  }
+  body.page-home header.topbar .top-actions > #loginBtn .top-action-icon,
+  body.page-home header.topbar .top-actions > #addOfferTop .top-action-icon {
+    display: block !important;
+    box-sizing: border-box !important;
+    flex: 0 0 19px !important;
+    width: 19px !important;
+    min-width: 19px !important;
+    max-width: 19px !important;
+    height: 19px !important;
+    min-height: 19px !important;
+    max-height: 19px !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.8 !important;
+  }
+  body.page-home header.topbar .top-actions > #loginBtn .top-action-icon path,
+  body.page-home header.topbar .top-actions > #addOfferTop .top-action-icon path {
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.8 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+  }
+  body.page-home header.topbar .top-actions > #loginBtn .top-action-label,
+  body.page-home header.topbar .top-actions > #addOfferTop .top-action-label {
+    display: block !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    font-size: 12.5px !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
   body.page-home header.topbar nav {
     gap: 7px !important;
     margin: 0 !important;
@@ -69,6 +126,26 @@
   body.page-home header.topbar { padding-inline: 10px !important; gap: 10px !important; }
   body.page-home header.topbar nav a { font-size: 11.5px !important; }
   body.page-home header.topbar .install-app-banner #installAppBtn { font-size: 10.5px !important; padding-inline: 8px !important; }
+  body.page-home header.topbar .top-actions > #loginBtn,
+  body.page-home header.topbar .top-actions > #addOfferTop {
+    height: 46px !important;
+    min-height: 46px !important;
+    max-height: 46px !important;
+    gap: 5px !important;
+    padding-inline: 6px !important;
+    font-size: 11.5px !important;
+  }
+  body.page-home header.topbar .top-actions > #loginBtn .top-action-icon,
+  body.page-home header.topbar .top-actions > #addOfferTop .top-action-icon {
+    flex-basis: 17px !important;
+    width: 17px !important;
+    min-width: 17px !important;
+    max-width: 17px !important;
+    height: 17px !important;
+    min-height: 17px !important;
+    max-height: 17px !important;
+  }
+
 }
 
 
