@@ -48,90 +48,15 @@
 }
 
 
-/* Mobile homepage header: preserve the requested install-button shift without
-   letting it collide with the brand; keep actions and navigation evenly spaced. */
-@media (max-width: 520px) {
-  html body.page-home header.topbar > .brand-install-group {
-    gap: 22px !important;
-  }
-
-  html body.page-home header.topbar .top-actions {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    align-items: stretch;
-    width: 100%;
-  }
-
-  html body.page-home header.topbar .top-actions #loginBtn {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-self: center;
-    width: min(100%, 320px);
-  }
-
-  html body.page-home header.topbar nav {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    align-items: stretch;
-    justify-content: stretch;
-    gap: 8px !important;
-    width: 100%;
-  }
-
-  html body.page-home header.topbar nav a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 0;
-    min-height: 44px;
-    padding: 8px 5px !important;
-    line-height: 1.4 !important;
-    text-align: center;
-    overflow-wrap: anywhere;
-  }
-}
-
-@media (max-width: 380px) {
-  html body.page-home header.topbar > .brand-install-group {
-    gap: 14px !important;
-  }
-
-  html body.page-home header.topbar .top-actions {
-    gap: 7px !important;
-  }
-
-  html body.page-home header.topbar nav {
-    gap: 6px !important;
-  }
-
-  html body.page-home header.topbar nav a {
-    padding-inline: 3px !important;
-    font-size: 12px !important;
-  }
-}
-
-
-/* Keep account actions balanced without changing the mobile menu grid. */
-@media (max-width: 520px) {
-  html body.page-home header.topbar .top-actions #myListingsLink:not([hidden]) {
-    grid-column: 1 / -1 !important;
-    grid-row: 2 !important;
-    justify-self: center !important;
-    width: min(100%, 180px) !important;
-    max-width: 180px !important;
-  }
-}
-
-/* Compact three-column mobile navigation across all public page headers. */
+/* One source of truth for compact mobile navigation and account actions. */
 @media (max-width: 520px) {
   html[dir="rtl"] body header.topbar nav,
   html[dir="rtl"] body header.info-topbar nav,
   html[dir="rtl"] body header.app-install-topbar nav {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    grid-auto-flow: row;
+    grid-auto-flow: row !important;
     align-items: stretch;
-    justify-content: stretch;
     gap: 6px !important;
     width: 100%;
     min-width: 0;
@@ -148,6 +73,7 @@
     width: 100% !important;
     min-width: 0 !important;
     min-height: 38px !important;
+    max-width: none !important;
     padding: 5px 3px !important;
     font-size: 11.5px !important;
     line-height: 1.25 !important;
@@ -168,14 +94,52 @@
     flex: 0 0 13px;
   }
 
+  html[dir="rtl"] body.page-home header.topbar .top-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  html[dir="rtl"] body.page-home header.topbar .top-actions > #addOfferTop,
+  html[dir="rtl"] body.page-home header.topbar .top-actions > #loginBtn {
+    grid-row: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 44px !important;
+    padding: 8px 6px !important;
+    gap: 7px !important;
+    font-size: 13px !important;
+    border-radius: 13px !important;
+    white-space: nowrap;
+  }
+
+  html[dir="rtl"] body.page-home header.topbar .top-actions > #addOfferTop { grid-column: 1 !important; }
+  html[dir="rtl"] body.page-home header.topbar .top-actions > #loginBtn { grid-column: 2 !important; }
+
+  html[dir="rtl"] body.page-home header.topbar .top-actions > #myListingsLink:not([hidden]),
+  html[dir="rtl"] body.page-home header.topbar .top-actions > #adminDashboardLink:not([hidden]) {
+    grid-column: 1 / -1 !important;
+    justify-self: center !important;
+    width: min(100%, 180px) !important;
+    max-width: 180px !important;
+  }
+
+  html[dir="rtl"] body.page-home header.topbar .top-actions > #myListingsLink:not([hidden]) {
+    grid-row: 2 !important;
+  }
+
+  html[dir="rtl"] body.page-home header.topbar .top-actions > #adminDashboardLink:not([hidden]) {
+    grid-row: 3 !important;
+  }
 }
 
 @media (max-width: 380px) {
   html[dir="rtl"] body header.topbar nav,
   html[dir="rtl"] body header.info-topbar nav,
-  html[dir="rtl"] body header.app-install-topbar nav {
-    gap: 5px !important;
-  }
+  html[dir="rtl"] body header.app-install-topbar nav { gap: 5px !important; }
+
   html[dir="rtl"] body header.topbar nav > a,
   html[dir="rtl"] body header.info-topbar nav > a,
   html[dir="rtl"] body header.app-install-topbar nav > a {
@@ -183,49 +147,29 @@
     padding-inline: 2px !important;
     font-size: 10.5px !important;
   }
-}
 
-
-/* Clear legacy homepage fixed row/column placements: all nine links form 3x3. */
-@media (max-width: 520px) {
-  html[dir="rtl"] body.page-home header.topbar nav:not(.has-admin-entry) > a,
-  html[dir="rtl"] body.page-home header.topbar nav.has-admin-entry > a,
-  html[dir="rtl"] body header.info-topbar nav > a,
-  html[dir="rtl"] body header.app-install-topbar nav > a {
-    grid-column: auto !important;
-    grid-row: auto !important;
-    justify-self: stretch !important;
-    width: 100% !important;
-    max-width: none !important;
-  }
-
-  html[dir="rtl"] body.page-home header.topbar nav:not(.has-admin-entry) {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    grid-auto-flow: row !important;
-    grid-auto-rows: minmax(38px, auto);
+  html[dir="rtl"] body.page-home header.topbar .top-actions {
+    gap: 6px !important;
   }
 }
 
-
-/* Refined account actions: clear icons, aligned labels and equal mobile buttons. */
+/* Consistent inline icons for the two primary homepage actions. */
 .topbar .top-actions #loginBtn,
 .topbar .top-actions #addOfferTop {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  min-height: 46px;
-  padding: 9px 16px;
+  gap: 8px;
+  min-height: 44px;
   line-height: 1.25;
-  white-space: nowrap;
 }
 
 .topbar .top-actions #loginBtn .top-action-icon,
 .topbar .top-actions #addOfferTop .top-action-icon {
   display: block;
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -237,55 +181,4 @@
 .topbar .top-actions #addOfferTop .top-action-label {
   display: inline-block;
   min-width: 0;
-}
-
-@media (max-width: 560px) {
-  html[dir="rtl"] body header.topbar .top-actions:has(> #loginBtn):has(> #addOfferTop) {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    align-items: stretch !important;
-    justify-content: stretch !important;
-    gap: 8px !important;
-    width: 100% !important;
-  }
-
-  html[dir="rtl"] body header.topbar .top-actions:has(> #loginBtn):has(> #addOfferTop) > #addOfferTop,
-  html[dir="rtl"] body header.topbar .top-actions:has(> #loginBtn):has(> #addOfferTop) > #loginBtn {
-    grid-row: 1 !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    min-height: 46px !important;
-    padding: 8px 6px !important;
-    gap: 7px !important;
-    font-size: 13px !important;
-    border-radius: 13px !important;
-  }
-
-  html[dir="rtl"] body header.topbar .top-actions:has(> #loginBtn):has(> #addOfferTop) > #addOfferTop {
-    grid-column: 1 !important;
-  }
-
-  html[dir="rtl"] body header.topbar .top-actions:has(> #loginBtn):has(> #addOfferTop) > #loginBtn {
-    grid-column: 2 !important;
-  }
-
-  html[dir="rtl"] body header.topbar .top-actions #loginBtn .top-action-icon,
-  html[dir="rtl"] body header.topbar .top-actions #addOfferTop .top-action-icon {
-    width: 21px;
-    height: 21px;
-    flex-basis: 21px;
-  }
-}
-
-@media (max-width: 380px) {
-  html[dir="rtl"] body header.topbar .top-actions:has(> #loginBtn):has(> #addOfferTop) {
-    gap: 6px !important;
-  }
-
-  html[dir="rtl"] body header.topbar .top-actions:has(> #loginBtn):has(> #addOfferTop) > #addOfferTop,
-  html[dir="rtl"] body header.topbar .top-actions:has(> #loginBtn):has(> #addOfferTop) > #loginBtn {
-    gap: 5px !important;
-    padding-inline: 4px !important;
-    font-size: 12px !important;
-  }
 }
