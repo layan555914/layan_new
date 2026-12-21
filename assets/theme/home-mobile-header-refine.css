@@ -36,9 +36,31 @@
     padding: 7px 12px !important;
     font-size: 12px !important;
   }
+  /* One source of truth for the homepage actions on mobile. */
   body.page-home header.topbar .top-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: auto auto;
+    align-items: stretch !important;
+    width: 100% !important;
     gap: 8px !important;
     margin: 0 !important;
+  }
+  body.page-home header.topbar .top-actions > #addOfferTop:not([hidden]) {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+  }
+  body.page-home header.topbar .top-actions > #loginBtn:not([hidden]) {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+  }
+  body.page-home header.topbar .top-actions > #myListingsLink:not([hidden]) {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    justify-self: center !important;
+    width: min(100%, 320px) !important;
   }
   body.page-home header.topbar .top-actions > a:not([hidden]) {
     min-height: 42px !important;
@@ -147,7 +169,6 @@
   }
 
 }
-
 
 /* Email + six-digit code dialog: calm, focused, and mobile-friendly. */
 .auth-dialog {
@@ -279,5 +300,4 @@
   .auth-dialog { padding: 19px; border-radius: 20px; }
   .auth-dialog .auth-title { font-size: 19px; }
 }
-
 
