@@ -199,8 +199,8 @@ assert.ok(installNavCss.includes("grid-template-columns: repeat(3, minmax(0, 1fr
   installNavCss.includes("min-height: 38px !important") &&
   pwaSource.includes("install-app.css?v=20261222-mobile-nav-clean-3") &&
   siteNavSource.includes("app-install-nav.css") &&
-  siteNavSource.includes("v=20261222-header-actions-icons-1") &&
-  sw.includes("app-install-nav.css?v=20261222-header-actions-icons-1") &&
+  siteNavSource.includes("v=20261222-mobile-actions-6") &&
+  sw.includes("app-install-nav.css?v=20261222-mobile-actions-6") &&
   sw.includes("install-app.css?v=20261222-mobile-nav-clean-3"),
   "The refreshed install alignment styles must be loaded and included in the PWA shell.");
 
@@ -211,7 +211,8 @@ assert.ok(installNavCss.includes("grid-template-columns: repeat(3, minmax(0, 1fr
   !homeMobileHeaderCss.includes("Pin Favorites into the left cell"),
   "Mobile navigation must flow naturally into three compact rows without fixed extra rows.");
 assert.ok(appActionSource.includes('const label = button.querySelector(".top-action-label")') &&
-  appActionCss.includes(".topbar .top-actions #loginBtn .top-action-icon") &&
+  appActionCss.includes(".top-actions > #loginBtn .top-action-icon") &&
+  appActionCss.includes(".top-actions > #addOfferTop .top-action-icon") &&
   appActionCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important"),
   "Login and add-property actions must retain their icons and share a balanced mobile row.");
 console.log("Unified content placement contracts passed.");
