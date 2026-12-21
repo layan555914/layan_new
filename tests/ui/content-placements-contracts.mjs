@@ -193,8 +193,8 @@ assert.ok(installShellCss.includes('html[dir="rtl"] header.topbar > .brand-insta
   "The install action must shift slightly left on mobile across shared, information, and homepage headers.");
 assert.ok(pwaSource.includes("install-app.css?v=20261221-install-left-1") &&
   siteNavSource.includes("app-install-nav.css") &&
-  siteNavSource.includes("v=20261221-install-left-1") &&
-  sw.includes("app-install-nav.css?v=20261221-install-left-1") &&
+  siteNavSource.includes("v=20261221-home-buttons-balanced-1") &&
+  sw.includes("app-install-nav.css?v=20261221-home-buttons-balanced-1") &&
   sw.includes("install-app.css?v=20261221-install-left-1"),
   "The refreshed install alignment styles must be loaded and included in the PWA shell.");
 
