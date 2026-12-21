@@ -159,16 +159,17 @@ test("homepage mobile actions and navigation are arranged in balanced pairs", as
   expect(Math.abs(knowMore.y - favorites.y)).toBeLessThanOrEqual(1);
   expect(Math.abs(knowMore.x - favorites.x)).toBeGreaterThan(20);
 
-  // Public visitors should see Favorites paired with Know more, not isolated on a final row.
+  // Public visitors should see Favorites paired with Know more, with Directory centered below.
   await page.locator("#adminDashboardLink").evaluate(el => { el.hidden = true; });
-  await expect.poll(async () => {
-    const know = await nav.locator('a[href$="know-more.html"]').boundingBox();
-    const fav = await nav.locator('a[href$="favorites.html"]').boundingBox();
-    return know && fav ? Math.abs(know.y - fav.y) : -1;
-  }).toBeLessThanOrEqual(1);
+  await expect(nav).not.toHaveClass(/has-admin-entry/);
+  const publicKnowMore = await nav.locator('a[href$="know-more.html"]').boundingBox();
+  const publicFavorites = await nav.locator('a[href$="favorites.html"]').boundingBox();
   const directory = await nav.locator('a[href$="directory.html"]').boundingBox();
+  expect(publicKnowMore).not.toBeNull();
+  expect(publicFavorites).not.toBeNull();
   expect(directory).not.toBeNull();
-  expect(directory.y).toBeGreaterThan(knowMore.y);
+  expect(Math.abs(publicKnowMore.y - publicFavorites.y)).toBeLessThanOrEqual(1);
+  expect(directory.y).toBeGreaterThan(publicKnowMore.y);
 
   const myListings = page.locator("#myListingsLink");
   await myListings.evaluate(el => { el.hidden = false; });
