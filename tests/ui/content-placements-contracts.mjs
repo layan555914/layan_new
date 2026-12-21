@@ -103,7 +103,7 @@ assert.ok(featuredPageSource.includes('featuredRows("featured_services", "market
 assert.doesNotMatch(featuredPageSource, /SERVICE_CATEGORIES/, "all approved service categories must be eligible for admin featured placement");
 assert.ok(featuredHtml.includes("./featured.js?v=20261215-compact-badge-1"), "featured page must load the refreshed featured-card script after badge changes");
 const sw = read("sw.js");
-assert.ok(sw.includes("asyut-aqar-shell-v218-install-hidden-state-20261221") &&
+assert.ok(sw.includes("asyut-aqar-shell-v219-install-left-20261221") &&
   sw.includes("./admin-guest-intake.js?v=20261215-admin-guest-intake-live-counter-1"),
   "service worker cache must retain guest service intake assets in the refreshed PWA shell");
 assert.ok(sw.includes("content-placements.js?v=20261202-1"), "public placement helper must be cached");
@@ -177,5 +177,25 @@ const mixed = api.sortMixedCached("company_directory", [
 ], row => row.sourceType, row => row.id);
 assert.deepEqual(Array.from(mixed, row => row.id), ["entity-a", "company-b", "company-c"], "mixed company sources must share the same admin order");
 assert.ok(requestedUrls.every(url => !/created_by|owner_id|service_role/i.test(url)), "public helper requests must not fetch actor IDs or private fields");
+
+
+const installShellCss = read("assets/theme/install-app.css");
+const installNavCss = read("assets/theme/app-install-nav.css");
+const homeMobileHeaderCss = read("assets/theme/home-mobile-header-refine.css");
+const pwaSource = read("pwa.js");
+const siteNavSource = read("site-nav.js");
+assert.ok(installShellCss.includes('html[dir="rtl"] header.topbar > .brand-install-group > .install-app-banner') &&
+  installShellCss.includes("transform: translateX(-4px) !important") &&
+  installNavCss.includes("transform:translateX(-4px)") &&
+  homeMobileHeaderCss.includes("transform: translateX(-4px)") &&
+  !installNavCss.includes("translateX(8px)") &&
+  !homeMobileHeaderCss.includes("translateX(8px)"),
+  "The install action must shift slightly left on mobile across shared, information, and homepage headers.");
+assert.ok(pwaSource.includes("install-app.css?v=20261221-install-left-1") &&
+  siteNavSource.includes("app-install-nav.css") &&
+  siteNavSource.includes("v=20261221-install-left-1") &&
+  sw.includes("app-install-nav.css?v=20261221-install-left-1") &&
+  sw.includes("install-app.css?v=20261221-install-left-1"),
+  "The refreshed install alignment styles must be loaded and included in the PWA shell.");
 
 console.log("Unified content placement contracts passed.");

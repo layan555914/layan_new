@@ -43,7 +43,7 @@
   header.topbar > .brand-install-group > .install-app-banner,
   header.info-topbar > .brand-install-group > .install-app-banner,
   header.app-install-topbar > .brand-install-group > .install-app-banner{
-    transform:translateX(8px);
+    transform:translateX(-4px);
   }
 }
 

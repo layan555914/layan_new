@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v218-install-hidden-state-20261221";
+const CACHE_NAME = "asyut-aqar-shell-v219-install-left-20261221";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -97,7 +97,7 @@ const APP_SHELL = [
   "./tracking.js?v=20261213-region-bot-filter-1",
   "./app-shell.js?v=20261220-bottom-nav-safe-area-2",
   "./site-nav.js?v=20261208-unified-header-install-1",
-  "./assets/theme/app-install-nav.css?v=20261208-unified-header-install-1",
+  "./assets/theme/app-install-nav.css?v=20261221-install-left-1",
   "./advertiser-logos.js",
   "./admin-edits.js?v=20261203-property-video-details-1",
   "./advertiser.html",
@@ -106,7 +106,7 @@ const APP_SHELL = [
   "./manifest.json",
   "./pwa.js?v=20261220-mobile-align-4",
   "./assets/theme/home-footer-opportunities-compact.css?v=20261208-home-install-no-dismiss-3",
-  "./assets/theme/install-app.css?v=20261221-hidden-state-1",
+  "./assets/theme/install-app.css?v=20261221-install-left-1",
   "./icon.svg",
   "./assets/build/home.min.css?v=324ba89cabdce679",
   "./assets/build/companies.min.css?v=d0d6846f715691ed",
