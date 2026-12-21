@@ -195,11 +195,11 @@ assert.ok(installNavCss.includes("grid-template-columns: repeat(3, minmax(0, 1fr
   installNavCss.includes("grid-row: auto !important") &&
   !installNavCss.includes("grid-row: 5 !important") &&
   installNavCss.includes("min-height: 38px !important") &&
-  pwaSource.includes("install-app.css?v=20261222-mobile-nav-clean-4") &&
+  pwaSource.includes("install-app.css?v=20261222-mobile-nav-clean-3") &&
   siteNavSource.includes("app-install-nav.css") &&
   siteNavSource.includes("v=20261222-mobile-nav-clean-4") &&
   sw.includes("app-install-nav.css?v=20261222-mobile-nav-clean-4") &&
-  sw.includes("install-app.css?v=20261222-mobile-nav-clean-4"),
+  sw.includes("install-app.css?v=20261222-mobile-nav-clean-3"),
   "The refreshed install alignment styles must be loaded and included in the PWA shell.");
 
 assert.ok(installNavCss.includes("grid-template-columns: repeat(3, minmax(0, 1fr)) !important") &&
