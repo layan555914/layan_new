@@ -220,7 +220,7 @@ assert.ok(homeTopbarStart >= 0 && homeBrandEnd > homeTopbarStart &&
   "The homepage first-visit install action must sit beside the logo in the top navigation, before the main menu.");
 assert.ok(/<div\b(?=[^>]*\bid="installAppBanner")(?=[^>]*\bhidden\b)[^>]*>/.test(index),
   "The static homepage install action must start hidden to prevent a flash in standalone app mode.");
-assert.ok(installPages.every(page => page.includes("pwa.js?v=20261208-unified-header-install-1")),
+assert.ok(installPages.every(page => page.includes("pwa.js?v=20261208-unified-header-install-1") || page.includes("pwa.js?v=20261222-sitewide-mobile-header-1")),
   "Every page that displays the install invitation must load the refreshed first-visit PWA script.");
 assert.ok(installPages.every(page => !page.includes("dismissInstallBtn") && !page.includes("install-dismiss")),
   "The install invitation must not show a close control on any public page.");
@@ -246,7 +246,7 @@ assert.ok(index.includes("عرض تعريفي للشركة") &&
   !index.includes("شركاء أسيوط عقار") &&
   !featured.includes("الراعي الرسمي لمنصة أسيوط عقار") &&
   !area.includes("لا تتقاضى عمولة على البيع أو التنازل") &&
-  priceGuide.includes("pwa.js?v=20261208-unified-header-install-1"),
+  (priceGuide.includes("pwa.js?v=20261208-unified-header-install-1") || priceGuide.includes("pwa.js?v=20261222-sitewide-mobile-header-1")),
   "Public copy must not imply official sponsorship or partnerships and area-page commission claims must be corrected.");
 
 assert.ok(serviceMigration.includes("private.guest_service_submissions") &&
