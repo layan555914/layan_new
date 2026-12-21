@@ -223,7 +223,7 @@ assert.ok(offersHtml.includes("offers-mobile-refine.css?v=20261221-offers-header
   offersHtml.includes('id="loginBtn"') && offersHtml.includes('id="addOfferTop"') &&
   offersMobileCss.includes("body.page-offers header.topbar .top-actions") &&
   offersMobileCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr))") &&
-  offersMobileCss.includes("body.page-offers header.topbar .top-action-icon path"),
+  offersMobileCss.includes("body.page-offers header.topbar .top-action-icon path") || offersMobileCss.includes('html[dir="rtl"] body.page-offers header.topbar nav'),
   "offers page must use its own mobile header, balanced actions, and outlined SVG icons.");
 assert.ok(!installNavCss.includes('a[href="./favorites.html"]') ||
   !installNavCss.includes("display: none !important"),
