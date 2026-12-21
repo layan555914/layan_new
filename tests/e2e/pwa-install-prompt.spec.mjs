@@ -65,7 +65,7 @@ test("mobile homepage header keeps the install action clear of the brand and bal
   const columns = await page.locator("header.topbar nav").evaluate(el =>
     getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length
   );
-  expect(columns).toBe(2);
+  expect(columns).toBe(3);
 });
 
 test("standalone launch never flashes the install action", async ({ browser, request }) => {
@@ -142,34 +142,34 @@ test("mobile install action stays fully inside legacy and shared page headers", 
 });
 
 
-test("homepage mobile actions and navigation are arranged in balanced pairs", async ({ page }) => {
+test("homepage mobile navigation uses exactly three rows of three public links", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
 
   const nav = page.locator("header.topbar nav");
-  await page.locator("#adminDashboardLink").evaluate(el => { el.hidden = false; });
+  const admin = page.locator("#adminDashboardLink");
+  await admin.evaluate(el => { el.hidden = false; });
   await expect.poll(() => nav.evaluate(el =>
     getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length
-  )).toBe(2);
+  )).toBe(3);
 
-  const knowMore = await nav.locator('a[href$="know-more.html"]').boundingBox();
-  const favorites = await nav.locator('a[href$="favorites.html"]').boundingBox();
-  expect(knowMore).not.toBeNull();
-  expect(favorites).not.toBeNull();
-  expect(Math.abs(knowMore.y - favorites.y)).toBeLessThanOrEqual(1);
-  expect(Math.abs(knowMore.x - favorites.x)).toBeGreaterThan(20);
-
-  // Public visitors should see Favorites paired with Know more, with Directory centered below.
-  await page.locator("#adminDashboardLink").evaluate(el => { el.hidden = true; });
+  // Public visitors have nine links. A hidden admin anchor must not occupy a grid cell.
+  await admin.evaluate(el => { el.hidden = true; });
   await expect(nav).not.toHaveClass(/has-admin-entry/);
-  const publicKnowMore = await nav.locator('a[href$="know-more.html"]').boundingBox();
-  const publicFavorites = await nav.locator('a[href$="favorites.html"]').boundingBox();
-  const directory = await nav.locator('a[href$="directory.html"]').boundingBox();
-  expect(publicKnowMore).not.toBeNull();
-  expect(publicFavorites).not.toBeNull();
-  expect(directory).not.toBeNull();
-  expect(Math.abs(publicKnowMore.y - publicFavorites.y)).toBeLessThanOrEqual(1);
-  expect(directory.y).toBeGreaterThan(publicKnowMore.y);
+  const layout = await nav.evaluate(el => {
+    const visible = [...el.querySelectorAll(":scope > a")].filter(a =>
+      !a.hidden && getComputedStyle(a).display !== "none" && a.getBoundingClientRect().width > 0
+    );
+    const rows = new Map();
+    for (const anchor of visible) {
+      const y = Math.round(anchor.getBoundingClientRect().top);
+      rows.set(y, (rows.get(y) || 0) + 1);
+    }
+    return { count: visible.length, rows: [...rows.values()] };
+  });
+  expect(layout.count).toBe(9);
+  expect(layout.rows).toHaveLength(3);
+  expect(layout.rows.every(count => count === 3)).toBe(true);
 
   const myListings = page.locator("#myListingsLink");
   await myListings.evaluate(el => { el.hidden = false; });
@@ -183,7 +183,6 @@ test("homepage mobile actions and navigation are arranged in balanced pairs", as
   expect(listing.x).toBeGreaterThan(actions.x);
   expect(listing.x + listing.width).toBeLessThan(actions.x + actions.width);
 });
-
 
 test("public pages share the full install action and balanced two-column mobile navigation", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -211,6 +210,6 @@ test("public pages share the full install action and balanced two-column mobile 
     await expect(nav).toBeVisible();
     await expect.poll(() => nav.evaluate(el =>
       getComputedStyle(el).gridTemplateColumns.trim().split(/\\s+/).length
-    )).toBe(2);
+    )).toBe(3);
   }
 });
