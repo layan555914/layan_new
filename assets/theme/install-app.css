@@ -256,10 +256,20 @@ header.app-install-topbar > .brand-install-group #installAppBtn {
    on every public-page header, including legacy company and information pages. */
 @media (max-width: 560px) {
   html[dir="rtl"] body header.topbar > .brand-install-group,
-  html[dir="rtl"] body header.info-topbar > .brand-install-group,
   html[dir="rtl"] body header.app-install-topbar > .brand-install-group {
     box-sizing: border-box;
     flex: 0 0 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    justify-content: space-between !important;
+    padding-left: 4px !important;
+    overflow: visible;
+  }
+
+  html[dir="rtl"] body header.info-topbar > .brand-install-group {
+    box-sizing: border-box;
+    flex: 0 1 auto !important;
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
