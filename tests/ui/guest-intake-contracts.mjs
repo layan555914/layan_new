@@ -155,7 +155,7 @@ assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requ
   sw.includes('"./buyer-requests.js?v=20261201-consent-only-1"') &&
   sw.includes('"./admin-buyer-board.js?v=20261216-consent-review-2"'),
   "The public buyer board must be linked from navigation/forms and included in the PWA shell.");
-assert.ok(sw.includes("asyut-aqar-shell-v220-install-header-fit-20261221") &&
+assert.ok(sw.includes("asyut-aqar-shell-v221-home-buttons-balanced-20261221") &&
   sw.includes("./pwa.js?v=20261220-mobile-align-4"),
   "The service worker must install the refreshed shell containing the unified first-visit PWA script.");
 const appShellMatch = sw.match(/const APP_SHELL = \[([\s\S]*?)\];/);
@@ -299,7 +299,7 @@ assert.ok(admin.includes("function serviceCard(row)") &&
   adminHtml.includes('data-guest-service-count') &&
   adminGuestCss.includes("grid-template-columns:repeat(3,minmax(0,1fr))"),
   "Guest service submissions must appear in the admin review workspace with owner approval controls.");
-assert.ok(sw.includes("asyut-aqar-shell-v220-install-header-fit-20261221") &&
+assert.ok(sw.includes("asyut-aqar-shell-v221-home-buttons-balanced-20261221") &&
   sw.includes("./marketplace.js?v=20261207-guest-service-intake-1") &&
   sw.includes("./gubabase.js?v=20261207-guest-service-intake-1") &&
   sw.includes("./admin-guest-intake.js?v=20261215-admin-guest-intake-live-counter-1"),

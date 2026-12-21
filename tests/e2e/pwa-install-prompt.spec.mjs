@@ -65,7 +65,7 @@ test("mobile homepage header keeps the install action clear of the brand and bal
   const columns = await page.locator("header.topbar nav").evaluate(el =>
     getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length
   );
-  expect(columns).toBe(3);
+  expect(columns).toBe(2);
 });
 
 test("standalone launch never flashes the install action", async ({ browser, request }) => {
@@ -139,4 +139,35 @@ test("mobile install action stays fully inside legacy and shared page headers", 
       expect(bounds.overlap).toBe(false);
     }
   }
+});
+
+
+test("homepage mobile actions and navigation are arranged in balanced pairs", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const nav = page.locator("header.topbar nav");
+  await page.locator("#adminDashboardLink").evaluate(el => { el.hidden = false; });
+  await expect.poll(() => nav.evaluate(el =>
+    getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length
+  )).toBe(2);
+
+  const knowMore = await nav.locator('a[href$="know-more.html"]').boundingBox();
+  const favorites = await nav.locator('a[href$="favorites.html"]').boundingBox();
+  expect(knowMore).not.toBeNull();
+  expect(favorites).not.toBeNull();
+  expect(Math.abs(knowMore.y - favorites.y)).toBeLessThanOrEqual(1);
+  expect(Math.abs(knowMore.x - favorites.x)).toBeGreaterThan(20);
+
+  const myListings = page.locator("#myListingsLink");
+  await myListings.evaluate(el => { el.hidden = false; });
+  await expect.poll(() => myListings.evaluate(el => {
+    const style = getComputedStyle(el);
+    return [style.gridColumn, style.gridRow, style.justifySelf].join("|");
+  })).toBe("1 / -1|2|center");
+  const actions = await page.locator("header.topbar .top-actions").boundingBox();
+  const listing = await myListings.boundingBox();
+  expect(listing).not.toBeNull();
+  expect(listing.x).toBeGreaterThan(actions.x);
+  expect(listing.x + listing.width).toBeLessThan(actions.x + actions.width);
 });
