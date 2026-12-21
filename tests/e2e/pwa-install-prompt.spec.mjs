@@ -163,7 +163,7 @@ test("homepage mobile actions and navigation are arranged in balanced pairs", as
   await myListings.evaluate(el => { el.hidden = false; });
   await expect.poll(() => myListings.evaluate(el => {
     const style = getComputedStyle(el);
-    return [style.gridColumn, style.gridRow, style.justifySelf].join("|");
+    return [style.gridColumn, style.gridRowStart, style.justifySelf].join("|");
   })).toBe("1 / -1|2|center");
   const actions = await page.locator("header.topbar .top-actions").boundingBox();
   const listing = await myListings.boundingBox();
