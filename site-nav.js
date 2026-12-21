@@ -170,7 +170,7 @@
   if (!document.querySelector('link[data-asyut-install-nav="true"]')) {
     const installNavStyles = document.createElement("link");
     installNavStyles.rel = "stylesheet";
-    installNavStyles.href = appAssetUrl("assets/theme/app-install-nav.css") + "?v=20261221-home-buttons-balanced-1";
+    installNavStyles.href = appAssetUrl("assets/theme/app-install-nav.css") + "?v=20261221-mobile-menu-pairs-2";
     installNavStyles.dataset.asyutInstallNav = "true";
     document.head.appendChild(installNavStyles);
   }
