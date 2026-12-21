@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v230-mobile-layout-clean-20261222";
+const CACHE_NAME = "asyut-aqar-shell-v231-mobile-actions-20261222";
 const APP_SHELL = [
   "./",
   "./index.html",
