@@ -183,3 +183,34 @@ test("homepage mobile actions and navigation are arranged in balanced pairs", as
   expect(listing.x).toBeGreaterThan(actions.x);
   expect(listing.x + listing.width).toBeLessThan(actions.x + actions.width);
 });
+
+
+test("public pages share the full install action and balanced two-column mobile navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const routes = [
+    "/", "/offers.html", "/companies.html", "/directory.html",
+    "/marketplace.html", "/featured.html", "/price-guide.html",
+    "/know-more.html", "/about.html", "/terms.html", "/privacy.html"
+  ];
+
+  for (const route of routes) {
+    await page.goto(route);
+    const install = page.locator("#installAppBtn");
+    await expect(install).toContainText("تثبيت التطبيق");
+
+    const groupedInstall = page.locator(
+      "header.topbar .brand-install-group #installAppBtn, " +
+      "header.info-topbar .brand-install-group #installAppBtn, " +
+      "header.app-install-topbar .brand-install-group #installAppBtn"
+    );
+    await expect(groupedInstall).toHaveCount(1);
+
+    const nav = page.locator(
+      "header.topbar nav, header.info-topbar nav, header.app-install-topbar nav"
+    ).first();
+    await expect(nav).toBeVisible();
+    await expect.poll(() => nav.evaluate(el =>
+      getComputedStyle(el).gridTemplateColumns.trim().split(/\\s+/).length
+    )).toBe(2);
+  }
+});
