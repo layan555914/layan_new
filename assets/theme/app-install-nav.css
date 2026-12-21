@@ -252,3 +252,21 @@
     max-height: 21px !important;
   }
 }
+
+/* SVG path rules must override the site's generic filled-icon rule. */
+@media (max-width: 520px) {
+  html[dir="rtl"] body.page-home header.topbar .top-actions > #addOfferTop .top-action-icon path,
+  html[dir="rtl"] body.page-home header.topbar .top-actions > #loginBtn .top-action-icon path {
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.8 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+  }
+
+  /* Favorites already has a dedicated fixed bottom-navigation destination.
+     Keep the homepage header menu to a clean 3-by-3 grid. */
+  html[dir="rtl"] body.page-home header.topbar nav > a[href="./favorites.html"] {
+    display: none !important;
+  }
+}
