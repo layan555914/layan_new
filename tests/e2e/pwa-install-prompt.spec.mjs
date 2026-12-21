@@ -226,6 +226,18 @@ test("mobile login and add-property actions have clear icons and equal sizing", 
     await expect(add).toBeVisible();
     await expect(login.locator("svg.top-action-icon")).toHaveCount(1);
     await expect(add.locator("svg.top-action-icon")).toHaveCount(1);
+    for (const icon of [login.locator("svg.top-action-icon"), add.locator("svg.top-action-icon")]) {
+      const paint = await icon.evaluate(el => ({
+        fill: getComputedStyle(el).fill,
+        stroke: getComputedStyle(el).stroke,
+        width: getComputedStyle(el).width,
+        height: getComputedStyle(el).height
+      }));
+      expect(paint.fill).toBe("none");
+      expect(paint.stroke).not.toBe("none");
+      expect(paint.width).toBe("18px");
+      expect(paint.height).toBe("18px");
+    }
     await expect(login.locator(".top-action-label")).toContainText(/تسجيل الدخول|تسجيل الخروج/);
     await expect(add.locator(".top-action-label")).not.toBeEmpty();
 
