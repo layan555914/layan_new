@@ -38,20 +38,23 @@
   .install-app-banner #installAppBtn{padding:6px 8px !important;font-size:10px !important}
 }
 
-/* Mobile header alignment: move the install action two small steps to the right. */
-@media(max-width:520px){
+/* Shared mobile header and navigation rules: keep one breakpoint source. */
+@media (max-width: 520px) {
+  .install-app-banner { gap: 9px; padding: 9px 11px; }
+  .install-app-banner #installAppBtn {
+    min-height: 34px;
+    padding: 6px 10px !important;
+    font-size: 11px !important;
+  }
+  .install-app-banner .install-app-icon { width: 38px; height: 38px; }
+
+  /* Preserve the requested slight left shift across public-page headers. */
   header.topbar > .brand-install-group > .install-app-banner,
   header.info-topbar > .brand-install-group > .install-app-banner,
-  header.app-install-topbar > .brand-install-group > .install-app-banner{
-    transform:translateX(-4px);
+  header.app-install-topbar > .brand-install-group > .install-app-banner {
+    transform: translateX(-4px);
   }
-}
 
-
-
-
-/* Shared mobile navigation: three compact columns on every public page. */
-@media (max-width: 520px) {
   html[dir="rtl"] body header.topbar nav,
   html[dir="rtl"] body header.info-topbar nav,
   html[dir="rtl"] body header.app-install-topbar nav {
@@ -102,7 +105,7 @@
     font-size: 11px !important;
   }
 
-  /* Favorites is available in the fixed bottom bar, so the header stays 3-by-3. */
+  /* Favorites remains available in the fixed bottom bar. */
   html[dir="rtl"] body.page-home header.topbar nav > a[href="./favorites.html"] {
     display: none !important;
   }
