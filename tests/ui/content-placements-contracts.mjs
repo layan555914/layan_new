@@ -13,6 +13,8 @@ const adminHtml = read("admin.html");
 const adminJs = read("admin-content-placements.js");
 const adminCss = read("admin-content-placements.css");
 const workflow = read(".github/workflows/validate-static.yml");
+const offersHtml = read("offers.html");
+const offersMobileCss = read("assets/theme/offers-mobile-refine.css");
 
 const requiredKeys = [
   "home_properties", "offers", "marketplace", "featured_properties", "featured_services",
@@ -103,7 +105,7 @@ assert.ok(featuredPageSource.includes('featuredRows("featured_services", "market
 assert.doesNotMatch(featuredPageSource, /SERVICE_CATEGORIES/, "all approved service categories must be eligible for admin featured placement");
 assert.ok(featuredHtml.includes("./featured.js?v=20261215-compact-badge-1"), "featured page must load the refreshed featured-card script after badge changes");
 const sw = read("sw.js");
-assert.ok(sw.includes("asyut-aqar-shell-v234-mobile-actions-clean-20261222") &&
+assert.ok(sw.includes("asyut-aqar-shell-v235-offers-mobile-clean-20261221") &&
   sw.includes("./admin-guest-intake.js?v=20261215-admin-guest-intake-live-counter-1"),
   "service worker cache must retain guest service intake assets in the refreshed PWA shell");
 assert.ok(sw.includes("content-placements.js?v=20261202-1"), "public placement helper must be cached");
@@ -216,4 +218,14 @@ assert.ok(appActionSource.includes('const label = button.querySelector(".top-act
   homeMobileHeaderCss.includes("height: 50px !important") &&
   homeMobileHeaderCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important"),
   "Login and add-property actions must retain their icons and share a balanced mobile row.");
+assert.ok(offersHtml.includes("offers-mobile-refine.css?v=20261221-offers-header-1") &&
+  offersHtml.includes('fill="none" stroke="currentColor"') &&
+  offersHtml.includes('id="loginBtn"') && offersHtml.includes('id="addOfferTop"') &&
+  offersMobileCss.includes("body.page-offers header.topbar .top-actions") &&
+  offersMobileCss.includes("grid-template-columns: repeat(2, minmax(0, 1fr))") &&
+  offersMobileCss.includes("body.page-offers header.topbar .top-action-icon path"),
+  "offers page must use its own mobile header, balanced actions, and outlined SVG icons.");
+assert.ok(!installNavCss.includes('a[href="./favorites.html"]') ||
+  !installNavCss.includes("display: none !important"),
+  "Shared navigation must not hide Favorites from homepage visitors.");
 console.log("Unified content placement contracts passed.");
