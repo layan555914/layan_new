@@ -103,7 +103,7 @@ assert.ok(featuredPageSource.includes('featuredRows("featured_services", "market
 assert.doesNotMatch(featuredPageSource, /SERVICE_CATEGORIES/, "all approved service categories must be eligible for admin featured placement");
 assert.ok(featuredHtml.includes("./featured.js?v=20261215-compact-badge-1"), "featured page must load the refreshed featured-card script after badge changes");
 const sw = read("sw.js");
-assert.ok(sw.includes("asyut-aqar-shell-v233-mobile-actions-20261222") &&
+assert.ok(sw.includes("asyut-aqar-shell-v234-mobile-actions-clean-20261222") &&
   sw.includes("./admin-guest-intake.js?v=20261215-admin-guest-intake-live-counter-1"),
   "service worker cache must retain guest service intake assets in the refreshed PWA shell");
 assert.ok(sw.includes("content-placements.js?v=20261202-1"), "public placement helper must be cached");
@@ -188,7 +188,7 @@ const appActionSource = read("app.js");
 
 assert.ok(installShellCss.includes('html[dir="rtl"] header.topbar > .brand-install-group > .install-app-banner') &&
   installShellCss.includes("transform: translateX(-4px) !important") &&
-  installNavCss.includes("transform:translateX(-4px)") &&
+  installNavCss.includes("transform: translateX(-4px)") &&
   homeMobileHeaderCss.includes("transform: translateX(-4px)") &&
   !installNavCss.includes("translateX(8px)") &&
   !homeMobileHeaderCss.includes("translateX(8px)"),
@@ -199,8 +199,8 @@ assert.ok(installNavCss.includes("grid-template-columns: repeat(3, minmax(0, 1fr
   installNavCss.includes("min-height: 38px !important") &&
   pwaSource.includes("install-app.css?v=20261222-mobile-nav-clean-3") &&
   siteNavSource.includes("app-install-nav.css") &&
-  siteNavSource.includes("v=20261222-mobile-actions-7") &&
-  sw.includes("app-install-nav.css?v=20261222-mobile-actions-7") &&
+  siteNavSource.includes("v=20261222-mobile-actions-8") &&
+  sw.includes("app-install-nav.css?v=20261222-mobile-actions-8") &&
   sw.includes("install-app.css?v=20261222-mobile-nav-clean-3"),
   "The refreshed install alignment styles must be loaded and included in the PWA shell.");
 
