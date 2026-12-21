@@ -99,7 +99,7 @@ const APP_SHELL = [
   "./site-nav.js?v=20261222-header-actions-icons-1",
   "./site-nav.js?v=20261117-persistent-auth-session-1",
   "./site-nav.js?v=know-more-20261115",
-  "./assets/theme/app-install-nav.css?v=20261222-mobile-layout-clean-1",
+  "./assets/theme/app-install-nav.css?v=20261222-mobile-actions-5",
   "./advertiser-logos.js",
   "./admin-edits.js?v=20261203-property-video-details-1",
   "./advertiser.html",
