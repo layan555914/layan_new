@@ -96,7 +96,7 @@ function validPropertyPayload(p: Record<string, unknown>) {
   const lng = p.longitude == null || p.longitude === "" ? null : Number(p.longitude);
   return cleanString(p.title, 180).length >= 5
     && String(p.title || "").length <= 180
-    && ["بيع", "إيجار", "تنازل"].includes(String(p.listing_purpose))
+    && ["بيع", "إيجار", "تنازل", "استبدال"].includes(String(p.listing_purpose))
     && cleanString(p.property_type, 80).length >= 2
     && cleanString(p.city, 100).length >= 2
     && cleanString(p.area, 100).length >= 2
