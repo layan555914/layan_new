@@ -30,6 +30,8 @@ const [migration, boardMigration, autoPublishMigration, consentMigration, buildi
 
 assert.ok(edge.includes('["بيع", "إيجار", "تنازل", "استبدال"].includes(String(p.listing_purpose))'),
   "Guest property intake must accept sale, rental, assignment, and exchange purposes.");
+assert.ok(edge.includes("exchangeWithoutDifference") && edge.includes("Number(p.total_price) === 0"),
+  "Exchange property intake must allow an explicit zero cash difference.");
 assert.ok(migration.includes("private.guest_property_submissions") && migration.includes("private.guest_buyer_requests"),
   "Guest property and buyer requests must be stored in separate private queues.");
 assert.ok(migration.includes("VALUES ('asyut-guest-intake','asyut-guest-intake',false"),
