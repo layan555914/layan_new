@@ -137,7 +137,7 @@
         <span class="eyebrow">ASYUT AQAR · أسيوط</span>
         <h1 id="heroTitle">فرصتك العقارية <span>تبدأ من هنا</span></h1>
         <p class="design-hero-lead">كل فرص أسيوط العقارية في مكان واحد</p>
-        <p class="design-hero-sub">ابحث عن شقة أو محل أو أرض للبيع والإيجار والتنازل. قارن المقدم والمدفوع والمتبقي والأقساط، ثم تواصل مباشرة مع صاحب الإعلان.</p>
+        <p class="design-hero-sub">ابحث عن شقة أو محل أو أرض للبيع والإيجار والتنازل والاستبدال. قارن المقدم والمدفوع والمتبقي والأقساط، ثم تواصل مباشرة مع صاحب الإعلان.</p>
         <div class="hero-actions">
           <a class="btn btn-gold" href="./offers.html">تصفح العروض</a>
           <button class="btn btn-outline" id="addOfferBtn" type="button">أضف عقارك</button>
@@ -146,8 +146,8 @@
       <form class="design-hero-search" id="heroQuickSearch" role="search" aria-label="بحث سريع عن العقارات">
         <label>نوع المعاملة
           <select id="heroPurposeFilter">
-            <option value="">بيع أو إيجار أو تنازل</option>
-            <option value="بيع">بيع</option><option value="إيجار">إيجار</option><option value="تنازل">تنازل</option>
+            <option value="">بيع أو إيجار أو تنازل أو استبدال</option>
+            <option value="بيع">بيع</option><option value="إيجار">إيجار</option><option value="تنازل">تنازل</option><option value="استبدال">استبدال</option>
           </select>
         </label>
         <label>نوع العقار
@@ -220,7 +220,7 @@
         <div>
           <span class="eyebrow">فرص عقارية</span>
           <h2>أحدث العروض</h2>
-          <p>أحدث عقارات أسيوط المنشورة للبيع والإيجار والتنازل. للبحث بالفلاتر والخريطة افتح صفحة العقارات.</p>
+          <p>أحدث عقارات أسيوط المنشورة للبيع والإيجار والتنازل والاستبدال. للبحث بالفلاتر والخريطة افتح صفحة العقارات.</p>
         </div>
         <a class="btn btn-gold offers-preview-all" href="./offers.html">عرض كل العقارات</a>
       </div>
@@ -235,7 +235,7 @@
               <option value="">كل المعاملات</option>
               <option value="بيع">بيع</option>
               <option value="إيجار">إيجار</option>
-              <option value="تنازل">تنازل</option>
+              <option value="تنازل">تنازل</option><option value="استبدال">استبدال</option>
             </select>
           </label>
           <label>نوع العقار
@@ -667,7 +667,7 @@
         <input name="title" type="text" required>
       </label>
 
-      <label>نوع المعاملة<select name="listing_purpose" id="listingPurpose" required><option value="" disabled selected>اختر نوع المعاملة</option><option value="بيع">بيع مباشر</option><option value="إيجار">إيجار</option><option value="تنازل">تنازل عقاري</option></select></label>
+      <label>نوع المعاملة<select name="listing_purpose" id="listingPurpose" required><option value="" disabled selected>اختر نوع المعاملة</option><option value="بيع">بيع مباشر</option><option value="إيجار">إيجار</option><option value="تنازل">تنازل عقاري</option><option value="استبدال">استبدال</option></select></label>
       <label>
         نوع العقار
         <select name="property_type" required>
@@ -791,6 +791,11 @@
         </label>
       </fieldset>
 
+      <fieldset id="exchangeFields" class="transaction-fields" hidden>
+        <legend>تفاصيل الاستبدال</legend>
+        <p class="form-help">اكتب في وصف الوحدة العقار أو الأصل المطلوب استبداله به، والمنطقة المطلوبة، وهل ستدفع فرق سعر أم ستستلمه.</p>
+      </fieldset>
+
       <fieldset id="saleFields" class="transaction-fields" hidden>
         <legend>تفاصيل البيع</legend>
         <label>
@@ -858,7 +863,8 @@
 
       <label>
         وصف الوحدة
-        <textarea name="description" rows="4"></textarea>
+        <small id="exchangeDescriptionHint" class="form-help" hidden>للاستبدال: وضّح العقار المطلوب مقابله، والمنطقة، وهل يوجد فرق سعر تدفعه أو تستلمه.</small>
+        <textarea name="description" rows="4" placeholder="اكتب تفاصيل العقار وحالته ومميزاته."></textarea>
       </label>
 
       <label>
