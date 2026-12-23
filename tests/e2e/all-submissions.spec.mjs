@@ -112,7 +112,7 @@ test("every property type and purpose reaches the admin review queue as pending"
     await form.locator("[name='title']").fill(`${type} ${purpose} اختبار`);
     await form.locator("[name='city']").fill("مدينة أسيوط");
     await form.locator("[name='area']").fill("وسط البلد");
-    await form.locator("[name='total_price']").fill(purpose === "إيجار" ? "6000" : "900000");
+    await form.locator("[name='total_price']").fill(purpose === "إيجار" ? "6000" : purpose === "استبدال" ? "0" : "900000");
     if (purpose === "إيجار") {
       await expect(form.locator("#rentalFields")).toBeVisible();
       await expect(form.locator("#assignmentFields")).toBeHidden();
