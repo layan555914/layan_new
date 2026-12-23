@@ -1,6 +1,6 @@
 :root{
   --project-ink:#33271F;--project-dark:#30231C;--project-gold:#C8963E;
-  --project-gold-soft:#F6EBD8;--project-paper:#F7F3ED;--project-muted:#827366;
+  --project-gold-soft:#F6EBD8;--project-paper:#E9DDCF;--project-muted:#827366;
   --project-line:#E9DED1;--project-white:#fff;--project-radius:16px;
 }
 *{box-sizing:border-box}
