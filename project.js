@@ -172,7 +172,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         return;
       }
 
-      const [areaRows, sourceLinks, relationLinks, unitRows] = await Promise.all([
+      const projectNameKey = [project.name_ar, project.name_en].filter(Boolean).join(" | ");
+      const [areaRows, sourceLinks, relationLinks, unitRows, companyOfferRows] = await Promise.all([
         project.area_id ? optionalRows("directory_areas", {
           id:"eq." + project.area_id,public_visible:"eq.true",verification_status:"eq.published",is_active:"eq.true",limit:"1"
         }, "id,name_ar,area_type,public_visible,verification_status") : Promise.resolve([]),
@@ -180,7 +181,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         optionalRows("directory_project_entities", { project_id:"eq." + project.id }, "entity_id,relation_type"),
         optionalRows("directory_project_units", {
           project_id:"eq." + project.id,public_visible:"eq.true",verification_status:"eq.published",order:"unit_ref.asc"
-        }, "id,project_id,unit_ref,unit_type,building_label,floor_label,unit_number,area_m2,bedrooms,bathrooms,finishing,description,verification_status,public_visible")
+        }, "id,project_id,unit_ref,unit_type,building_label,floor_label,unit_number,area_m2,bedrooms,bathrooms,finishing,description,verification_status,public_visible"),
+        projectNameKey ? optionalRows("property_offers", {
+          project_name:"eq." + projectNameKey,status:"eq.available",project_unit_id:"is.null",
+          order:"created_at.desc",limit:"30"
+        }, "id,title,listing_purpose,property_type,total_price,price_on_request,area_m2,price_details,contact_phone,created_at") : Promise.resolve([])
       ]);
       const sourceIds = [...new Set(sourceLinks.map(row => row.source_id).filter(Boolean))];
       const entityIds = [...new Set(relationLinks.map(row => row.entity_id).filter(Boolean))];
@@ -243,6 +248,31 @@ document.addEventListener("DOMContentLoaded", async () => {
             unit, linkedOffers.filter(offer => String(offer.project_unit_id) === String(unit.id) && offer.status === "available")
           )).join("") + '</div></section>'
         : '<section class="project-section project-units-section"><h2>الوحدات العقارية بالمشروع</h2><p>لا توجد وحدات مسجلة ومعتمدة للعامة بهذا المشروع حتى الآن.</p></section>';
+      const companyOffersHTML = companyOfferRows.length
+        ? '<section class="project-section project-company-offers" aria-labelledby="projectCompanyOffersTitle">' +
+          '<div class="project-company-offers-head"><div><h2 id="projectCompanyOffersTitle">العروض التسويقية المرتبطة بالمشروع</h2>' +
+          '<p>بيانات الأسعار والسداد والتوافر واردة من الشركة عبر أسيوط عقار، وتخضع للتأكيد عند التواصل والحجز. هذه إعلانات تسويقية وليست سجلًا مستقلًا لوحدات تم التحقق منها.</p></div>' +
+          '<span class="project-unit-count">' + companyOfferRows.length + ' عرض</span></div>' +
+          '<div class="project-company-offers-grid">' + companyOfferRows.map(offer => {
+            const offerHref = "./property.html?id=" + encodeURIComponent(String(offer.id));
+            const phone = String(offer.contact_phone || "").replace(/[^0-9+]/g, "");
+            const facts = [
+              offer.property_type || null,
+              offer.area_m2 ? new Intl.NumberFormat("ar-EG-u-nu-latn",{maximumFractionDigits:2}).format(Number(offer.area_m2)) + " م²" : null,
+              offer.listing_purpose || null
+            ].filter(Boolean);
+            const price = offer.price_on_request === true || offer.total_price == null
+              ? "السعر عند التواصل" : moneyLabel(offer.total_price);
+            return '<article class="project-company-offer-card">' +
+              '<h3><a href="' + escapeHTML(offerHref) + '">' + escapeHTML(offer.title || "عرض استثماري") + '</a></h3>' +
+              (facts.length ? '<div class="project-company-offer-facts">' + facts.map(item => '<span>' + escapeHTML(item) + '</span>').join("") + '</div>' : "") +
+              '<strong>' + escapeHTML(price) + '</strong>' +
+              (offer.price_details ? '<p>' + escapeHTML(offer.price_details) + '</p>' : "") +
+              '<div class="project-company-offer-actions"><a href="' + escapeHTML(offerHref) + '">تفاصيل العرض ↗</a>' +
+              (phone ? '<a href="tel:' + escapeHTML(phone) + '">اتصال بأسيوط عقار</a>' : "") + '</div>' +
+            '</article>';
+          }).join("") + '</div></section>'
+        : "";
       const sourcesHTML = publicSources.map(sourceCard).join("");
       const sourcesFallback = sourcesHTML
         ? '<div class="project-sources">' + sourcesHTML + '</div>'
@@ -266,6 +296,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         '</section>' +
         mapSection(project, area, trustedSource) +
         projectUnitsHTML +
+        companyOffersHTML +
         '<section class="project-section"><h2>الجهات المرتبطة بالمشروع</h2>' + relationFallback + '</section>' +
         '<section class="project-section"><h2>المصادر والمراجع</h2>' + sourcesFallback + '</section>' +
         '<section class="project-disclaimer">' + escapeHTML(disclaimer) + '</section>' +
