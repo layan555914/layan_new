@@ -1881,8 +1881,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (kind === "land" || kind === "project" || kind === "building") offer.bathrooms = 0;
       if (kind === "project" && !(offer.total_price > 0)) { offer.price_on_request = true; offer.total_price = 0; }
     }
-    if (!offer.price_on_request && offer.total_price <= 0) {
-      setStatus("اكتب إجمالي سعر صحيحًا أكبر من صفر.");
+    const exchangeWithoutDifference = offer.listing_purpose === "استبدال" && offer.total_price === 0;
+    if (!offer.price_on_request && offer.total_price <= 0 && !exchangeWithoutDifference) {
+      setStatus(offer.listing_purpose === "استبدال"
+        ? "اكتب فرق السعر أو 0 إذا كان الاستبدال دون فرق نقدي."
+        : "اكتب إجمالي سعر صحيحًا أكبر من صفر.");
       return;
     }
     if (offer.listing_purpose === "تنازل" && value("down_payment") !== "" && value("paid_amount") !== "" && offer.paid_amount + 0.01 < offer.down_payment) {
