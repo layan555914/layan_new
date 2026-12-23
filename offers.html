@@ -10,16 +10,16 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=20261105-2" type="image/svg+xml">
-  <meta name="description" content="كل عقارات أسيوط في مكان واحد: شقق وفلل وأراضٍ ومحلات للبيع والإيجار والتنازل، مع فلاتر للسعر والمقدم والقسط والمنطقة وخريطة للعقارات.">
+  <meta name="description" content="كل عقارات أسيوط في مكان واحد: شقق وفلل وأراضٍ ومحلات للبيع والإيجار والتنازل والاستبدال، مع فلاتر للسعر والمقدم والقسط والمنطقة وخريطة للعقارات.">
   <link rel="canonical" href="https://www.asyutq.com/offers.html">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.asyutq.com/offers.html">
-  <meta property="og:title" content="عقارات أسيوط للبيع والإيجار والتنازل | أسيوط عقار">
+  <meta property="og:title" content="عقارات أسيوط للبيع والإيجار والتنازل والاستبدال | أسيوط عقار">
   <meta property="og:description" content="تصفح كل العروض العقارية المنشورة في أسيوط وقارن السعر والمقدم والأقساط وتواصل مباشرة مع المعلن.">
   <meta property="og:locale" content="ar_EG">
-  <meta name="twitter:title" content="عقارات أسيوط للبيع والإيجار والتنازل | أسيوط عقار">
-  <meta name="twitter:description" content="اكتشف عقارات للبيع والإيجار والتنازل في أسيوط، وقارن العروض وتواصل مباشرة مع المعلنين.">
-  <title>عقارات أسيوط للبيع والإيجار والتنازل | أسيوط عقار</title>
+  <meta name="twitter:title" content="عقارات أسيوط للبيع والإيجار والتنازل والاستبدال | أسيوط عقار">
+  <meta name="twitter:description" content="اكتشف عقارات للبيع والإيجار والتنازل والاستبدال في أسيوط، وقارن العروض وتواصل مباشرة مع المعلنين.">
+  <title>عقارات أسيوط للبيع والإيجار والتنازل والاستبدال | أسيوط عقار</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -85,7 +85,7 @@
 <section class="page-hero" aria-labelledby="offersPageTitle">
   <div class="page-hero-copy">
     <span class="eyebrow">العقارات · محافظة أسيوط</span>
-    <h1 id="offersPageTitle">عقارات أسيوط <span>للبيع والإيجار والتنازل</span></h1>
+    <h1 id="offersPageTitle">عقارات أسيوط <span>للبيع والإيجار والتنازل والاستبدال</span></h1>
     <p>شقق وفلل وأراضٍ ومحلات ووحدات إدارية وطبية في كل مراكز أسيوط. قارن السعر والمقدم والمتبقي والأقساط، ثم تواصل مباشرة مع صاحب الإعلان. الإعلان العادي مجاني، وأي خدمة تسويق بالنيابة عن المعلن يتم الاتفاق على مقابلها أو عمولتها مسبقًا.</p>
   </div>
   <button class="btn btn-gold page-hero-cta" type="button" data-open-add-offer>اعرض عقارك مجانًا</button>
@@ -104,6 +104,7 @@
         <button type="button" data-purpose-tab="بيع" aria-pressed="false">بيع</button>
         <button type="button" data-purpose-tab="إيجار" aria-pressed="false">إيجار</button>
         <button type="button" data-purpose-tab="تنازل" aria-pressed="false">تنازل</button>
+        <button type="button" data-purpose-tab="استبدال" aria-pressed="false">استبدال</button>
       </div>
       <div class="filters" id="propertySearchFilters">
         <div class="filters-primary">
@@ -116,6 +117,7 @@
               <option value="بيع">بيع</option>
               <option value="إيجار">إيجار</option>
               <option value="تنازل">تنازل</option>
+              <option value="استبدال">استبدال</option>
             </select>
           </label>
           <label>نوع العقار
@@ -378,7 +380,7 @@
         <input name="title" type="text" required>
       </label>
 
-      <label>نوع المعاملة<select name="listing_purpose" id="listingPurpose" required><option value="" disabled selected>اختر نوع المعاملة</option><option value="بيع">بيع مباشر</option><option value="إيجار">إيجار</option><option value="تنازل">تنازل عقاري</option></select></label>
+      <label>نوع المعاملة<select name="listing_purpose" id="listingPurpose" required><option value="" disabled selected>اختر نوع المعاملة</option><option value="بيع">بيع مباشر</option><option value="إيجار">إيجار</option><option value="تنازل">تنازل عقاري</option><option value="استبدال">استبدال</option></select></label>
       <label>
         نوع العقار
         <select name="property_type" required>

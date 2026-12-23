@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const showsBedrooms = o => kindOf(o?.property_type) === "residential";
   const normalizeListingPurpose = value => {
     const purpose = String(value || "").trim();
-    return ["بيع", "إيجار", "تنازل"].includes(purpose) ? purpose : "غير محدد";
+    return ["بيع", "إيجار", "تنازل", "استبدال"].includes(purpose) ? purpose : "غير محدد";
   };
 
   // Strip campaign tags from outbound share links only; keep inbound analytics intact.
@@ -179,6 +179,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   const rentalFieldControls = Array.from(rentalFields?.querySelectorAll("input, select, textarea") || []);
   const saleFields = $("saleFields");
   const saleFieldControls = Array.from(saleFields?.querySelectorAll("input, select, textarea") || []);
+  const exchangeFields = $("exchangeFields");
+  const exchangeDescriptionHint = $("exchangeDescriptionHint");
   const rentalPeriodInput = form?.querySelector('[name="rental_period"]');
   const priceLabel = form?.querySelector("[data-price-label]");
   const priceRequestLabel = form?.querySelector("[data-price-request-label]");
@@ -222,7 +224,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   function updatePriceRequestState() {
     const enabled = priceOnRequestToggle?.checked === true;
-    const purposeSelected = ["بيع", "إيجار", "تنازل"].includes(String(listingPurposeInput?.value || ""));
+    const purposeSelected = ["بيع", "إيجار", "تنازل", "استبدال"].includes(String(listingPurposeInput?.value || ""));
     if (totalPriceInput) {
       totalPriceInput.disabled = enabled || !purposeSelected;
       totalPriceInput.required = purposeSelected && !enabled && kindOf(form?.querySelector('[name="property_type"]')?.value) !== "project";
@@ -235,21 +237,26 @@ document.addEventListener("DOMContentLoaded", async () => {
     const isAssignment = purpose === "تنازل";
     const isRent = purpose === "إيجار";
     const isSale = purpose === "بيع";
+    const isExchange = purpose === "استبدال";
     if (assignmentFields) assignmentFields.hidden = !isAssignment;
     assignmentFieldControls.forEach(control => { control.disabled = !isAssignment; });
     if (rentalFields) rentalFields.hidden = !isRent;
     rentalFieldControls.forEach(control => { control.disabled = !isRent; });
     if (saleFields) saleFields.hidden = !isSale;
     saleFieldControls.forEach(control => { control.disabled = !isSale; });
+    if (exchangeFields) exchangeFields.hidden = !isExchange;
+    if (exchangeDescriptionHint) exchangeDescriptionHint.hidden = !isExchange;
     const rentPeriod = ["يومي", "شهري", "سنوي"].includes(rentalPeriodInput?.value) ? rentalPeriodInput.value : "شهري";
     if (priceLabel) {
       priceLabel.textContent = isRent ? "قيمة الإيجار " + rentPeriod :
         isAssignment ? "القيمة الإجمالية المعلنة للتنازل" :
+        isExchange ? "فرق السعر المطلوب (إن وجد)" :
         isSale ? "سعر البيع الإجمالي" : "اختر نوع المعاملة أولًا";
     }
     if (priceRequestLabel) {
       priceRequestLabel.textContent = isRent ? "أفضل تحديد قيمة الإيجار عند التواصل بدلًا من كتابة مبلغ." :
         isAssignment ? "أفضل عرض قيمة التنازل عند التواصل بدلًا من كتابة مبلغ." :
+        isExchange ? "أفضل تحديد فرق السعر عند التواصل بدلًا من كتابة مبلغ." :
         "أفضل عرض سعر البيع عند التواصل بدلًا من كتابة مبلغ.";
     }
     updatePriceRequestState();
@@ -330,6 +337,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (maxPriceLabel) {
       maxPriceLabel.textContent = purpose === "إيجار" ? "أقصى إيجار شهري (جنيه)" :
         purpose === "تنازل" ? "أقصى قيمة معلنة (جنيه)" :
+        purpose === "استبدال" ? "أقصى فرق سعر مطلوب (جنيه)" :
         purpose === "بيع" ? "أقصى سعر بيع (جنيه)" : "أقصى سعر معلن (جنيه)";
     }
     const sortFilter = $("sortFilter");
@@ -773,7 +781,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const selected=compareIds().map(id=>offers.find(o=>String(o.id)===id)).filter(Boolean); if(selected.length<2)return;
     const samePurpose = selected.every(o => normalizeListingPurpose(o.listing_purpose) === normalizeListingPurpose(selected[0].listing_purpose));
     const comparisonPurpose = normalizeListingPurpose(selected[0].listing_purpose);
-    const rows=[["نوع المعاملة",o=>compareValue(normalizeListingPurpose(o.listing_purpose))],["نوع العقار",o=>compareValue(o.property_type)],["المدينة / المركز",o=>compareValue(o.city)],["الحي / المنطقة",o=>compareValue(o.area)],["القيمة المعلنة",o=>o.price_on_request ? "السعر عند التواصل" : compareValue(o.total_price,"money")],["المساحة",o=>compareValue(o.area_m2,"area")],["غرف النوم",o=>showsBedrooms(o)?compareValue(o.bedrooms,"count"):"—"],["الحمامات",o=>kindOf(o.property_type)==="building"?"—":compareValue(o.bathrooms,"count")]];
+    const rows=[["نوع المعاملة",o=>compareValue(normalizeListingPurpose(o.listing_purpose))],["نوع العقار",o=>compareValue(o.property_type)],["المدينة / المركز",o=>compareValue(o.city)],["الحي / المنطقة",o=>compareValue(o.area)],["القيمة المعلنة",o=>o.price_on_request ? (normalizeListingPurpose(o.listing_purpose) === "استبدال" ? "فرق السعر عند التواصل" : "السعر عند التواصل") : compareValue(o.total_price,"money")],["المساحة",o=>compareValue(o.area_m2,"area")],["غرف النوم",o=>showsBedrooms(o)?compareValue(o.bedrooms,"count"):"—"],["الحمامات",o=>kindOf(o.property_type)==="building"?"—":compareValue(o.bathrooms,"count")]];
     if (samePurpose && comparisonPurpose === "تنازل") rows.push(["المقدم عند التعاقد",o=>compareValue(o.down_payment,"money")],["إجمالي المدفوع (شامل المقدم)",o=>compareValue(o.paid_amount,"money")],["المبلغ المتبقي",o=>compareValue(o.remaining_amount,"money")],["القسط الشهري",o=>compareValue(o.monthly_installment,"money")],["رسوم التنازل",o=>compareValue(o.assignment_fee,"money")]);
     rows.push(["المطور / الشركة",o=>compareValue(o.developer_name)],["كود الإعلان",o=>compareValue(offerCode(o))]);
     const wrap=$("compareTableWrap"); if(!wrap)return;
@@ -1037,15 +1045,18 @@ document.addEventListener("DOMContentLoaded", async () => {
       const favorite = favorites.has(String(o.id));
       const purposeText = normalizeListingPurpose(o.listing_purpose);
       const isAssignment = purposeText === "تنازل";
+      const isExchange = purposeText === "استبدال";
       const isFeatured = o.is_featured && (!o.featured_until || new Date(o.featured_until) > new Date());
       const photoCount = o.image_urls.length;
       const rentPeriod = ["يومي", "شهري", "سنوي"].includes(o.rental_period) ? o.rental_period : "شهري";
       const priceLabel = purposeText === "إيجار" ? "الإيجار " + rentPeriod + " المعلن" :
         purposeText === "تنازل" ? "القيمة المعلنة للتنازل" :
+        purposeText === "استبدال" ? "فرق السعر المطلوب للاستبدال" :
         purposeText === "بيع" ? "سعر البيع المعلن" : "السعر المعلن";
 
       const typeText = String(o.property_type || "عقار");
       const dealLabel = purposeText === "غير محدد" ? typeText + " · نوع المعاملة غير محدد" :
+        purposeText === "استبدال" ? typeText + " للاستبدال" :
         /تنازل/.test(typeText) ? typeText
         : purposeText === "إيجار" ? typeText + " للإيجار"
         : purposeText === "تنازل" ? typeText + " للتنازل"
@@ -1094,7 +1105,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <div class="offer-card-content">
             <div class="listing-head">
               <h3><a href="${detailsHref}">${esc(o.title)}</a></h3>
-              <strong class="listing-price" aria-label="${priceLabel}">${o.price_on_request ? "السعر عند التواصل" : money2(o.total_price)}${!o.price_on_request && isRent ? " / " + rentPeriod : ""}</strong>
+              <strong class="listing-price" aria-label="${priceLabel}">${o.price_on_request ? (isExchange ? "فرق السعر عند التواصل" : "السعر عند التواصل") : money2(o.total_price)}${!o.price_on_request && isRent ? " / " + rentPeriod : ""}</strong>
             </div>
             ${o.price_details ? `<p class="listing-price-details">${esc(o.price_details)}</p>` : ""}
             <p class="offer-location"><span aria-hidden="true">⌖</span> ${esc([o.city, o.area].filter(Boolean).join("، ") || "أسيوط")}</p>
@@ -1163,7 +1174,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <span class="company-property-type">${esc(o.property_type || "عقار")}</span>
           <strong>${esc(o.title || "عرض عقاري")}</strong>
           <span>${esc([o.city, o.area].filter(Boolean).join("، ") || "أسيوط")}</span>
-          <b>${o.price_on_request ? "السعر عند التواصل" : money(o.total_price)}</b>
+          <b>${o.price_on_request ? (o.listing_purpose === "استبدال" ? "فرق السعر عند التواصل" : "السعر عند التواصل") : money(o.total_price)}</b>
         </li>`).join("");
       const countLabel = c.id
         ? `${c.properties.length} عقار منشور ضمن إعلان الشركة`
@@ -1232,10 +1243,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     const galleryImages = Array.isArray(o.image_urls) ? o.image_urls.filter(Boolean) : [];
     const purposeText = normalizeListingPurpose(o.listing_purpose);
     const isAssignment = purposeText === "تنازل";
+    const isExchange = purposeText === "استبدال";
     const isRent = purposeText === "إيجار";
     const rentalPeriod = ["يومي", "شهري", "سنوي"].includes(o.rental_period) ? o.rental_period : "شهري";
     const rentalUnit = isRent ? (rentalPeriod === "يومي" ? " / يوم" : rentalPeriod === "سنوي" ? " / سنة" : " / شهر") : "";
-    const displayedPriceLabel = isRent ? "الإيجار " + rentalPeriod + " المعلن" : isAssignment ? "القيمة المعلنة للتنازل" : purposeText === "بيع" ? "سعر البيع المعلن" : "السعر المعلن";
+    const displayedPriceLabel = isRent ? "الإيجار " + rentalPeriod + " المعلن" : isAssignment ? "القيمة المعلنة للتنازل" : isExchange ? "فرق السعر المطلوب للاستبدال" : purposeText === "بيع" ? "سعر البيع المعلن" : "السعر المعلن";
     const galleryMarkup = galleryImages.length
       ? `
         <div class="details-gallery" aria-label="معرض صور الوحدة">
@@ -1255,7 +1267,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       <h2>${esc(o.title)}</h2>
       <p class="offer-code">كود الإعلان: <strong>${esc(offerCode(o))}</strong></p>
       <div class="details-price-highlight" aria-label="القيمة المعلنة">
-        <div><span>${displayedPriceLabel}</span><strong>${o.price_on_request ? "السعر عند التواصل" : money(o.total_price) + rentalUnit}</strong></div>
+        <div><span>${displayedPriceLabel}</span><strong>${o.price_on_request ? (isExchange ? "فرق السعر عند التواصل" : "السعر عند التواصل") : money(o.total_price) + rentalUnit}</strong></div>
         ${isAssignment ? `
           ${num(o.down_payment) > 0 ? `<div><span>المقدم عند التعاقد</span><strong>${money(o.down_payment)}</strong></div>` : ""}
           ${num(o.paid_amount) > 0 ? `<div><span>إجمالي المدفوع</span><strong>${money(o.paid_amount)}</strong></div>` : ""}
@@ -1281,7 +1293,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         ${o.bedrooms && showsBedrooms(o) ? `<p><span>غرف النوم</span><strong>${esc(o.bedrooms)}</strong></p>` : ""}
         ${o.bedrooms_details && showsBedrooms(o) ? `<p><span>تفاصيل الغرف</span><strong>${esc(o.bedrooms_details)}</strong></p>` : ""}
         ${o.bathrooms && kindOf(o.property_type) !== "building" ? `<p><span>الحمامات</span><strong>${esc(o.bathrooms)}</strong></p>` : ""}
-        <p><span>${displayedPriceLabel}</span><strong>${o.price_on_request ? "السعر عند التواصل" : money(o.total_price) + rentalUnit}</strong></p>
+        <p><span>${displayedPriceLabel}</span><strong>${o.price_on_request ? (isExchange ? "فرق السعر عند التواصل" : "السعر عند التواصل") : money(o.total_price) + rentalUnit}</strong></p>
         ${o.price_details ? `<p><span>تفاصيل السعر</span><strong>${esc(o.price_details)}</strong></p>` : ""}
         ${isAssignment ? `
           ${num(o.down_payment) > 0 ? `<p><span>المقدم عند التعاقد</span><strong>${money(o.down_payment)}</strong></p>` : ""}
@@ -1869,8 +1881,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (kind === "land" || kind === "project" || kind === "building") offer.bathrooms = 0;
       if (kind === "project" && !(offer.total_price > 0)) { offer.price_on_request = true; offer.total_price = 0; }
     }
-    if (!offer.price_on_request && offer.total_price <= 0) {
-      setStatus("اكتب إجمالي سعر صحيحًا أكبر من صفر.");
+    const exchangeWithoutDifference = offer.listing_purpose === "استبدال" && offer.total_price === 0;
+    if (!offer.price_on_request && offer.total_price <= 0 && !exchangeWithoutDifference) {
+      setStatus(offer.listing_purpose === "استبدال"
+        ? "اكتب فرق السعر أو 0 إذا كان الاستبدال دون فرق نقدي."
+        : "اكتب إجمالي سعر صحيحًا أكبر من صفر.");
       return;
     }
     if (offer.listing_purpose === "تنازل" && value("down_payment") !== "" && value("paid_amount") !== "" && offer.paid_amount + 0.01 < offer.down_payment) {
