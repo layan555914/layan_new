@@ -1118,7 +1118,7 @@ document.addEventListener("DOMContentLoaded", async () => {
               <strong class="listing-price" aria-label="${priceLabel}">${o.price_on_request ? (isExchange ? "فرق السعر عند التواصل" : "السعر عند التواصل") : money2(o.total_price)}${!o.price_on_request && isRent ? " / " + rentPeriod : ""}</strong>
             </div>
             ${o.price_details ? `<p class="listing-price-details">${esc(o.price_details)}</p>` : ""}
-            <p class="offer-location"><span aria-hidden="true">⌖</span> ${esc([o.city, o.area].filter(Boolean).join("، ") || "أسيوط")}</p>
+            <p class="offer-location"><span aria-hidden="true">⌖</span> ${esc([normalizeSearch(o.governorate || "أسيوط") !== normalizeSearch("أسيوط") ? o.governorate : "", o.city, o.area].filter(Boolean).join("، ") || "أسيوط")}</p>
             ${specs.length ? `<p class="listing-specs">${specs.join(" <i>•</i> ")}</p>` : ""}
             ${finance.length ? `<p class="listing-finance">${finance.join("")}</p>` : ""}
             <p class="listing-meta"><span>${esc(offerCode(o))}</span><span>${postedAgo(o.created_at)}</span>${trustBadge(o)}</p>
