@@ -171,9 +171,9 @@ body.project-profile-page{margin:0;background:var(--project-paper);color:var(--p
   min-height:35px!important;
   height:35px!important;
   padding:0 13px!important;
-  border:1px solid #805333!important;
+  border:1px solid #633F2B!important;
   border-radius:8px!important;
-  background:#805333!important;
+  background:#633F2B!important;
   color:#fff!important;
   font-family:inherit!important;
   font-size:11px!important;
@@ -186,8 +186,8 @@ body.project-profile-page{margin:0;background:var(--project-paper);color:var(--p
 }
 .project-profile-page .topbar .top-actions > :is(a,button,.btn):hover,
 .project-profile-page .topbar :is(#loginBtn,.login-btn,[data-auth-action="login"]):hover{
-  background:#684329!important;
-  border-color:#684329!important;
+  background:#4D3022!important;
+  border-color:#4D3022!important;
   color:#fff!important;
 }
 @media(max-width:760px){
