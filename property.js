@@ -84,11 +84,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   function renderProperty(row) {
     const title = String(row.title || "إعلان عقاري على أسيوط عقار");
     const rawPurpose = String(row.listing_purpose || "").trim();
-    const purpose = ["بيع", "إيجار", "تنازل"].includes(rawPurpose) ? rawPurpose : "غير محدد";
+    const purpose = ["بيع", "إيجار", "تنازل", "استبدال"].includes(rawPurpose) ? rawPurpose : "غير محدد";
     const isAssignment = purpose === "تنازل";
+    const isExchange = purpose === "استبدال";
     const isRent = purpose === "إيجار";
     const rentPeriod = ["يومي", "شهري", "سنوي"].includes(row.rental_period) ? row.rental_period : "شهري";
-    const displayedPriceLabel = isRent ? "الإيجار " + rentPeriod + " المعلن" : isAssignment ? "القيمة المعلنة للتنازل" : purpose === "بيع" ? "سعر البيع المعلن" : "السعر المعلن";
+    const displayedPriceLabel = isRent ? "الإيجار " + rentPeriod + " المعلن" : isAssignment ? "القيمة المعلنة للتنازل" : isExchange ? "فرق السعر المطلوب للاستبدال" : purpose === "بيع" ? "سعر البيع المعلن" : "السعر المعلن";
     const imagesRaw = Array.isArray(row.image_urls) ? row.image_urls : [];
     const images = imagesRaw.map(safeURL).filter(Boolean).slice(0, 20);
     const phone = String(row.contact_phone || "");
