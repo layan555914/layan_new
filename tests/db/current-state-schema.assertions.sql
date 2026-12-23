@@ -1398,4 +1398,24 @@ BEGIN
 END
 $guest_service_intake_assertions$;
 
+
+DO $exchange_listing_purpose_assertions$
+DECLARE
+  v_definition text;
+BEGIN
+  SELECT pg_get_constraintdef(oid) INTO v_definition
+    FROM pg_constraint
+   WHERE conrelid='public.property_offers'::regclass
+     AND conname='property_offers_listing_purpose_check';
+
+  IF v_definition IS NULL
+     OR position('بيع' IN v_definition)=0
+     OR position('إيجار' IN v_definition)=0
+     OR position('تنازل' IN v_definition)=0
+     OR position('استبدال' IN v_definition)=0 THEN
+    RAISE EXCEPTION 'Property offers must allow sale, rental, assignment, and exchange transaction purposes; constraint: %', v_definition;
+  END IF;
+END
+$exchange_listing_purpose_assertions$;
+
 ROLLBACK;
