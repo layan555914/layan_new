@@ -41,6 +41,24 @@ document.addEventListener("DOMContentLoaded", async () => {
     apartment:"شقة",villa:"فيلا",shop:"محل تجاري",office:"مكتب إداري",
     clinic:"عيادة",land:"قطعة أرض",other:"وحدة أخرى"
   };
+  function projectIcon(name) {
+    const paths = {
+      type:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 9h.01M15 9h.01"/>',
+      status:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+      location:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+      area:'<path d="M4 4h16v16H4zM8 4v4M12 4v2M16 4v4M4 8h4M4 12h2M4 16h4"/>',
+      count:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>',
+      date:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+      about:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
+      map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',
+      units:'<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-5h6v5M9 10h.01M15 10h.01"/>',
+      offers:'<path d="M20 13 11 22l-9-9V4h9l9 9Z"/><circle cx="7" cy="8" r="1"/>',
+      entities:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>',
+      sources:'<path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v18H7.5A2.5 2.5 0 0 1 5 17.5z"/><path d="M5 17.5A2.5 2.5 0 0 1 7.5 15H20M9 6h7M9 10h7"/>'
+    };
+    return '<svg class="project-icon-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (paths[name] || paths.about) + '</g></svg>';
+  }
+
   const moneyLabel = value => value == null || value === ""
     ? "السعر عند التواصل"
     : new Intl.NumberFormat("ar-EG-u-nu-latn",{maximumFractionDigits:0}).format(Number(value)) + " جنيه";
@@ -116,7 +134,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const frameStyle = restrictExternal ? ' style="pointer-events:none"' : "";
     const mapLink = restrictExternal ? "" :
       '<a class="project-map-link" href="https://www.google.com/maps/search/?api=1&query=' + query + '" target="_blank" rel="noopener noreferrer">فتح بحث المنطقة على خرائط Google ↗</a>';
-    return '<section class="project-section" aria-labelledby="projectMapTitle"><h2 id="projectMapTitle">الموقع والنطاق الجغرافي</h2>' +
+    return '<section class="project-section" aria-labelledby="projectMapTitle"><h2 id="projectMapTitle" class="project-section-title">' + projectIcon("map") + '<span>الموقع والنطاق الجغرافي</span></h2>' +
       '<p>' + escapeHTML([area && area.name_ar, project.location_text].filter(Boolean).join(" · ") || "لم يُنشر موقع تفصيلي للمشروع.") + '</p>' +
       '<div class="project-map-frame"' + frameStyle + '><iframe title="' + escapeHTML(mapTitle) + '" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=' + query + '&output=embed"></iframe></div>' +
       '<p class="project-map-note">' + escapeHTML(note) + '</p>' + mapLink + '</section>';
@@ -240,8 +258,9 @@ document.addEventListener("DOMContentLoaded", async () => {
           ? ["عدد الوحدات المعلن", new Intl.NumberFormat("ar-EG-u-nu-latn",{maximumFractionDigits:0}).format(Number(project.unit_count))] : null,
         project.last_verified_at ? ["آخر مراجعة", dateLabel(project.last_verified_at)] : null
       ].filter(Boolean);
+      const factIcons = {"نوع المشروع":"type","الحالة المنشورة":"status","النطاق":"location","المساحة المعلنة":"area","عدد الوحدات المعلن":"count","آخر مراجعة":"date"};
       const factHTML = facts.map(item =>
-        '<div class="project-fact"><span>' + escapeHTML(item[0]) + '</span><strong>' + escapeHTML(item[1]) + '</strong></div>'
+        '<div class="project-fact"><span class="project-fact-label">' + projectIcon(factIcons[item[0]]) + '<span>' + escapeHTML(item[0]) + '</span></span><strong>' + escapeHTML(item[1]) + '</strong></div>'
       ).join("");
 
       const relationsHTML = relationLinks.map(link => {
@@ -303,14 +322,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         (areaName ? '<span class="project-tag">' + escapeHTML(areaName) + '</span>' : "") +
         '</div></section>' +
         (facts.length ? '<section class="project-facts" aria-label="بيانات المشروع">' + factHTML + '</section>' : "") +
-        '<section class="project-section"><h2>نبذة عن المشروع</h2><p>' + escapeHTML(description) + '</p>' +
+        '<section class="project-section"><h2 class="project-section-title">' + projectIcon("about") + '<span>نبذة عن المشروع</span></h2><p>' + escapeHTML(description) + '</p>' +
         (approvedDate ? '<p class="project-map-note">آخر مراجعة مسجلة: ' + escapeHTML(approvedDate) + '</p>' : "") +
         '</section>' +
         mapSection(project, area, trustedSource, isKenanProject) +
         projectUnitsHTML +
         companyOffersHTML +
-        '<section class="project-section"><h2>الجهات المرتبطة بالمشروع</h2>' + relationFallback + '</section>' +
-        '<section class="project-section"><h2>المصادر والمراجع</h2>' + sourcesFallback + '</section>' +
+        '<section class="project-section"><h2 class="project-section-title">' + projectIcon("entities") + '<span>الجهات المرتبطة بالمشروع</span></h2>' + relationFallback + '</section>' +
+        '<section class="project-section"><h2 class="project-section-title">' + projectIcon("sources") + '<span>المصادر والمراجع</span></h2>' + sourcesFallback + '</section>' +
         '<section class="project-disclaimer">' + escapeHTML(disclaimer) + '</section>' +
         '<div class="project-actions"><a class="btn btn-gold" href="./directory.html?view=projects">العودة إلى المشروعات</a>' +
         '<a class="btn btn-outline" style="background:#2B211B" href="./offers.html">تصفح العقارات المنشورة</a></div>';
