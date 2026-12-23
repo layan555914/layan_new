@@ -36,7 +36,11 @@ async function mockBackend(page, { admin = false } = {}) {
       state.rpc.push({ name, body });
       if (name === "layan_is_admin") return reply(route, admin);
       if (name === "layan_owner_update_offer") return reply(route, body.p_id === 501 ? "pending" : "saved");
-      if (name === "layan_owner_set_offer_status") return reply(route, body.p_status);
+      if (name === "layan_owner_set_offer_status") {
+        const offer = offers.find(item => String(item.id) === String(body.p_id));
+        if (offer) offer.status = body.p_status;
+        return reply(route, body.p_status);
+      }
       if (name.startsWith("layan_owner_delete")) return reply(route, "deleted");
       if (name === "layan_admin_list_pending_edits") return reply(route, [{ kind: "offer", id: "501", title: "كمبوند أصايلة فيوز", owner_email: user.email, current: { total_price: 1, image_urls: [IMG("a")] }, proposed: { total_price: 4500000, image_urls: [IMG("b"), IMG("a")] }, requested_at: "2026-11-08T10:00:00Z" }]);
       if (name === "layan_admin_review_edit") return reply(route, body.p_approve ? "approved" : "rejected");
@@ -75,6 +79,7 @@ test("owner edits a published listing: all data, new photo and cover photo go to
   await exchangeDialog.getByRole("button", { name: "إلغاء" }).click();
   await exchangeCard.getByRole("button", { name: "تم الاستبدال" }).click();
   await expect.poll(() => state.rpc.find(call => call.name === "layan_owner_set_offer_status" && call.body.p_id === 503)?.body.p_status).toBe("sold");
+  await expect(exchangeCard).toContainText("تم الاستبدال");
   expect(state.offerSelects.some(select => select.includes("price_on_request"))).toBe(true);
   const onRequestCard = page.locator("[data-kind='offer'][data-id='502']");
   await expect(onRequestCard).toContainText("السعر عند التواصل");
@@ -117,7 +122,8 @@ test("owner edits a published listing: all data, new photo and cover photo go to
   expect(state.uploads).toBe(1);
 
   await card.getByRole("button", { name: "تم البيع" }).click();
-  await expect.poll(() => state.rpc.find(c => c.name === "layan_owner_set_offer_status")?.body.p_status).toBe("sold");
+  await expect.poll(() => state.rpc.find(c => c.name === "layan_owner_set_offer_status" && c.body.p_id === 501)?.body.p_status).toBe("sold");
+  await expect(card).toContainText("تم البيع / التأجير");
 
   const del = page.locator("[data-kind='offer'][data-id='502'] [data-act='delete']");
   await del.click();
