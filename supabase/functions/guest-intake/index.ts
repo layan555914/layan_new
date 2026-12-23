@@ -72,6 +72,9 @@ function youtubeVideoId(raw: unknown) {
 function validPropertyPayload(p: Record<string, unknown>) {
   const project = /مشروع/.test(String(p.property_type || ""));
   const priceOnRequest = p.price_on_request === true;
+  const exchangeWithoutDifference = p.listing_purpose === "استبدال"
+    && p.total_price !== undefined && p.total_price !== null && p.total_price !== ""
+    && Number(p.total_price) === 0;
   const textDetailsOk = ["area_details", "bedrooms_details", "price_details"].every(key => String(p[key] || "").length <= 240);
   const videoUrlOk = !p.video_url || Boolean(youtubeVideoId(p.video_url));
   const numericOk = ["area_m2","bedrooms","bathrooms","monthly_installment","rental_security_deposit",
@@ -109,7 +112,7 @@ function validPropertyPayload(p: Record<string, unknown>) {
     && numericOk
     && buildingIntegersOk
     && buildingCountsConsistent
-    && (priceOnRequest || project || Number(p.total_price) > 0)
+    && (priceOnRequest || project || exchangeWithoutDifference || Number(p.total_price) > 0)
     && (p.listing_purpose !== "تنازل" || Number(p.paid_amount || 0) >= Number(p.down_payment || 0))
     && ((lat === null && lng === null) || (lat !== null && lng !== null && Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180));
 }
