@@ -73,7 +73,7 @@ document.addEventListener("DOMContentLoaded", () => {
       '<div class="my-listing-top"><span class="my-listing-status status-' + esc(x.status) + '">' + esc(OFFER_STATUS[x.status] || x.status || "غير محدد") + "</span><small>" + esc(x.property_type || "عقار") + " · " + esc(x.listing_purpose || "تنازل") + "</small></div>" +
       "<h2>" + esc(x.title) + "</h2>" + photos(x.image_urls) + videoPreview(x.video_url) +
       '<p><strong>الموقع:</strong> ' + esc(x.city || "أسيوط") + (x.area ? " · " + esc(x.area) : "") + "</p>" +
-      "<p><strong>" + (rent ? "الإيجار " + (x.rental_period || "شهري") : exchange ? "فرق السعر للاستبدال" : "السعر") + ":</strong> " + (x.price_on_request === true ? "السعر عند التواصل" : money(x.total_price)) + (x.area_m2 ? " · <strong>المساحة:</strong> " + esc(x.area_m2) + " م²" : "") + ((x.area_details && withoutRepeatedUnit(x.area_details, "(?:م\\s*²|متر(?:\\s*مربع)?)")) ? " · " + esc(withoutRepeatedUnit(x.area_details, "(?:م\\s*²|متر(?:\\s*مربع)?)")) : "") + "</p>" +
+      "<p><strong>" + (rent ? "الإيجار " + (x.rental_period || "شهري") : exchange ? "فرق السعر للاستبدال" : "السعر") + ":</strong> " + (x.price_on_request === true ? (exchange ? "فرق السعر عند التواصل" : "السعر عند التواصل") : money(x.total_price)) + (x.area_m2 ? " · <strong>المساحة:</strong> " + esc(x.area_m2) + " م²" : "") + ((x.area_details && withoutRepeatedUnit(x.area_details, "(?:م\\s*²|متر(?:\\s*مربع)?)")) ? " · " + esc(withoutRepeatedUnit(x.area_details, "(?:م\\s*²|متر(?:\\s*مربع)?)")) : "") + "</p>" +
       ((x.bedrooms != null || x.bedrooms_details) ? '<p><strong>غرف النوم:</strong> ' + esc([x.bedrooms, x.bedrooms_details].filter(value => value !== null && value !== undefined && String(value).trim() !== "").join(" ")) + "</p>" : "") +
       ((x.price_details && withoutRepeatedUnit(x.price_details, "(?:جنيه(?:\\s*مصري)?|جنيهًا)")) ? '<p><strong>تفاصيل السعر:</strong> ' + esc(withoutRepeatedUnit(x.price_details, "(?:جنيه(?:\\s*مصري)?|جنيهًا)")) + "</p>" : "") +
       (["عمارة", "برج"].includes(x.property_type) ? '<p><strong>بيانات المبنى:</strong> ' + (x.building_floors != null ? esc(x.building_floors) + " دور" : "عدد الأدوار غير محدد") + (x.building_units_count != null ? " · " + esc(x.building_units_count) + " وحدة إجمالًا" : "") + (x.building_available_units_count != null ? " · " + esc(x.building_available_units_count) + " وحدة متاحة" : "") + "</p>" : "") +
@@ -251,6 +251,10 @@ document.addEventListener("DOMContentLoaded", () => {
       if (label) label.hidden = !group.visible;
       if (control) control.disabled = !group.visible;
     }));
+    const priceLabel = fieldsBox.querySelector('[data-field="total_price"]')?.firstChild;
+    if (priceLabel?.nodeType === 3) priceLabel.textContent = purpose === "استبدال" ? "فرق السعر المطلوب (جنيه)" : "السعر أو تفاصيله (جنيه)";
+    const priceRequestLabel = fieldsBox.querySelector('[data-field="price_on_request"]')?.firstChild;
+    if (priceRequestLabel?.nodeType === 3) priceRequestLabel.textContent = purpose === "استبدال" ? "عرض فرق السعر عند التواصل بدلًا من كتابة مبلغ" : "عرض السعر عند التواصل بدلًا من كتابة مبلغ";
   }
   fieldsBox.addEventListener("change", e => {
     if (e.target.name === "property_type") syncTypeFields();
