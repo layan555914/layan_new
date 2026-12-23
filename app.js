@@ -1050,10 +1050,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       const rentPeriod = ["يومي", "شهري", "سنوي"].includes(o.rental_period) ? o.rental_period : "شهري";
       const priceLabel = purposeText === "إيجار" ? "الإيجار " + rentPeriod + " المعلن" :
         purposeText === "تنازل" ? "القيمة المعلنة للتنازل" :
+        purposeText === "استبدال" ? "فرق السعر المطلوب للاستبدال" :
         purposeText === "بيع" ? "سعر البيع المعلن" : "السعر المعلن";
 
       const typeText = String(o.property_type || "عقار");
       const dealLabel = purposeText === "غير محدد" ? typeText + " · نوع المعاملة غير محدد" :
+        purposeText === "استبدال" ? typeText + " للاستبدال" :
         /تنازل/.test(typeText) ? typeText
         : purposeText === "إيجار" ? typeText + " للإيجار"
         : purposeText === "تنازل" ? typeText + " للتنازل"
