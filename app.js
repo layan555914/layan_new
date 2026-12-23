@@ -781,7 +781,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const selected=compareIds().map(id=>offers.find(o=>String(o.id)===id)).filter(Boolean); if(selected.length<2)return;
     const samePurpose = selected.every(o => normalizeListingPurpose(o.listing_purpose) === normalizeListingPurpose(selected[0].listing_purpose));
     const comparisonPurpose = normalizeListingPurpose(selected[0].listing_purpose);
-    const rows=[["نوع المعاملة",o=>compareValue(normalizeListingPurpose(o.listing_purpose))],["نوع العقار",o=>compareValue(o.property_type)],["المدينة / المركز",o=>compareValue(o.city)],["الحي / المنطقة",o=>compareValue(o.area)],["القيمة المعلنة",o=>o.price_on_request ? "السعر عند التواصل" : compareValue(o.total_price,"money")],["المساحة",o=>compareValue(o.area_m2,"area")],["غرف النوم",o=>showsBedrooms(o)?compareValue(o.bedrooms,"count"):"—"],["الحمامات",o=>kindOf(o.property_type)==="building"?"—":compareValue(o.bathrooms,"count")]];
+    const rows=[["نوع المعاملة",o=>compareValue(normalizeListingPurpose(o.listing_purpose))],["نوع العقار",o=>compareValue(o.property_type)],["المدينة / المركز",o=>compareValue(o.city)],["الحي / المنطقة",o=>compareValue(o.area)],["القيمة المعلنة",o=>o.price_on_request ? (normalizeListingPurpose(o.listing_purpose) === "استبدال" ? "فرق السعر عند التواصل" : "السعر عند التواصل") : compareValue(o.total_price,"money")],["المساحة",o=>compareValue(o.area_m2,"area")],["غرف النوم",o=>showsBedrooms(o)?compareValue(o.bedrooms,"count"):"—"],["الحمامات",o=>kindOf(o.property_type)==="building"?"—":compareValue(o.bathrooms,"count")]];
     if (samePurpose && comparisonPurpose === "تنازل") rows.push(["المقدم عند التعاقد",o=>compareValue(o.down_payment,"money")],["إجمالي المدفوع (شامل المقدم)",o=>compareValue(o.paid_amount,"money")],["المبلغ المتبقي",o=>compareValue(o.remaining_amount,"money")],["القسط الشهري",o=>compareValue(o.monthly_installment,"money")],["رسوم التنازل",o=>compareValue(o.assignment_fee,"money")]);
     rows.push(["المطور / الشركة",o=>compareValue(o.developer_name)],["كود الإعلان",o=>compareValue(offerCode(o))]);
     const wrap=$("compareTableWrap"); if(!wrap)return;
@@ -1045,6 +1045,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const favorite = favorites.has(String(o.id));
       const purposeText = normalizeListingPurpose(o.listing_purpose);
       const isAssignment = purposeText === "تنازل";
+      const isExchange = purposeText === "استبدال";
       const isFeatured = o.is_featured && (!o.featured_until || new Date(o.featured_until) > new Date());
       const photoCount = o.image_urls.length;
       const rentPeriod = ["يومي", "شهري", "سنوي"].includes(o.rental_period) ? o.rental_period : "شهري";
@@ -1104,7 +1105,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <div class="offer-card-content">
             <div class="listing-head">
               <h3><a href="${detailsHref}">${esc(o.title)}</a></h3>
-              <strong class="listing-price" aria-label="${priceLabel}">${o.price_on_request ? "السعر عند التواصل" : money2(o.total_price)}${!o.price_on_request && isRent ? " / " + rentPeriod : ""}</strong>
+              <strong class="listing-price" aria-label="${priceLabel}">${o.price_on_request ? (isExchange ? "فرق السعر عند التواصل" : "السعر عند التواصل") : money2(o.total_price)}${!o.price_on_request && isRent ? " / " + rentPeriod : ""}</strong>
             </div>
             ${o.price_details ? `<p class="listing-price-details">${esc(o.price_details)}</p>` : ""}
             <p class="offer-location"><span aria-hidden="true">⌖</span> ${esc([o.city, o.area].filter(Boolean).join("، ") || "أسيوط")}</p>
@@ -1173,7 +1174,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <span class="company-property-type">${esc(o.property_type || "عقار")}</span>
           <strong>${esc(o.title || "عرض عقاري")}</strong>
           <span>${esc([o.city, o.area].filter(Boolean).join("، ") || "أسيوط")}</span>
-          <b>${o.price_on_request ? "السعر عند التواصل" : money(o.total_price)}</b>
+          <b>${o.price_on_request ? (o.listing_purpose === "استبدال" ? "فرق السعر عند التواصل" : "السعر عند التواصل") : money(o.total_price)}</b>
         </li>`).join("");
       const countLabel = c.id
         ? `${c.properties.length} عقار منشور ضمن إعلان الشركة`
