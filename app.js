@@ -32,7 +32,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const $ = (id) => document.getElementById(id);
   // The home page shows a short preview; any search there opens the full offers page with the same filters.
   const isHomePreview = document.body.classList.contains("page-home");
-  const FILTER_PARAMS = [["q","searchInput"],["purpose","purposeFilter"],["type","typeFilter"],["city","cityFilter"],["area","areaFilter"],["max","totalPriceMaxFilter"],["down","downPaymentMaxFilter"],["monthly","monthlyMaxFilter"],["beds","minBedroomsFilter"],["sort","sortFilter"]];
+  const FILTER_PARAMS = [["q","searchInput"],["region","regionFilter"],["purpose","purposeFilter"],["type","typeFilter"],["city","cityFilter"],["area","areaFilter"],["max","totalPriceMaxFilter"],["down","downPaymentMaxFilter"],["monthly","monthlyMaxFilter"],["beds","minBedroomsFilter"],["sort","sortFilter"]];
   const showResults = () => {
     if (isHomePreview) {
       const params = new URLSearchParams();
@@ -324,6 +324,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   const areaFilter = $("areaFilter");
   const cityFilter = $("cityFilter");
+  const regionFilter = $("regionFilter");
   const purposeFilter = $("purposeFilter");
   const syncPurposeFilterControls = () => {
     const purpose = String(purposeFilter?.value || "");
@@ -890,23 +891,29 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function updateAreaFilter() {
     const assiutCenters = ["مدينة أسيوط", "أسيوط الجديدة", "ديروط", "القوصية", "منفلوط", "أبنوب", "الفتح", "ساحل سليم", "البداري", "أبو تيج", "صدفا", "الغنايم"];
+    const scope = regionFilter?.value || "assiut";
+    const scopedOffers = offers.filter(o => scope === "outside"
+      ? String(o.governorate || "أسيوط").trim() !== "أسيوط"
+      : String(o.governorate || "أسيوط").trim() === "أسيوط");
     if (cityFilter) {
       const previousCity = cityFilter.value;
-      const cities = [...new Set([...assiutCenters, ...offers.map(o => String(o.city || "").trim()).filter(Boolean)])];
-      cityFilter.innerHTML = '<option value="">كل مدن ومراكز أسيوط</option>' + cities.map(city => '<option value="' + esc(city) + '">' + esc(city) + '</option>').join("");
+      const cities = [...new Set([...(scope === "assiut" ? assiutCenters : []), ...scopedOffers.map(o => String(o.city || "").trim()).filter(Boolean)])];
+      cityFilter.innerHTML = '<option value="">' + (scope === "assiut" ? "كل مدن ومراكز أسيوط" : "كل المدن خارج أسيوط") + '</option>' + cities.map(city => '<option value="' + esc(city) + '">' + esc(city) + '</option>').join("");
       if (cities.includes(previousCity)) cityFilter.value = previousCity;
     }
     if (areaFilter) {
       const previousArea = areaFilter.value;
-      const areas = [...new Set(["الهضبة", ...offers.map(o => String(o.area || "").trim()).filter(Boolean)])].sort((a,b) => a.localeCompare(b,"ar"));
+      const areas = [...new Set([...(scope === "assiut" ? ["الهضبة"] : []), ...scopedOffers.map(o => String(o.area || "").trim()).filter(Boolean)])].sort((a,b) => a.localeCompare(b,"ar"));
       areaFilter.innerHTML = '<option value="">كل الأحياء والمناطق</option>' + areas.map(area => '<option value="' + esc(area) + '">' + esc(area) + '</option>').join("");
       if (areas.includes(previousArea)) areaFilter.value = previousArea;
     }
     const areaHints = $("asyut-neighborhoods");
     if (areaHints) {
-      const areas = [...new Set(["الهضبة", ...offers.map(o => String(o.area || "").trim()).filter(Boolean)])].sort((a,b) => a.localeCompare(b,"ar"));
+      const areas = [...new Set(["الهضبة", ...offers.filter(o => String(o.governorate || "أسيوط").trim() === "أسيوط").map(o => String(o.area || "").trim()).filter(Boolean)])].sort((a,b) => a.localeCompare(b,"ar"));
       areaHints.innerHTML = areas.map(area => '<option value="' + esc(area) + '"></option>').join("");
     }
+    const notice = $("regionScopeNotice");
+    if (notice) notice.hidden = scope !== "outside";
   }
 
   function render() {
@@ -929,6 +936,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const purpose = normalizeSearch($("purposeFilter")?.value || "");
     const city = normalizeSearch(cityFilter?.value || "");
     const area = normalizeSearch(areaFilter?.value || "");
+    const region = regionFilter?.value || "assiut";
     const totalPriceMaxRaw = $("totalPriceMaxFilter")?.value ?? "";
     const downPaymentMaxRaw = $("downPaymentMaxFilter")?.value ?? "";
     const monthlyMaxRaw = $("monthlyMaxFilter")?.value ?? "";
@@ -957,7 +965,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       ].join(" ");
       const normalizedText = normalizeSearch(text);
 
-      return (!search || normalizedText.includes(search)) &&
+      const isAssiutOffer = normalizeSearch(o.governorate || "أسيوط") === normalizeSearch("أسيوط");
+      return (region === "outside" ? !isAssiutOffer : isAssiutOffer) &&
+        (!search || normalizedText.includes(search)) &&
         (!companyQuery || normalizeSearch(o.developer_name).includes(companyQuery)) &&
         (!type || normalizeSearch(o.property_type) === type) &&
         (!purpose || normalizeSearch(o.listing_purpose) === purpose) &&
@@ -1006,7 +1016,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const resultsSummary = $("resultsSummary");
     if (resultsSummary) {
-      const activeFilters = Boolean(search || companyQuery || type || purpose || city || area || rentalPeriodFilter || totalPriceMaxRaw.trim() || downPaymentMaxRaw.trim() || monthlyMaxRaw.trim() || minBedroomsRaw.trim() || activeKind || activeDealKind);
+      const activeFilters = Boolean((regionFilter && region !== "assiut") || search || companyQuery || type || purpose || city || area || rentalPeriodFilter || totalPriceMaxRaw.trim() || downPaymentMaxRaw.trim() || monthlyMaxRaw.trim() || minBedroomsRaw.trim() || activeKind || activeDealKind);
       resultsSummary.replaceChildren();
       const count = document.createElement("strong");
       count.textContent = String(filtered.length);
@@ -1618,6 +1628,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       const field = $(id);
       if (field) field.value = "";
     });
+    if (regionFilter) regionFilter.value = "assiut";
+    updateAreaFilter();
     if ($("sortFilter")) $("sortFilter").value = "newest";
     const advancedFilters = $("advancedPropertyFilters");
     const advancedToggle = $("toggleAdvancedFilters");
@@ -1627,7 +1639,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     activeDealKind = "";
     activeRentalPeriodFilter = "";
     const currentUrl = new URL(window.location.href);
-    ["q", "purpose", "type", "city", "area", "rental_period", "max", "down", "monthly", "beds", "sort", "kind", "deal"]
+    ["q", "region", "purpose", "type", "city", "area", "rental_period", "max", "down", "monthly", "beds", "sort", "kind", "deal"]
       .forEach(key => currentUrl.searchParams.delete(key));
     window.history.replaceState({}, "", currentUrl.pathname + currentUrl.search + currentUrl.hash);
     syncPurposeFilterControls();
@@ -1657,6 +1669,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     panel.hidden = !panel.hidden;
     button.setAttribute("aria-expanded", String(!panel.hidden));
     button.textContent = panel.hidden ? "＋ فلاتر إضافية" : "− إخفاء الفلاتر";
+  });
+  regionFilter?.addEventListener("change", () => {
+    offersPage = 1;
+    if (cityFilter) cityFilter.value = "";
+    if (areaFilter) areaFilter.value = "";
+    updateAreaFilter();
+    const url = new URL(window.location.href);
+    if (regionFilter.value === "outside") url.searchParams.set("region", "outside");
+    else url.searchParams.delete("region");
+    window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+    render();
   });
   cityFilter?.addEventListener("change", () => { offersPage = 1; render(); });
   areaFilter?.addEventListener("change", () => { offersPage = 1; render(); });
@@ -2169,6 +2192,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       window.dispatchEvent(new CustomEvent("asyut:offers-loaded"));
       updateAreaFilter();
       applyUrlFilters();
+      updateAreaFilter();
       syncPurposeFilterControls();
       renderCompanies();
       render();
