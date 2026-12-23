@@ -25,7 +25,7 @@
   chooser.innerHTML = `
     <p class="lf-chooser-title">ماذا تريد أن تضيف؟</p>
     <div class="lf-choices">
-      <button type="button" class="lf-choice is-active" data-lf-kind="property"><b>عقار</b><small>بيع · إيجار · تنازل · أرض</small></button>
+      <button type="button" class="lf-choice is-active" data-lf-kind="property"><b>عقار</b><small>بيع · إيجار · تنازل · استبدال</small></button>
       <a class="lf-choice" href="./marketplace.html?add=1"><b>خدمة أو منتج</b><small>تشطيب · أثاث · مواد بناء · صيانة</small></a>
       <a class="lf-choice" href="./companies.html?resumeCompanyRegistration=1"><b>ملف شركة</b><small>شركة عقارية · مكتب · مطوّر</small></a>
     </div>`;
@@ -39,8 +39,8 @@
       [field("city"), field("area"), form.querySelector("details.location-coordinates")]),
     section(3, "المواصفات", "",
       [field("area_m2"), field("bedrooms"), field("bathrooms"), field("developer_name"), field("project_name"), byId("landDetailsFields"), byId("buildingDetailsFields")]),
-    section(4, "بيانات المعاملة والسعر", "تظهر هنا الحقول المناسبة لنوع المعاملة الذي اخترته: البيع أو الإيجار أو التنازل.",
-      [byId("transactionPricePlaceholder"), byId("saleFields"), byId("rentalFields"), byId("assignmentFields")], "lf-money"),
+    section(4, "بيانات المعاملة والسعر", "تظهر هنا الحقول المناسبة لنوع المعاملة الذي اخترته: البيع أو الإيجار أو التنازل أو الاستبدال.",
+      [byId("transactionPricePlaceholder"), byId("saleFields"), byId("rentalFields"), byId("assignmentFields"), byId("exchangeFields")], "lf-money"),
     section(5, "الصور والمستندات", "صور واضحة نهارًا. يمكنك التصوير مباشرة بالكاميرا. المستندات خاصة للإدارة فقط.",
       [field("photos"), field("video_file"), field("video_url"), field("documents")]),
     section(6, "التواصل والوصف", "",
@@ -68,6 +68,7 @@
   const saleFields = byId("saleFields");
   const rentalFields = byId("rentalFields");
   const assignmentFields = byId("assignmentFields");
+  const exchangeFields = byId("exchangeFields");
   const pricePlaceholder = byId("transactionPricePlaceholder");
   const priceFields = byId("transactionPriceFields");
   const pricePrompt = byId("transactionPricePrompt");
@@ -76,6 +77,7 @@
     const target = selected === "بيع" ? saleFields
       : selected === "إيجار" ? rentalFields
       : selected === "تنازل" ? assignmentFields
+      : selected === "استبدال" ? exchangeFields
       : null;
 
     if (priceFields && target) {
@@ -106,6 +108,7 @@
     if (saleFields) saleFields.hidden = selected !== "بيع";
     if (rentalFields) rentalFields.hidden = selected !== "إيجار";
     if (assignmentFields) assignmentFields.hidden = selected !== "تنازل";
+    if (exchangeFields) exchangeFields.hidden = selected !== "استبدال";
   };
   purpose?.addEventListener("change", paintPurpose);
   form.addEventListener("reset", () => window.setTimeout(paintPurpose, 0));
