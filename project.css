@@ -154,3 +154,67 @@ body.project-profile-page{margin:0;background:var(--project-paper);color:var(--p
  .project-fact-label .project-icon-svg{width:17px;height:17px;flex-basis:17px}
  .project-fact strong{font-size:12px}
 }
+
+/* Project header actions: one compact size and one brand color */
+.project-profile-page .topbar .top-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:7px;
+}
+.project-profile-page .topbar .top-actions > :is(a,button,.btn),
+.project-profile-page .topbar :is(#loginBtn,.login-btn,[data-auth-action="login"]){
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box;
+  min-height:35px!important;
+  height:35px!important;
+  padding:0 13px!important;
+  border:1px solid #805333!important;
+  border-radius:8px!important;
+  background:#805333!important;
+  color:#fff!important;
+  font-family:inherit!important;
+  font-size:11px!important;
+  font-weight:700!important;
+  line-height:1.2!important;
+  text-decoration:none!important;
+  white-space:nowrap;
+  box-shadow:none!important;
+  transform:none;
+}
+.project-profile-page .topbar .top-actions > :is(a,button,.btn):hover,
+.project-profile-page .topbar :is(#loginBtn,.login-btn,[data-auth-action="login"]):hover{
+  background:#684329!important;
+  border-color:#684329!important;
+  color:#fff!important;
+}
+@media(max-width:760px){
+  .project-profile-page .topbar .top-actions{
+    display:flex!important;
+    width:100%;
+    gap:7px!important;
+  }
+  .project-profile-page .topbar .top-actions > :is(a,button,.btn){
+    flex:1 1 0;
+    min-width:0;
+    min-height:33px!important;
+    height:33px!important;
+    padding:0 8px!important;
+    font-size:10.5px!important;
+  }
+  .project-profile-page .topbar :is(#loginBtn,.login-btn,[data-auth-action="login"]){
+    min-height:33px!important;
+    height:33px!important;
+    padding:0 8px!important;
+    font-size:10.5px!important;
+  }
+}
+@media(max-width:380px){
+  .project-profile-page .topbar .top-actions{gap:5px!important}
+  .project-profile-page .topbar .top-actions > :is(a,button,.btn){
+    padding-inline:5px!important;
+    font-size:10px!important;
+  }
+}
