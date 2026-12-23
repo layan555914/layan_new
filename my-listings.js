@@ -70,7 +70,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (x.status === "sold" || x.status === "reserved") actions.push('<button type="button" class="btn btn-outline" data-act="available">إعادة النشر</button>');
     actions.push('<button type="button" class="btn btn-danger-soft" data-act="delete">حذف</button>');
     return '<article class="my-listing-card" data-kind="offer" data-id="' + esc(x.id) + '">' +
-      '<div class="my-listing-top"><span class="my-listing-status status-' + esc(x.status) + '">' + esc(OFFER_STATUS[x.status] || x.status || "غير محدد") + "</span><small>" + esc(x.property_type || "عقار") + " · " + esc(x.listing_purpose || "تنازل") + "</small></div>" +
+      '<div class="my-listing-top"><span class="my-listing-status status-' + esc(x.status) + '">' + esc(x.status === "sold" && exchange ? "تم الاستبدال" : OFFER_STATUS[x.status] || x.status || "غير محدد") + "</span><small>" + esc(x.property_type || "عقار") + " · " + esc(x.listing_purpose || "تنازل") + "</small></div>" +
       "<h2>" + esc(x.title) + "</h2>" + photos(x.image_urls) + videoPreview(x.video_url) +
       '<p><strong>الموقع:</strong> ' + esc(x.city || "أسيوط") + (x.area ? " · " + esc(x.area) : "") + "</p>" +
       "<p><strong>" + (rent ? "الإيجار " + (x.rental_period || "شهري") : exchange ? "فرق السعر للاستبدال" : "السعر") + ":</strong> " + (x.price_on_request === true ? (exchange ? "فرق السعر عند التواصل" : "السعر عند التواصل") : money(x.total_price)) + (x.area_m2 ? " · <strong>المساحة:</strong> " + esc(x.area_m2) + " م²" : "") + ((x.area_details && withoutRepeatedUnit(x.area_details, "(?:م\\s*²|متر(?:\\s*مربع)?)")) ? " · " + esc(withoutRepeatedUnit(x.area_details, "(?:م\\s*²|متر(?:\\s*مربع)?)")) : "") + "</p>" +
