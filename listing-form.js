@@ -25,7 +25,7 @@
   chooser.innerHTML = `
     <p class="lf-chooser-title">ماذا تريد أن تضيف؟</p>
     <div class="lf-choices">
-      <button type="button" class="lf-choice is-active" data-lf-kind="property"><b>عقار</b><small>بيع · إيجار · تنازل · استبدال</small></button>
+      <button type="button" class="lf-choice is-active" data-lf-kind="property"><b>عقار</b><small>بيع · إيجار · تنازل · استبدال · أرض</small></button>
       <a class="lf-choice" href="./marketplace.html?add=1"><b>خدمة أو منتج</b><small>تشطيب · أثاث · مواد بناء · صيانة</small></a>
       <a class="lf-choice" href="./companies.html?resumeCompanyRegistration=1"><b>ملف شركة</b><small>شركة عقارية · مكتب · مطوّر</small></a>
     </div>`;
