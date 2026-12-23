@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - feat/exchange-listing-purpose-20261223
       - integration/guest-service-property-matching-20261207
       - feat/unified-email-auth-notifications-20261116
       - fix/property-location-and-admin-feedback-20261115
@@ -485,5 +484,4 @@ jobs:
           retention-days: 1
 
       - name: Verify live Supabase reads and anonymous permission boundaries
-        if: github.ref != 'refs/heads/feat/exchange-listing-purpose-20261223'
         run: node tests/e2e/live-supabase-readonly.mjs
