@@ -1243,10 +1243,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     const galleryImages = Array.isArray(o.image_urls) ? o.image_urls.filter(Boolean) : [];
     const purposeText = normalizeListingPurpose(o.listing_purpose);
     const isAssignment = purposeText === "تنازل";
+    const isExchange = purposeText === "استبدال";
     const isRent = purposeText === "إيجار";
     const rentalPeriod = ["يومي", "شهري", "سنوي"].includes(o.rental_period) ? o.rental_period : "شهري";
     const rentalUnit = isRent ? (rentalPeriod === "يومي" ? " / يوم" : rentalPeriod === "سنوي" ? " / سنة" : " / شهر") : "";
-    const displayedPriceLabel = isRent ? "الإيجار " + rentalPeriod + " المعلن" : isAssignment ? "القيمة المعلنة للتنازل" : purposeText === "بيع" ? "سعر البيع المعلن" : "السعر المعلن";
+    const displayedPriceLabel = isRent ? "الإيجار " + rentalPeriod + " المعلن" : isAssignment ? "القيمة المعلنة للتنازل" : isExchange ? "فرق السعر المطلوب للاستبدال" : purposeText === "بيع" ? "سعر البيع المعلن" : "السعر المعلن";
     const galleryMarkup = galleryImages.length
       ? `
         <div class="details-gallery" aria-label="معرض صور الوحدة">
@@ -1266,7 +1267,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       <h2>${esc(o.title)}</h2>
       <p class="offer-code">كود الإعلان: <strong>${esc(offerCode(o))}</strong></p>
       <div class="details-price-highlight" aria-label="القيمة المعلنة">
-        <div><span>${displayedPriceLabel}</span><strong>${o.price_on_request ? "السعر عند التواصل" : money(o.total_price) + rentalUnit}</strong></div>
+        <div><span>${displayedPriceLabel}</span><strong>${o.price_on_request ? (isExchange ? "فرق السعر عند التواصل" : "السعر عند التواصل") : money(o.total_price) + rentalUnit}</strong></div>
         ${isAssignment ? `
           ${num(o.down_payment) > 0 ? `<div><span>المقدم عند التعاقد</span><strong>${money(o.down_payment)}</strong></div>` : ""}
           ${num(o.paid_amount) > 0 ? `<div><span>إجمالي المدفوع</span><strong>${money(o.paid_amount)}</strong></div>` : ""}
@@ -1292,7 +1293,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         ${o.bedrooms && showsBedrooms(o) ? `<p><span>غرف النوم</span><strong>${esc(o.bedrooms)}</strong></p>` : ""}
         ${o.bedrooms_details && showsBedrooms(o) ? `<p><span>تفاصيل الغرف</span><strong>${esc(o.bedrooms_details)}</strong></p>` : ""}
         ${o.bathrooms && kindOf(o.property_type) !== "building" ? `<p><span>الحمامات</span><strong>${esc(o.bathrooms)}</strong></p>` : ""}
-        <p><span>${displayedPriceLabel}</span><strong>${o.price_on_request ? "السعر عند التواصل" : money(o.total_price) + rentalUnit}</strong></p>
+        <p><span>${displayedPriceLabel}</span><strong>${o.price_on_request ? (isExchange ? "فرق السعر عند التواصل" : "السعر عند التواصل") : money(o.total_price) + rentalUnit}</strong></p>
         ${o.price_details ? `<p><span>تفاصيل السعر</span><strong>${esc(o.price_details)}</strong></p>` : ""}
         ${isAssignment ? `
           ${num(o.down_payment) > 0 ? `<p><span>المقدم عند التعاقد</span><strong>${money(o.down_payment)}</strong></p>` : ""}
