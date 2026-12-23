@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const showsBedrooms = o => kindOf(o?.property_type) === "residential";
   const normalizeListingPurpose = value => {
     const purpose = String(value || "").trim();
-    return ["بيع", "إيجار", "تنازل"].includes(purpose) ? purpose : "غير محدد";
+    return ["بيع", "إيجار", "تنازل", "استبدال"].includes(purpose) ? purpose : "غير محدد";
   };
 
   // Strip campaign tags from outbound share links only; keep inbound analytics intact.
@@ -179,6 +179,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   const rentalFieldControls = Array.from(rentalFields?.querySelectorAll("input, select, textarea") || []);
   const saleFields = $("saleFields");
   const saleFieldControls = Array.from(saleFields?.querySelectorAll("input, select, textarea") || []);
+  const exchangeFields = $("exchangeFields");
+  const exchangeDescriptionHint = $("exchangeDescriptionHint");
   const rentalPeriodInput = form?.querySelector('[name="rental_period"]');
   const priceLabel = form?.querySelector("[data-price-label]");
   const priceRequestLabel = form?.querySelector("[data-price-request-label]");
@@ -222,7 +224,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   function updatePriceRequestState() {
     const enabled = priceOnRequestToggle?.checked === true;
-    const purposeSelected = ["بيع", "إيجار", "تنازل"].includes(String(listingPurposeInput?.value || ""));
+    const purposeSelected = ["بيع", "إيجار", "تنازل", "استبدال"].includes(String(listingPurposeInput?.value || ""));
     if (totalPriceInput) {
       totalPriceInput.disabled = enabled || !purposeSelected;
       totalPriceInput.required = purposeSelected && !enabled && kindOf(form?.querySelector('[name="property_type"]')?.value) !== "project";
@@ -235,21 +237,26 @@ document.addEventListener("DOMContentLoaded", async () => {
     const isAssignment = purpose === "تنازل";
     const isRent = purpose === "إيجار";
     const isSale = purpose === "بيع";
+    const isExchange = purpose === "استبدال";
     if (assignmentFields) assignmentFields.hidden = !isAssignment;
     assignmentFieldControls.forEach(control => { control.disabled = !isAssignment; });
     if (rentalFields) rentalFields.hidden = !isRent;
     rentalFieldControls.forEach(control => { control.disabled = !isRent; });
     if (saleFields) saleFields.hidden = !isSale;
     saleFieldControls.forEach(control => { control.disabled = !isSale; });
+    if (exchangeFields) exchangeFields.hidden = !isExchange;
+    if (exchangeDescriptionHint) exchangeDescriptionHint.hidden = !isExchange;
     const rentPeriod = ["يومي", "شهري", "سنوي"].includes(rentalPeriodInput?.value) ? rentalPeriodInput.value : "شهري";
     if (priceLabel) {
       priceLabel.textContent = isRent ? "قيمة الإيجار " + rentPeriod :
         isAssignment ? "القيمة الإجمالية المعلنة للتنازل" :
+        isExchange ? "فرق السعر المطلوب (إن وجد)" :
         isSale ? "سعر البيع الإجمالي" : "اختر نوع المعاملة أولًا";
     }
     if (priceRequestLabel) {
       priceRequestLabel.textContent = isRent ? "أفضل تحديد قيمة الإيجار عند التواصل بدلًا من كتابة مبلغ." :
         isAssignment ? "أفضل عرض قيمة التنازل عند التواصل بدلًا من كتابة مبلغ." :
+        isExchange ? "أفضل تحديد فرق السعر عند التواصل بدلًا من كتابة مبلغ." :
         "أفضل عرض سعر البيع عند التواصل بدلًا من كتابة مبلغ.";
     }
     updatePriceRequestState();
@@ -330,6 +337,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (maxPriceLabel) {
       maxPriceLabel.textContent = purpose === "إيجار" ? "أقصى إيجار شهري (جنيه)" :
         purpose === "تنازل" ? "أقصى قيمة معلنة (جنيه)" :
+        purpose === "استبدال" ? "أقصى فرق سعر مطلوب (جنيه)" :
         purpose === "بيع" ? "أقصى سعر بيع (جنيه)" : "أقصى سعر معلن (جنيه)";
     }
     const sortFilter = $("sortFilter");
