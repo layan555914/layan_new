@@ -28,6 +28,8 @@ const [migration, boardMigration, autoPublishMigration, consentMigration, buildi
   read("admin-guest-intake.css"),
 ]);
 
+assert.ok(edge.includes('["بيع", "إيجار", "تنازل", "استبدال"].includes(String(p.listing_purpose))'),
+  "Guest property intake must accept sale, rental, assignment, and exchange purposes.");
 assert.ok(migration.includes("private.guest_property_submissions") && migration.includes("private.guest_buyer_requests"),
   "Guest property and buyer requests must be stored in separate private queues.");
 assert.ok(migration.includes("VALUES ('asyut-guest-intake','asyut-guest-intake',false"),
