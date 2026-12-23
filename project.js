@@ -120,7 +120,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       '<a class="project-map-link" href="https://www.google.com/maps/search/?api=1&query=' + query + '" target="_blank" rel="noopener noreferrer">فتح بحث المنطقة على خرائط Google ↗</a></section>';
   }
 
-  function relationCard(entity, relationType) {
+  function relationCard(entity, relationType, restrictExternal = false) {
     const href = "./company.html?entity_id=" + encodeURIComponent(entity.id);
     const website = safeURL(entity.website_url);
     const phone = String(entity.public_phone || "").replace(/[^0-9+]/g, "");
@@ -128,18 +128,22 @@ document.addEventListener("DOMContentLoaded", async () => {
     const whatsapp = whatsappDigits
       ? "https://wa.me/" + (whatsappDigits.startsWith("0") ? "20" + whatsappDigits.slice(1) : whatsappDigits)
       : "";
+    const platformPhones = ["01024334156", "01007044265"];
+    const contactLinks = restrictExternal
+      ? platformPhones.map((number, index) => '<a href="tel:' + number + '">اتصال بأسيوط عقار ' + (index + 1) + '</a>').join("")
+      : (website ? '<a href="' + escapeHTML(website) + '" target="_blank" rel="noopener noreferrer">الموقع الرسمي ↗</a>' : "") +
+        (phone ? '<a href="tel:' + escapeHTML(phone) + '">اتصال</a>' : "") +
+        (whatsapp ? '<a href="' + escapeHTML(whatsapp) + '" target="_blank" rel="noopener noreferrer">واتساب</a>' : "");
     return '<article class="project-entity-card"><span class="project-entity-kind">' + escapeHTML(relations[relationType] || "جهة مرتبطة") + '</span>' +
       '<h3>' + escapeHTML(entity.name_ar || "جهة منشورة") + '</h3>' +
       (entity.description ? '<p>' + escapeHTML(entity.description) + '</p>' : "") +
       '<div class="project-actions">' +
       '<a href="' + escapeHTML(href) + '">عرض ملف الجهة ↗</a>' +
-      (website ? '<a href="' + escapeHTML(website) + '" target="_blank" rel="noopener noreferrer">الموقع الرسمي ↗</a>' : "") +
-      (phone ? '<a href="tel:' + escapeHTML(phone) + '">اتصال</a>' : "") +
-      (whatsapp ? '<a href="' + escapeHTML(whatsapp) + '" target="_blank" rel="noopener noreferrer">واتساب</a>' : "") +
+      contactLinks +
       '</div></article>';
   }
 
-  function sourceCard(source) {
+  function sourceCard(source, restrictExternal = false) {
     const url = safeURL(source.source_url);
     return '<article class="project-source-card"><span class="project-source-kind">' + escapeHTML(source.source_type || "مرجع عام") + '</span>' +
       '<h3>' + escapeHTML(source.title || "مصدر مرتبط بالمشروع") + '</h3>' +
@@ -148,7 +152,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       (source.accessed_at ? '<span>آخر اطلاع: ' + escapeHTML(dateLabel(source.accessed_at)) + '</span>' : "") +
       (source.confidence_level ? '<span>مستوى المصدر: ' + escapeHTML(source.confidence_level) + '</span>' : "") +
       '</div>' +
-      (url ? '<a href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer">فتح المصدر الأصلي ↗</a>' : '<p>رابط المصدر غير متاح.</p>') +
+      (restrictExternal
+        ? '<p>مرجع محفوظ للمراجعة داخل أسيوط عقار، ولا يتم توجيه الزائر إلى الموقع الخارجي.</p>'
+        : (url ? '<a href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer">فتح المصدر الأصلي ↗</a>' : '<p>رابط المصدر غير متاح.</p>')) +
       '</article>';
   }
 
@@ -212,6 +218,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       ) || null;
 
       const name = String(project.name_ar || "مشروع عقاري");
+      const isKenanProject = /kenan|كنان/i.test([project.slug, project.name_ar, project.name_en].filter(Boolean).join(" "));
       const description = String(project.description || "لا يتوفر وصف منشور للمشروع حتى الآن.");
       const areaName = area ? area.name_ar : "";
       document.title = name + " | ملف المشروع | أسيوط عقار";
@@ -237,7 +244,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       const relationsHTML = relationLinks.map(link => {
         const entity = publicEntities.find(row => String(row.id) === String(link.entity_id));
-        return entity ? relationCard(entity, link.relation_type) : "";
+        return entity ? relationCard(entity, link.relation_type, isKenanProject) : "";
       }).filter(Boolean).join("");
       const projectUnits = unitRows.filter(unit =>
         unit.public_visible === true && unit.verification_status === "published"
@@ -255,7 +262,8 @@ document.addEventListener("DOMContentLoaded", async () => {
           '<span class="project-unit-count">' + companyOfferRows.length + ' عرض</span></div>' +
           '<div class="project-company-offers-grid">' + companyOfferRows.map(offer => {
             const offerHref = "./property.html?id=" + encodeURIComponent(String(offer.id));
-            const phone = String(offer.contact_phone || "").replace(/[^0-9+]/g, "");
+            const platformPhones = ["01024334156", "01007044265"];
+            const offerPhones = isKenanProject ? platformPhones : [String(offer.contact_phone || "").trim()].filter(Boolean);
             const facts = [
               offer.property_type || null,
               offer.area_m2 ? new Intl.NumberFormat("ar-EG-u-nu-latn",{maximumFractionDigits:2}).format(Number(offer.area_m2)) + " م²" : null,
@@ -269,11 +277,11 @@ document.addEventListener("DOMContentLoaded", async () => {
               '<strong>' + escapeHTML(price) + '</strong>' +
               (offer.price_details ? '<p>' + escapeHTML(offer.price_details) + '</p>' : "") +
               '<div class="project-company-offer-actions"><a href="' + escapeHTML(offerHref) + '">تفاصيل العرض ↗</a>' +
-              (phone ? '<a href="tel:' + escapeHTML(phone) + '">اتصال بأسيوط عقار</a>' : "") + '</div>' +
+              offerPhones.map((phone, index) => '<a href="tel:' + escapeHTML(phone.replace(/[^0-9+]/g, "")) + '">اتصال بأسيوط عقار ' + (index + 1) + '</a>').join("") + '</div>' +
             '</article>';
           }).join("") + '</div></section>'
         : "";
-      const sourcesHTML = publicSources.map(sourceCard).join("");
+      const sourcesHTML = publicSources.map(source => sourceCard(source, isKenanProject)).join("");
       const sourcesFallback = sourcesHTML
         ? '<div class="project-sources">' + sourcesHTML + '</div>'
         : '<p>لا توجد مراجع عامة مرتبطة بهذا الملف حاليًا. لا يعني ذلك أن المشروع حاصل على اعتماد قانوني أو أن وحداته متاحة.</p>';
@@ -281,7 +289,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         ? '<div class="project-relations">' + relationsHTML + '</div>'
         : '<p>لا توجد جهة مرتبطة منشورة للعامة بهذا المشروع حتى الآن.</p>';
       const approvedDate = dateLabel(project.last_verified_at);
-      const disclaimer = "هذا ملف معلوماتي مستقل مبني على السجلات والمراجع المنشورة. الإدراج لا يعني شراكة أو تزكية أو شهادة ترخيص من أسيوط عقار. حالة المشروع والمعلومات المنشورة تعكس ما ورد بالمصادر وقت مراجعتها وقد تتغير؛ يجب الرجوع إلى الجهة المختصة والمطور مباشرة قبل اتخاذ قرار أو دفع أي مبالغ. الوحدات المسجلة لا تظهر إلا بعد اعتمادها وربطها بسجل الوحدة. أما العروض التسويقية المرتبطة باسم المشروع فتظهر في قسم مستقل بناءً على اسم المشروع المسجل في الإعلان، ولا يعني إدراجها أن المنصة تحققت من أسعارها أو توافرها أو اعتمدتها كوحدات مسجلة.";
+      const disclaimer = isKenanProject
+        ? "هذا ملف معلوماتي مستقل مبني على السجلات والمراجع المنشورة. الإدراج لا يعني شراكة أو تزكية أو شهادة ترخيص من أسيوط عقار. المعلومات والأسعار والتوافر قد تتغير؛ للتأكد من تفاصيل عروض كنان تاور، تواصل عبر أسيوط عقار فقط، وسنساعدك في طلب التحقق من الجهة المختصة قبل الحجز أو دفع أي مبالغ. العروض التسويقية المعروضة ليست وحدات مسجلة أو معتمدة من المنصة."
+        : "هذا ملف معلوماتي مستقل مبني على السجلات والمراجع المنشورة. الإدراج لا يعني شراكة أو تزكية أو شهادة ترخيص من أسيوط عقار. حالة المشروع والمعلومات المنشورة تعكس ما ورد بالمصادر وقت مراجعتها وقد تتغير؛ يجب الرجوع إلى الجهة المختصة والمطور مباشرة قبل اتخاذ قرار أو دفع أي مبالغ. الوحدات المسجلة لا تظهر إلا بعد اعتمادها وربطها بسجل الوحدة. أما العروض التسويقية المرتبطة باسم المشروع فتظهر في قسم مستقل بناءً على اسم المشروع المسجل في الإعلان، ولا يعني إدراجها أن المنصة تحققت من أسعارها أو توافرها أو اعتمدتها كوحدات مسجلة.";
 
       root.innerHTML =
         '<section class="project-hero"><span class="project-eyebrow">ملف مشروع منشور في الدليل العقاري</span>' +
