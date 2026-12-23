@@ -335,3 +335,11 @@ html body :is(.mobile-nav, .aa-appnav) :is(a.is-current, a[aria-current="page"])
     animation-iteration-count: 1;
   }
 }
+
+/* Project profile page: keep its approved warm-brown backdrop above the global villa veil. */
+html body.project-profile-page,
+html body.project-profile-page[class] {
+  background-color: #E9DDCF !important;
+  background-image: none !important;
+  background-attachment: scroll !important;
+}
