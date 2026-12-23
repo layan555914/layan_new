@@ -66,7 +66,7 @@ async function login(page) {
 }
 
 const KINDS = [
-  ["شقة", "بيع"], ["شقة", "إيجار"], ["شقة", "تنازل"], ["فيلا", "بيع"],
+  ["شقة", "بيع"], ["شقة", "إيجار"], ["شقة", "تنازل"], ["شقة", "استبدال"], ["فيلا", "بيع"],
   ["محل", "إيجار"], ["محل", "بيع"], ["مكتب إداري", "إيجار"], ["عيادة طبية", "بيع"],
   ["مخزن", "إيجار"], ["معرض", "بيع"], ["منزل", "بيع"], ["منزل", "إيجار"],
   ["أرض مطروحة للبناء", "بيع"], ["أرض تنازل", "تنازل"]
@@ -128,6 +128,15 @@ test("every property type and purpose reaches the admin review queue as pending"
     else await expect(form.locator("#assignmentFields")).toBeHidden();
     if (purpose === "بيع") await expect(form.locator("#saleFields")).toBeVisible();
     else await expect(form.locator("#saleFields")).toBeHidden();
+    if (purpose === "استبدال") {
+      await expect(form.locator("#exchangeFields")).toBeVisible();
+      await expect(form.locator("#exchangeFields #transactionPriceFields")).toBeVisible();
+      await expect(form.locator("[data-price-label]")).toHaveText("فرق السعر المطلوب (إن وجد)");
+      await expect(form.locator("#exchangeDescriptionHint")).toBeVisible();
+      await form.locator("[name='description']").fill("مطلوب استبدال العقار بعقار مناسب في أسيوط مع توضيح فرق السعر.");
+    } else {
+      await expect(form.locator("#exchangeFields")).toBeHidden();
+    }
     await form.locator("[name='photos']").setInputFiles({ name: "IMG_0001.PNG", mimeType: "image/png", buffer: png });
     const before = state.offers.length;
     await page.evaluate(() => { document.getElementById("statusMessage").textContent = ""; });
