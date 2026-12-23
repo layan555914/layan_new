@@ -79,3 +79,21 @@ body.project-profile-page{margin:0;background:var(--project-paper);color:var(--p
  .project-unit-card{padding:13px}
 }
 
+
+
+/* Company-supplied project offers — kept separate from verified unit inventory */
+.project-company-offers{display:grid;gap:14px}
+.project-company-offers-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.project-company-offers-head h2{margin:0}
+.project-company-offers-head p{max-width:760px;margin:7px 0 0;color:#806D60;font-size:11px;line-height:1.9}
+.project-company-offers-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.project-company-offer-card{display:grid;align-content:start;gap:9px;min-width:0;padding:15px;border:1px solid var(--project-line);border-radius:12px;background:#FEFDFB}
+.project-company-offer-card h3{margin:0;font-size:13px;line-height:1.8;overflow-wrap:anywhere}
+.project-company-offer-card h3 a{color:#47372D;text-decoration:none}
+.project-company-offer-facts{display:flex;gap:6px;flex-wrap:wrap}
+.project-company-offer-facts span{display:inline-flex;padding:4px 8px;border-radius:7px;background:#F7F2EC;color:#6F5C4E;font-size:10px;font-weight:700}
+.project-company-offer-card>strong{color:#815536;font-size:13px}
+.project-company-offer-card>p{margin:0;color:#806D60;font-size:10px;line-height:1.85;overflow-wrap:anywhere}
+.project-company-offer-actions{display:flex;gap:14px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--project-line)}
+.project-company-offer-actions a{color:#925A38;font-size:10px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){.project-company-offers-grid{grid-template-columns:1fr}.project-company-offer-card{padding:13px}}
