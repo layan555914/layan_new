@@ -20,7 +20,8 @@ async function mockBackend(page, { admin = false } = {}) {
   const user = { id: USER_ID, email: "owner-edit@example.invalid", email_confirmed_at: "2026-11-01T00:00:00Z", app_metadata: {}, user_metadata: {} };
   const offers = [
     { id: 501, title: "برج أصايلة فيوز", property_type: "برج", listing_purpose: "بيع", city: "أسيوط الجديدة", area: "", building_floors: 11, building_units_count: 48, building_available_units_count: 12, total_price: 1, price_on_request: false, contact_phone: "01000000000", description: "وصف قديم", image_urls: [IMG("a"), IMG("b")], status: "available", created_at: "2026-11-01T00:00:00Z" },
-    { id: 502, title: "شقة لسه في المراجعة", property_type: "شقة", listing_purpose: "إيجار", city: "مدينة أسيوط", total_price: 3000, price_on_request: true, contact_phone: "01000000001", image_urls: [], status: "pending", created_at: "2026-11-02T00:00:00Z" }
+    { id: 502, title: "شقة لسه في المراجعة", property_type: "شقة", listing_purpose: "إيجار", city: "مدينة أسيوط", total_price: 3000, price_on_request: true, contact_phone: "01000000001", image_urls: [], status: "pending", created_at: "2026-11-02T00:00:00Z" },
+    { id: 503, title: "شقة متاحة للاستبدال", property_type: "شقة", listing_purpose: "استبدال", city: "مدينة أسيوط", area: "الهضبة", total_price: 250000, price_on_request: false, contact_phone: "01000000002", image_urls: [], status: "available", created_at: "2026-11-03T00:00:00Z" }
   ];
   const services = [{ id: "11111111-2222-4333-8444-555555555555", category: "تشطيبات", listing_type: "خدمة", title: "تشطيب شقق", description: "وصف", city: "أسيوط", price: null, contact_phone: "0111", status: "approved", image_urls: [], details: {}, created_at: "2026-11-01T00:00:00Z" }];
   const reply = (route, body, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
@@ -35,7 +36,11 @@ async function mockBackend(page, { admin = false } = {}) {
       state.rpc.push({ name, body });
       if (name === "layan_is_admin") return reply(route, admin);
       if (name === "layan_owner_update_offer") return reply(route, body.p_id === 501 ? "pending" : "saved");
-      if (name === "layan_owner_set_offer_status") return reply(route, body.p_status);
+      if (name === "layan_owner_set_offer_status") {
+        const offer = offers.find(item => String(item.id) === String(body.p_id));
+        if (offer) offer.status = body.p_status;
+        return reply(route, body.p_status);
+      }
       if (name.startsWith("layan_owner_delete")) return reply(route, "deleted");
       if (name === "layan_admin_list_pending_edits") return reply(route, [{ kind: "offer", id: "501", title: "كمبوند أصايلة فيوز", owner_email: user.email, current: { total_price: 1, image_urls: [IMG("a")] }, proposed: { total_price: 4500000, image_urls: [IMG("b"), IMG("a")] }, requested_at: "2026-11-08T10:00:00Z" }]);
       if (name === "layan_admin_review_edit") return reply(route, body.p_approve ? "approved" : "rejected");
@@ -63,6 +68,18 @@ test("owner edits a published listing: all data, new photo and cover photo go to
   await expect(card.getByRole("button", { name: "تعديل الإعلان" })).toBeVisible();
   await expect(page.locator("[data-kind='offer'][data-id='502']").getByRole("button", { name: "تعديل الإعلان" })).toBeVisible();
   await expect(page.locator("[data-kind='service']").getByRole("button", { name: "تعديل الإعلان" })).toBeVisible();
+  const exchangeCard = page.locator("[data-kind='offer'][data-id='503']");
+  await expect(exchangeCard).toContainText("فرق السعر للاستبدال");
+  await expect(exchangeCard.getByRole("button", { name: "تعديل الإعلان" })).toBeVisible();
+  await exchangeCard.getByRole("button", { name: "تعديل الإعلان" }).click();
+  const exchangeDialog = page.locator(".my-edit-dialog");
+  await expect(exchangeDialog.locator("[name='listing_purpose']")).toHaveValue("استبدال");
+  await expect(exchangeDialog.locator("[data-field='total_price']")).toContainText("فرق السعر المطلوب");
+  await expect(exchangeDialog.locator("[data-field='price_on_request']")).toContainText("عرض فرق السعر عند التواصل");
+  await exchangeDialog.getByRole("button", { name: "إلغاء" }).click();
+  await exchangeCard.getByRole("button", { name: "تم الاستبدال" }).click();
+  await expect.poll(() => state.rpc.find(call => call.name === "layan_owner_set_offer_status" && call.body.p_id === 503)?.body.p_status).toBe("sold");
+  await expect(exchangeCard).toContainText("تم الاستبدال");
   expect(state.offerSelects.some(select => select.includes("price_on_request"))).toBe(true);
   const onRequestCard = page.locator("[data-kind='offer'][data-id='502']");
   await expect(onRequestCard).toContainText("السعر عند التواصل");
@@ -105,7 +122,8 @@ test("owner edits a published listing: all data, new photo and cover photo go to
   expect(state.uploads).toBe(1);
 
   await card.getByRole("button", { name: "تم البيع" }).click();
-  await expect.poll(() => state.rpc.find(c => c.name === "layan_owner_set_offer_status")?.body.p_status).toBe("sold");
+  await expect.poll(() => state.rpc.find(c => c.name === "layan_owner_set_offer_status" && c.body.p_id === 501)?.body.p_status).toBe("sold");
+  await expect(card).toContainText("تم البيع / التأجير");
 
   const del = page.locator("[data-kind='offer'][data-id='502'] [data-act='delete']");
   await del.click();

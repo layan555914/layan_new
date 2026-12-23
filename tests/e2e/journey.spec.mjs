@@ -335,6 +335,15 @@ test("customer can search, open, save, submit, track and admin-review a property
   await expect(form.locator("#rentalFields")).toBeHidden();
   await expect(form.locator("#assignmentFields [name='down_payment']")).toBeDisabled();
 
+  await form.locator("[name='listing_purpose']").selectOption("استبدال");
+  await expect(form.locator("#exchangeFields")).toBeVisible();
+  await expect(form.locator("#exchangeFields #transactionPriceFields")).toBeVisible();
+  await expect(form.locator("[data-price-label]")).toHaveText("فرق السعر المطلوب (إن وجد)");
+  await expect(form.locator("#exchangeDescriptionHint")).toBeVisible();
+  await expect(form.locator("#saleFields")).toBeHidden();
+  await expect(form.locator("#rentalFields")).toBeHidden();
+  await expect(form.locator("#assignmentFields")).toBeHidden();
+
   await form.locator("[name='listing_purpose']").selectOption("إيجار");
   await expect(form.locator("#rentalFields")).toBeVisible();
   await expect(form.locator("#rentalFields #transactionPriceFields")).toBeVisible();

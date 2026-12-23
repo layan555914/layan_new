@@ -84,11 +84,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   function renderProperty(row) {
     const title = String(row.title || "إعلان عقاري على أسيوط عقار");
     const rawPurpose = String(row.listing_purpose || "").trim();
-    const purpose = ["بيع", "إيجار", "تنازل"].includes(rawPurpose) ? rawPurpose : "غير محدد";
+    const purpose = ["بيع", "إيجار", "تنازل", "استبدال"].includes(rawPurpose) ? rawPurpose : "غير محدد";
     const isAssignment = purpose === "تنازل";
+    const isExchange = purpose === "استبدال";
     const isRent = purpose === "إيجار";
     const rentPeriod = ["يومي", "شهري", "سنوي"].includes(row.rental_period) ? row.rental_period : "شهري";
-    const displayedPriceLabel = isRent ? "الإيجار " + rentPeriod + " المعلن" : isAssignment ? "القيمة المعلنة للتنازل" : purpose === "بيع" ? "سعر البيع المعلن" : "السعر المعلن";
+    const displayedPriceLabel = isRent ? "الإيجار " + rentPeriod + " المعلن" : isAssignment ? "القيمة المعلنة للتنازل" : isExchange ? "فرق السعر المطلوب للاستبدال" : purpose === "بيع" ? "سعر البيع المعلن" : "السعر المعلن";
     const imagesRaw = Array.isArray(row.image_urls) ? row.image_urls : [];
     const images = imagesRaw.map(safeURL).filter(Boolean).slice(0, 20);
     const phone = String(row.contact_phone || "");
@@ -242,7 +243,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           ${listingDates(row)}
           <h1>${escapeHTML(title)}</h1>
           <p class="property-location">⌖ ${escapeHTML(locationText)} ${mapURL ? ' · <a href="' + escapeHTML(mapURL) + '" target="_blank" rel="noopener noreferrer">عرض الموقع</a>' : ""}</p>
-          <div class="property-price-highlight"><span>${displayedPriceLabel}</span><strong>${row.price_on_request === true ? "السعر عند التواصل" : money(row.total_price) + (isRent ? " / " + rentPeriod : "")}</strong></div>
+          <div class="property-price-highlight"><span>${displayedPriceLabel}</span><strong>${row.price_on_request === true ? (isExchange ? "فرق السعر عند التواصل" : "السعر عند التواصل") : money(row.total_price) + (isRent ? " / " + rentPeriod : "")}</strong></div>
           ${row.price_details && withoutRepeatedUnit(row.price_details, "(?:جنيه(?:\\s*مصري)?|جنيهًا)") ? '<p class="property-price-details">' + escapeHTML(withoutRepeatedUnit(row.price_details, "(?:جنيه(?:\\s*مصري)?|جنيهًا)")) + '</p>' : ""}
           ${isAssignment && (Number(row.down_payment) > 0 || Number(row.remaining_amount) > 0) ? `<div class="property-key-figures">
             ${Number(row.down_payment) > 0 ? `<div class="property-key-figure"><span>المقدم عند التعاقد</span><strong>${money(row.down_payment)}</strong></div>` : ""}

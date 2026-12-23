@@ -64,15 +64,16 @@ document.addEventListener("DOMContentLoaded", () => {
   function offerCard(x) {
     const published = ["available", "reserved", "sold"].includes(x.status);
     const rent = String(x.listing_purpose || "").includes("إيجار");
+    const exchange = String(x.listing_purpose || "").includes("استبدال");
     const actions = ['<button type="button" class="btn btn-gold" data-act="edit">تعديل الإعلان</button>'];
-    if (x.status === "available") actions.push('<button type="button" class="btn btn-outline" data-act="sold">' + (rent ? "تم التأجير" : "تم البيع") + "</button>");
+    if (x.status === "available") actions.push('<button type="button" class="btn btn-outline" data-act="sold">' + (rent ? "تم التأجير" : exchange ? "تم الاستبدال" : "تم البيع") + "</button>");
     if (x.status === "sold" || x.status === "reserved") actions.push('<button type="button" class="btn btn-outline" data-act="available">إعادة النشر</button>');
     actions.push('<button type="button" class="btn btn-danger-soft" data-act="delete">حذف</button>');
     return '<article class="my-listing-card" data-kind="offer" data-id="' + esc(x.id) + '">' +
-      '<div class="my-listing-top"><span class="my-listing-status status-' + esc(x.status) + '">' + esc(OFFER_STATUS[x.status] || x.status || "غير محدد") + "</span><small>" + esc(x.property_type || "عقار") + " · " + esc(x.listing_purpose || "تنازل") + "</small></div>" +
+      '<div class="my-listing-top"><span class="my-listing-status status-' + esc(x.status) + '">' + esc(x.status === "sold" && exchange ? "تم الاستبدال" : OFFER_STATUS[x.status] || x.status || "غير محدد") + "</span><small>" + esc(x.property_type || "عقار") + " · " + esc(x.listing_purpose || "تنازل") + "</small></div>" +
       "<h2>" + esc(x.title) + "</h2>" + photos(x.image_urls) + videoPreview(x.video_url) +
       '<p><strong>الموقع:</strong> ' + esc(x.city || "أسيوط") + (x.area ? " · " + esc(x.area) : "") + "</p>" +
-      "<p><strong>" + (rent ? "الإيجار " + (x.rental_period || "شهري") : "السعر") + ":</strong> " + (x.price_on_request === true ? "السعر عند التواصل" : money(x.total_price)) + (x.area_m2 ? " · <strong>المساحة:</strong> " + esc(x.area_m2) + " م²" : "") + ((x.area_details && withoutRepeatedUnit(x.area_details, "(?:م\\s*²|متر(?:\\s*مربع)?)")) ? " · " + esc(withoutRepeatedUnit(x.area_details, "(?:م\\s*²|متر(?:\\s*مربع)?)")) : "") + "</p>" +
+      "<p><strong>" + (rent ? "الإيجار " + (x.rental_period || "شهري") : exchange ? "فرق السعر للاستبدال" : "السعر") + ":</strong> " + (x.price_on_request === true ? (exchange ? "فرق السعر عند التواصل" : "السعر عند التواصل") : money(x.total_price)) + (x.area_m2 ? " · <strong>المساحة:</strong> " + esc(x.area_m2) + " م²" : "") + ((x.area_details && withoutRepeatedUnit(x.area_details, "(?:م\\s*²|متر(?:\\s*مربع)?)")) ? " · " + esc(withoutRepeatedUnit(x.area_details, "(?:م\\s*²|متر(?:\\s*مربع)?)")) : "") + "</p>" +
       ((x.bedrooms != null || x.bedrooms_details) ? '<p><strong>غرف النوم:</strong> ' + esc([x.bedrooms, x.bedrooms_details].filter(value => value !== null && value !== undefined && String(value).trim() !== "").join(" ")) + "</p>" : "") +
       ((x.price_details && withoutRepeatedUnit(x.price_details, "(?:جنيه(?:\\s*مصري)?|جنيهًا)")) ? '<p><strong>تفاصيل السعر:</strong> ' + esc(withoutRepeatedUnit(x.price_details, "(?:جنيه(?:\\s*مصري)?|جنيهًا)")) + "</p>" : "") +
       (["عمارة", "برج"].includes(x.property_type) ? '<p><strong>بيانات المبنى:</strong> ' + (x.building_floors != null ? esc(x.building_floors) + " دور" : "عدد الأدوار غير محدد") + (x.building_units_count != null ? " · " + esc(x.building_units_count) + " وحدة إجمالًا" : "") + (x.building_available_units_count != null ? " · " + esc(x.building_available_units_count) + " وحدة متاحة" : "") + "</p>" : "") +
@@ -118,7 +119,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ---------- Edit dialog ----------
   const OFFER_FIELDS = [
     ["title", "عنوان الإعلان", "text", { required: true, maxlength: 160, wide: true }],
-    ["listing_purpose", "نوع الإعلان", "select", { options: [["تنازل", "تنازل عقاري"], ["بيع", "بيع مباشر"], ["إيجار", "إيجار"]] }],
+    ["listing_purpose", "نوع الإعلان", "select", { options: [["تنازل", "تنازل عقاري"], ["بيع", "بيع مباشر"], ["إيجار", "إيجار"], ["استبدال", "استبدال"]] }],
     ["property_type", "نوع العقار", "select", { options: ["شقة", "عمارة", "برج", "منزل", "فيلا", "محل", "مكتب إداري", "عيادة طبية", "مخزن", "معرض", "مشروع عقاري", "أرض مطروحة للبناء", "أرض تنازل"].map(v => [v, v === "منزل" ? "منزل / بيت" : v]) }],
     ["city", "المدينة / المركز", "text", { list: "asyut-centers" }],
     ["area", "الحي / المنطقة", "text"],
@@ -250,6 +251,10 @@ document.addEventListener("DOMContentLoaded", () => {
       if (label) label.hidden = !group.visible;
       if (control) control.disabled = !group.visible;
     }));
+    const priceLabel = fieldsBox.querySelector('[data-field="total_price"]')?.firstChild;
+    if (priceLabel?.nodeType === 3) priceLabel.textContent = purpose === "استبدال" ? "فرق السعر المطلوب (جنيه)" : "السعر أو تفاصيله (جنيه)";
+    const priceRequestLabel = fieldsBox.querySelector('[data-field="price_on_request"]')?.firstChild;
+    if (priceRequestLabel?.nodeType === 3) priceRequestLabel.textContent = purpose === "استبدال" ? "عرض فرق السعر عند التواصل بدلًا من كتابة مبلغ" : "عرض السعر عند التواصل بدلًا من كتابة مبلغ";
   }
   fieldsBox.addEventListener("change", e => {
     if (e.target.name === "property_type") syncTypeFields();
