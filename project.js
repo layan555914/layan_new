@@ -98,7 +98,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     try { return await api(table, filters, select); } catch (_) { return []; }
   }
 
-  function mapSection(project, area, trustedSource) {
+  function mapSection(project, area, trustedSource, restrictExternal = false) {
     const coordinatesAllowed =
       project.location_public === true &&
       project.latitude !== null && project.latitude !== undefined &&
@@ -113,11 +113,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     const note = coordinatesAllowed
       ? "الإحداثيات معروضة بعد اعتماد النشر وربطها بمصدر عام موثوق."
       : "هذه خريطة بحث استرشادية عن المنطقة المذكورة في المصادر، وليست دبوسًا جغرافيًا مؤكدًا لموقع المشروع.";
+    const frameStyle = restrictExternal ? ' style="pointer-events:none"' : "";
+    const mapLink = restrictExternal ? "" :
+      '<a class="project-map-link" href="https://www.google.com/maps/search/?api=1&query=' + query + '" target="_blank" rel="noopener noreferrer">فتح بحث المنطقة على خرائط Google ↗</a>';
     return '<section class="project-section" aria-labelledby="projectMapTitle"><h2 id="projectMapTitle">الموقع والنطاق الجغرافي</h2>' +
       '<p>' + escapeHTML([area && area.name_ar, project.location_text].filter(Boolean).join(" · ") || "لم يُنشر موقع تفصيلي للمشروع.") + '</p>' +
-      '<div class="project-map-frame"><iframe title="' + escapeHTML(mapTitle) + '" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=' + query + '&output=embed"></iframe></div>' +
-      '<p class="project-map-note">' + escapeHTML(note) + '</p>' +
-      '<a class="project-map-link" href="https://www.google.com/maps/search/?api=1&query=' + query + '" target="_blank" rel="noopener noreferrer">فتح بحث المنطقة على خرائط Google ↗</a></section>';
+      '<div class="project-map-frame"' + frameStyle + '><iframe title="' + escapeHTML(mapTitle) + '" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=' + query + '&output=embed"></iframe></div>' +
+      '<p class="project-map-note">' + escapeHTML(note) + '</p>' + mapLink + '</section>';
   }
 
   function relationCard(entity, relationType, restrictExternal = false) {
@@ -304,7 +306,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         '<section class="project-section"><h2>نبذة عن المشروع</h2><p>' + escapeHTML(description) + '</p>' +
         (approvedDate ? '<p class="project-map-note">آخر مراجعة مسجلة: ' + escapeHTML(approvedDate) + '</p>' : "") +
         '</section>' +
-        mapSection(project, area, trustedSource) +
+        mapSection(project, area, trustedSource, isKenanProject) +
         projectUnitsHTML +
         companyOffersHTML +
         '<section class="project-section"><h2>الجهات المرتبطة بالمشروع</h2>' + relationFallback + '</section>' +
