@@ -1,0 +1,128 @@
+/* ASYUT AQAR | Favorites page typography
+   Page-scoped readability refinement only. */
+body.page-favorites {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+body.page-favorites .favorites-hero h1 {
+  margin: 0 0 8px;
+  font-family: Alexandria, "Readex Pro", Tahoma, Arial, sans-serif;
+  font-size: clamp(24px, 3vw, 31px);
+  font-weight: 800;
+  line-height: 1.45;
+}
+body.page-favorites .favorites-hero p {
+  margin: 0;
+  color: #65564a;
+  font-size: 14px;
+  line-height: 1.9;
+}
+body.page-favorites .favorites-toolbar strong {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.7;
+}
+body.page-favorites .favorites-toolbar .favorite-button {
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+body.page-favorites #favoritesGrid .offer-card {
+  min-width: 0;
+}
+body.page-favorites #favoritesGrid .offer-content {
+  min-width: 0;
+  padding: 18px;
+}
+body.page-favorites #favoritesGrid .offer-type {
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.6;
+}
+body.page-favorites #favoritesGrid .offer-card h2 {
+  margin: 10px 0 8px;
+  color: #30251e;
+  font-family: Alexandria, "Readex Pro", Tahoma, Arial, sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.6;
+}
+body.page-favorites #favoritesGrid .offer-card p {
+  margin: 8px 0;
+  font-size: 12.5px;
+  line-height: 1.85;
+}
+body.page-favorites #favoritesGrid .offer-card > .offer-content > strong {
+  display: inline-block;
+  margin: 3px 0 6px;
+  color: #79502f;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.6;
+}
+body.page-favorites #favoritesGrid .favorites-card-actions .favorite-button,
+body.page-favorites #favoritesGrid .favorites-card-actions .details-button {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+body.page-favorites .favorites-empty h2 {
+  margin: 0 0 8px;
+  font-family: Alexandria, "Readex Pro", Tahoma, Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.6;
+}
+body.page-favorites .favorites-empty p {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.9;
+}
+body.page-favorites .favorites-empty .btn {
+  font-size: 13px;
+  font-weight: 800;
+}
+@media (max-width: 700px) {
+  body.page-favorites .favorites-wrap {
+    padding-inline: 12px;
+  }
+  body.page-favorites .favorites-hero {
+    padding: 21px 17px;
+  }
+  body.page-favorites .favorites-hero h1 {
+    font-size: 24px;
+  }
+  body.page-favorites .favorites-hero p {
+    font-size: 13px;
+  }
+  body.page-favorites .favorites-toolbar {
+    align-items: stretch;
+  }
+  body.page-favorites .favorites-toolbar strong {
+    font-size: 13px;
+  }
+  body.page-favorites #favoritesGrid .offer-content {
+    padding: 15px;
+  }
+  body.page-favorites #favoritesGrid .offer-card h2 {
+    font-size: 16px;
+  }
+  body.page-favorites #favoritesGrid .offer-card p {
+    font-size: 12px;
+  }
+  body.page-favorites #favoritesGrid .favorites-card-actions {
+    flex-direction: column;
+  }
+  body.page-favorites #favoritesGrid .favorites-card-actions > * {
+    width: 100%;
+    min-height: 43px;
+  }
+}
+@media (max-width: 380px) {
+  body.page-favorites .favorites-hero h1 {
+    font-size: 22px;
+  }
+  body.page-favorites #favoritesGrid .offer-card h2 {
+    font-size: 15px;
+  }
+}
