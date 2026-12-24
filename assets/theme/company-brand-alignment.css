@@ -83,8 +83,9 @@ body .topbar{background:var(--aq-navy);color:#fff}
  color:#e4bd78;
 }
 .companies-page .company-directory-card h3{color:#102746}
-.companies-page .company-directory-card p,
-.companies-page .company-directory-state,
+.companies-page .company-directory-card p{color:#5D4738}
+.companies-page .company-directory-card .company-card-meta{color:#604632}
+.companies-page .company-directory-state{color:#52657b}
 .company-profile-page .company-profile-hero p{color:#e8eef5}
 .company-profile-page .company-service-offer-card p,
 .company-profile-page .company-service-offer-card span{color:#52657b}
