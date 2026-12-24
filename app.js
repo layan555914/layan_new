@@ -659,7 +659,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!button || !api) return;
     const user = api.getUser();
     // Short, fixed-width label so the header never overflows with long e-mails; the address stays in the tooltip.
-    button.textContent = user ? "تسجيل الخروج" : "تسجيل الدخول";
+    const label = button.querySelector(".top-action-label");
+    if (label) label.textContent = user ? "تسجيل الخروج" : "تسجيل الدخول";
+    else button.textContent = user ? "تسجيل الخروج" : "تسجيل الدخول";
     button.title = user ? "مسجّل الدخول باسم " + (user.email || "حسابك") + " — اضغط لتسجيل الخروج" : "تسجيل الدخول بالبريد الإلكتروني وكود التحقق";
     button.setAttribute("aria-label", user ? "تسجيل الخروج من حساب " + (user.email || "") : "تسجيل الدخول بالبريد الإلكتروني وكود التحقق");
     if (listingsLink) listingsLink.hidden = !user;

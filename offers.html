@@ -40,12 +40,13 @@
   <link rel="stylesheet" href="./assets/theme/sponsors-premium.css?v=20261215-compact-badge-1">
   <link rel="stylesheet" href="./assets/theme/mobile-app.css?v=20261111-1">
   <link rel="stylesheet" href="./assets/theme/transaction-separation.css?v=20261120-separate-transaction-prices-1">
+  <link rel="stylesheet" href="./assets/theme/offers-mobile-refine.css?v=20261221-offers-header-2">
 </head>
 <body class="page-offers">
   <div class="install-app-banner" id="installAppBanner" hidden>
     <img class="install-app-icon" src="./assets/brand/icon-192.png" alt="" width="44" height="44">
     <span><strong>تطبيق أسيوط عقار</strong><small>مجاني · افتحه من شاشة موبايلك مباشرة</small></span>
-    <button class="btn btn-gold" id="installAppBtn" type="button">تثبيت</button>
+    <button class="btn btn-gold" id="installAppBtn" type="button" aria-label="تثبيت تطبيق أسيوط عقار">تثبيت التطبيق</button>
   </div>
   <header class="topbar">
     <a class="brand" href="./" aria-label="ASYUT AQAR الصفحة الرئيسية">
@@ -72,12 +73,8 @@
     <div class="top-actions">
       <a class="btn btn-outline" id="adminDashboardLink" href="./admin.html" hidden>دخول الإدارة</a>
       <a class="btn btn-outline" id="myListingsLink" href="./my-listings.html" hidden>إعلاناتي</a>
-      <button class="btn btn-outline" id="loginBtn" type="button">
-        تسجيل الدخول
-      </button>
-      <button class="btn btn-gold" id="addOfferTop" type="button">
-        أضف إعلانك مجانًا
-      </button>
+      <button class="btn btn-outline" id="loginBtn" type="button"><svg class="top-action-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5"/><path d="m10 17 5-5-5-5M15 12H3"/></svg><span class="top-action-label">تسجيل الدخول</span></button>
+      <button class="btn btn-gold" id="addOfferTop" type="button"><svg class="top-action-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5"/><path d="M9 21v-8h6v3"/><path d="M18 14v7m-3.5-3.5h7"/></svg><span class="top-action-label">أضف إعلانك مجانًا</span></button>
     </div>
   </header>
 
@@ -624,14 +621,14 @@
   <script src="./content-placements.js?v=20261202-1"></script>
   <script src="./assets/js/property-text-fields.js?v=20261204-same-number-field-1"></script>
   <script src="gubabase.js?v=20261203-property-video-details-1"></script>
-  <script src="app.js?v=20261208-unified-header-install-1"></script>
+  <script src="app.js?v=20261222-header-actions-icons-1"></script>
   <script src="map.js?v=20261105-7"></script>
   <script src="buyer.js?v=20261223-exchange-purpose-2"></script>
   <script src="./sponsored-ads.js?v=20261215-compact-badge-1"></script>
   <script src="sponsor.js?v=20261120-placement-order-1"></script>
   <script src="ai.js?v=20261105-8"></script>
 <script src="admin-entry.js?v=admin-auth-refresh-20261101-1"></script>
-  <script src="pwa.js?v=20261208-unified-header-install-1" defer></script>
+  <script src="pwa.js?v=20261222-mobile-nav-clean-3" defer></script>
   <script src="./share.js?v=20261202-facebook-property-share-1"></script>
   <script src="./assistant.js?v=20261108-2" defer></script>
   <script src="./mascot.js?v=20261110-1" defer></script>
@@ -639,7 +636,7 @@
   <script src="./listing-form.js?v=20261204-submit-feedback-1" defer></script>
   <script src="./tracking.js?v=20261213-region-bot-filter-1" defer></script>
   <script src="./app-shell.js?v=20261117-persistent-auth-session-1" defer></script>
-<script src="./site-nav.js?v=20261117-persistent-auth-session-1" defer></script>
+<script src="./site-nav.js?v=20261222-mobile-actions-clean-8" defer></script>
 <script src="./advertiser-logos.js?v=20261110-3" defer></script>
 </body>
 </html>

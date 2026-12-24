@@ -140,3 +140,116 @@ test("mobile install action stays fully inside legacy and shared page headers", 
     }
   }
 });
+
+
+test("homepage mobile navigation uses exactly three rows of three public links", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const nav = page.locator("header.topbar nav");
+  const admin = page.locator("#adminDashboardLink");
+  await admin.evaluate(el => { el.hidden = false; });
+  await expect.poll(() => nav.evaluate(el =>
+    getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length
+  )).toBe(3);
+
+  // Public visitors have nine links. A hidden admin anchor must not occupy a grid cell.
+  await admin.evaluate(el => { el.hidden = true; });
+  await expect(nav).not.toHaveClass(/has-admin-entry/);
+  const layout = await nav.evaluate(el => {
+    const visible = [...el.querySelectorAll(":scope > a")].filter(a =>
+      !a.hidden && getComputedStyle(a).display !== "none" && a.getBoundingClientRect().width > 0
+    );
+    const rows = new Map();
+    for (const anchor of visible) {
+      const y = Math.round(anchor.getBoundingClientRect().top);
+      rows.set(y, (rows.get(y) || 0) + 1);
+    }
+    return { count: visible.length, rows: [...rows.values()] };
+  });
+  expect(layout.count).toBe(9);
+  expect(layout.rows).toHaveLength(3);
+  expect(layout.rows.every(count => count === 3)).toBe(true);
+
+  const myListings = page.locator("#myListingsLink");
+  await myListings.evaluate(el => { el.hidden = false; });
+  await expect.poll(() => myListings.evaluate(el => {
+    const style = getComputedStyle(el);
+    return [style.gridColumn, style.gridRowStart, style.justifySelf].join("|");
+  })).toBe("1 / -1|2|center");
+  const actions = await page.locator("header.topbar .top-actions").boundingBox();
+  const listing = await myListings.boundingBox();
+  expect(listing).not.toBeNull();
+  expect(listing.x).toBeGreaterThan(actions.x);
+  expect(listing.x + listing.width).toBeLessThan(actions.x + actions.width);
+});
+
+test("public pages share the full install action and three-column mobile navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const routes = [
+    "/", "/offers.html", "/companies.html", "/directory.html",
+    "/marketplace.html", "/featured.html", "/price-guide.html",
+    "/know-more.html", "/about.html", "/terms.html", "/privacy.html"
+  ];
+
+  for (const route of routes) {
+    await page.goto(route);
+    const install = page.locator("#installAppBtn");
+    await expect(install).toContainText("تثبيت التطبيق");
+
+    const groupedInstall = page.locator(
+      "header.topbar .brand-install-group #installAppBtn, " +
+      "header.info-topbar .brand-install-group #installAppBtn, " +
+      "header.app-install-topbar .brand-install-group #installAppBtn"
+    );
+    await expect(groupedInstall).toHaveCount(1);
+
+    const nav = page.locator(
+      "header.topbar nav, header.info-topbar nav, header.app-install-topbar nav"
+    ).first();
+    await expect(nav).toBeVisible();
+    await expect.poll(() => nav.evaluate(el =>
+      getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length
+    )).toBe(3);
+  }
+});
+
+
+test("mobile login and add-property actions have clear icons and equal sizing", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  for (const route of ["/", "/offers.html"]) {
+    await page.goto(route);
+    const login = page.locator("#loginBtn");
+    const add = page.locator("#addOfferTop");
+    await expect(login).toBeVisible();
+    await expect(add).toBeVisible();
+    await expect(login.locator("svg.top-action-icon")).toHaveCount(1);
+    await expect(add.locator("svg.top-action-icon")).toHaveCount(1);
+    for (const icon of [login.locator("svg.top-action-icon"), add.locator("svg.top-action-icon")]) {
+      const paint = await icon.evaluate(el => ({
+        fill: getComputedStyle(el).fill,
+        stroke: getComputedStyle(el).stroke,
+        width: getComputedStyle(el).width,
+        height: getComputedStyle(el).height
+      }));
+      expect(paint.fill).toBe("none");
+      expect(paint.stroke).not.toBe("none");
+      expect(paint.width).toBe("18px");
+      expect(paint.height).toBe("18px");
+    }
+    await expect(login.locator(".top-action-label")).toContainText(/تسجيل الدخول|تسجيل الخروج/);
+    await expect(add.locator(".top-action-label")).not.toBeEmpty();
+
+    const loginBox = await login.boundingBox();
+    const addBox = await add.boundingBox();
+    expect(loginBox).not.toBeNull();
+    expect(addBox).not.toBeNull();
+    expect(Math.abs(loginBox.width - addBox.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(loginBox.height - addBox.height)).toBeLessThanOrEqual(1);
+    expect(Math.abs(loginBox.y - addBox.y)).toBeLessThanOrEqual(1);
+
+    await login.locator(".top-action-label").evaluate(el => { el.textContent = "تسجيل الخروج"; });
+    await expect(login.locator("svg.top-action-icon")).toHaveCount(1);
+  }
+});

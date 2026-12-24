@@ -38,74 +38,87 @@
   .install-app-banner #installAppBtn{padding:6px 8px !important;font-size:10px !important}
 }
 
-/* Mobile header alignment: move the install action two small steps to the right. */
-@media(max-width:520px){
+/* Shared mobile header and navigation rules: keep one breakpoint source. */
+@media (max-width: 520px) {
+  .install-app-banner { gap: 9px; padding: 9px 11px; }
+  .install-app-banner #installAppBtn {
+    min-height: 34px;
+    padding: 6px 10px !important;
+    font-size: 11px !important;
+  }
+  .install-app-banner .install-app-icon { width: 38px; height: 38px; }
+
+  /* Preserve the requested slight left shift across public-page headers. */
   header.topbar > .brand-install-group > .install-app-banner,
   header.info-topbar > .brand-install-group > .install-app-banner,
-  header.app-install-topbar > .brand-install-group > .install-app-banner{
-    transform:translateX(-4px);
-  }
-}
-
-
-/* Mobile homepage header: preserve the requested install-button shift without
-   letting it collide with the brand; keep actions and navigation evenly spaced. */
-@media (max-width: 520px) {
-  html body.page-home header.topbar > .brand-install-group {
-    gap: 22px !important;
+  header.app-install-topbar > .brand-install-group > .install-app-banner {
+    transform: translateX(-4px);
   }
 
-  html body.page-home header.topbar .top-actions {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    align-items: stretch;
-    width: 100%;
-  }
-
-  html body.page-home header.topbar .top-actions #loginBtn {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-self: center;
-    width: min(100%, 320px);
-  }
-
-  html body.page-home header.topbar nav {
+  html[dir="rtl"] body header.topbar nav,
+  html[dir="rtl"] body header.info-topbar nav,
+  html[dir="rtl"] body header.app-install-topbar nav {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-auto-flow: row !important;
     align-items: stretch;
-    justify-content: stretch;
-    gap: 8px !important;
+    gap: 6px !important;
     width: 100%;
+    min-width: 0;
   }
 
-  html body.page-home header.topbar nav a {
+  html[dir="rtl"] body header.topbar nav > a,
+  html[dir="rtl"] body header.info-topbar nav > a,
+  html[dir="rtl"] body header.app-install-topbar nav > a {
     display: flex;
+    grid-column: auto !important;
+    grid-row: auto !important;
     align-items: center;
     justify-content: center;
-    min-width: 0;
-    min-height: 44px;
-    padding: 8px 5px !important;
-    line-height: 1.4 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 38px !important;
+    max-width: none !important;
+    padding: 5px 3px !important;
+    font-size: 11.5px !important;
+    line-height: 1.3 !important;
     text-align: center;
+    white-space: normal;
     overflow-wrap: anywhere;
   }
+
+  html[dir="rtl"] body header.topbar nav > a svg,
+  html[dir="rtl"] body header.info-topbar nav > a svg,
+  html[dir="rtl"] body header.app-install-topbar nav > a svg,
+  html[dir="rtl"] body header.topbar nav > a i,
+  html[dir="rtl"] body header.info-topbar nav > a i,
+  html[dir="rtl"] body header.app-install-topbar nav > a i {
+    width: 13px !important;
+    height: 13px !important;
+    font-size: 12px !important;
+    flex: 0 0 13px;
+  }
+
+  body.page-home .topbar .brand-install-group > .install-app-banner #installAppBtn {
+    min-height: 34px !important;
+    padding: 6px 10px !important;
+    font-size: 11px !important;
+  }
+
 }
 
 @media (max-width: 380px) {
-  html body.page-home header.topbar > .brand-install-group {
-    gap: 14px !important;
+  html[dir="rtl"] body header.topbar nav,
+  html[dir="rtl"] body header.info-topbar nav,
+  html[dir="rtl"] body header.app-install-topbar nav {
+    gap: 5px !important;
   }
 
-  html body.page-home header.topbar .top-actions {
-    gap: 7px !important;
-  }
-
-  html body.page-home header.topbar nav {
-    gap: 6px !important;
-  }
-
-  html body.page-home header.topbar nav a {
-    padding-inline: 3px !important;
-    font-size: 12px !important;
+  html[dir="rtl"] body header.topbar nav > a,
+  html[dir="rtl"] body header.info-topbar nav > a,
+  html[dir="rtl"] body header.app-install-topbar nav > a {
+    min-height: 36px !important;
+    padding-inline: 2px !important;
+    font-size: 10.5px !important;
   }
 }

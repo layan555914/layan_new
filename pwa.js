@@ -14,7 +14,7 @@
     if (document.querySelector('link[data-asyut-install-style]')) return;
     const style = document.createElement("link");
     style.rel = "stylesheet";
-    style.href = appAssetUrl("./assets/theme/install-app.css?v=20261221-install-left-1");
+    style.href = appAssetUrl("./assets/theme/install-app.css?v=20261222-mobile-nav-clean-3");
     style.dataset.asyutInstallStyle = "true";
     document.head.appendChild(style);
   };
@@ -58,6 +58,10 @@
   // Keep the installation action in the header beside the logo on every public page.
   mountInstallBannerBesideBrand(banner);
   const installButton = banner?.querySelector("#installAppBtn") || document.getElementById("installAppBtn");
+  if (installButton) {
+    installButton.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M5 17v3h14v-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>تثبيت التطبيق</span>';
+    installButton.setAttribute("aria-label", "تثبيت تطبيق أسيوط عقار");
+  }
   const VIEWS_KEY = "asyutPageViews";
   let installPrompt = null;
   const isStandalone = () =>

@@ -36,16 +36,95 @@
     padding: 7px 12px !important;
     font-size: 12px !important;
   }
+  /* One source of truth for the homepage actions on mobile. */
   body.page-home header.topbar .top-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: auto auto;
+    align-items: stretch !important;
+    width: 100% !important;
     gap: 8px !important;
     margin: 0 !important;
   }
-  body.page-home header.topbar .top-actions > * {
+  body.page-home header.topbar .top-actions > #addOfferTop:not([hidden]) {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+  }
+  body.page-home header.topbar .top-actions > #loginBtn:not([hidden]) {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+  }
+  body.page-home header.topbar .top-actions > #myListingsLink:not([hidden]) {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    justify-self: center !important;
+    width: min(100%, 320px) !important;
+  }
+  body.page-home header.topbar .top-actions > a:not([hidden]) {
     min-height: 42px !important;
     padding: 8px 10px !important;
     border-radius: 14px !important;
     font-size: 14px !important;
   }
+  /* Keep the two main account actions compact and on one line. */
+  body.page-home header.topbar .top-actions > #loginBtn,
+  body.page-home header.topbar .top-actions > #addOfferTop {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 50px !important;
+    min-height: 50px !important;
+    max-height: 50px !important;
+    padding: 6px 8px !important;
+    border-radius: 12px !important;
+    font-size: 12.5px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+  }
+  body.page-home header.topbar .top-actions > #loginBtn .top-action-icon,
+  body.page-home header.topbar .top-actions > #addOfferTop .top-action-icon {
+    display: block !important;
+    box-sizing: border-box !important;
+    flex: 0 0 18px !important;
+    width: 18px !important;
+    min-width: 18px !important;
+    max-width: 18px !important;
+    height: 18px !important;
+    min-height: 18px !important;
+    max-height: 18px !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.8 !important;
+  }
+  body.page-home header.topbar .top-actions > #loginBtn .top-action-icon path,
+  body.page-home header.topbar .top-actions > #addOfferTop .top-action-icon path {
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.8 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+  }
+  body.page-home header.topbar .top-actions > #loginBtn .top-action-label,
+  body.page-home header.topbar .top-actions > #addOfferTop .top-action-label {
+    display: block !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    font-size: 12.5px !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
   body.page-home header.topbar nav {
     gap: 7px !important;
     margin: 0 !important;
@@ -59,10 +138,6 @@
     line-height: 1.35 !important;
     box-shadow: 0 2px 7px rgba(35,23,16,.10);
   }
-  /* Keep the tenth menu item centered instead of stranded at the RTL edge. */
-  body.page-home header.topbar nav a:last-child:nth-child(3n + 1) {
-    grid-column: 2;
-  }
   body.page-home header.topbar nav a.nav-admin {
     background: linear-gradient(135deg,#F1D49C,#E7B96F) !important;
     color: #382719 !important;
@@ -73,29 +148,26 @@
   body.page-home header.topbar { padding-inline: 10px !important; gap: 10px !important; }
   body.page-home header.topbar nav a { font-size: 11.5px !important; }
   body.page-home header.topbar .install-app-banner #installAppBtn { font-size: 10.5px !important; padding-inline: 8px !important; }
-}
+  body.page-home header.topbar .top-actions > #loginBtn,
+  body.page-home header.topbar .top-actions > #addOfferTop {
+    height: 46px !important;
+    min-height: 46px !important;
+    max-height: 46px !important;
+    gap: 5px !important;
+    padding-inline: 6px !important;
+    font-size: 11.5px !important;
+  }
+  body.page-home header.topbar .top-actions > #loginBtn .top-action-icon,
+  body.page-home header.topbar .top-actions > #addOfferTop .top-action-icon {
+    flex-basis: 17px !important;
+    width: 17px !important;
+    min-width: 17px !important;
+    max-width: 17px !important;
+    height: 17px !important;
+    min-height: 17px !important;
+    max-height: 17px !important;
+  }
 
-
-/* Sign-in entry: two balanced actions on one row, without a second signup CTA. */
-@media (max-width: 560px) {
-  body.page-home header.topbar .top-actions {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    align-items: stretch !important;
-    width: 100% !important;
-  }
-  html body.page-home header.topbar .top-actions #addOfferTop:not([hidden]) {
-    grid-column: 1 !important;
-    grid-row: 1 !important;
-    width: 100% !important;
-  }
-  html body.page-home header.topbar .top-actions #loginBtn:not([hidden]) {
-    grid-column: 2 !important;
-    grid-row: 1 !important;
-    justify-self: stretch !important;
-    width: 100% !important;
-    max-width: none !important;
-  }
 }
 
 /* Email + six-digit code dialog: calm, focused, and mobile-friendly. */
@@ -229,15 +301,3 @@
   .auth-dialog .auth-title { font-size: 19px; }
 }
 
-
-/* Pin Favorites into the left cell of row three, directly beside Know More. */
-@media (max-width: 560px) {
-  html body.page-home header.topbar nav > a[href$="favorites.html"] {
-    grid-column: 3 !important;
-    grid-row: 3 !important;
-    justify-self: stretch !important;
-    align-self: stretch !important;
-    width: auto !important;
-    min-width: 0 !important;
-  }
-}

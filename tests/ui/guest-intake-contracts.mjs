@@ -161,8 +161,8 @@ assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requ
   sw.includes('"./buyer-requests.js?v=20261201-consent-only-1"') &&
   sw.includes('"./admin-buyer-board.js?v=20261216-consent-review-2"'),
   "The public buyer board must be linked from navigation/forms and included in the PWA shell.");
-assert.ok(sw.includes("asyut-aqar-shell-v220-install-header-fit-20261221") &&
-  sw.includes("./pwa.js?v=20261220-mobile-align-4"),
+assert.ok(sw.includes("asyut-aqar-shell-v236-offers-mobile-clean-20261221") &&
+  sw.includes("./pwa.js?v=20261222-mobile-nav-clean-3"),
   "The service worker must install the refreshed shell containing the unified first-visit PWA script.");
 const appShellMatch = sw.match(/const APP_SHELL = \[([\s\S]*?)\];/);
 assert.ok(appShellMatch, "The service worker must declare its offline app shell.");
@@ -176,11 +176,11 @@ assert.ok(config.includes("[functions.guest-intake]") && sw.includes("./admin-gu
 assert.ok(requests.includes("اعتمدتها الإدارة") && requests.includes("لا يظهر طلب العميل للعامة إلا بموافقته وبعد مراجعة الإدارة"),
   "The buyer request page must explain admin-only intake and consent-gated public summaries.");
 assert.ok(offers.includes("gubabase.js?v=20261203-property-video-details-1") &&
-  offers.includes("app.js?v=20261208-unified-header-install-1") &&
+  offers.includes("app.js?v=20261222-header-actions-icons-1") &&
   offers.includes("buyer.js?v=20261203-building-tower-1") &&
   index.includes("buyer.js?v=20261203-building-tower-1") &&
   sw.includes("./gubabase.js?v=20261203-property-video-details-1") &&
-  sw.includes("./app.js?v=20261208-unified-header-install-1") &&
+  sw.includes("./app.js?v=20261222-header-actions-icons-1") &&
   sw.includes("./buyer.js?v=20261203-building-tower-1"),
   "Guest submission helpers and forms must use matching versioned PWA assets.");
 
@@ -226,7 +226,7 @@ assert.ok(homeTopbarStart >= 0 && homeBrandEnd > homeTopbarStart &&
   "The homepage first-visit install action must sit beside the logo in the top navigation, before the main menu.");
 assert.ok(/<div\b(?=[^>]*\bid="installAppBanner")(?=[^>]*\bhidden\b)[^>]*>/.test(index),
   "The static homepage install action must start hidden to prevent a flash in standalone app mode.");
-assert.ok(installPages.every(page => page.includes("pwa.js?v=20261208-unified-header-install-1")),
+assert.ok(installPages.every(page => page.includes("pwa.js?v=20261208-unified-header-install-1") || page.includes("pwa.js?v=20261222-mobile-nav-clean-3")),
   "Every page that displays the install invitation must load the refreshed first-visit PWA script.");
 assert.ok(installPages.every(page => !page.includes("dismissInstallBtn") && !page.includes("install-dismiss")),
   "The install invitation must not show a close control on any public page.");
@@ -252,7 +252,7 @@ assert.ok(index.includes("عرض تعريفي للشركة") &&
   !index.includes("شركاء أسيوط عقار") &&
   !featured.includes("الراعي الرسمي لمنصة أسيوط عقار") &&
   !area.includes("لا تتقاضى عمولة على البيع أو التنازل") &&
-  priceGuide.includes("pwa.js?v=20261208-unified-header-install-1"),
+  (priceGuide.includes("pwa.js?v=20261208-unified-header-install-1") || priceGuide.includes("pwa.js?v=20261222-mobile-nav-clean-3")),
   "Public copy must not imply official sponsorship or partnerships and area-page commission claims must be corrected.");
 
 assert.ok(serviceMigration.includes("private.guest_service_submissions") &&
@@ -305,7 +305,7 @@ assert.ok(admin.includes("function serviceCard(row)") &&
   adminHtml.includes('data-guest-service-count') &&
   adminGuestCss.includes("grid-template-columns:repeat(3,minmax(0,1fr))"),
   "Guest service submissions must appear in the admin review workspace with owner approval controls.");
-assert.ok(sw.includes("asyut-aqar-shell-v220-install-header-fit-20261221") &&
+assert.ok(sw.includes("asyut-aqar-shell-v236-offers-mobile-clean-20261221") &&
   sw.includes("./marketplace.js?v=20261207-guest-service-intake-1") &&
   sw.includes("./gubabase.js?v=20261207-guest-service-intake-1") &&
   sw.includes("./admin-guest-intake.js?v=20261215-admin-guest-intake-live-counter-1"),

@@ -170,7 +170,7 @@
   if (!document.querySelector('link[data-asyut-install-nav="true"]')) {
     const installNavStyles = document.createElement("link");
     installNavStyles.rel = "stylesheet";
-    installNavStyles.href = appAssetUrl("assets/theme/app-install-nav.css") + "?v=20261221-install-left-1";
+    installNavStyles.href = appAssetUrl("assets/theme/app-install-nav.css") + "?v=20261222-mobile-actions-8";
     installNavStyles.dataset.asyutInstallNav = "true";
     document.head.appendChild(installNavStyles);
   }
@@ -189,7 +189,7 @@
   const hasPwaScript = Array.from(document.scripts).some(script => script.src.includes("pwa.js"));
   if (!window.__asyutPwa && !hasPwaScript && !document.querySelector("script[data-asyut-pwa-loader]")) {
     const pwaLoader = document.createElement("script");
-    pwaLoader.src = appAssetUrl("pwa.js") + "?v=20261208-unified-header-install-1";
+    pwaLoader.src = appAssetUrl("pwa.js") + "?v=20261222-mobile-nav-clean-3";
     pwaLoader.async = false;
     pwaLoader.dataset.asyutPwaLoader = "true";
     document.head.appendChild(pwaLoader);
@@ -206,6 +206,11 @@
   admin.href = prefix + "admin.html";
   admin.innerHTML = '<i aria-hidden="true">★</i>لوحة الإدارة';
   nav.prepend(admin);
+  // Use an explicit menu state so mobile layout follows async admin visibility changes.
+  function syncAdminMenuLayout() {
+    nav.classList.toggle("has-admin-entry", !admin.hidden);
+  }
+  syncAdminMenuLayout();
   // admin-entry.js (on some pages) may also reveal it; both use the same server check.
 
   const cfg = window.LAYAN_CONFIG || {};
@@ -222,11 +227,11 @@
   async function refreshAdmin() {
     const s = readSession();
     const uid = s?.user?.id;
-    if (!uid || !base || !key) { admin.hidden = true; fit(); return; }
+    if (!uid || !base || !key) { admin.hidden = true; syncAdminMenuLayout(); fit(); return; }
     const cacheKey = "layanIsAdmin:" + uid;
     let cached = null;
     try { cached = sessionStorage.getItem(cacheKey); } catch (_) {}
-    if (cached === "1") { admin.hidden = false; fit(); }
+    if (cached === "1") { admin.hidden = false; syncAdminMenuLayout(); fit(); }
     if (checking) return checking;
     checking = (async () => {
       try {
@@ -238,6 +243,7 @@
         if (!r.ok) return;
         const ok = (await r.json()) === true;
         admin.hidden = !ok;
+        syncAdminMenuLayout();
         try { sessionStorage.setItem(cacheKey, ok ? "1" : "0"); } catch (_) {}
       } catch (_) { /* keep current state */ }
       finally { checking = null; fit(); }
@@ -289,7 +295,7 @@
   if (document.fonts?.ready) document.fonts.ready.then(fit);
   window.addEventListener("load", fit);
   // Buttons appear/disappear after sign-in (إعلاناتي, تسجيل الخروج, ...): re-check the fit.
-  new MutationObserver(fit).observe(header, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
+  new MutationObserver(() => { syncAdminMenuLayout(); fit(); }).observe(header, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { refreshAdmin(); fit(); });
   else { refreshAdmin(); fit(); }
