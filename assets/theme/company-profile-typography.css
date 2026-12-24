@@ -1,0 +1,333 @@
+/* ASYUT AQAR | Company profile typography
+   Scoped to company.html only; readability refinement without layout or behavior changes. */
+body.page-company-profile {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+body.page-company-profile .company-profile-hero .eyebrow {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.7;
+}
+body.page-company-profile .company-profile-hero h1 {
+  margin: 8px 0 10px;
+  font-family: Alexandria, "Readex Pro", Tahoma, Arial, sans-serif;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 800;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+body.page-company-profile .company-profile-hero p {
+  max-width: 860px;
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.9;
+}
+body.page-company-profile .company-profile-hero .company-card-meta {
+  gap: 8px 12px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+body.page-company-profile .company-profile-hero .company-card-meta span {
+  font-size: 12px;
+  font-weight: 700;
+}
+body.page-company-profile .company-profile-highlights span,
+body.page-company-profile .company-coverage-list span {
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+body.page-company-profile .company-contact-actions a {
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.55;
+}
+body.page-company-profile .company-profile-section {
+  line-height: 1.8;
+}
+body.page-company-profile .company-profile-section > h2,
+body.page-company-profile .company-map-panel h2 {
+  margin: 0 0 12px;
+  font-family: Alexandria, "Readex Pro", Tahoma, Arial, sans-serif;
+  font-size: clamp(18px, 2vw, 21px);
+  font-weight: 800;
+  line-height: 1.55;
+}
+body.page-company-profile .company-profile-section > p,
+body.page-company-profile .company-map-panel p {
+  font-size: 13px;
+  line-height: 1.9;
+}
+body.page-company-profile .company-service-list li {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.8;
+}
+body.page-company-profile .company-linked-project strong,
+body.page-company-profile .company-project h3 {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.6;
+}
+body.page-company-profile .company-linked-project small {
+  font-size: 11px;
+  line-height: 1.7;
+}
+body.page-company-profile .company-linked-project a {
+  font-size: 12px;
+  line-height: 1.65;
+}
+body.page-company-profile .company-project p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.9;
+}
+body.page-company-profile .company-detail-item strong {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.6;
+}
+body.page-company-profile .company-detail-item span,
+body.page-company-profile .company-detail-item a {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.85;
+}
+body.page-company-profile .company-detail-empty {
+  font-size: 12.5px;
+  line-height: 1.85;
+}
+body.page-company-profile .company-claim-panel h2 {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.55;
+}
+body.page-company-profile .company-claim-panel p {
+  font-size: 13px;
+  line-height: 1.9;
+}
+body.page-company-profile .company-claim-panel .btn {
+  font-size: 13px;
+  font-weight: 800;
+}
+body.page-company-profile .company-map-panel .eyebrow {
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.6;
+}
+body.page-company-profile .company-map-panel > a {
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+body.page-company-profile .company-service-offer-card small {
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.65;
+}
+body.page-company-profile .company-service-offer-card h3 {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.6;
+}
+body.page-company-profile .company-service-offer-card p {
+  font-size: 12.5px;
+  line-height: 1.85;
+}
+body.page-company-profile .company-service-offer-card span {
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+body.page-company-profile .company-service-offer-card strong {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.65;
+}
+body.page-company-profile .company-service-offer-card > a {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.65;
+}
+body.page-company-profile .company-source-note p {
+  font-size: 12.5px;
+  line-height: 1.9;
+}
+body.page-company-profile .company-source-list a {
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+body.page-company-profile .company-source-list small,
+body.page-company-profile .company-source-empty {
+  font-size: 11px;
+  line-height: 1.75;
+}
+body.page-company-profile .company-directory-state {
+  font-size: 13px;
+  line-height: 1.9;
+}
+body.page-company-profile .company-logo-fallback strong {
+  font-size: 30px;
+  line-height: 1.3;
+}
+body.page-company-profile .company-logo-fallback small {
+  font-size: 11px;
+  line-height: 1.7;
+}
+body.page-company-profile .company-manager-panel h2 {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.55;
+}
+body.page-company-profile .company-manager-panel p {
+  font-size: 12.5px;
+  line-height: 1.9;
+}
+body.page-company-profile .company-manager-form label {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.65;
+}
+body.page-company-profile .company-manager-form input,
+body.page-company-profile .company-manager-form select,
+body.page-company-profile .company-manager-form textarea {
+  font-size: 13px;
+  line-height: 1.6;
+}
+body.page-company-profile .company-manager-form button {
+  font-size: 12.5px;
+  font-weight: 800;
+}
+body.page-company-profile .company-profile-managed-project-tools .company-profile-tools-heading h3 {
+  font-size: 17px;
+  line-height: 1.55;
+}
+body.page-company-profile .company-profile-managed-project-tools .company-profile-tools-heading p,
+body.page-company-profile .company-profile-managed-project-tools .company-profile-tool-section > p {
+  font-size: 12.5px;
+  line-height: 1.85;
+}
+body.page-company-profile .company-profile-managed-project-tools .company-profile-tool-section h4 {
+  font-size: 14px;
+  line-height: 1.6;
+}
+body.page-company-profile .company-profile-managed-project-tools .company-profile-tool-subheading {
+  font-size: 12px;
+  line-height: 1.7;
+}
+body.page-company-profile .company-profile-managed-project-tools .cd-team-heading h3 {
+  font-size: 14px;
+  line-height: 1.6;
+}
+body.page-company-profile .company-profile-managed-project-tools .cd-team-heading p,
+body.page-company-profile .company-profile-managed-project-tools .cd-team-feedback,
+body.page-company-profile .company-profile-managed-project-tools .cd-live-loading,
+body.page-company-profile .company-profile-managed-project-tools .cd-team-note,
+body.page-company-profile .company-profile-managed-project-tools .cd-request-card p,
+body.page-company-profile .company-profile-managed-project-tools .cd-project-unit-request-card p {
+  font-size: 11.5px;
+  line-height: 1.85;
+}
+body.page-company-profile .company-profile-managed-project-tools .cd-team-form label,
+body.page-company-profile .company-profile-managed-project-tools .cd-project-unit-form label {
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+body.page-company-profile .company-profile-managed-project-tools input,
+body.page-company-profile .company-profile-managed-project-tools select,
+body.page-company-profile .company-profile-managed-project-tools textarea {
+  font-size: 13px;
+  line-height: 1.6;
+}
+body.page-company-profile .company-profile-managed-project-tools button {
+  font-size: 12px;
+  font-weight: 800;
+}
+body.page-company-profile .company-profile-managed-project-tools .cd-live-status {
+  font-size: 10px;
+  line-height: 1.6;
+}
+body.page-company-profile .company-profile-managed-project-tools .cd-project-unit-facts small {
+  font-size: 10px;
+  line-height: 1.55;
+}
+body.page-company-profile .company-profile-managed-project-tools .cd-project-unit-facts strong {
+  font-size: 12px;
+  line-height: 1.55;
+}
+body.page-company-profile .company-profile-managed-project-tools .cd-request-heading strong {
+  font-size: 12px;
+  line-height: 1.65;
+}
+body.page-company-profile .company-profile-managed-project-tools .company-linked-project strong {
+  font-size: 13px;
+}
+body.page-company-profile .company-profile-managed-project-tools .company-linked-project small,
+body.page-company-profile .company-profile-managed-project-tools .company-linked-project a {
+  font-size: 11.5px;
+}
+body.page-company-profile .company-profile-managed-project-tools .company-manager-access-note h3 {
+  font-size: 14px;
+  line-height: 1.6;
+}
+body.page-company-profile .company-profile-managed-project-tools .company-manager-access-note p {
+  font-size: 12px;
+  line-height: 1.85;
+}
+@media (max-width: 700px) {
+  body.page-company-profile .company-profile-hero h1 {
+    font-size: clamp(22px, 6vw, 27px);
+    line-height: 1.5;
+  }
+  body.page-company-profile .company-profile-hero p {
+    font-size: 13px;
+    line-height: 1.85;
+  }
+  body.page-company-profile .company-profile-section > h2,
+  body.page-company-profile .company-map-panel h2 {
+    font-size: 18px;
+  }
+  body.page-company-profile .company-profile-section > p,
+  body.page-company-profile .company-project p {
+    font-size: 12.5px;
+  }
+  body.page-company-profile .company-detail-grid {
+    grid-template-columns: 1fr;
+  }
+  body.page-company-profile .company-detail-item {
+    gap: 5px;
+  }
+  body.page-company-profile .company-contact-actions a {
+    font-size: 12px;
+  }
+  body.page-company-profile .company-service-offer-card h3 {
+    font-size: 15px;
+  }
+  body.page-company-profile .company-service-offer-card p {
+    font-size: 12px;
+  }
+  body.page-company-profile .company-manager-panel h2,
+  body.page-company-profile .company-profile-managed-project-tools .company-profile-tools-heading h3 {
+    font-size: 16px;
+  }
+  body.page-company-profile .company-manager-form label,
+  body.page-company-profile .company-profile-managed-project-tools .cd-team-form label,
+  body.page-company-profile .company-profile-managed-project-tools .cd-project-unit-form label {
+    font-size: 12px;
+  }
+  body.page-company-profile .company-profile-managed-project-tools .cd-project-unit-facts {
+    font-size: 12px;
+  }
+}
+@media (max-width: 380px) {
+  body.page-company-profile .company-profile-hero h1 {
+    font-size: 21px;
+  }
+  body.page-company-profile .company-profile-section > h2,
+  body.page-company-profile .company-map-panel h2 {
+    font-size: 17px;
+  }
+  body.page-company-profile .company-detail-item span,
+  body.page-company-profile .company-detail-item a {
+    font-size: 12px;
+  }
+}
