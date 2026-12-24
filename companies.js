@@ -24,6 +24,12 @@ const OFFICIAL_ENTITY_LOGOS=Object.freeze({
 function officialEntityLogo(website){
  try{const host=new URL(String(website||"")).hostname.toLowerCase().replace(/^www\./,"");return OFFICIAL_ENTITY_LOGOS[host]||""}catch(_){return ""}
 }
+const PINNED_COMPANIES=Object.freeze([
+ {id:"9240ba9c-6d53-4090-a057-cb965b2e5d9e",type:"developers"},
+ {id:"13a62a92-0873-4edc-854a-5ce7ebd1de96",type:"consultants"},
+ {id:"0a708dcf-66ff-4626-8f81-85ce2fedf8a2",type:"developers"}
+]);
+const PINNED_COMPANY_IDS=new Set(PINNED_COMPANIES.map(item=>item.id));
 function entityType(entity){
  const kind=String(entity.entity_type||"");
  const category=String(entity.service_category||"");
@@ -49,7 +55,13 @@ function ownerCompanyType(company){
  if(/شركاتعقاري|شركهعقاري/.test(category))return "marketing";
  return "";
 }
-function companyTypeLabel(type){return type==="developers"?"شركات التطوير العقاري":"شركات التسويق والوساطة العقارية";}
+function companyTypeLabel(type){
+ return ({
+  developers:"شركة تطوير عقاري",
+  marketing:"شركة تسويق ووساطة عقارية",
+  consultants:"شركة استشارات هندسية"
+ })[type]||"شركة عقارية";
+}
 function normalizeName(value){
  return String(value||"").normalize("NFKC").toLocaleLowerCase("ar")
   .replace(/[\u064B-\u065F\u0670\u0640]/g,"")
@@ -77,6 +89,25 @@ function directoryCard(c,type){
  const projectLink=c.id==="9240ba9c-6d53-4090-a057-cb965b2e5d9e"?'<a class="company-card-project-link" href="./project.html?id=60b00e79-b5dd-4ee1-b23c-4865c5def270">عرض مشروع كنان تاور ←</a>':"";
  return '<article class="company-directory-card company-directory-card--directory"><a href="'+href+'"><div class="company-directory-card-body"><div class="aq-entity-card-head">'+entityBrandMarkup(name,logo)+'<div class="aq-entity-card-head__content"><span class="company-source-label company-source-label--directory">ملف الشركة</span><div class="company-card-meta"><span>'+esc(label)+'</span><span>'+esc(geography)+'</span></div><h3>'+esc(name)+'</h3></div></div><p>'+esc(description)+'</p><div class="company-card-meta">'+services.map(esc).join(" · ")+(services.length?' · ':'')+contact+address+'</div><span class="company-card-open">عرض ملف الشركة ←</span></div></a>'+projectLink+'</article>';
 }
+function renderPinnedCompanies(selected,q){
+ const section=$("priorityCompaniesSection"),grid=$("priorityCompaniesGrid");
+ if(!section||!grid)return 0;
+ const rows=PINNED_COMPANIES.map(item=>{
+  const company=directoryEntities.find(entity=>String(entity.id)===item.id);
+  return company?{company,type:item.type}:null;
+ }).filter(Boolean).filter(({company,type})=>{
+  if(selected&&type!==selected)return false;
+  if(!q)return true;
+  return normalizeName([
+   company.name_ar,company.name_en,company.description,company.public_address,
+   company.public_phone,company.public_email,company.website_url,
+   ...(company.public_services||[])
+  ].join(" ")).includes(q);
+ });
+ grid.innerHTML=rows.map(({company,type})=>directoryCard(company,type)).join("");
+ section.hidden=rows.length===0;
+ return rows.length;
+}
 function renderGroup(type,ownerRows,entityRows,gridElement,countElement,q){
  const owners=ownerRows.filter(c=>!q||normalizeName([c.company_name,c.description,c.city,c.category,...(c.services||[])].join(" ")).includes(q));
  const entities=entityRows.filter(c=>!q||normalizeName([c.name_ar,c.name_en,c.description,c.public_address,c.public_phone,c.public_email,c.website_url,...(c.public_services||[])].join(" ")).includes(q));
@@ -98,7 +129,9 @@ function render(){
  companies.forEach(c=>{const type=ownerCompanyType(c);if(type)ownerRows[type].push(c)});
  const profileKeys=new Set(companies.filter(c=>ownerCompanyType(c)).map(c=>normalizeName(c.company_name)));
  const entityRows={marketing:[],developers:[]};
+ const priorityTotal=renderPinnedCompanies(selected,q);
  directoryEntities.forEach(c=>{
+  if(PINNED_COMPANY_IDS.has(String(c.id)))return;
   const type=entityType(c);
   if(!type||c.entity_type==="public_authority")return;
   if(profileKeys.has(normalizeName(c.name_ar))||profileKeys.has(normalizeName(c.name_en)))return;
@@ -109,7 +142,7 @@ function render(){
  if(developmentSection)developmentSection.hidden=Boolean(selected&&selected!=="developers");
  const marketingTotal=renderGroup("marketing",ownerRows.marketing,entityRows.marketing,marketingGrid,marketingCount,q);
  const developmentTotal=renderGroup("developers",ownerRows.developers,entityRows.developers,developmentGrid,developmentCount,q);
- count.textContent=(marketingTotal+developmentTotal)+" ملفًا متاحًا";
+ count.textContent=(priorityTotal+marketingTotal+developmentTotal)+" ملفًا متاحًا";
 }
 async function load(){
  const results=await Promise.allSettled([
