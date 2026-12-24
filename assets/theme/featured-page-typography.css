@@ -1,0 +1,129 @@
+/* ASYUT AQAR — featured page typography polish
+   Page-scoped presentation rules only. */
+body.page-featured .featured-hero .eyebrow {
+  font-size: 11px;
+  line-height: 1.65;
+}
+body.page-featured .featured-hero h1 {
+  font-size: clamp(24px, 3.2vw, 32px);
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+body.page-featured .featured-hero h1 span {
+  display: block;
+  margin-top: 5px;
+  font-size: .68em;
+  line-height: 1.55;
+}
+body.page-featured .featured-hero p {
+  font-size: 14px;
+  line-height: 1.9;
+}
+body.page-featured .featured-shortcuts a {
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+body.page-featured .featured-heading h2,
+body.page-featured .featured-company-note h2 {
+  font-size: clamp(18px, 2.2vw, 23px);
+  line-height: 1.55;
+}
+body.page-featured .featured-heading p,
+body.page-featured .featured-company-note p {
+  font-size: 12.5px;
+  line-height: 1.85;
+}
+body.page-featured .featured-kicker {
+  font-size: 10.5px;
+  line-height: 1.65;
+}
+body.page-featured .featured-more {
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+body.page-featured .featured-card-category {
+  font-size: 10.5px;
+  line-height: 1.65;
+}
+body.page-featured .featured-card-badge {
+  font-size: 10px;
+  line-height: 1.5;
+}
+body.page-featured .featured-card-body h3 {
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+body.page-featured .featured-card-desc {
+  font-size: 11.5px;
+  line-height: 1.85;
+}
+body.page-featured .featured-card-meta {
+  font-size: 10.5px;
+  line-height: 1.7;
+}
+body.page-featured .featured-card-price {
+  font-size: 14px;
+  line-height: 1.6;
+}
+body.page-featured .featured-card-actions a {
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+body.page-featured .featured-state {
+  font-size: 12px;
+  line-height: 1.85;
+}
+body.page-featured .featured-company-note .btn {
+  font-size: 12px;
+  line-height: 1.6;
+}
+body.page-featured .featured-footer {
+  font-size: 11px;
+  line-height: 1.7;
+}
+@media (max-width: 600px) {
+  body.page-featured .featured-hero h1 {
+    font-size: 23px;
+    line-height: 1.5;
+  }
+  body.page-featured .featured-hero h1 span {
+    font-size: .7em;
+  }
+  body.page-featured .featured-hero p {
+    font-size: 12.5px;
+  }
+  body.page-featured .featured-shortcuts a {
+    font-size: 10.5px;
+  }
+  body.page-featured .featured-heading h2,
+  body.page-featured .featured-company-note h2 {
+    font-size: 18px;
+  }
+  body.page-featured .featured-heading p,
+  body.page-featured .featured-company-note p {
+    font-size: 12px;
+  }
+  body.page-featured .featured-card-body {
+    gap: 6px;
+    padding: 13px;
+  }
+  body.page-featured .featured-card-body h3 {
+    font-size: 15px;
+  }
+  body.page-featured .featured-card-desc {
+    font-size: 11.5px;
+  }
+  body.page-featured .featured-card-actions a {
+    font-size: 10.5px;
+  }
+}
+@media (max-width: 380px) {
+  body.page-featured .featured-hero h1 {
+    font-size: 21px;
+  }
+  body.page-featured .featured-heading h2,
+  body.page-featured .featured-company-note h2 {
+    font-size: 17px;
+  }
+}
