@@ -1,0 +1,150 @@
+/* ASYUT AQAR — companies directory typography polish
+   Scoped to the companies page; presentation only. */
+.companies-page {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.companies-page .companies-hero .eyebrow,
+.companies-page .company-sponsored-heading .eyebrow,
+.companies-page .company-map-panel .eyebrow {
+  font-size: 11px;
+  line-height: 1.6;
+  letter-spacing: .04em;
+}
+.companies-page .companies-hero h1 {
+  margin: 8px 0 10px;
+  font-size: clamp(23px, 3.2vw, 31px);
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+.companies-page .companies-hero > p {
+  max-width: 780px;
+  font-size: clamp(13px, 1.45vw, 15px);
+  line-height: 1.9;
+}
+.companies-page .company-type-shortcuts a {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.companies-page .company-search-tools input,
+.companies-page .company-search-tools select {
+  min-height: 44px;
+  font-size: 13px;
+}
+.companies-page .company-sponsored-heading h2,
+.companies-page .company-directory-heading h2,
+.companies-page .company-map-panel h2 {
+  font-size: clamp(19px, 2.5vw, 24px);
+  line-height: 1.55;
+}
+.companies-page .company-sponsored-heading p,
+.companies-page .company-directory-heading p,
+.companies-page .company-map-panel p {
+  font-size: 13px;
+  line-height: 1.85;
+}
+.companies-page .company-directory-heading > span,
+.companies-page .company-directory-group-heading > span {
+  font-size: 11px;
+  line-height: 1.7;
+}
+.companies-page .company-directory-group {
+  padding: clamp(14px, 2vw, 20px);
+}
+.companies-page .company-directory-group-heading h3 {
+  font-size: clamp(16px, 2vw, 20px);
+  line-height: 1.6;
+}
+.companies-page .company-directory-group-heading p {
+  font-size: 12px;
+  line-height: 1.85;
+}
+.companies-page .company-directory-card h3 {
+  font-size: clamp(15px, 1.5vw, 17px);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.companies-page .company-directory-card p {
+  font-size: 12px;
+  line-height: 1.85;
+}
+.companies-page .company-directory-card .company-card-meta,
+.companies-page .company-directory-card .company-source-label {
+  font-size: 10.5px;
+  line-height: 1.7;
+}
+.companies-page .company-directory-card .company-card-open,
+.companies-page .company-directory-card .company-card-project-link {
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+.companies-page .company-directory-state {
+  font-size: 12px;
+  line-height: 1.9;
+}
+.companies-page .company-sponsored-grid .sp-ad-brand strong {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.companies-page .company-sponsored-grid .sp-ad-brand small {
+  font-size: 10px;
+  line-height: 1.6;
+}
+.companies-page .company-sponsored-grid .sp-ad-body h3 {
+  font-size: 15px;
+  line-height: 1.65;
+}
+.companies-page .company-sponsored-grid .sp-ad-desc {
+  font-size: 12px;
+  line-height: 1.85;
+}
+.companies-page .company-sponsored-grid .sp-ad-btn {
+  font-size: 11px;
+  line-height: 1.6;
+}
+.companies-page .company-map-panel > a {
+  font-size: 12px;
+  line-height: 1.7;
+}
+.companies-page .company-card-project-link {
+  min-height: 40px;
+  padding: 8px 12px;
+}
+@media (max-width: 700px) {
+  .companies-page {
+    font-size: 13px;
+  }
+  .companies-page .companies-hero h1 {
+    font-size: 22px;
+    line-height: 1.5;
+  }
+  .companies-page .companies-hero > p {
+    font-size: 12.5px;
+    line-height: 1.9;
+  }
+  .companies-page .company-directory-heading h2,
+  .companies-page .company-map-panel h2 {
+    font-size: 19px;
+  }
+  .companies-page .company-directory-group-heading h3 {
+    font-size: 16px;
+  }
+  .companies-page .company-directory-group-heading p,
+  .companies-page .company-directory-card p {
+    font-size: 12px;
+  }
+  .companies-page .company-directory-card h3 {
+    font-size: 16px;
+  }
+  .companies-page .company-sponsored-grid .sp-ad-body h3 {
+    font-size: 15px;
+  }
+}
+@media (max-width: 380px) {
+  .companies-page .companies-hero h1 {
+    font-size: 20px;
+  }
+  .companies-page .company-directory-card h3 {
+    font-size: 15px;
+  }
+}
