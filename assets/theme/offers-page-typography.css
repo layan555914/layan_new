@@ -1,0 +1,242 @@
+/* ASYUT AQAR — balanced typography for the property offers page.
+   Scoped to page-offers. Visual-only: no filter, card, comparison, map or form behaviour changes. */
+
+body.page-offers main,
+body.page-offers > footer.footer-pro {
+  font-family: "Readex Pro", "Alexandria", sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.page-offers main :is(h1, h2, h3, h4),
+body.page-offers > footer.footer-pro :is(h2, h3, h4) {
+  font-family: "Alexandria", "Readex Pro", sans-serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+body.page-offers main > .page-hero h1 {
+  margin: 8px 0 10px;
+  font-size: clamp(24px, 3.1vw, 40px);
+  line-height: 1.4;
+  font-weight: 800;
+}
+
+body.page-offers main > .page-hero p {
+  max-width: 68ch;
+  font-size: 13.5px;
+  line-height: 1.85;
+}
+
+body.page-offers main > .page-hero .eyebrow,
+body.page-offers main > .offers-section .section-heading .eyebrow,
+body.page-offers main > .calculator-section .section-heading .eyebrow {
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+body.page-offers main :is(.section-heading h2, .calculator-section h2, .layan-ai-head h2) {
+  font-size: clamp(20px, 2vw, 25px);
+  line-height: 1.45;
+  font-weight: 700;
+}
+
+body.page-offers main :is(.section-heading p, .calculator-section .section-heading p, .layan-ai-head p) {
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+
+body.page-offers main .page-hero-cta,
+body.page-offers main .deal-type-tabs button,
+body.page-offers main .filters-actions button,
+body.page-offers main .reset-filters-btn,
+body.page-offers main .property-map-toolbar button {
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+body.page-offers main .deal-type-tabs button {
+  font-weight: 700;
+}
+
+body.page-offers main .filters-primary label,
+body.page-offers main .filters-advanced label {
+  font-size: 11.5px;
+  line-height: 1.6;
+  font-weight: 700;
+}
+
+body.page-offers main .filters-primary :is(input, select),
+body.page-offers main .filters-advanced :is(input, select) {
+  font-size: 12.5px;
+}
+
+body.page-offers main :is(.filters-hint, .results-summary, #statusMessage, .property-map-toolbar span, .property-map-status, .property-map-attribution) {
+  font-size: 11.5px;
+  line-height: 1.75;
+}
+
+body.page-offers main .property-map-toolbar strong {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+body.page-offers main .listing-card .offer-card-content {
+  gap: 7px;
+}
+
+body.page-offers main .listing-head h3 {
+  font-size: 16px !important;
+  line-height: 1.5;
+}
+
+body.page-offers main .listing-price {
+  font-size: 15.5px;
+  line-height: 1.45;
+}
+
+body.page-offers main .listing-card .offer-location,
+body.page-offers main .listing-specs {
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+body.page-offers main .listing-finance span {
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+body.page-offers main .listing-meta {
+  font-size: 10.5px;
+  line-height: 1.65;
+}
+
+body.page-offers main .listing-advertiser b {
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+body.page-offers main .listing-advertiser a,
+body.page-offers main .listing-actions :is(.compare-card-button, .details-button) {
+  font-size: 12px !important;
+  line-height: 1.5;
+}
+
+body.page-offers main .calculator-card > label {
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+body.page-offers main .calculator-card :is(input, select) {
+  font-size: 13px;
+}
+
+body.page-offers main .calculator-results span {
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+body.page-offers main .calculator-results strong {
+  font-size: clamp(16px, 2vw, 21px);
+  line-height: 1.45;
+}
+
+body.page-offers main .calculator-note,
+body.page-offers main .layan-ai-note {
+  font-size: 11.5px;
+  line-height: 1.8;
+}
+
+body.page-offers main .layan-ai-head > span,
+body.page-offers main .layan-ai-tabs button,
+body.page-offers main .layan-ai-form button,
+body.page-offers main .layan-ai-suggest button {
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+body.page-offers main .layan-ai-form textarea {
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+body.page-offers > footer.footer-pro .fp-col h2 {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+body.page-offers > footer.footer-pro :is(p.fp-desc, .fp-col li, .fp-col li a, .fp-linkbtn, .fp-contact a, .fp-note, .site-credit) {
+  font-size: 11.5px;
+  line-height: 1.75;
+}
+
+@media (max-width: 760px) {
+  body.page-offers main > .page-hero h1 {
+    font-size: 22px;
+    line-height: 1.45;
+  }
+
+  body.page-offers main > .page-hero p {
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  body.page-offers main :is(.section-heading h2, .calculator-section h2, .layan-ai-head h2) {
+    font-size: 19px;
+    line-height: 1.45;
+  }
+
+  body.page-offers main :is(.section-heading p, .calculator-section .section-heading p, .layan-ai-head p) {
+    font-size: 12px;
+  }
+
+  body.page-offers main :is(.filters-primary label, .filters-advanced label) {
+    font-size: 11px;
+  }
+
+  body.page-offers main :is(.filters-primary input, .filters-primary select, .filters-advanced input, .filters-advanced select) {
+    font-size: 12px;
+  }
+
+  body.page-offers main .listing-head h3 {
+    font-size: 15px !important;
+  }
+
+  body.page-offers main .listing-price {
+    font-size: 15px;
+  }
+
+  body.page-offers main :is(.listing-card .offer-location, .listing-specs) {
+    font-size: 12px;
+  }
+
+  body.page-offers main .listing-advertiser b {
+    font-size: 13px;
+  }
+
+  body.page-offers main .calculator-card > label {
+    font-size: 11.5px;
+  }
+
+  body.page-offers > footer.footer-pro .fp-col h2 {
+    font-size: 13px;
+  }
+
+  body.page-offers > footer.footer-pro :is(p.fp-desc, .fp-col li, .fp-col li a, .fp-linkbtn, .fp-contact a, .fp-note, .site-credit) {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 380px) {
+  body.page-offers main > .page-hero h1 {
+    font-size: 20px;
+  }
+
+  body.page-offers main :is(.section-heading h2, .calculator-section h2, .layan-ai-head h2) {
+    font-size: 18px;
+  }
+
+  body.page-offers main .listing-head h3 {
+    font-size: 14px !important;
+  }
+}
