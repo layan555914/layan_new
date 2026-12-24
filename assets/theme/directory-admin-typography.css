@@ -1,0 +1,56 @@
+/* ASYUT AQAR — directory admin typography only */
+body.directory-admin-page{font-family:"Readex Pro","Alexandria",Tahoma,Arial,sans-serif;color:#372b23}
+body.directory-admin-page .dir-admin-wrap{line-height:1.75}
+body.directory-admin-page .dir-admin-head{padding:clamp(17px,2.4vw,25px)}
+body.directory-admin-page .dir-admin-head h1{font-size:clamp(19px,2.2vw,24px);line-height:1.45;font-weight:800;letter-spacing:0}
+body.directory-admin-page .dir-admin-head p{font-size:clamp(12px,1.15vw,13px);line-height:1.9}
+body.directory-admin-page .dir-admin-panel h2{font-size:clamp(16px,1.7vw,19px);line-height:1.55;font-weight:800;color:#49372b}
+body.directory-admin-page .dir-admin-panel h3{font-size:clamp(14px,1.35vw,16px);line-height:1.6;font-weight:800;color:#594333}
+body.directory-admin-page .dir-admin-panel>p{font-size:clamp(12px,1.05vw,13px);line-height:1.9}
+body.directory-admin-page .dir-admin-tabs button{font-size:12px;font-weight:700;line-height:1.5;padding:9px 13px}
+body.directory-admin-page .dir-admin-toolbar label,
+body.directory-admin-page .dir-admin-source-form label,
+body.directory-admin-page .dir-admin-login label,
+body.directory-admin-page .dir-admin-card label{font-size:12px;line-height:1.65;font-weight:700}
+body.directory-admin-page .dir-admin-toolbar input,
+body.directory-admin-page .dir-admin-toolbar select,
+body.directory-admin-page .dir-admin-source-form input,
+body.directory-admin-page .dir-admin-source-form select,
+body.directory-admin-page .dir-admin-source-form textarea,
+body.directory-admin-page .dir-admin-card input,
+body.directory-admin-page .dir-admin-card select,
+body.directory-admin-page .dir-admin-card textarea,
+body.directory-admin-page .dir-admin-login input{font-size:13px;line-height:1.65;min-height:42px}
+body.directory-admin-page .dir-admin-card{gap:11px;padding:15px}
+body.directory-admin-page .dir-admin-card h3{font-size:15px;line-height:1.6}
+body.directory-admin-page .dir-admin-card p{font-size:12px;line-height:1.85}
+body.directory-admin-page .dir-admin-chip{font-size:10px;line-height:1.55}
+body.directory-admin-page .dir-admin-stats strong{font-size:clamp(20px,2vw,24px);line-height:1.3;font-weight:800}
+body.directory-admin-page .dir-admin-stats span{font-size:11px;line-height:1.65}
+body.directory-admin-page .dir-admin-warning,
+body.directory-admin-page .dir-admin-status,
+body.directory-admin-page #dirAdminListStatus{font-size:12px;line-height:1.9}
+body.directory-admin-page .dir-admin-actions button,
+body.directory-admin-page .dir-admin-top .btn,
+body.directory-admin-page .dir-admin-source-form>.btn{font-size:12px;font-weight:700;line-height:1.5}
+body.directory-admin-page .dir-admin-provider-link-card strong{font-size:13px;line-height:1.6}
+body.directory-admin-page .dir-admin-provider-link-card small{font-size:11px;line-height:1.75}
+body.directory-admin-page .dir-admin-provider-link-card button{font-size:12px}
+body.directory-admin-page .dir-admin-source-row{font-size:12px;line-height:1.75}
+body.directory-admin-page .dir-admin-log summary{font-size:13px;line-height:1.7}
+body.directory-admin-page .dir-admin-log pre{font-size:11px;line-height:1.7}
+@media(max-width:760px){
+ body.directory-admin-page .dir-admin-head h1{font-size:19px}
+ body.directory-admin-page .dir-admin-panel{padding:13px}
+ body.directory-admin-page .dir-admin-stats strong{font-size:21px}
+ body.directory-admin-page .dir-admin-tabs button{font-size:11px;padding:8px 11px}
+}
+@media(max-width:420px){
+ body.directory-admin-page .dir-admin-head h1{font-size:18px}
+ body.directory-admin-page .dir-admin-panel h2{font-size:16px}
+ body.directory-admin-page .dir-admin-panel h3{font-size:14px}
+ body.directory-admin-page .dir-admin-card h3{font-size:14px}
+ body.directory-admin-page .dir-admin-card p,
+ body.directory-admin-page .dir-admin-source-form label,
+ body.directory-admin-page .dir-admin-toolbar label{font-size:11px}
+}
