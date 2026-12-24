@@ -1,0 +1,464 @@
+/* ASYUT AQAR — services marketplace typography polish (2026-12-24)
+   Typography only. Scoped to the marketplace page; no listing, filter, form,
+   authentication, data-loading, or placement behavior changes. */
+
+body.page-marketplace .topbar .brand {
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+body.page-marketplace .topbar .brand small {
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+body.page-marketplace .topbar nav a {
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+body.page-marketplace .top-actions .btn {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+body.page-marketplace main.marketplace-page > .page-hero .eyebrow {
+  font-size: 12px;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+body.page-marketplace main.marketplace-page > .page-hero h1 {
+  font-size: clamp(27px, 3.3vw, 36px);
+  line-height: 1.4;
+  letter-spacing: -.2px;
+  text-wrap: balance;
+}
+
+body.page-marketplace main.marketplace-page > .page-hero p {
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+body.page-marketplace main.marketplace-page > .page-hero .page-hero-cta {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+body.page-marketplace .mk-filters label {
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+body.page-marketplace .mk-filters input,
+body.page-marketplace .mk-filters select {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+body.page-marketplace .mk-chip {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+body.page-marketplace .mk-sponsored-heading h2,
+body.page-marketplace .mk-heading h2 {
+  font-size: clamp(19px, 2.1vw, 22px);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+body.page-marketplace .mk-sponsored-heading p,
+body.page-marketplace .mk-heading p {
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+
+body.page-marketplace .mk-sponsored-count,
+body.page-marketplace #marketplaceCount,
+body.page-marketplace #marketplaceServiceProfilesCount {
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+body.page-marketplace .mk-directory-note {
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+body.page-marketplace .mk-profile-content small {
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+body.page-marketplace .mk-profile-content strong {
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+body.page-marketplace .mk-profile-content span {
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+body.page-marketplace .mk-profile-status {
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+body.page-marketplace main.marketplace-page .mk-card-label {
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+body.page-marketplace main.marketplace-page .mk-card-body h3 {
+  font-size: 16.5px;
+  line-height: 1.55;
+  text-wrap: balance;
+}
+
+body.page-marketplace main.marketplace-page .mk-card-desc {
+  font-size: 12.75px;
+  line-height: 1.85;
+}
+
+body.page-marketplace main.marketplace-page .mk-card-place {
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+body.page-marketplace .mk-provider-profile-link {
+  font-size: 11.75px;
+  line-height: 1.7;
+}
+
+body.page-marketplace main.marketplace-page .mk-btn {
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+body.page-marketplace .mk-empty {
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+body.page-marketplace .mk-empty h3 {
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+body.page-marketplace .marketplace-pagination button,
+body.page-marketplace .marketplace-pagination span {
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+body.page-marketplace .mk-sponsored-empty strong {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+body.page-marketplace .mk-sponsored-empty p {
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+
+body.page-marketplace .sp-ad-brand strong {
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+body.page-marketplace .sp-ad-body h3 {
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+body.page-marketplace .sp-ad-desc {
+  font-size: 12.5px;
+  line-height: 1.85;
+}
+
+body.page-marketplace .sp-ad-badge {
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+body.page-marketplace .sp-ad-btn {
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+body.page-marketplace main.marketplace-page > .notice {
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+body.page-marketplace .osx-eyebrow {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+body.page-marketplace .osx-copy h2 {
+  font-size: clamp(23px, 2.8vw, 32px);
+  line-height: 1.35;
+}
+
+body.page-marketplace .osx-copy p {
+  font-size: 13.5px;
+  line-height: 1.85;
+}
+
+body.page-marketplace .osx-sub,
+body.page-marketplace .osx-cta small {
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+body.page-marketplace .osx-link {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+body.page-marketplace footer {
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+body.page-marketplace footer .site-credit {
+  font-size: 10.5px;
+  line-height: 1.7;
+}
+
+body.page-marketplace dialog .dialog-head h2 {
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+body.page-marketplace dialog .dialog-inner > p {
+  font-size: 13px;
+  line-height: 1.85;
+}
+
+body.page-marketplace dialog form label {
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+body.page-marketplace dialog form input,
+body.page-marketplace dialog form select,
+body.page-marketplace dialog form textarea {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+body.page-marketplace dialog .muted,
+body.page-marketplace dialog .mk-form-note,
+body.page-marketplace dialog .status {
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+body.page-marketplace dialog .category-fields h3 {
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+body.page-marketplace dialog .marketplace-location-coordinates summary {
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+body.page-marketplace dialog .mk-details h2 {
+  font-size: 21px;
+  line-height: 1.5;
+}
+
+body.page-marketplace dialog .mk-details > p {
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+body.page-marketplace dialog .mk-details .mk-details-price {
+  font-size: 17px;
+  line-height: 1.55;
+  font-weight: 800;
+}
+
+body.page-marketplace dialog .mk-details-list {
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+@media (max-width: 800px) {
+  body.page-marketplace main.marketplace-page > .page-hero h1 {
+    font-size: 26px;
+    line-height: 1.45;
+  }
+
+  body.page-marketplace .mk-sponsored-heading h2,
+  body.page-marketplace .mk-heading h2 {
+    font-size: 20px;
+  }
+
+  body.page-marketplace .mk-card-body h3 {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  body.page-marketplace .topbar .brand {
+    font-size: 16px;
+  }
+
+  body.page-marketplace .topbar nav a {
+    font-size: 12px;
+  }
+
+  body.page-marketplace .top-actions .btn {
+    font-size: 12.5px;
+  }
+
+  body.page-marketplace main.marketplace-page > .page-hero h1 {
+    font-size: 24px !important;
+    line-height: 1.45 !important;
+  }
+
+  body.page-marketplace main.marketplace-page > .page-hero p {
+    font-size: 13px;
+    line-height: 1.9;
+  }
+
+  body.page-marketplace main.marketplace-page > .page-hero .page-hero-cta {
+    font-size: 12.5px;
+  }
+
+  body.page-marketplace .mk-filters label {
+    font-size: 12.5px;
+  }
+
+  body.page-marketplace .mk-filters input,
+  body.page-marketplace .mk-filters select {
+    font-size: 14px;
+  }
+
+  body.page-marketplace .mk-chip {
+    font-size: 11.5px;
+  }
+
+  body.page-marketplace .mk-sponsored-heading h2,
+  body.page-marketplace .mk-heading h2 {
+    font-size: 19px;
+    line-height: 1.5;
+  }
+
+  body.page-marketplace .mk-sponsored-heading p,
+  body.page-marketplace .mk-heading p {
+    font-size: 12px;
+  }
+
+  body.page-marketplace .mk-profile-content strong {
+    font-size: 13.5px;
+  }
+
+  body.page-marketplace .mk-profile-content span {
+    font-size: 11.75px;
+  }
+
+  body.page-marketplace main.marketplace-page .mk-card-body h3 {
+    font-size: 15.5px;
+  }
+
+  body.page-marketplace main.marketplace-page .mk-card-desc {
+    font-size: 12px;
+  }
+
+  body.page-marketplace main.marketplace-page .mk-card-place {
+    font-size: 11.5px;
+  }
+
+  body.page-marketplace .mk-provider-profile-link {
+    font-size: 11.25px;
+  }
+
+  body.page-marketplace main.marketplace-page .mk-btn {
+    font-size: 12px;
+  }
+
+  body.page-marketplace .mk-directory-note,
+  body.page-marketplace .mk-profile-status {
+    font-size: 11.75px;
+  }
+
+  body.page-marketplace .mk-sponsored-count,
+  body.page-marketplace #marketplaceCount,
+  body.page-marketplace #marketplaceServiceProfilesCount {
+    font-size: 11.5px;
+  }
+
+  body.page-marketplace .marketplace-pagination button,
+  body.page-marketplace .marketplace-pagination span {
+    font-size: 12px;
+  }
+
+  body.page-marketplace main.marketplace-page > .notice {
+    font-size: 12px;
+  }
+
+  body.page-marketplace .osx-copy h2 {
+    font-size: 23px;
+  }
+
+  body.page-marketplace .osx-copy p {
+    font-size: 12.5px;
+  }
+
+  body.page-marketplace .osx-link {
+    font-size: 12.5px;
+  }
+
+  body.page-marketplace footer {
+    font-size: 11.5px;
+  }
+
+  body.page-marketplace dialog .dialog-head h2 {
+    font-size: 18px;
+  }
+
+  body.page-marketplace dialog .dialog-inner > p,
+  body.page-marketplace dialog .muted {
+    font-size: 12.5px;
+  }
+
+  body.page-marketplace dialog form label {
+    font-size: 12.5px;
+  }
+
+  body.page-marketplace dialog form input,
+  body.page-marketplace dialog form select,
+  body.page-marketplace dialog form textarea {
+    font-size: 14px;
+  }
+
+  body.page-marketplace dialog .mk-details h2 {
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 360px) {
+  body.page-marketplace main.marketplace-page > .page-hero h1 {
+    font-size: 22px !important;
+  }
+
+  body.page-marketplace .mk-sponsored-heading h2,
+  body.page-marketplace .mk-heading h2 {
+    font-size: 18px;
+  }
+
+  body.page-marketplace main.marketplace-page .mk-card-body h3 {
+    font-size: 15px;
+  }
+
+  body.page-marketplace dialog .dialog-head h2 {
+    font-size: 17px;
+  }
+}
