@@ -72,8 +72,10 @@ function directoryCard(c,type){
  const contact=c.public_phone?'<span>'+esc(c.public_phone)+'</span>':"";
  const address=c.public_address?'<span>'+esc(c.public_address)+'</span>':"";
  const services=Array.isArray(c.public_services)?c.public_services.slice(0,3):[];
+ const coverage=Array.isArray(c.public_coverage_areas)?c.public_coverage_areas.find(Boolean):"";
+ const geography=coverage||c.public_address||"نطاق العمل غير محدد";
  const projectLink=c.id==="9240ba9c-6d53-4090-a057-cb965b2e5d9e"?'<a class="company-card-project-link" href="./project.html?id=60b00e79-b5dd-4ee1-b23c-4865c5def270">عرض مشروع كنان تاور ←</a>':"";
- return '<article class="company-directory-card company-directory-card--directory"><a href="'+href+'"><div class="company-directory-card-body"><div class="aq-entity-card-head">'+entityBrandMarkup(name,logo)+'<div class="aq-entity-card-head__content"><span class="company-source-label company-source-label--directory">ملف الشركة</span><div class="company-card-meta"><span>'+esc(label)+'</span><span>محافظة أسيوط</span></div><h3>'+esc(name)+'</h3></div></div><p>'+esc(description)+'</p><div class="company-card-meta">'+services.map(esc).join(" · ")+(services.length?' · ':'')+contact+address+'</div><span class="company-card-open">عرض ملف الشركة ←</span>'+projectLink+'</div></a></article>';
+ return '<article class="company-directory-card company-directory-card--directory"><a href="'+href+'"><div class="company-directory-card-body"><div class="aq-entity-card-head">'+entityBrandMarkup(name,logo)+'<div class="aq-entity-card-head__content"><span class="company-source-label company-source-label--directory">ملف الشركة</span><div class="company-card-meta"><span>'+esc(label)+'</span><span>'+esc(geography)+'</span></div><h3>'+esc(name)+'</h3></div></div><p>'+esc(description)+'</p><div class="company-card-meta">'+services.map(esc).join(" · ")+(services.length?' · ':'')+contact+address+'</div><span class="company-card-open">عرض ملف الشركة ←</span></div></a>'+projectLink+'</article>';
 }
 function renderGroup(type,ownerRows,entityRows,gridElement,countElement,q){
  const owners=ownerRows.filter(c=>!q||normalizeName([c.company_name,c.description,c.city,c.category,...(c.services||[])].join(" ")).includes(q));
