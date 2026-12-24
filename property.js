@@ -92,9 +92,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     const displayedPriceLabel = isRent ? "الإيجار " + rentPeriod + " المعلن" : isAssignment ? "القيمة المعلنة للتنازل" : isExchange ? "فرق السعر المطلوب للاستبدال" : purpose === "بيع" ? "سعر البيع المعلن" : "السعر المعلن";
     const imagesRaw = Array.isArray(row.image_urls) ? row.image_urls : [];
     const images = imagesRaw.map(safeURL).filter(Boolean).slice(0, 20);
-    const phone = String(row.contact_phone || "");
+    const isProjectListing = Boolean(String(row.project_name || "").trim());
+    const platformPhones = ["01024334156","01007044265"];
+    const contactPhones = isProjectListing
+      ? platformPhones
+      : [String(row.contact_phone || "").trim()].filter(Boolean);
+    const phone = contactPhones[0] || "";
     const tel = phone.replace(/[^0-9+]/g, "");
-    const whatsapp = phoneForWhatsApp(phone);
+    const whatsapp = isProjectListing ? "" : phoneForWhatsApp(phone);
     // Each listing has its own static page (ads/<id>.html) so shared links show the listing photo and price.
     const shareURL = new URL("./ads/" + encodeURIComponent(String(row.id)) + ".html", document.baseURI);
     const shareHref = cleanShareUrl(shareURL.href);
@@ -165,8 +170,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       return '<section class="property-section-card property-video-card"><h2>فيديو العقار</h2><video controls playsinline preload="metadata" src="' +
         escapeHTML(raw) + '">المتصفح لا يدعم تشغيل الفيديو.</video></section>';
     })();
-    const contactActions = phone
-      ? '<div class="property-contact-actions"><a class="property-action property-action-gold" href="tel:' + escapeHTML(tel) + '">اتصال بصاحب الإعلان</a>' +
+    const contactActions = contactPhones.length
+      ? '<div class="property-contact-actions">' + contactPhones.map((contactPhone,index) => {
+          const contactTel = contactPhone.replace(/[^0-9+]/g, "");
+          return '<a class="property-action ' + (index === 0 ? 'property-action-gold' : '') + '" href="tel:' + escapeHTML(contactTel) + '">' +
+            (isProjectListing ? 'اتصال بأسيوط عقار ' + (index + 1) : 'اتصال بصاحب الإعلان') + '</a>';
+        }).join("") +
         (whatsapp ? '<a class="property-action" href="https://wa.me/' + escapeHTML(whatsapp) + '?text=' + encodeURIComponent("مرحبًا، أنا مهتم بإعلانك: " + title + " — كود " + offerCode(row) + " من منصة أسيوط عقار. " + shareHref) + '" target="_blank" rel="noopener noreferrer">واتساب صاحب الإعلان</a>' : '') +
         '</div>' : '<p class="property-contact-note">لم يضف صاحب الإعلان رقم تواصل متاحًا حتى الآن.</p>';
     const facts = [
@@ -250,7 +259,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             ${Number(row.remaining_amount) > 0 ? `<div class="property-key-figure"><span>المبلغ المتبقي</span><strong>${money(row.remaining_amount)}</strong></div>` : ""}
           </div>` : ""}
           ${contactActions}
-          <p class="property-contact-note">التواصل والاتفاق يتمان مباشرة بين صاحب الإعلان والمهتم بالعقار. لا تفرض المنصة عمولة على إتمام الصفقة.</p>
+          <p class="property-contact-note">${isProjectListing ? "للاستفسار عن هذا العرض، يكون التواصل عبر أسيوط عقار فقط من خلال أرقام المنصة." : "التواصل والاتفاق يتمان مباشرة بين صاحب الإعلان والمهتم بالعقار. لا تفرض المنصة عمولة على إتمام الصفقة."}</p>
           <div class="property-footer-actions">
             <button class="property-action property-action-outline" type="button" id="sharePropertyBtn">مشاركة على فيسبوك</button>
             <a class="property-action property-action-outline" href="https://wa.me/201024334156?text=${encodeURIComponent("أرغب في الإبلاغ عن إعلان على أسيوط عقار: " + title + " — كود " + offerCode(row))}" target="_blank" rel="noopener noreferrer">الإبلاغ عن الإعلان</a>

@@ -123,6 +123,13 @@ html body header.info-topbar {
   border-bottom: 2px solid var(--aa-accent);
   box-shadow: 0 6px 22px rgba(67, 43, 28, .16);
 }
+
+/* Keep the project page header in the deeper espresso-brown brand tone. */
+html body.project-profile-page header.topbar {
+  background: linear-gradient(110deg, #30231C 0%, #49372A 58%, #5A402D 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 5px 20px rgba(48, 35, 28, .22);
+}
 html body header.topbar :is(.brand, .brand strong, nav a),
 html body header.info-topbar :is(.info-brand, nav a) {
   color: var(--aa-cream);
@@ -334,4 +341,12 @@ html body :is(.mobile-nav, .aa-appnav) :is(a.is-current, a[aria-current="page"])
     animation-duration: .01ms;
     animation-iteration-count: 1;
   }
+}
+
+/* Project profile page: keep its approved warm-brown backdrop above the global villa veil. */
+html body.project-profile-page,
+html body.project-profile-page[class] {
+  background-color: #E9DDCF !important;
+  background-image: none !important;
+  background-attachment: scroll !important;
 }
