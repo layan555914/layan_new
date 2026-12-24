@@ -191,10 +191,14 @@ body.page-price-guide .price-guide-footer .site-credit {
     font-size: 12.5px;
   }
 
-  body.page-price-guide .price-guide-section-head h2,
-  body.page-price-guide .price-guide-disclaimer h2 {
+  body.page-price-guide .price-guide-section-head h2 {
     font-size: 19px;
     line-height: 1.5;
+  }
+
+  body.page-price-guide main .price-guide-disclaimer h2 {
+    font-size: 19px !important;
+    line-height: 1.5 !important;
   }
 
   body.page-price-guide .price-guide-section-head > div > p,
@@ -271,9 +275,12 @@ body.page-price-guide .price-guide-footer .site-credit {
     font-size: 22px !important;
   }
 
-  body.page-price-guide .price-guide-section-head h2,
-  body.page-price-guide .price-guide-disclaimer h2 {
+  body.page-price-guide .price-guide-section-head h2 {
     font-size: 18px;
+  }
+
+  body.page-price-guide main .price-guide-disclaimer h2 {
+    font-size: 18px !important;
   }
 
   body.page-price-guide .price-guide-card-foot {
