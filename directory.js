@@ -4,7 +4,7 @@ const state={data:null,view:"entities",query:"",area:"",type:""};
 const labels={
  developer:"مطور عقاري",marketing:"تسويق عقاري",brokerage:"وساطة ومكتب عقاري",
  contractor:"مقاولات",public_authority:"جهة عامة",sales_office:"مكتب مبيعات",
- consultant:"استشارات",other:"جهة أخرى",residential:"سكني",commercial:"تجاري",
+ consultant:"استشارات هندسية",other:"جهة أخرى",residential:"سكني",commercial:"تجاري",
  administrative:"إداري",medical:"طبي",educational:"تعليمي",mixed_use:"متعدد الاستخدامات",
  land:"أراضٍ",service:"خدمي",governorate:"محافظة",center:"مركز",city:"مدينة",
  new_city:"مدينة جديدة",district:"حي",neighborhood:"منطقة/حي",zone:"نطاق",
@@ -15,10 +15,23 @@ const labels={
 const setStatus=m=>{const el=$("#directoryStatus");if(el)el.textContent=m;};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=v=>{try{const u=new URL(v);return["https:","http:"].includes(u.protocol)?u.href:"";}catch(_){return"";}};
+const PRIORITY_DIRECTORY_ENTITY_IDS=Object.freeze([
+ "9240ba9c-6d53-4090-a057-cb965b2e5d9e",
+ "13a62a92-0873-4edc-854a-5ce7ebd1de96",
+ "0a708dcf-66ff-4626-8f81-85ce2fedf8a2"
+]);
 function isDirectoryReferenceEntity(entity){
  const kind=String(entity?.entity_type||"");
  const category=String(entity?.service_category||"");
- return kind==="public_authority"||kind==="developer"||category==="real_estate_development";
+ return PRIORITY_DIRECTORY_ENTITY_IDS.includes(String(entity?.id||""))||
+  kind==="public_authority"||kind==="developer"||category==="real_estate_development";
+}
+function prioritizeDirectoryEntities(rows){
+ const list=Array.isArray(rows)?rows:[];
+ const byId=new Map(list.map(row=>[String(row.id),row]));
+ const first=PRIORITY_DIRECTORY_ENTITY_IDS.map(id=>byId.get(id)).filter(Boolean);
+ const pinned=new Set(first.map(row=>String(row.id)));
+ return [...first,...list.filter(row=>!pinned.has(String(row.id)))];
 }
 const ENTITY_LOGO_ASSETS=Object.freeze({
  "8f9371fc-09a8-4f11-afad-d72a4c2d5edf":"./assets/brand/al-benaa-arabi-star.webp"
@@ -59,7 +72,7 @@ async function refresh(){
  try{
   const d=await staticData();
   const [e,p,a,s,o,es,ps,os]=await Promise.all([
-   table("directory_entities","select=id,name_ar,entity_type,service_category,description,website_url,public_logo_url,primary_area_id,latitude,longitude,location_precision,location_source_id,location_verified_at,location_public,verification_status,public_visible&public_visible=eq.true&verification_status=eq.published&or=(entity_type.eq.developer,entity_type.eq.public_authority,service_category.eq.real_estate_development)&order=name_ar.asc"),
+   table("directory_entities","select=id,name_ar,entity_type,service_category,description,website_url,public_logo_url,primary_area_id,latitude,longitude,location_precision,location_source_id,location_verified_at,location_public,verification_status,public_visible&public_visible=eq.true&verification_status=eq.published&or=(entity_type.eq.developer,entity_type.eq.public_authority,service_category.eq.real_estate_development,id.eq.13a62a92-0873-4edc-854a-5ce7ebd1de96)&order=name_ar.asc"),
    table("directory_projects","select=id,name_ar,project_type,description,location_text,project_status,area_id,latitude,longitude,location_precision,location_source_id,location_verified_at,location_public,verification_status,public_visible&public_visible=eq.true&verification_status=eq.published&order=name_ar.asc"),
    table("directory_areas","select=id,slug,name_ar,name_en,area_type,parent_id,latitude,longitude,location_precision,location_source_id,location_verified_at,location_public,verification_status,public_visible,is_active&public_visible=eq.true&verification_status=eq.published&is_active=eq.true&order=name_ar.asc"),
    table("directory_sources","select=id,title,publisher,source_type,source_url,accessed_at,confidence_level,is_public&is_public=eq.true&order=accessed_at.desc"),
@@ -93,6 +106,7 @@ async function refresh(){
   } catch(placementError) {
    console.warn("Directory admin ordering unavailable; keeping the reference order:",placementError);
   }
+  d.entities=prioritizeDirectoryEntities(d.entities);
   state.data=d;
   stats();
   areaOptions();
