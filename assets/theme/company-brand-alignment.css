@@ -196,3 +196,22 @@ body .topbar{background:var(--aq-navy);color:#fff}
  border-color:#d8e0e9;
  color:#102746;
 }
+
+/* Stronger subtitle and supporting-copy contrast across both directories. */
+.companies-page .company-directory-heading p,
+.companies-page .company-directory-group-heading p,
+.companies-page .company-directory-card p,
+.companies-page .company-join p,
+.companies-page .company-map-panel p{
+ color:#49392F;
+}
+.companies-page .company-directory-card .company-card-meta{
+ color:#604632;
+}
+.directory-page .directory-section-heading p,
+.directory-page .directory-notice p,
+.directory-page .directory-card p,
+.directory-page .directory-card small,
+.directory-page .directory-map-panel p{
+ color:#49392F;
+}
