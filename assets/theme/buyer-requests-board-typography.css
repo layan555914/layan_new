@@ -1,0 +1,272 @@
+/* ASYUT AQAR — public buyer requests board typography polish (2026-12-24)
+   Typography only. Public summary fields, offer intake, and privacy rules are unchanged. */
+
+body.page-buyer-requests > header.topbar .brand {
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+body.page-buyer-requests > header.topbar .brand small {
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+body.page-buyer-requests > header.topbar nav a {
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+body.page-buyer-requests > header.topbar .top-actions .btn {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+body.page-buyer-requests main > .page-hero .eyebrow {
+  font-size: 12px;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+body.page-buyer-requests main > .page-hero h1 {
+  font-size: clamp(27px, 3.3vw, 37px);
+  line-height: 1.45;
+  letter-spacing: -.2px;
+  text-wrap: balance;
+}
+
+body.page-buyer-requests main > .page-hero h1 span {
+  font-size: .92em;
+  line-height: inherit;
+}
+
+body.page-buyer-requests main > .page-hero p {
+  font-size: 14px;
+  line-height: 1.95;
+}
+
+body.page-buyer-requests main > .page-hero .btn {
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+body.page-buyer-requests .buyer-board-note {
+  font-size: 13px;
+  line-height: 1.95;
+}
+
+body.page-buyer-requests .buyer-board-head .eyebrow {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+body.page-buyer-requests .buyer-board-head h2 {
+  font-size: clamp(21px, 2.3vw, 26px);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+body.page-buyer-requests .buyer-board-head p {
+  font-size: 13px;
+  line-height: 1.85;
+}
+
+body.page-buyer-requests .buyer-board-meta {
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+body.page-buyer-requests .buyer-board-card h2 {
+  font-size: 17px !important;
+  line-height: 1.55 !important;
+  text-wrap: balance;
+}
+
+body.page-buyer-requests .buyer-board-card details > summary {
+  font-size: 13px;
+  line-height: 1.7;
+  font-weight: 700;
+}
+
+body.page-buyer-requests .buyer-board-card form label {
+  font-size: 12.5px;
+  line-height: 1.7;
+  font-weight: 600;
+}
+
+body.page-buyer-requests .buyer-board-card input,
+body.page-buyer-requests .buyer-board-card textarea {
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+body.page-buyer-requests .buyer-board-card input::placeholder,
+body.page-buyer-requests .buyer-board-card textarea::placeholder {
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+body.page-buyer-requests .buyer-board-card form label:has(input[type="checkbox"]) {
+  font-size: 12px;
+  line-height: 1.85;
+}
+
+body.page-buyer-requests .buyer-board-card .btn {
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+body.page-buyer-requests .buyer-board-empty {
+  font-size: 13px;
+  line-height: 1.95;
+}
+
+body.page-buyer-requests .buyer-board-status {
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+
+body.page-buyer-requests > footer.site-footer {
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+body.page-buyer-requests > footer.site-footer p {
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+body.page-buyer-requests > footer.site-footer a {
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+@media (max-width: 800px) {
+  body.page-buyer-requests main > .page-hero h1 {
+    font-size: 26px;
+  }
+
+  body.page-buyer-requests .buyer-board-head h2 {
+    font-size: 21px;
+  }
+
+  body.page-buyer-requests .buyer-board-card h2 {
+    font-size: 16.5px !important;
+  }
+}
+
+@media (max-width: 560px) {
+  body.page-buyer-requests > header.topbar .brand {
+    font-size: 16px;
+  }
+
+  body.page-buyer-requests > header.topbar nav a {
+    font-size: 12px;
+  }
+
+  body.page-buyer-requests > header.topbar .top-actions .btn {
+    font-size: 12.5px;
+  }
+
+  body.page-buyer-requests main > .page-hero h1 {
+    font-size: 24px !important;
+    line-height: 1.48 !important;
+  }
+
+  body.page-buyer-requests main > .page-hero h1 span {
+    font-size: .9em !important;
+  }
+
+  body.page-buyer-requests main > .page-hero p {
+    font-size: 13px;
+    line-height: 1.9;
+  }
+
+  body.page-buyer-requests main > .page-hero .btn {
+    font-size: 12.5px;
+  }
+
+  body.page-buyer-requests .buyer-board {
+    padding-inline: 12px;
+  }
+
+  body.page-buyer-requests .buyer-board-note {
+    font-size: 12px;
+    line-height: 1.9;
+  }
+
+  body.page-buyer-requests .buyer-board-head h2 {
+    font-size: 19px;
+    line-height: 1.5;
+  }
+
+  body.page-buyer-requests .buyer-board-head p {
+    font-size: 12.5px;
+  }
+
+  body.page-buyer-requests .buyer-board-card {
+    padding: 15px;
+  }
+
+  body.page-buyer-requests .buyer-board-meta {
+    font-size: 11.5px;
+  }
+
+  body.page-buyer-requests .buyer-board-card h2 {
+    font-size: 16px !important;
+  }
+
+  body.page-buyer-requests .buyer-board-card details > summary {
+    font-size: 12.5px;
+  }
+
+  body.page-buyer-requests .buyer-board-card form label {
+    font-size: 12px;
+  }
+
+  body.page-buyer-requests .buyer-board-card input,
+  body.page-buyer-requests .buyer-board-card textarea {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  body.page-buyer-requests .buyer-board-card input::placeholder,
+  body.page-buyer-requests .buyer-board-card textarea::placeholder {
+    font-size: 12px;
+  }
+
+  body.page-buyer-requests .buyer-board-card form label:has(input[type="checkbox"]) {
+    font-size: 11.75px;
+  }
+
+  body.page-buyer-requests .buyer-board-card .btn {
+    font-size: 12px;
+  }
+
+  body.page-buyer-requests .buyer-board-empty,
+  body.page-buyer-requests .buyer-board-status {
+    font-size: 12px;
+  }
+
+  body.page-buyer-requests > footer.site-footer,
+  body.page-buyer-requests > footer.site-footer a {
+    font-size: 11.5px;
+  }
+
+  body.page-buyer-requests > footer.site-footer p {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  body.page-buyer-requests main > .page-hero h1 {
+    font-size: 22px !important;
+  }
+
+  body.page-buyer-requests .buyer-board-head h2 {
+    font-size: 18px;
+  }
+
+  body.page-buyer-requests .buyer-board-card h2 {
+    font-size: 15px !important;
+  }
+}
