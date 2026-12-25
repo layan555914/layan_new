@@ -224,3 +224,16 @@ body.directory-page .directory-card .aq-entity-brand > img {
   object-fit: contain;
   background: transparent;
 }
+
+
+/* Keep the directory card's share action visible: its shared CSS referenced
+   an undefined color token, leaving a blank white circle on this page. */
+body.directory-page .directory-card > .asyut-item-share {
+  background: #fff9ef !important;
+  border-color: #e4cc97 !important;
+}
+body.directory-page .directory-card > .asyut-item-share::before {
+  display: block !important;
+  background: var(--aa-brand, #A35A3E) !important;
+  opacity: 1 !important;
+}
