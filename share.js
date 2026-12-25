@@ -106,7 +106,11 @@
           facebookShare(getTitle(card), url);
         });
       } else {
-        button.textContent = "مشاركة";
+        if (card.matches(".directory-card")) {
+          button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg>';
+        } else {
+          button.textContent = "مشاركة";
+        }
         button.setAttribute("aria-label", "مشاركة " + getTitle(card));
         button.addEventListener("click", () => share(getTitle(card), url));
       }

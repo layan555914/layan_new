@@ -1,0 +1,244 @@
+/* ASYUT AQAR — refined typography for the main real-estate directory.
+   Scoped to .directory-page; keeps directory content, search, filters and tabs unchanged. */
+
+body.directory-page .directory-main,
+body.directory-page .directory-footer {
+  font-family: "Readex Pro", "Alexandria", sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.directory-page .directory-main :is(h1,h2,h3,h4) {
+  font-family: "Alexandria", "Readex Pro", sans-serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+body.directory-page .directory-hero h1 {
+  font-size: clamp(24px, 3.2vw, 38px);
+  line-height: 1.42;
+  margin: 8px 0 10px;
+}
+
+body.directory-page .directory-hero p {
+  font-size: 13px;
+  line-height: 1.85;
+}
+
+body.directory-page .directory-eyebrow {
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+body.directory-page .directory-hero-mark strong {
+  font-size: clamp(20px, 2.3vw, 24px);
+  line-height: 1.5;
+}
+
+body.directory-page .directory-hero-mark :is(span,small) {
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+body.directory-page .directory-notice strong {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+body.directory-page .directory-notice p,
+body.directory-page .directory-stat :is(span,small) {
+  font-size: 11.5px;
+  line-height: 1.8;
+}
+
+body.directory-page .directory-stat strong {
+  font-size: clamp(20px, 2.2vw, 25px);
+  line-height: 1.4;
+}
+
+body.directory-page .directory-panel-title,
+body.directory-page .directory-section-heading h2 {
+  font-size: 20px !important;
+  line-height: 1.5;
+}
+
+body.directory-page .directory-section-heading p,
+body.directory-page .directory-map-note,
+body.directory-page .directory-results-note {
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+body.directory-page .directory-map-panel :is(h2,h3) {
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+body.directory-page .directory-map-panel p,
+body.directory-page .directory-map-panel a {
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+body.directory-page .directory-refresh,
+body.directory-page .directory-filters label,
+body.directory-page .directory-tabs button {
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+body.directory-page .directory-filters :is(input,select) {
+  font-size: 12.5px;
+}
+
+body.directory-page .directory-status,
+body.directory-page .directory-results-note {
+  font-size: 11.5px;
+  line-height: 1.8;
+}
+
+body.directory-page .directory-card h3 {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+body.directory-page .directory-card p {
+  font-size: 11.5px;
+  line-height: 1.8;
+}
+
+body.directory-page .directory-card :is(small,a) {
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+body.directory-page .directory-tag {
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+body.directory-page .directory-empty h3 {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+body.directory-page .directory-empty p {
+  font-size: 11.5px;
+  line-height: 1.8;
+}
+
+body.directory-page .directory-footer {
+  font-size: 10.5px;
+  line-height: 1.7;
+}
+
+body.directory-page .directory-footer a {
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+body.directory-page .directory-footer .site-credit {
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+@media (max-width: 620px) {
+  body.directory-page .directory-hero h1 {
+    font-size: 22px;
+    line-height: 1.45;
+  }
+
+  body.directory-page .directory-hero p {
+    font-size: 12px;
+  }
+
+  body.directory-page .directory-section-heading h2,
+  body.directory-page .directory-panel-title {
+    font-size: 18px !important;
+  }
+
+  body.directory-page .directory-map-panel :is(h2,h3) {
+    font-size: 17px;
+  }
+
+  body.directory-page .directory-card h3 {
+    font-size: 13.5px;
+  }
+
+  body.directory-page .directory-card p,
+  body.directory-page .directory-empty p {
+    font-size: 11px;
+  }
+
+  body.directory-page .directory-footer,
+  body.directory-page .directory-footer a {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  body.directory-page .directory-hero h1 {
+    font-size: 20px;
+  }
+
+  body.directory-page .directory-section-heading h2,
+  body.directory-page .directory-panel-title {
+    font-size: 17px !important;
+  }
+}
+
+
+/* Directory monogram fallback: never leave an empty logo circle. */
+body.directory-page .directory-card .aq-entity-brand {
+  position: relative;
+  isolation: isolate;
+  border-radius: 50%;
+  border-color: #e4cc97;
+  background: linear-gradient(145deg, #fff9eb 0%, #f0dfbd 100%);
+}
+body.directory-page .directory-card .aq-entity-brand__fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: inherit;
+  background: linear-gradient(145deg, #fff9eb 0%, #f0dfbd 100%);
+  color: #805c2d;
+  text-align: center;
+}
+body.directory-page .directory-card .aq-entity-brand__fallback strong {
+  font-family: "Alexandria", "Readex Pro", sans-serif;
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 800;
+}
+body.directory-page .directory-card .aq-entity-brand > img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  object-fit: contain;
+  background: transparent;
+}
+
+
+/* Directory share icon is inline SVG, not a CSS mask, for consistent mobile rendering. */
+body.directory-page .directory-card > .asyut-item-share::before {
+  display: none !important;
+  content: none !important;
+}
+body.directory-page .directory-card > .asyut-item-share > svg {
+  display: block !important;
+  width: 18px !important;
+  height: 18px !important;
+  color: #9C523A !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 2 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
