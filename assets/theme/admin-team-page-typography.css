@@ -1,0 +1,71 @@
+/* ASYUT AQAR — admin team page typography
+   Scoped to the team/permissions view; no permission or account workflow changes. */
+.adm-view[data-view-panel="team"] .adm-view-head h1 {
+  font-size: clamp(22px, 2.2vw, 28px);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.adm-view[data-view-panel="team"] .adm-view-head p,
+.adm-view[data-view-panel="team"] .admin-tabpanel > p {
+  font-size: 13px;
+  line-height: 1.9;
+}
+.adm-view[data-view-panel="team"] .admin-tabpanel > p:first-child {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+.adm-view[data-view-panel="team"] .adm-team-count {
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+.adm-view[data-view-panel="team"] .adm-team-count b {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.adm-view[data-view-panel="team"] .admin-toolbar {
+  align-items: center;
+  gap: 10px;
+}
+.adm-view[data-view-panel="team"] .admin-toolbar input,
+.adm-view[data-view-panel="team"] .admin-toolbar select {
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.adm-view[data-view-panel="team"] .admin-toolbar .btn,
+.adm-view[data-view-panel="team"] .admin-toolbar button {
+  font-size: 12px;
+  line-height: 1.65;
+}
+.adm-view[data-view-panel="team"] .admin-table {
+  font-size: 12.5px;
+  line-height: 1.75;
+}
+.adm-view[data-view-panel="team"] .admin-table th {
+  font-size: 12px;
+  line-height: 1.65;
+  white-space: nowrap;
+}
+.adm-view[data-view-panel="team"] .admin-table td {
+  line-height: 1.8;
+}
+.adm-view[data-view-panel="team"] .adm-role {
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.adm-view[data-view-panel="team"] .admin-table td button,
+.adm-view[data-view-panel="team"] .admin-table td small {
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+.adm-view[data-view-panel="team"] .admin-empty {
+  font-size: 13px;
+  line-height: 1.9;
+}
+@media (max-width: 640px) {
+  .adm-view[data-view-panel="team"] .adm-view-head h1 { font-size: 22px; }
+  .adm-view[data-view-panel="team"] .adm-view-head p,
+  .adm-view[data-view-panel="team"] .admin-tabpanel > p { font-size: 12.5px; }
+  .adm-view[data-view-panel="team"] .adm-team-count { font-size: 12px; }
+  .adm-view[data-view-panel="team"] .admin-table { font-size: 12px; }
+  .adm-view[data-view-panel="team"] .admin-table th { font-size: 11.5px; }
+}
