@@ -55,3 +55,8 @@
   .cp-card-foot .btn { width:100%; }
   .cp-pager { gap:8px; flex-wrap:wrap; }
 }
+
+.cp-card-feedback { margin:0; padding:8px 10px; border:1px solid transparent; border-radius:9px; color:var(--adm-muted); background:#f7f5f2; font-size:12px; line-height:1.6; }
+.cp-card-feedback[hidden] { display:none; }
+.cp-card-feedback.is-success { color:#245b3d; border-color:#cfe5d5; background:#f1f8f2; }
+.cp-card-feedback.is-error { color:#8c3025; border-color:#e7bdb3; background:#fff4f1; }
