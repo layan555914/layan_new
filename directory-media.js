@@ -283,5 +283,120 @@
       }
     });
   }
-  window.AsyutDirectoryMedia = { renderGallery, mountManager };
+  
+  const directoryPreviewCache = new Map();
+  const directoryPreviewPending = new Set();
+
+  async function fetchDirectoryPreviewRows(kind, ids) {
+    if (!ids.length) return [];
+    const query = new URLSearchParams({
+      select: "directory_entity_id,project_id,storage_path,caption,sort_order,created_at",
+      status: "eq.approved",
+      order: "sort_order.asc,created_at.asc",
+      limit: "500"
+    });
+    if (kind === "entities") {
+      query.set("directory_entity_id", "in.(" + ids.join(",") + ")");
+      query.set("project_id", "is.null");
+      query.set("media_kind", "in.(entity_gallery,service_gallery)");
+    } else {
+      query.set("project_id", "in.(" + ids.join(",") + ")");
+      query.set("media_kind", "eq.project_gallery");
+    }
+    return request("/rest/v1/directory_media_assets?" + query.toString(), { method: "GET" });
+  }
+
+  async function mapDirectoryPreviewTasks(tasks, limit, mapper) {
+    const results = new Array(tasks.length);
+    let cursor = 0;
+    const workers = Math.min(limit, tasks.length);
+    await Promise.all(Array.from({ length: workers }, async () => {
+      while (cursor < tasks.length) {
+        const index = cursor++;
+        try { results[index] = await mapper(tasks[index]); }
+        catch (_) { results[index] = null; }
+      }
+    }));
+    return results;
+  }
+
+  function applyDirectoryPreviews(root) {
+    if (!root) return;
+    root.querySelectorAll("[data-directory-media-preview]").forEach(container => {
+      const cacheKey = container.getAttribute("data-directory-media-preview");
+      if (container.dataset.previewReady === "true" || !directoryPreviewCache.has(cacheKey)) return;
+      container.dataset.previewReady = "true";
+      const images = directoryPreviewCache.get(cacheKey) || [];
+      if (!images.length) return;
+      container.dataset.count = String(images.length);
+      images.forEach(item => {
+        const image = document.createElement("img");
+        image.src = item.url;
+        image.alt = item.caption || (cacheKey.startsWith("projects:") ? "صورة معتمدة للمشروع" : "صورة معتمدة للشركة");
+        image.loading = "lazy";
+        image.decoding = "async";
+        image.referrerPolicy = "no-referrer";
+        container.appendChild(image);
+      });
+    });
+  }
+
+  async function renderDirectoryPreviews(options) {
+    const root = options?.root;
+    const records = Array.isArray(options?.records) ? options.records : [];
+    if (!root || !base || !key || !records.length) {
+      applyDirectoryPreviews(root);
+      return;
+    }
+    const valid = records.map(record => ({
+      id: String(record?.id || ""),
+      kind: String(record?.kind || "")
+    })).filter(record =>
+      ["entities", "projects"].includes(record.kind) &&
+      /^[0-9a-f-]{36}$/i.test(record.id)
+    );
+    const missing = valid.filter(record => {
+      const cacheKey = record.kind + ":" + record.id;
+      return !directoryPreviewCache.has(cacheKey) && !directoryPreviewPending.has(cacheKey);
+    });
+    if (!missing.length) {
+      applyDirectoryPreviews(root);
+      return;
+    }
+    missing.forEach(record => directoryPreviewPending.add(record.kind + ":" + record.id));
+    const entityIds = [...new Set(missing.filter(item => item.kind === "entities").map(item => item.id))];
+    const projectIds = [...new Set(missing.filter(item => item.kind === "projects").map(item => item.id))];
+    try {
+      const [entityRows, projectRows] = await Promise.all([
+        fetchDirectoryPreviewRows("entities", entityIds),
+        fetchDirectoryPreviewRows("projects", projectIds)
+      ]);
+      if (!Array.isArray(entityRows) || !Array.isArray(projectRows)) throw new Error("Invalid approved media response");
+      const rowsByKey = new Map(missing.map(record => [record.kind + ":" + record.id, []]));
+      [...entityRows, ...projectRows].forEach(row => {
+        const cacheKey = row.project_id
+          ? "projects:" + String(row.project_id)
+          : "entities:" + String(row.directory_entity_id || "");
+        if (rowsByKey.has(cacheKey) && row.storage_path) rowsByKey.get(cacheKey).push(row);
+      });
+      const tasks = [];
+      rowsByKey.forEach((rows, cacheKey) => rows.slice(0, 2).forEach(row => tasks.push({ cacheKey, row })));
+      const imagesByKey = new Map(missing.map(record => [record.kind + ":" + record.id, []]));
+      const signed = await mapDirectoryPreviewTasks(tasks, 8, async task => ({
+        cacheKey: task.cacheKey,
+        image: {
+          url: await signedUrl(task.row.storage_path),
+          caption: task.row.caption || ""
+        }
+      }));
+      signed.filter(Boolean).forEach(result => imagesByKey.get(result.cacheKey).push(result.image));
+      imagesByKey.forEach((images, cacheKey) => directoryPreviewCache.set(cacheKey, images));
+    } catch (error) {
+      console.warn("Approved directory card previews are not available:", error);
+    } finally {
+      missing.forEach(record => directoryPreviewPending.delete(record.kind + ":" + record.id));
+      applyDirectoryPreviews(root);
+    }
+  }
+  window.AsyutDirectoryMedia = { renderGallery, mountManager, renderDirectoryPreviews };
 })();
