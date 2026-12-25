@@ -372,15 +372,16 @@
         fetchDirectoryPreviewRows("projects", projectIds)
       ]);
       if (!Array.isArray(entityRows) || !Array.isArray(projectRows)) throw new Error("Invalid approved media response");
-      const grouped = new Map(missing.map(record => [record.kind + ":" + record.id, []]));
+      const rowsByKey = new Map(missing.map(record => [record.kind + ":" + record.id, []]));
       [...entityRows, ...projectRows].forEach(row => {
         const cacheKey = row.directory_entity_id
           ? "entities:" + String(row.directory_entity_id)
           : "projects:" + String(row.project_id || "");
-        if (grouped.has(cacheKey) && row.storage_path) grouped.get(cacheKey).push(row);
+        if (rowsByKey.has(cacheKey) && row.storage_path) rowsByKey.get(cacheKey).push(row);
       });
       const tasks = [];
-      grouped.forEach((rows, cacheKey) => rows.slice(0, 2).forEach(row => tasks.push({ cacheKey, row })));
+      rowsByKey.forEach((rows, cacheKey) => rows.slice(0, 2).forEach(row => tasks.push({ cacheKey, row })));
+      const imagesByKey = new Map(missing.map(record => [record.kind + ":" + record.id, []]));
       const signed = await mapDirectoryPreviewTasks(tasks, 8, async task => ({
         cacheKey: task.cacheKey,
         image: {
@@ -388,8 +389,8 @@
           caption: task.row.caption || ""
         }
       }));
-      signed.filter(Boolean).forEach(result => grouped.get(result.cacheKey).push(result.image));
-      grouped.forEach((images, cacheKey) => directoryPreviewCache.set(cacheKey, images));
+      signed.filter(Boolean).forEach(result => imagesByKey.get(result.cacheKey).push(result.image));
+      imagesByKey.forEach((images, cacheKey) => directoryPreviewCache.set(cacheKey, images));
     } catch (error) {
       console.warn("Approved directory card previews are not available:", error);
     } finally {
