@@ -252,11 +252,12 @@ function card(title,desc,tag,detail,url,refs,record,recordType){
  const entityProfileLink=recordType==="entities"&&recordKey
   ?'<a class="directory-card-profile-link" href="./company.html?entity_id='+encodeURIComponent(recordKey)+'">' +(recordObj?.entity_type==="public_authority"?"عرض ملف الجهة ↗":"عرض ملف الشركة ↗") +'</a>':"";
  const tagMarkup=tag?'<span class="directory-tag">'+esc(tag)+'</span>':"";
+  const mediaPreview=(["entities","projects"].includes(recordType)&&/^[0-9a-f-]{36}$/i.test(recordKey))?'<div class="directory-card-media-preview" data-directory-media-preview="'+esc(recordType+":"+recordKey)+'" aria-label="صور منشورة ومعتمدة"></div>':"";
  const entityBrand=recordType==="entities"&&recordObj?entityBrandMarkup(title,recordObj.public_logo_url,recordObj):"";
  const heading=entityBrand
   ?'<div class="aq-entity-card-head directory-card-head">'+entityBrand+'<div class="aq-entity-card-head__content"><div class="directory-card-meta">'+tagMarkup+'</div><h3>'+esc(title)+'</h3></div></div>'
   :'<div class="directory-card-meta">'+tagMarkup+'</div><h3>'+esc(title)+'</h3>';
- return '<article class="directory-card"'+(recordKey?' id="directory-record-'+esc(encodeURIComponent(recordKey))+'" data-share-url="'+esc(shareUrl)+'"':"")+'>'+heading+(desc?'<p>'+esc(desc)+'</p>':"")+(detail?'<small>'+esc(detail)+'</small>':"")+entityProfileLink+companyProfileLink+projectProfileLink+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">زيارة الموقع الرسمي ↗</a>':"")+(recordObj?verifiedLocationHtml(recordObj):"")+'</article>';
+ return '<article class="directory-card"'+(recordKey?' id="directory-record-'+esc(encodeURIComponent(recordKey))+'" data-share-url="'+esc(shareUrl)+'"':"")+'>'+heading+mediaPreview+(desc?'<p>'+esc(desc)+'</p>':"")+(detail?'<small>'+esc(detail)+'</small>':"")+entityProfileLink+companyProfileLink+projectProfileLink+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">زيارة الموقع الرسمي ↗</a>':"")+(recordObj?verifiedLocationHtml(recordObj):"")+'</article>';
 }
 function setFilterAvailability(){
  $("#directoryTypeFilter").disabled=state.view!=="entities";
@@ -283,6 +284,10 @@ function render(){
   out="";
  }
  $("#directoryResults").innerHTML=out;
+ if(window.AsyutDirectoryMedia?.renderDirectoryPreviews){
+  const mediaRecords=(state.view==="entities"||state.view==="projects")?rows.map(row=>({id:row.id,kind:state.view})):[];
+  window.AsyutDirectoryMedia.renderDirectoryPreviews({root:$("#directoryResults"),records:mediaRecords});
+ }
  const sharedRecord=location.hash.slice(1);
  if(sharedRecord.startsWith("directory-record-")){
   requestAnimationFrame(()=>document.getElementById(sharedRecord)?.scrollIntoView({behavior:"smooth",block:"center"}));
