@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v222-exchange-options-20261225";
+const CACHE_NAME = "asyut-aqar-shell-v223-admin-placement-reindex-20261225";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -11,7 +11,7 @@ const APP_SHELL = [
   "./admin.html",
   "./admin-content-placement-order.js?v=20261225-auto-reindex-1",
   "./admin-content-placements.js?v=20261225-auto-reindex-1",
-  "./admin-content-placements.css?v=20261202-1",
+  "./admin-content-placements.css?v=20261225-auto-reindex-1",
   "./admin-crm.css?v=20261121-1",
   "./admin-crm.js?v=20261121-1",
   "./admin-guest-intake.js?v=20261215-admin-guest-intake-live-counter-1",
