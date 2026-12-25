@@ -1,0 +1,235 @@
+/* ASYUT AQAR — Media upload and review console. Visual-only overrides. */
+#dirAdminUploadPanel,
+#dirAdminMediaPanel {
+  border-color: #eadfD2;
+  box-shadow: 0 5px 18px rgba(72, 48, 31, .045);
+}
+#dirAdminUploadPanel h2,
+#dirAdminMediaPanel h2 {
+  margin: 0 0 8px;
+  color: #493426;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.55;
+}
+#dirAdminUploadPanel > p:not(.dir-admin-status),
+#dirAdminMediaPanel .media-admin-embedded-head p {
+  color: #796858;
+  font-size: 12px;
+  line-height: 1.9;
+}
+#dirAdminUploadPanel .dir-admin-source-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+#dirAdminUploadPanel .dir-admin-source-form label {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  color: #6c5542;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.65;
+}
+#dirAdminUploadPanel .dir-admin-source-form label.wide,
+#dirAdminUploadPanel .dir-admin-source-form button {
+  grid-column: 1 / -1;
+}
+#dirAdminUploadPanel .dir-admin-source-form input,
+#dirAdminUploadPanel .dir-admin-source-form select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #e7d9c9;
+  border-radius: 10px;
+  background: #fffdfa;
+  color: #3f3026;
+  font: inherit;
+  font-size: 12px;
+}
+#dirAdminUploadPanel .dir-admin-source-form input[type="file"] {
+  padding: 7px;
+  background: #fbf7f1;
+  cursor: pointer;
+}
+#dirAdminUploadPanel .dir-admin-source-form input[type="file"]::file-selector-button {
+  margin-inline-end: 9px;
+  padding: 7px 11px;
+  border: 0;
+  border-radius: 7px;
+  background: #efe2d2;
+  color: #62472f;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+#dirAdminUploadPanel .dir-admin-source-form input:focus-visible,
+#dirAdminUploadPanel .dir-admin-source-form select:focus-visible,
+#dirAdminMediaPanel textarea:focus-visible,
+#dirAdminUploadPanel .dir-admin-source-form button:focus-visible,
+#dirAdminMediaPanel button:focus-visible {
+  outline: 3px solid rgba(184, 132, 74, .25);
+  outline-offset: 2px;
+  border-color: #b8844a;
+}
+#dirAdminUploadPanel .dir-admin-source-form button {
+  justify-self: start;
+  min-width: 190px;
+  min-height: 44px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+}
+#dirAdminUploadPanel .dir-admin-status,
+#dirAdminMediaPanel .dir-admin-status,
+#dirAdminMediaPanel .media-admin-status {
+  min-height: 42px;
+  margin: 12px 0 0;
+  padding: 11px 13px;
+  border: 1px solid #eee2d3;
+  border-radius: 10px;
+  background: #fbf7f1;
+  color: #6e5742;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+#dirAdminMediaPanel .media-admin-status {
+  background: #fffdf9;
+  color: #765d45;
+}
+#dirAdminMediaPanel .media-admin-embedded-head {
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f0e6da;
+}
+#dirAdminMediaPanel .media-admin-embedded-head h2 {
+  color: #493426;
+}
+#dirAdminMediaPanel .media-admin-embedded-head button {
+  min-height: 42px;
+  padding-inline: 16px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 800;
+}
+#dirAdminMediaPanel .media-admin-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 13px;
+  margin: 15px 0;
+}
+#dirAdminMediaPanel .media-admin-card {
+  gap: 9px;
+  padding: 13px;
+  border: 1px solid #eadfD2;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #fff 0%, #fffdf9 100%);
+  box-shadow: 0 3px 12px rgba(72, 48, 31, .035);
+}
+#dirAdminMediaPanel .media-admin-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  min-height: 150px;
+  object-fit: contain;
+  border: 1px solid #eee5da;
+  border-radius: 10px;
+  background: #f8f4ee;
+}
+#dirAdminMediaPanel .media-admin-card h3 {
+  margin: 2px 0 0;
+  color: #493426;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+#dirAdminMediaPanel .media-admin-card p {
+  color: #78695b;
+  font-size: 11px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+#dirAdminMediaPanel .media-admin-card label {
+  display: grid;
+  gap: 6px;
+  color: #6c5542;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.7;
+}
+#dirAdminMediaPanel .media-admin-card textarea {
+  width: 100%;
+  min-height: 78px;
+  padding: 10px;
+  border: 1px solid #e7d9c9;
+  border-radius: 9px;
+  background: #fffdfa;
+  color: #493a2e;
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.8;
+  resize: vertical;
+}
+#dirAdminMediaPanel .media-admin-actions {
+  gap: 8px;
+  margin-top: 2px;
+}
+#dirAdminMediaPanel .media-admin-actions button {
+  min-width: 0;
+  min-height: 42px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 800;
+}
+#dirAdminMediaPanel #mediaAdminLoadMore {
+  min-height: 42px;
+  padding-inline: 18px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 800;
+}
+#dirAdminMediaPanel #mediaAdminLoadMore[hidden] {
+  display: none !important;
+}
+@media (max-width: 640px) {
+  #dirAdminUploadPanel,
+  #dirAdminMediaPanel {
+    padding: 14px;
+    border-radius: 13px;
+  }
+  #dirAdminUploadPanel h2,
+  #dirAdminMediaPanel h2 {
+    font-size: 16px;
+  }
+  #dirAdminUploadPanel .dir-admin-source-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  #dirAdminUploadPanel .dir-admin-source-form label.wide,
+  #dirAdminUploadPanel .dir-admin-source-form button {
+    grid-column: auto;
+  }
+  #dirAdminUploadPanel .dir-admin-source-form button {
+    width: 100%;
+    justify-self: stretch;
+  }
+  #dirAdminMediaPanel .media-admin-embedded-head {
+    align-items: stretch;
+  }
+  #dirAdminMediaPanel .media-admin-embedded-head button {
+    width: 100%;
+  }
+  #dirAdminMediaPanel .media-admin-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+  }
+  #dirAdminMediaPanel .media-admin-card {
+    padding: 11px;
+  }
+}
