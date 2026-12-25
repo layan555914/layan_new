@@ -1,0 +1,141 @@
+/* ASYUT AQAR — area records administration polish
+   Visual-only styles for existing area cards and project-to-area selectors. */
+#dirAdminRecords .dir-admin-card[data-kind="areas"]{
+  gap:13px;
+  padding:clamp(14px,1.8vw,19px);
+  border:1px solid #e8ddcf;
+  border-radius:15px;
+  background:linear-gradient(180deg,#fff 0%,#fffdfa 100%);
+  box-shadow:0 5px 18px rgba(73,52,34,.045);
+}
+#dirAdminRecords .dir-admin-card[data-kind="areas"]>h3{
+  margin:0;
+  color:#493629;
+  font-size:clamp(16px,1.55vw,19px);
+  line-height:1.6;
+  font-weight:800;
+  overflow-wrap:anywhere;
+}
+#dirAdminRecords .dir-admin-card[data-kind="areas"]>p{
+  padding:9px 11px;
+  border:1px solid #efe4d8;
+  border-radius:9px;
+  background:#faf5ef;
+  color:#735b47;
+  font-size:12px;
+  line-height:1.85;
+}
+#dirAdminRecords .dir-admin-card[data-kind="areas"] .dir-admin-fields{
+  gap:11px;
+}
+#dirAdminRecords .dir-admin-card[data-kind="areas"] .dir-admin-fields>label{
+  min-width:0;
+  gap:6px;
+  color:#685443;
+  font-size:12px;
+  line-height:1.75;
+  font-weight:700;
+}
+#dirAdminRecords .dir-admin-card[data-kind="areas"] .dir-admin-fields input,
+#dirAdminRecords .dir-admin-card[data-kind="areas"] .dir-admin-fields select,
+#dirAdminRecords .dir-admin-card[data-kind="areas"] .dir-admin-fields textarea{
+  min-width:0;
+  min-height:42px;
+  padding:9px 11px;
+  border:1px solid #e9ded2;
+  border-radius:9px;
+  color:#382d25;
+  background:#fff;
+  font-size:12px;
+  line-height:1.75;
+}
+#dirAdminRecords .dir-admin-card[data-kind="areas"] .dir-admin-fields textarea{
+  min-height:88px;
+}
+#dirAdminRecords .dir-admin-card[data-kind="areas"] .dir-admin-map-fields{
+  gap:10px;
+  padding:14px;
+  border:1px solid #dce8d9;
+  border-radius:12px;
+  background:linear-gradient(145deg,#f8fbf6 0%,#f1f7ef 100%);
+}
+#dirAdminRecords .dir-admin-card[data-kind="areas"] .dir-admin-map-fields>strong{
+  color:#315b3a;
+  font-size:13px;
+  line-height:1.7;
+  font-weight:800;
+}
+#dirAdminRecords .dir-admin-card[data-kind="areas"] .dir-admin-map-fields>p,
+#dirAdminRecords .dir-admin-card[data-kind="areas"] .dir-admin-map-fields>small{
+  color:#5d705f;
+  font-size:11px;
+  line-height:1.9;
+}
+#dirAdminRecords .dir-admin-card[data-kind="areas"] .dir-admin-map-fields .dir-admin-fields{
+  gap:9px;
+}
+#dirAdminRecords .dir-admin-card[data-kind="areas"] .dir-admin-map-fields .dir-admin-check{
+  padding:9px;
+  border-color:#d0e1ce;
+  border-radius:9px;
+  background:#edf6eb;
+  color:#315b3a;
+  font-size:11px;
+  line-height:1.8;
+}
+#dirAdminRecords .dir-admin-card[data-kind="areas"] .dir-admin-check{
+  font-size:12px;
+  line-height:1.85;
+}
+#dirAdminRecords .dir-admin-card[data-kind="areas"] [data-reason]{
+  min-height:42px;
+  font-size:12px;
+}
+#dirAdminRecords .dir-admin-card[data-kind="areas"] .dir-admin-actions{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+#dirAdminRecords .dir-admin-card[data-kind="areas"] .dir-admin-actions button{
+  min-width:0;
+  min-height:42px;
+  padding:9px 10px;
+  border-radius:9px;
+  font-size:12px;
+  line-height:1.6;
+  font-weight:800;
+}
+/* Make area selection easy to identify in both create and edit project forms. */
+#dirAdminProjectCreateForm #dirAdminProjectArea,
+#dirAdminRecords .dir-admin-card[data-kind="projects"] select[data-field="area_id"]{
+  border-color:#d8c4ad;
+  border-radius:10px;
+  background:#fffaf4;
+  color:#513d2d;
+  font-size:13px;
+  font-weight:700;
+}
+#dirAdminProjectCreateForm #dirAdminProjectArea:focus,
+#dirAdminRecords .dir-admin-card[data-kind="projects"] select[data-field="area_id"]:focus{
+  outline:2px solid rgba(181,112,66,.2);
+  border-color:#b8794f;
+  outline-offset:1px;
+}
+@media(max-width:760px){
+  #dirAdminRecords .dir-admin-card[data-kind="areas"]{padding:14px}
+}
+@media(max-width:480px){
+  #dirAdminRecords .dir-admin-card[data-kind="areas"] .dir-admin-fields{
+    grid-template-columns:minmax(0,1fr);
+  }
+  #dirAdminRecords .dir-admin-card[data-kind="areas"] .dir-admin-fields .wide{
+    grid-column:auto;
+  }
+  #dirAdminRecords .dir-admin-card[data-kind="areas"] .dir-admin-actions{
+    grid-template-columns:minmax(0,1fr);
+  }
+  #dirAdminRecords .dir-admin-card[data-kind="areas"] .dir-admin-actions button{
+    width:100%;
+  }
+  #dirAdminRecords .dir-admin-card[data-kind="areas"]>h3{font-size:16px}
+}
