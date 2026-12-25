@@ -107,7 +107,7 @@
 }
 /* Make area selection easy to identify in both create and edit project forms. */
 #dirAdminProjectCreateForm #dirAdminProjectArea,
-#dirAdminRecords .dir-admin-card[data-kind="projects"] select[data-field="area_id"]{
+#dirAdminRecords .dir-admin-card[data-kind="projects"] .dir-admin-fields select{
   border-color:#d8c4ad;
   border-radius:10px;
   background:#fffaf4;
@@ -116,7 +116,7 @@
   font-weight:700;
 }
 #dirAdminProjectCreateForm #dirAdminProjectArea:focus,
-#dirAdminRecords .dir-admin-card[data-kind="projects"] select[data-field="area_id"]:focus{
+#dirAdminRecords .dir-admin-card[data-kind="projects"] .dir-admin-fields select:focus{
   outline:2px solid rgba(181,112,66,.2);
   border-color:#b8794f;
   outline-offset:1px;
