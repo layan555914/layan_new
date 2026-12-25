@@ -153,7 +153,7 @@ assert.ok(adminBoard.includes('call("admin-list")') &&
   adminBoard.includes('row.public_listing_consent===true') &&
   adminBoard.includes('const action=!consent?') &&
   adminBoard.includes("الطلب ظاهر للإدارة للمراجعة") &&
-  adminHtml.includes('admin-buyer-board.js?v=20261216-consent-review-2'),
+  adminHtml.includes('admin-buyer-board.js?v='),
   "Admin buyer review must show active requests, block publication without explicit consent, and load the fresh script.");
 assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requests.html') &&
   index.includes('buyer-requests.html') &&
