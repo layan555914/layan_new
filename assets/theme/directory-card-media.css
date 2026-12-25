@@ -1,0 +1,76 @@
+/* ASYUT AQAR — approved media previews in the public directory cards */
+.directory-page .directory-card-media-preview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  margin: 4px 0 3px;
+  overflow: hidden;
+  border-radius: 11px;
+}
+.directory-page .directory-card-media-preview:empty {
+  display: none;
+}
+.directory-page .directory-card-media-preview img {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-height: 122px;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border: 1px solid #eadfd4;
+  border-radius: 9px;
+  background: #f6f0e9;
+}
+.directory-page .directory-card-media-preview[data-count="1"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.directory-page .directory-card-media-preview[data-count="1"] img {
+  max-height: 146px;
+  aspect-ratio: 16 / 7;
+}
+@media (max-width: 560px) {
+  .directory-page .directory-card-media-preview {
+    gap: 5px;
+    margin-block: 3px;
+  }
+  .directory-page .directory-card-media-preview img {
+    max-height: 104px;
+    aspect-ratio: 4 / 3;
+    border-radius: 8px;
+  }
+  .directory-page .directory-card-media-preview[data-count="1"] img {
+    max-height: 132px;
+    aspect-ratio: 16 / 9;
+  }
+}
+
+/* Mobile pass: keep photo previews legible inside the single-column card layout. */
+@media (max-width: 620px) {
+  .directory-page .directory-card {
+    padding: 14px;
+    gap: 8px;
+  }
+  .directory-page .directory-card-media-preview {
+    gap: 6px;
+    margin: 4px 0;
+  }
+  .directory-page .directory-card-media-preview img {
+    max-height: 116px;
+    aspect-ratio: 4 / 3;
+    border-radius: 8px;
+  }
+  .directory-page .directory-card-media-preview[data-count="1"] img {
+    max-height: 136px;
+    aspect-ratio: 16 / 9;
+  }
+}
+@media (max-width: 360px) {
+  .directory-page .directory-card {
+    padding: 12px;
+  }
+  .directory-page .directory-card-media-preview {
+    gap: 5px;
+  }
+}
