@@ -1,0 +1,281 @@
+/* ASYUT AQAR — readable typography for public company and project detail pages. */
+/* Company profile */
+.company-profile-page .company-profile-hero {
+  grid-template-columns: clamp(112px, 14vw, 158px) minmax(0, 1fr);
+  gap: clamp(14px, 2.4vw, 24px);
+  padding: clamp(18px, 3vw, 28px);
+}
+.company-profile-page .company-profile-logo {
+  width: clamp(112px, 14vw, 158px);
+  height: clamp(108px, 12vw, 140px);
+}
+.company-profile-page .company-profile-hero .eyebrow {
+  font-size: 10px;
+  line-height: 1.8;
+}
+.company-profile-page .company-profile-hero h1 {
+  margin: 7px 0 9px;
+  font-size: clamp(22px, 2.6vw, 31px);
+  line-height: 1.5;
+  font-weight: 800;
+}
+.company-profile-page .company-profile-hero p {
+  max-width: 72ch;
+  font-size: 13px;
+  line-height: 2;
+}
+.company-profile-page .company-profile-section {
+  margin-top: 20px;
+}
+.company-profile-page .company-profile-section h2,
+.company-profile-page .company-map-panel h2 {
+  margin-bottom: 10px;
+  font-size: 17px;
+  line-height: 1.6;
+  font-weight: 800;
+}
+.company-profile-page .company-profile-section > p,
+.company-profile-page .company-map-panel p {
+  font-size: 12px;
+  line-height: 2;
+}
+.company-profile-page .company-service-list {
+  gap: 7px;
+}
+.company-profile-page .company-service-list li {
+  padding: 7px 11px;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.company-profile-page .company-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 9px;
+}
+.company-profile-page .company-detail-item {
+  min-width: 0;
+  padding: 11px 12px;
+  border-radius: 10px;
+  line-height: 1.9;
+}
+.company-profile-page .company-detail-item strong {
+  font-size: 10px;
+  line-height: 1.7;
+}
+.company-profile-page .company-detail-item span,
+.company-profile-page .company-detail-item a {
+  font-size: 12px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+.company-profile-page .company-contact-actions {
+  gap: 8px;
+  margin-top: 14px;
+}
+.company-profile-page .company-contact-actions a {
+  min-height: 40px;
+  padding: 9px 13px;
+  font-size: 12px;
+}
+.company-profile-page .company-map-panel {
+  margin: 20px 0;
+  padding: clamp(15px, 2.4vw, 24px);
+}
+.company-profile-page .company-map-frame iframe {
+  height: 280px;
+}
+.company-profile-page .company-linked-project-list {
+  gap: 9px;
+}
+.company-profile-page .company-linked-project {
+  gap: 8px;
+  padding: 12px;
+  border-radius: 11px;
+}
+.company-profile-page .company-linked-project strong {
+  font-size: 13px;
+  line-height: 1.7;
+}
+.company-profile-page .company-linked-project small {
+  font-size: 10px;
+}
+.company-profile-page .company-linked-project a {
+  font-size: 11px;
+  line-height: 1.8;
+}
+.company-profile-page .company-service-offer-card h3 {
+  font-size: 15px;
+  line-height: 1.6;
+}
+.company-profile-page .company-service-offer-card p,
+.company-profile-page .company-service-offer-card span {
+  font-size: 11px;
+  line-height: 1.9;
+}
+
+/* Project profile */
+.project-profile-page .project-hero h1 {
+  font-size: clamp(24px, 3.1vw, 34px);
+  line-height: 1.45;
+}
+.project-profile-page .project-hero p {
+  font-size: 13px;
+  line-height: 2;
+}
+.project-profile-page .project-eyebrow {
+  font-size: 10px;
+  line-height: 1.8;
+}
+.project-profile-page .project-fact span {
+  font-size: 10px;
+  line-height: 1.7;
+}
+.project-profile-page .project-fact strong {
+  font-size: 13px;
+  line-height: 1.8;
+}
+.project-profile-page .project-section > p {
+  font-size: 12px;
+  line-height: 2;
+}
+.project-profile-page .project-entity-card p,
+.project-profile-page .project-source-card p {
+  font-size: 11px;
+  line-height: 1.9;
+}
+.project-profile-page .project-source-meta {
+  font-size: 10px;
+  line-height: 1.8;
+}
+.project-profile-page .project-unit-card > p {
+  font-size: 11px;
+  line-height: 1.9;
+}
+.project-profile-page .project-unit-facts span {
+  font-size: 10px;
+  line-height: 1.7;
+}
+.project-profile-page .project-disclaimer {
+  font-size: 11px;
+  line-height: 2.05;
+}
+
+@media (max-width: 760px) {
+  .company-profile-page .company-profile-hero {
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 13px;
+    padding: 16px;
+    text-align: right;
+  }
+  .company-profile-page .company-profile-logo {
+    width: 104px;
+    height: 100px;
+  }
+  .company-profile-page .company-profile-hero h1 {
+    font-size: 22px;
+  }
+  .company-profile-page .company-profile-hero p {
+    font-size: 12px;
+  }
+  .company-profile-page .company-profile-section {
+    margin-top: 16px;
+  }
+  .company-profile-page .company-map-frame iframe {
+    height: 230px;
+  }
+  .company-profile-page .company-contact-actions a {
+    flex: 1 1 145px;
+  }
+  .project-profile-page .project-hero {
+    padding: 20px 16px;
+  }
+  .project-profile-page .project-hero h1 {
+    font-size: 23px;
+  }
+  .project-profile-page .project-hero p {
+    font-size: 12px;
+  }
+  .project-profile-page .project-fact strong {
+    font-size: 12px;
+  }
+  .project-profile-page .project-section > p {
+    font-size: 12px;
+  }
+  .project-profile-page .project-unit-card > p,
+  .project-profile-page .project-entity-card p,
+  .project-profile-page .project-source-card p {
+    font-size: 11px;
+  }
+}
+@media (max-width: 560px) {
+  .company-profile-page .company-profile-hero {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 15px;
+    text-align: center;
+  }
+  .company-profile-page .company-profile-logo {
+    width: 104px;
+    height: 92px;
+    margin: 0 auto;
+  }
+  .company-profile-page .company-profile-hero h1 {
+    font-size: 21px;
+  }
+  .company-profile-page .company-profile-section h2,
+  .company-profile-page .company-map-panel h2 {
+    font-size: 16px;
+  }
+  .company-profile-page .company-detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .company-profile-page .company-detail-item {
+    padding: 9px;
+  }
+  .company-profile-page .company-detail-item span,
+  .company-profile-page .company-detail-item a {
+    font-size: 11px;
+  }
+  .company-profile-page .company-map-panel {
+    padding: 13px;
+    border-radius: 13px;
+  }
+  .company-profile-page .company-map-frame iframe {
+    height: 205px;
+  }
+  .project-profile-page .project-hero {
+    padding: 18px 14px;
+  }
+  .project-profile-page .project-hero h1 {
+    font-size: 22px;
+  }
+  .project-profile-page .project-section {
+    padding: 14px;
+  }
+  .project-profile-page .project-section > h2 {
+    font-size: 16px;
+  }
+  .project-profile-page .project-fact {
+    padding: 10px;
+  }
+}
+@media (max-width: 380px) {
+  .company-profile-page .company-profile-hero h1 {
+    font-size: 20px;
+  }
+  .company-profile-page .company-detail-grid {
+    grid-template-columns: 1fr;
+  }
+  .project-profile-page .project-hero h1 {
+    font-size: 21px;
+  }
+  .project-profile-page .project-fact {
+    padding: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .company-profile-page .company-contact-actions a {
+    transition: none;
+  }
+}
