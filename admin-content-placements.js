@@ -295,7 +295,7 @@
     loadErrors = [];
     const tasks = await Promise.allSettled([
       loadOrganic(),
-      request("content_placements?select=placement_key,property_offer_id,marketplace_listing_id,company_profile_id,directory_entity_id,directory_project_id,directory_area_id,directory_opportunity_id,sort_order,is_active,starts_at,ends_at,is_highlighted,highlight_until,updated_at&order=placement_key.asc,sort_order.asc"),
+      request("content_placements?select=placement_key,property_offer_id,marketplace_listing_id,company_profile_id,directory_entity_id,directory_project_id,directory_area_id,directory_opportunity_id,sort_order,is_active,starts_at,ends_at,is_highlighted,highlight_until,updated_at&order=placement_key.asc,sort_order.asc,property_offer_id.asc,marketplace_listing_id.asc,company_profile_id.asc,directory_entity_id.asc,directory_project_id.asc,directory_area_id.asc,directory_opportunity_id.asc"),
       request("supplier_ads?select=id,business_name,title,category,status,placement_keys,placement_order,starts_at,ends_at,created_at&order=created_at.desc&limit=300"),
       request("platform_sponsors?select=id,name,tier,sort_order,is_active,starts_at,ends_at,created_at&order=sort_order.asc,created_at.asc")
     ]);
