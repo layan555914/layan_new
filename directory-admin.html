@@ -140,6 +140,30 @@ body{background:#FAF7F3;color:#372B23}
 <label class="wide">وصف المشروع<textarea name="description" rows="3" maxlength="3000"></textarea></label>
 <button class="btn btn-gold" type="submit">إنشاء المشروع وربطه كمسودة</button>
 </form>
+<h3>إضافة منطقة جديدة إلى الدليل</h3>
+<p>أنشئ محافظة أو مركزًا أو مدينة أو حيًا أو قرية، ويمكنك ربط المنطقة بنطاق رئيسي. تُحفظ المنطقة كمسودة غير منشورة حتى تراجعها الإدارة.</p>
+<form id="dirAdminAreaCreateForm" class="dir-admin-source-form">
+<label>اسم المنطقة بالعربية<input name="name_ar" required maxlength="180" placeholder="مثال: حي شرق أسيوط"></label>
+<label>الاسم بالإنجليزية (اختياري)<input name="name_en" maxlength="180"></label>
+<label>الرابط المختصر (اختياري)<input name="slug" maxlength="180" placeholder="يُنشأ تلقائيًا إذا تُرك فارغًا"></label>
+<label>نوع المنطقة<select name="area_type" required>
+<option value="">اختر نوع المنطقة</option>
+<option value="governorate">محافظة</option>
+<option value="center">مركز</option>
+<option value="city">مدينة</option>
+<option value="new_city">مدينة جديدة</option>
+<option value="district">حي / قسم</option>
+<option value="neighborhood">منطقة سكنية</option>
+<option value="village">قرية</option>
+<option value="zone">نطاق / منطقة</option>
+<option value="industrial_zone">منطقة صناعية</option>
+</select></label>
+<label>تتبع منطقة رئيسية (اختياري)<select name="parent_id" id="dirAdminAreaParent"><option value="">بدون — منطقة رئيسية</option></select></label>
+<label class="wide">وصف المنطقة<textarea name="description" rows="3" maxlength="2000"></textarea></label>
+<label class="wide">ملاحظات داخلية للإدارة<textarea name="notes" rows="2" maxlength="2000"></textarea></label>
+<button class="btn btn-gold" type="submit">إنشاء المنطقة كمسودة</button>
+</form>
+<p id="dirAdminAreaCreateStatus" class="dir-admin-status" role="status" aria-live="polite"></p>
 <p id="dirAdminCreateStatus" class="dir-admin-status" role="status" aria-live="polite"></p>
 </section>
 <div class="dir-admin-warning">قبل النشر: راجع الرابط ومحتوى المصدر والصفة والموقع. يجب ربط مصدر عام واحد على الأقل بالجهة أو المشروع أو الطرح. الطروحات القديمة لا تُعرض كفرص متاحة إلا بعد التحقق من سريانها؛ ويمكن إبقاؤها أرشيفية.</div>
