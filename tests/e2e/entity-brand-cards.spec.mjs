@@ -36,11 +36,21 @@ const OWNER_PROFILE = {
 };
 const PRIME_LOGO = "https://www.primedev-eg.com/assets/img/logo-prime.png";
 const expectedBrandWidth = page => page.viewportSize().width <= 520 ? "72px" : "76px";
+const expectedCompanyCardBrandWidth = page => page.viewportSize().width <= 390 ? "56px" : "66px";
+const expectedDirectoryBrandWidth = page => page.viewportSize().width <= 520 ? "44px" : "46px";
+async function mockPlaceholderLogos(page) {
+  await page.route("https://assets.example.invalid/**", route => route.fulfill({
+    status: 200,
+    contentType: "image/svg+xml",
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#eee4d6"/><circle cx="32" cy="32" r="18" fill="#b88b4b"/></svg>'
+  }));
+}
 const reply = (route, body, status = 200) => route.fulfill({
   status, contentType: "application/json", body: JSON.stringify(body)
 });
 
 test("company directory separates company logos from service-provider profiles", async ({ page }) => {
+  await mockPlaceholderLogos(page);
   await page.route(SUPABASE + "/rest/v1/**", async route => {
     const table = new URL(route.request().url()).pathname.split("/").pop();
     if (table === "company_profiles_public") return reply(route, [OWNER_PROFILE]);
@@ -60,11 +70,12 @@ test("company directory separates company logos from service-provider profiles",
   await expect(developers).not.toContainText(ENTITY.name_ar);
   await expect(marketing).not.toContainText(DEVELOPER.name_ar);
   await expect(marketing).not.toContainText(PRIME.name_ar);
-  await expect(ownerCard.locator(".aq-entity-brand")).toHaveCSS("width", expectedBrandWidth(page));
-  await expect(developerCard.locator(".aq-entity-brand")).toHaveCSS("width", expectedBrandWidth(page));
+  await expect(ownerCard.locator(".aq-entity-brand")).toHaveCSS("width", expectedCompanyCardBrandWidth(page));
+  await expect(developerCard.locator(".aq-entity-brand")).toHaveCSS("width", expectedCompanyCardBrandWidth(page));
 });
 
 test("services marketplace shows provider and official Prime logos in the shared frame", async ({ page }) => {
+  await mockPlaceholderLogos(page);
   await page.route(SUPABASE + "/rest/v1/**", async route => {
     const table = new URL(route.request().url()).pathname.split("/").pop();
     if (table === "directory_entities") return reply(route, [ENTITY, PRIME, DEVELOPER]);
@@ -81,6 +92,7 @@ test("services marketplace shows provider and official Prime logos in the shared
 });
 
 test("real-estate reference directory displays developer logos and excludes sales offices", async ({ page }) => {
+  await mockPlaceholderLogos(page);
   const fallbackDeveloper = {
     ...DEVELOPER, id: "c3333333-3333-4333-8333-333333333333",
     name_ar: "مطور بلا شعار", public_logo_url: null, website_url: null
@@ -95,7 +107,7 @@ test("real-estate reference directory displays developer logos and excludes sale
   const fallbackCard = page.locator("#directoryResults .directory-card").filter({ hasText: "مطور بلا شعار" });
   await expect(logoCard.locator(".aq-entity-brand img")).toHaveAttribute("src", DEVELOPER.public_logo_url);
   await expect(page.locator("#directoryResults")).not.toContainText(PRIME.name_ar);
-  await expect(logoCard.locator(".aq-entity-brand")).toHaveCSS("width", expectedBrandWidth(page));
+  await expect(logoCard.locator(".aq-entity-brand")).toHaveCSS("width", expectedDirectoryBrandWidth(page));
   await expect(fallbackCard.locator(".aq-entity-brand__fallback")).toBeVisible();
   await expect(fallbackCard.locator(".aq-entity-brand__fallback strong")).toHaveText("م");
 });

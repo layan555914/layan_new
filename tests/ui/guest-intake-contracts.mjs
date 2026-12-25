@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 
 const read = path => readFile(new URL("../../" + path, import.meta.url), "utf8");
-const [migration, boardMigration, autoPublishMigration, consentMigration, buildingMigration, edge, client, app, buyer, offers, index, requests, buyerBoard, buyerBoardClient, admin, adminBoard, adminHtml, config, sw, serviceMigration, marketplaceScript, adminGuestCss] = await Promise.all([
+const [migration, boardMigration, autoPublishMigration, consentMigration, buildingMigration, edge, client, app, buyer, offers, index, requests, buyerBoard, buyerBoardClient, admin, adminBoard, adminHtml, config, sw, serviceMigration, marketplaceScript, adminGuestCss, listingForm] = await Promise.all([
   read("supabase/migrations/20261123130000_secure_guest_intake.sql"),
   read("supabase/migrations/20261129205655_public_buyer_requests_board.sql"),
   read("supabase/migrations/20261130130000_auto_publish_private_buyer_requests.sql"),
@@ -26,6 +26,7 @@ const [migration, boardMigration, autoPublishMigration, consentMigration, buildi
   read("supabase/migrations/20261207134900_guest_service_intake.sql"),
   read("marketplace.js"),
   read("admin-guest-intake.css"),
+  read("listing-form.js"),
 ]);
 
 assert.ok(edge.includes('["بيع", "إيجار", "تنازل", "استبدال"].includes(String(p.listing_purpose))'),
@@ -153,15 +154,15 @@ assert.ok(adminBoard.includes('call("admin-list")') &&
   adminBoard.includes('row.public_listing_consent===true') &&
   adminBoard.includes('const action=!consent?') &&
   adminBoard.includes("الطلب ظاهر للإدارة للمراجعة") &&
-  adminHtml.includes('admin-buyer-board.js?v=20261216-consent-review-2'),
+  adminHtml.includes('admin-buyer-board.js?v=20261223-exchange-purpose-1'),
   "Admin buyer review must show active requests, block publication without explicit consent, and load the fresh script.");
 assert.ok(buyerBoard.includes('buyerBoardGrid') && requests.includes('buyer-requests.html') &&
   index.includes('buyer-requests.html') &&
   sw.includes('"./buyer-requests.html"') &&
   sw.includes('"./buyer-requests.js?v=20261201-consent-only-1"') &&
-  sw.includes('"./admin-buyer-board.js?v=20261216-consent-review-2"'),
+  sw.includes('"./admin-buyer-board.js?v=20261223-exchange-purpose-1"'),
   "The public buyer board must be linked from navigation/forms and included in the PWA shell.");
-assert.ok(sw.includes("asyut-aqar-shell-v220-install-header-fit-20261221") &&
+assert.ok(sw.includes("asyut-aqar-shell-v222-exchange-options-20261225") &&
   sw.includes("./pwa.js?v=20261220-mobile-align-4"),
   "The service worker must install the refreshed shell containing the unified first-visit PWA script.");
 const appShellMatch = sw.match(/const APP_SHELL = \[([\s\S]*?)\];/);
@@ -177,12 +178,28 @@ assert.ok(requests.includes("اعتمدتها الإدارة") && requests.inclu
   "The buyer request page must explain admin-only intake and consent-gated public summaries.");
 assert.ok(offers.includes("gubabase.js?v=20261203-property-video-details-1") &&
   offers.includes("app.js?v=20261208-unified-header-install-1") &&
-  offers.includes("buyer.js?v=20261203-building-tower-1") &&
+  offers.includes("buyer.js?v=20261223-exchange-purpose-2") &&
+  index.includes("gubabase.js?v=20261203-property-video-details-1") &&
+  index.includes("app.js?v=20261217-email-code-dialog-2") &&
   index.includes("buyer.js?v=20261203-building-tower-1") &&
   sw.includes("./gubabase.js?v=20261203-property-video-details-1") &&
   sw.includes("./app.js?v=20261208-unified-header-install-1") &&
-  sw.includes("./buyer.js?v=20261203-building-tower-1"),
-  "Guest submission helpers and forms must use matching versioned PWA assets.");
+  sw.includes("./app.js?v=20261217-email-code-dialog-2") &&
+  sw.includes("./buyer.js?v=20261203-building-tower-1") &&
+  sw.includes("./buyer.js?v=20261223-exchange-purpose-2"),
+  "Each active property page script version must also be present in the PWA offline shell.");
+assert.ok(index.includes('<option value="استبدال">استبدال</option>') &&
+  offers.includes('<option value="استبدال">استبدال</option>') &&
+  listingForm.includes('selected === "استبدال" ? exchangeFields') &&
+  index.includes("listing-form.js?v=20261225-exchange-options-1") &&
+  offers.includes("listing-form.js?v=20261225-exchange-options-1") &&
+  sw.includes("./listing-form.js?v=20261225-exchange-options-1"),
+  "The owner listing flow must expose exchange and load its refreshed form controller in both public entry points and the PWA shell.");
+assert.ok(buyer.includes('<option value="استبدال">استبدال</option>') &&
+  buyer.includes('wantedPurpose==="استبدال"') &&
+  offers.includes("buyer.js?v=20261223-exchange-purpose-2") &&
+  requests.includes("buyer.js?v=20261223-exchange-purpose-2"),
+  "The buyer request flow must expose exchange and filter matching offers by exchange purpose.");
 
 
 const [pwa, marketplace, area, featured, priceGuide, propertyTemplate, installPages] = await Promise.all([
@@ -305,7 +322,7 @@ assert.ok(admin.includes("function serviceCard(row)") &&
   adminHtml.includes('data-guest-service-count') &&
   adminGuestCss.includes("grid-template-columns:repeat(3,minmax(0,1fr))"),
   "Guest service submissions must appear in the admin review workspace with owner approval controls.");
-assert.ok(sw.includes("asyut-aqar-shell-v220-install-header-fit-20261221") &&
+assert.ok(sw.includes("asyut-aqar-shell-v222-exchange-options-20261225") &&
   sw.includes("./marketplace.js?v=20261207-guest-service-intake-1") &&
   sw.includes("./gubabase.js?v=20261207-guest-service-intake-1") &&
   sw.includes("./admin-guest-intake.js?v=20261215-admin-guest-intake-live-counter-1"),
