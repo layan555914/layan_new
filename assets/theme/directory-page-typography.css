@@ -186,3 +186,41 @@ body.directory-page .directory-footer .site-credit {
     font-size: 17px !important;
   }
 }
+
+
+/* Directory monogram fallback: never leave an empty logo circle. */
+body.directory-page .directory-card .aq-entity-brand {
+  position: relative;
+  isolation: isolate;
+  border-radius: 50%;
+  border-color: #e4cc97;
+  background: linear-gradient(145deg, #fff9eb 0%, #f0dfbd 100%);
+}
+body.directory-page .directory-card .aq-entity-brand__fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: inherit;
+  background: linear-gradient(145deg, #fff9eb 0%, #f0dfbd 100%);
+  color: #805c2d;
+  text-align: center;
+}
+body.directory-page .directory-card .aq-entity-brand__fallback strong {
+  font-family: "Alexandria", "Readex Pro", sans-serif;
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 800;
+}
+body.directory-page .directory-card .aq-entity-brand > img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  object-fit: contain;
+  background: transparent;
+}
