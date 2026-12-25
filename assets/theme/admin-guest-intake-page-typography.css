@@ -1,0 +1,87 @@
+/* ASYUT AQAR — admin guest-intake typography polish
+   Typography only; scoped to the guest-intake administration view. */
+.adm-view[data-view-panel="guest-intake"] .adm-view-head h1 {
+  font-size: clamp(22px, 2.2vw, 28px);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.adm-view[data-view-panel="guest-intake"] .adm-view-head p,
+.adm-view[data-view-panel="guest-intake"] .adm-card-lead {
+  font-size: 13px;
+  line-height: 1.9;
+}
+.adm-view[data-view-panel="guest-intake"] .adm-card-title {
+  font-size: 18px;
+  line-height: 1.55;
+}
+.adm-view[data-view-panel="guest-intake"] .agi-status,
+.adm-view[data-view-panel="guest-intake"] .agi-alert {
+  font-size: 13px;
+  line-height: 1.85;
+}
+.adm-view[data-view-panel="guest-intake"] .agi-summary strong {
+  font-size: 22px;
+  line-height: 1.4;
+}
+.adm-view[data-view-panel="guest-intake"] .agi-summary span,
+.adm-view[data-view-panel="guest-intake"] .agi-kicker,
+.adm-view[data-view-panel="guest-intake"] .agi-note,
+.adm-view[data-view-panel="guest-intake"] .agi-empty {
+  font-size: 12px;
+  line-height: 1.75;
+}
+.adm-view[data-view-panel="guest-intake"] .agi-section > h2 {
+  font-size: 17px;
+  line-height: 1.6;
+}
+.adm-view[data-view-panel="guest-intake"] .agi-card-head h3 {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.adm-view[data-view-panel="guest-intake"] .agi-card p,
+.adm-view[data-view-panel="guest-intake"] .agi-review-details > summary,
+.adm-view[data-view-panel="guest-intake"] .agi-details,
+.adm-view[data-view-panel="guest-intake"] .agi-consent-notice {
+  font-size: 12.5px;
+  line-height: 1.85;
+}
+.adm-view[data-view-panel="guest-intake"] .agi-state {
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.adm-view[data-view-panel="guest-intake"] .agi-actions .btn,
+.adm-view[data-view-panel="guest-intake"] .agi-toolbar-actions .btn {
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.adm-view[data-view-panel="guest-intake"] .agi-match-summary,
+.adm-view[data-view-panel="guest-intake"] .agi-match-empty,
+.adm-view[data-view-panel="guest-intake"] .agi-match-card p {
+  font-size: 11.75px;
+  line-height: 1.8;
+}
+.adm-view[data-view-panel="guest-intake"] .agi-match-card h4 {
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.adm-view[data-view-panel="guest-intake"] .agi-match-level,
+.adm-view[data-view-panel="guest-intake"] .agi-match-link {
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+@media (max-width: 640px) {
+  .adm-view[data-view-panel="guest-intake"] .adm-view-head h1 { font-size: 22px; }
+  .adm-view[data-view-panel="guest-intake"] .adm-view-head p,
+  .adm-view[data-view-panel="guest-intake"] .adm-card-lead { font-size: 12.5px; }
+  .adm-view[data-view-panel="guest-intake"] .adm-card-title,
+  .adm-view[data-view-panel="guest-intake"] .agi-section > h2 { font-size: 16px; }
+  .adm-view[data-view-panel="guest-intake"] .agi-summary strong { font-size: 19px; }
+  .adm-view[data-view-panel="guest-intake"] .agi-summary span { font-size: 11px; }
+  .adm-view[data-view-panel="guest-intake"] .agi-card-head h3 { font-size: 15px; }
+  .adm-view[data-view-panel="guest-intake"] .agi-card p,
+  .adm-view[data-view-panel="guest-intake"] .agi-review-details > summary,
+  .adm-view[data-view-panel="guest-intake"] .agi-details,
+  .adm-view[data-view-panel="guest-intake"] .agi-consent-notice { font-size: 12px; }
+  .adm-view[data-view-panel="guest-intake"] .agi-actions .btn,
+  .adm-view[data-view-panel="guest-intake"] .agi-toolbar-actions .btn { font-size: 12px; }
+}
