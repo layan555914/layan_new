@@ -1,0 +1,84 @@
+/* ASYUT AQAR — visitor activity admin typography
+   Scoped to the visitor/contact view; preserves tracking, filters and data rendering. */
+.adm-view[data-view-panel="activity"] .adm-view-head h1 {
+  font-size: clamp(22px, 2.2vw, 28px);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.adm-view[data-view-panel="activity"] .adm-view-head p,
+.adm-view[data-view-panel="activity"] .admin-empty,
+.adm-view[data-view-panel="activity"] .admin-note {
+  font-size: 13px;
+  line-height: 1.9;
+}
+.adm-view[data-view-panel="activity"] .admin-tabpanel {
+  font-size: 13px;
+  line-height: 1.8;
+}
+.adm-view[data-view-panel="activity"] .admin-tabpanel label,
+.adm-view[data-view-panel="activity"] .admin-tabpanel select,
+.adm-view[data-view-panel="activity"] .admin-tabpanel input {
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.adm-view[data-view-panel="activity"] .admin-tabpanel .btn,
+.adm-view[data-view-panel="activity"] .admin-tabpanel button {
+  font-size: 12px;
+  line-height: 1.65;
+}
+.adm-view[data-view-panel="activity"] .admin-tabpanel .admin-pill {
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.adm-view[data-view-panel="activity"] .admin-visit-journeys h3,
+.adm-view[data-view-panel="activity"] .admin-activity-log h3 {
+  font-size: 16px;
+  line-height: 1.65;
+}
+.adm-view[data-view-panel="activity"] .admin-visit-journeys header p {
+  font-size: 12.5px;
+  line-height: 1.85;
+}
+.adm-view[data-view-panel="activity"] .admin-visit-kpis strong {
+  font-size: 20px;
+  line-height: 1.45;
+}
+.adm-view[data-view-panel="activity"] .admin-visit-kpis span {
+  font-size: 12px;
+  line-height: 1.65;
+}
+.adm-view[data-view-panel="activity"] .admin-visit-kpis small,
+.adm-view[data-view-panel="activity"] .admin-visit-muted,
+.adm-view[data-view-panel="activity"] .admin-visit-timeline li time {
+  font-size: 11px;
+  line-height: 1.7;
+}
+.adm-view[data-view-panel="activity"] .admin-visit-table,
+.adm-view[data-view-panel="activity"] .admin-activity-log .admin-table {
+  font-size: 12px;
+  line-height: 1.75;
+}
+.adm-view[data-view-panel="activity"] .admin-visit-table th,
+.adm-view[data-view-panel="activity"] .admin-activity-log .admin-table th {
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+.adm-view[data-view-panel="activity"] .admin-visit-timeline {
+  font-size: 12.5px;
+  line-height: 1.85;
+}
+.adm-view[data-view-panel="activity"] .admin-visit-timeline li {
+  font-size: 12px;
+  line-height: 1.8;
+}
+.adm-view[data-view-panel="activity"] .admin-visit-timeline li small {
+  font-size: 11.5px;
+  line-height: 1.75;
+}
+@media (max-width: 640px) {
+  .adm-view[data-view-panel="activity"] .adm-view-head h1 { font-size: 22px; }
+  .adm-view[data-view-panel="activity"] .adm-view-head p { font-size: 12.5px; }
+  .adm-view[data-view-panel="activity"] .admin-visit-kpis strong { font-size: 19px; }
+  .adm-view[data-view-panel="activity"] .admin-visit-table,
+  .adm-view[data-view-panel="activity"] .admin-activity-log .admin-table { font-size: 11.5px; }
+}
