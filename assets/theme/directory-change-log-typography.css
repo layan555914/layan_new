@@ -1,0 +1,81 @@
+/* ASYUT AQAR — Directory change log presentation only */
+#dirAdminRecords .dir-admin-log {
+  margin: 10px 0;
+  padding: 13px 15px;
+  border: 1px solid #eadbc9;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #fffdf9 0%, #fbf6ef 100%);
+  box-shadow: 0 3px 12px rgba(76, 52, 34, .045);
+  min-width: 0;
+}
+#dirAdminRecords .dir-admin-log summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 2px 0;
+  color: #493426;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.8;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+#dirAdminRecords .dir-admin-log summary::marker { color: #b47b42; }
+#dirAdminRecords .dir-admin-log[open] summary {
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #eee3d6;
+}
+#dirAdminRecords .dir-admin-log p {
+  margin: 7px 0 12px;
+  color: #776657;
+  font-size: 11px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+#dirAdminRecords .dir-admin-log strong {
+  display: block;
+  margin: 12px 0 6px;
+  color: #80552f;
+  font-size: 12px;
+  font-weight: 800;
+}
+#dirAdminRecords .dir-admin-log pre {
+  max-width: 100%;
+  max-height: 280px;
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  border: 1px solid #eee4d8;
+  border-radius: 9px;
+  background: #f7f4ef;
+  color: #493f36;
+  direction: ltr;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 11px/1.75 ui-monospace, SFMono-Regular, Consolas, monospace;
+  tab-size: 2;
+}
+#dirAdminRecords .dir-admin-log pre + strong { margin-top: 14px; }
+#dirAdminRecords .dir-admin-empty {
+  padding: 20px 16px;
+  border: 1px dashed #e7d8c7;
+  border-radius: 12px;
+  background: #fffdf9;
+  color: #806f60;
+  text-align: center;
+  font-size: 12px;
+}
+@media (max-width: 640px) {
+  #dirAdminRecords .dir-admin-log { padding: 11px; border-radius: 11px; }
+  #dirAdminRecords .dir-admin-log summary { font-size: 12px; gap: 4px 7px; }
+  #dirAdminRecords .dir-admin-log p { font-size: 10px; }
+  #dirAdminRecords .dir-admin-log pre {
+    max-height: 220px;
+    padding: 9px;
+    font-size: 10px;
+    line-height: 1.65;
+  }
+}

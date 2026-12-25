@@ -48,6 +48,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const projectCreateForm = $("#dirAdminProjectCreateForm");
   const projectEntitySelect = $("#dirAdminProjectEntity");
   const projectAreaSelect = $("#dirAdminProjectArea");
+  const areaCreateForm = $("#dirAdminAreaCreateForm");
+  const areaParentSelect = $("#dirAdminAreaParent");
+  const areaCreateStatus = $("#dirAdminAreaCreateStatus");
   const createStatus = $("#dirAdminCreateStatus");
   const providerLinkForm = $("#dirAdminProviderLinkForm");
   const providerListingSelect = $("#dirAdminProviderListing");
@@ -256,6 +259,7 @@ document.addEventListener("DOMContentLoaded", () => {
       fillAreaFilter();
       fillCreateEntityOptions();
       fillCreateAreaOptions();
+      fillAreaParentOptions();
       render();
     } catch (error) {
       listStatus.textContent = "تعذر تحميل البيانات: " + error.message;
@@ -287,6 +291,16 @@ document.addEventListener("DOMContentLoaded", () => {
       '<option value="' + esc(area.id) + '">' + esc(area.name_ar) + '</option>'
     ).join("");
     if ([...projectAreaSelect.options].some(option => option.value === current)) projectAreaSelect.value = current;
+  }
+
+  function fillAreaParentOptions() {
+    if (!areaParentSelect) return;
+    const current = areaParentSelect.value;
+    const parentAreas = cache.areas.filter(area => area.is_active !== false);
+    areaParentSelect.innerHTML = '<option value="">بدون — منطقة رئيسية</option>' + parentAreas.map(area =>
+      '<option value="' + esc(area.id) + '">' + esc(area.name_ar) + '</option>'
+    ).join("");
+    if ([...areaParentSelect.options].some(option => option.value === current)) areaParentSelect.value = current;
   }
 
   function makeSlug(value, prefix) {
@@ -831,6 +845,65 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (error) {
       createStatus.textContent = error.message || "تعذر إنشاء الملف.";
     } finally { button.disabled = false; }
+  });
+
+  areaCreateForm?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = areaCreateForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      await requireAdmin();
+      const form = new FormData(areaCreateForm);
+      const name = String(form.get("name_ar") || "").trim();
+      const areaType = String(form.get("area_type") || "");
+      const parentId = String(form.get("parent_id") || "").trim() || null;
+      const allowedAreaTypes = [
+        "governorate", "center", "city", "new_city", "district",
+        "neighborhood", "village", "zone", "industrial_zone"
+      ];
+      if (!name || !allowedAreaTypes.includes(areaType)) {
+        throw new Error("أدخل اسم المنطقة واختر نوعها الصحيح.");
+      }
+      if (parentId && !cache.areas.some(area =>
+        String(area.id) === parentId && area.is_active !== false
+      )) {
+        throw new Error("اختر منطقة رئيسية نشطة من القائمة أو اترك الحقل فارغًا.");
+      }
+      const record = {
+        name_ar: name,
+        name_en: String(form.get("name_en") || "").trim() || null,
+        slug: String(form.get("slug") || "").trim() || makeSlug(name, "area"),
+        area_type: areaType,
+        parent_id: parentId,
+        description: String(form.get("description") || "").trim() || null,
+        notes: String(form.get("notes") || "").trim() || null,
+        is_active: true,
+        verification_status: "draft",
+        public_visible: false
+      };
+      const result = await api("/rest/v1/directory_areas", {
+        method: "POST",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify(record)
+      });
+      if (!Array.isArray(result) || result.length !== 1) {
+        throw new Error("لم يؤكد الخادم إنشاء المنطقة.");
+      }
+      let auditWarning = "";
+      try {
+        await writeAudit("directory_areas", result[0].id, {}, record, "إنشاء منطقة جديدة من مركز إدارة الدليل");
+      } catch (auditError) {
+        auditWarning = " تعذر حفظ سجل المراجعة: " + (auditError.message || "خطأ غير محدد") + ".";
+      }
+      areaCreateForm.reset();
+      areaCreateStatus.textContent = "تم إنشاء المنطقة كمسودة غير منشورة. أصبحت متاحة للاختيار عند ربط المشروعات أو إضافة مناطق فرعية." + auditWarning;
+      await load();
+      window.dispatchEvent(new CustomEvent("asyut-directory-admin-areas-updated"));
+    } catch (error) {
+      areaCreateStatus.textContent = error.message || "تعذر إنشاء المنطقة.";
+    } finally {
+      button.disabled = false;
+    }
   });
 
   projectCreateForm?.addEventListener("submit", async event => {
