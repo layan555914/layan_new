@@ -398,5 +398,5 @@
       applyDirectoryPreviews(root);
     }
   }
-  window.AsyutDirectoryMedia = { renderGallery, mountManager };
+  window.AsyutDirectoryMedia = { renderGallery, mountManager, renderDirectoryPreviews };
 })();
