@@ -47,6 +47,8 @@
     directory_opportunity: "directory_opportunity_id"
   };
   const PAGE_SIZE = 12;
+  const placementOrder = window.AsyutContentPlacementOrder;
+  const saveFeedback = new Map();
 
   let admin = null;
   let organic = [];
@@ -133,12 +135,15 @@
     const row = placementsFor(item.type, item.id).find(p => p.placement_key === key);
     const selected = !!row;
     const active = row ? row.is_active === true : true;
-    const order = row ? Number(row.sort_order) || 0 : 0;
+    const slotRows = placements.filter(item => item.placement_key === key);
+    const order = row
+      ? (placementOrder.positionFor(slotRows, TYPE_FIELD[item.type], item.id) || 1)
+      : 1;
     const featuredSlot = key.startsWith("featured_");
     const highlighted = featuredSlot || row?.is_highlighted === true;
     return '<div class="cp-slot" data-cp-slot="' + esc(key) + '">' +
       '<label class="cp-slot-select"><input type="checkbox" data-cp-selected ' + (selected ? "checked" : "") + '><span>' + esc(ORGANIC_SLOTS[key]) + '</span></label>' +
-      '<label>الترتيب داخل المكان<input type="number" step="1" min="-100000" max="100000" data-cp-order value="' + order + '" ' + (!selected ? "disabled" : "") + '></label>' +
+      '<label>الترتيب داخل المكان<input type="number" step="1" min="1" max="100000" data-cp-order value="' + order + '" ' + (!selected ? "disabled" : "") + '></label>' +
       '<label class="cp-inline-check"><input type="checkbox" data-cp-active ' + (active ? "checked" : "") + ' ' + (!selected ? "disabled" : "") + '> ظاهر للزوار</label>' +
       '<label class="cp-inline-check"><input type="checkbox" data-cp-highlight ' + (highlighted ? "checked" : "") + ' ' + (!selected || featuredSlot ? "disabled" : "") + '>' + (featuredSlot ? 'مميز تلقائيًا بهذه المساحة' : 'مميز في هذا المكان') + '</label>' +
       '<label>بداية الظهور<input type="date" data-cp-start value="' + esc(dateInput(row?.starts_at)) + '" ' + (!selected ? "disabled" : "") + '></label>' +
@@ -158,6 +163,7 @@
       (slots.length ? '<div class="cp-slot-grid">' + slots.map(key => renderOrganicSlot(item, key)).join("") + '</div>' :
         '<p class="cp-note">لا توجد مساحة عرض معرفة لهذا التصنيف حتى الآن.</p>') +
       '<div class="cp-card-foot"><small>معرّف السجل: <code>' + esc(item.id) + '</code></small><button type="button" class="btn btn-gold" data-cp-save>حفظ إعدادات الظهور</button></div>' +
+      (saveFeedback.has(placementId(item.type, item.id)) ? '<p class="cp-card-feedback ' + (saveFeedback.get(placementId(item.type, item.id)).isError ? "is-error" : "is-success") + '" data-cp-card-feedback role="status" aria-live="polite">' + esc(saveFeedback.get(placementId(item.type, item.id)).message) + '</p>' : '<p class="cp-card-feedback" data-cp-card-feedback role="status" aria-live="polite" hidden></p>') +
       '</article>';
   }
 
@@ -314,9 +320,16 @@
       const checked = slot.querySelector("[data-cp-selected]")?.checked;
       if (!checked) return;
       const date = selector => slot.querySelector(selector)?.value || "";
+      const existing = placementsFor(type, id).find(row => row.placement_key === slot.dataset.cpSlot);
+      const orderInput = slot.querySelector("[data-cp-order]");
+      const enteredPosition = Number(orderInput?.value);
+      const sortOrder = orderInput?.dataset.cpOrderTouched === "true" &&
+        Number.isInteger(enteredPosition) && enteredPosition >= 1
+        ? enteredPosition - 1
+        : Number(existing?.sort_order) || 0;
       rows.push({
         placement_key: slot.dataset.cpSlot,
-        sort_order: Number(slot.querySelector("[data-cp-order]")?.value) || 0,
+        sort_order: sortOrder,
         is_active: !!slot.querySelector("[data-cp-active]")?.checked,
         starts_at: dateStart(date("[data-cp-start]")),
         ends_at: dateEnd(date("[data-cp-end]")),
@@ -327,23 +340,154 @@
     return { p_content_type: type, p_content_id: id, p_placements: rows };
   }
 
+  function placementItemPayload(type, id) {
+    return {
+      p_content_type: type,
+      p_content_id: String(id),
+      p_placements: placementsFor(type, id).map(row => ({
+        placement_key: row.placement_key,
+        sort_order: Number(row.sort_order) || 0,
+        is_active: row.is_active === true,
+        starts_at: row.starts_at || null,
+        ends_at: row.ends_at || null,
+        is_highlighted: row.is_highlighted === true,
+        highlight_until: row.highlight_until || null
+      }))
+    };
+  }
+
+  function buildOrganicSaveQueue(card, targetPayload) {
+    const type = targetPayload.p_content_type;
+    const id = String(targetPayload.p_content_id);
+    const field = TYPE_FIELD[type];
+    const targetKey = placementId(type, id);
+    const payloads = new Map([[targetKey, targetPayload]]);
+    const targetPlacements = new Map(targetPayload.p_placements.map(row => [row.placement_key, row]));
+    const changedSlots = [];
+
+    card.querySelectorAll("[data-cp-slot]").forEach(slot => {
+      const key = slot.dataset.cpSlot;
+      const selected = !!slot.querySelector("[data-cp-selected]")?.checked;
+      const current = placementsFor(type, id).find(row => row.placement_key === key);
+      const selectionChanged = selected !== !!current;
+      const orderInput = slot.querySelector("[data-cp-order]");
+      const orderTouched = orderInput?.dataset.cpOrderTouched === "true";
+      const slotRows = placements.filter(row => row.placement_key === key);
+      const currentPosition = current ? placementOrder.positionFor(slotRows, field, id) : null;
+      const enteredPosition = Number(orderInput?.value);
+      const orderChanged = orderTouched && enteredPosition !== currentPosition;
+
+      if (!selectionChanged && !orderChanged) return;
+      if (selected && orderTouched && (!Number.isInteger(enteredPosition) || enteredPosition < 1)) {
+        throw new Error("اكتب رقم ترتيب صحيحًا يبدأ من 1.");
+      }
+
+      let assignments;
+      if (selected) {
+        const desiredPosition = orderTouched && Number.isInteger(enteredPosition) && enteredPosition >= 1
+          ? enteredPosition
+          : currentPosition || slotRows.length + 1;
+        const targetRow = current || { [field]: id, sort_order: 0 };
+        assignments = placementOrder.moveToPosition(slotRows, field, id, desiredPosition, targetRow);
+      } else {
+        assignments = placementOrder.removeAndReindex(slotRows, field, id);
+      }
+
+      for (const assignment of assignments) {
+        const row = assignment.row;
+        const itemType = rowType(row);
+        const itemField = TYPE_FIELD[itemType];
+        if (!itemType || !itemField) continue;
+        const itemId = String(row[itemField]);
+
+        if (itemType === type && itemId === id) {
+          const targetPlacement = targetPlacements.get(key);
+          if (selected && targetPlacement) targetPlacement.sort_order = assignment.sort_order;
+          continue;
+        }
+
+        if ((Number(row.sort_order) || 0) === assignment.sort_order) continue;
+        const itemKey = placementId(itemType, itemId);
+        let itemPayload = payloads.get(itemKey);
+        if (!itemPayload) {
+          itemPayload = placementItemPayload(itemType, itemId);
+          payloads.set(itemKey, itemPayload);
+        }
+        const itemPlacement = itemPayload.p_placements.find(entry => entry.placement_key === key);
+        if (itemPlacement) itemPlacement.sort_order = assignment.sort_order;
+      }
+      changedSlots.push(key);
+    });
+
+    const entries = [...payloads.entries()];
+    const ordered = entries.filter(([key]) => key !== targetKey);
+    const target = entries.find(([key]) => key === targetKey);
+    if (target) ordered.push(target);
+    return {
+      payloads: ordered.map(([, payload]) => payload),
+      changedSlots
+    };
+  }
+
+  function setCardFeedback(card, message, isError = false) {
+    const node = card?.querySelector("[data-cp-card-feedback]");
+    if (!node) return;
+    node.hidden = !message;
+    node.textContent = message || "";
+    node.classList.toggle("is-error", !!isError);
+    node.classList.toggle("is-success", !!message && !isError);
+  }
+
   async function saveOrganic(button) {
     const card = button.closest("[data-cp-card]");
     if (!card) return;
-    const payload = organicPayload(card);
-    button.disabled = true;
-    setStatus("جارٍ حفظ أماكن ظهور «" + titleOf(organic.find(x => x.type === payload.p_content_type && String(x.id) === payload.p_content_id) || {}) + "»...");
+    const targetPayload = organicPayload(card);
+    const item = organic.find(row =>
+      row.type === targetPayload.p_content_type && String(row.id) === targetPayload.p_content_id
+    ) || {};
+    let queue;
     try {
-      await request("rpc/admin_save_content_placements", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Prefer: "return=representation" },
-        body: JSON.stringify(payload)
-      });
-      await loadAll();
-      setStatus("تم حفظ أماكن الظهور والترتيب والتمييز.");
+      queue = buildOrganicSaveQueue(card, targetPayload);
     } catch (error) {
-      setStatus(error.message || "تعذر حفظ أماكن الظهور.", true);
-    } finally { button.disabled = false; }
+      setCardFeedback(card, error.message || "راجع أرقام الترتيب.", true);
+      return;
+    }
+
+    button.disabled = true;
+    let savedCount = 0;
+    const total = queue.payloads.length;
+    setCardFeedback(card, "جارٍ حفظ الإعدادات وإعادة ترقيم المساحات التي تغيرت...");
+    setStatus("جارٍ حفظ «" + titleOf(item) + "» وتحديث ترتيب العناصر المتأثرة...");
+    try {
+      for (let offset = 0; offset < queue.payloads.length; offset += 5) {
+        const batch = queue.payloads.slice(offset, offset + 5);
+        const results = await Promise.allSettled(batch.map(payload => request("rpc/admin_save_content_placements", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+          body: JSON.stringify(payload)
+        })));
+        savedCount += results.filter(result => result.status === "fulfilled").length;
+        const failed = results.find(result => result.status === "rejected");
+        if (failed) {
+          const reason = failed.reason?.message || "تعذر حفظ أحد السجلات.";
+          throw new Error("تم حفظ " + savedCount + " من " + total + " سجلًا فقط. " + reason + " اضغط تحديث لإظهار الترتيب الحالي ثم أعد المحاولة.");
+        }
+      }
+
+      const message = queue.changedSlots.length
+        ? "تم الحفظ بنجاح، وإعادة ترقيم " + queue.changedSlots.map(key => ORGANIC_SLOTS[key]).join(" و") + " دون أرقام مكررة."
+        : "تم الحفظ بنجاح. لم يتم تغيير ترتيب المساحات.";
+      saveFeedback.set(placementId(targetPayload.p_content_type, targetPayload.p_content_id), { message, isError: false });
+      await loadAll();
+      setStatus(message);
+    } catch (error) {
+      const message = error.message || "تعذر حفظ أماكن الظهور والترتيب.";
+      saveFeedback.set(placementId(targetPayload.p_content_type, targetPayload.p_content_id), { message, isError: true });
+      try { await loadAll(); } catch { /* Keep the original save error visible. */ }
+      setStatus(message, true);
+    } finally {
+      button.disabled = false;
+    }
   }
 
   async function saveSupplier(button) {
@@ -400,6 +544,8 @@
   }
 
   document.addEventListener("change", event => {
+    const orderInput = event.target.closest("[data-cp-order]");
+    if (orderInput) orderInput.dataset.cpOrderTouched = "true";
     const selected = event.target.closest("[data-cp-selected]");
     if (selected) {
       const slot = selected.closest("[data-cp-slot]");
