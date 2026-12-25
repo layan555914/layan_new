@@ -43,8 +43,8 @@ async function mockAdminContent(page) {
     created_at: "2026-11-29T10:00:00Z", is_featured: false, featured_until: null
   }];
   const placements = [
-    { placement_key: "home_properties", property_offer_id: 1101, sort_order: 1, is_active: true, starts_at: null, ends_at: null, is_highlighted: false, highlight_until: null },
-    { placement_key: "home_properties", property_offer_id: 1102, sort_order: 1, is_active: true, starts_at: null, ends_at: null, is_highlighted: false, highlight_until: null },
+    { placement_key: "home_properties", property_offer_id: 1101, sort_order: 0, is_active: true, starts_at: null, ends_at: null, is_highlighted: false, highlight_until: null },
+    { placement_key: "home_properties", property_offer_id: 1102, sort_order: 0, is_active: true, starts_at: null, ends_at: null, is_highlighted: false, highlight_until: null },
     { placement_key: "featured_properties", property_offer_id: 1101, sort_order: 1, is_active: true, starts_at: null, ends_at: new Date(referenceNow - oneDay).toISOString(), is_highlighted: true, highlight_until: null },
     { placement_key: "offers", property_offer_id: 1101, sort_order: 2, is_active: true, starts_at: new Date(referenceNow + oneDay).toISOString(), ends_at: new Date(referenceNow + oneDay * 2).toISOString(), is_highlighted: false, highlight_until: null },
     { placement_key: "offers", property_offer_id: 1102, sort_order: 10, is_active: true, starts_at: null, ends_at: null, is_highlighted: false, highlight_until: null },
