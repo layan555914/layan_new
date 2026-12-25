@@ -41,7 +41,7 @@ const APP_SHELL = [
   "./assets/theme/directory-media.css?v=20261125-media-1",
   "./directory.css",
   "./directory.js?v=20261124-clean-public-copy-1",
-  "./content-placements.js?v=20261202-1",
+  "./content-placements.js?v=20261225-admin-order-stability-1",
   "./project.html",
   "./project.css?v=project-profile-v1-20261115",
   "./project.js?v=20261125-media-gallery-2",
