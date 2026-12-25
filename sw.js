@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v220-install-header-fit-20261221";
+const CACHE_NAME = "asyut-aqar-shell-v221-guest-intake-assets-20261225";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -14,7 +14,7 @@ const APP_SHELL = [
   "./admin-crm.css?v=20261121-1",
   "./admin-crm.js?v=20261121-1",
   "./admin-guest-intake.js?v=20261215-admin-guest-intake-live-counter-1",
-  "./admin-buyer-board.js?v=20261216-consent-review-2",
+  "./admin-buyer-board.js?v=20261223-exchange-purpose-1",
   "./admin-guest-intake.css?v=20261215-admin-guest-intake-live-counter-1",
   "./admin.js?v=20261203-property-video-details-1",
   "./admin-layout.js?v=20261201-guest-intake-refresh-1",
@@ -82,10 +82,12 @@ const APP_SHELL = [
   "./gubabase.js?v=20261207-guest-service-intake-1",
   "./gubabase.js?v=20261203-property-video-details-1",
   "./app.js?v=20261208-unified-header-install-1",
+  "./app.js?v=20261217-email-code-dialog-2",
   "./assets/theme/property-video-details.css?v=20261203-1",
   "./assets/theme/offer-submit-feedback.css?v=20261204-1",
   "./map.js",
   "./buyer.js?v=20261203-building-tower-1",
+  "./buyer.js?v=20261223-exchange-purpose-2",
   "./buyer-requests.js?v=20261201-consent-only-1",
   "./sponsor.js",
   "./home-how.js",
