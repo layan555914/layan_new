@@ -1,0 +1,151 @@
+/* ASYUT AQAR — refined typography from the “اعرض عقارك وابحث عن فرصتك” section to the page end.
+   Homepage-only visual polish. Keeps all copy, data, links, layout behaviour and actions intact. */
+
+body.page-home main > #free-launch,
+body.page-home main > #free-launch ~ section,
+body.page-home > .mobile-nav,
+body.page-home > footer.footer-pro {
+  font-family: "Readex Pro", "Alexandria", sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.page-home main > #free-launch :is(h2, h3, h4),
+body.page-home main > #free-launch ~ section :is(h2, h3, h4),
+body.page-home > footer.footer-pro :is(h2, h3, h4) {
+  font-family: "Alexandria", "Readex Pro", sans-serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+body.page-home main > #free-launch :is(h2, h3),
+body.page-home main > #free-launch ~ section :is(h2, h3),
+body.page-home > footer.footer-pro .fp-col h2 {
+  line-height: 1.45;
+}
+
+body.page-home main > #free-launch :is(h2, .ab-head h2, .hw-head h2) {
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 700;
+}
+
+body.page-home main > #free-launch ~ section :is(.ab-head h2, .hw-head h2, h2) {
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 700;
+}
+
+body.page-home main > #free-launch :is(h3, .ab-title),
+body.page-home main > #free-launch ~ section :is(h3, .ab-title) {
+  font-size: clamp(15px, 1.25vw, 17px);
+  font-weight: 700;
+}
+
+body.page-home main > #free-launch :is(p, small, li),
+body.page-home main > #free-launch ~ section :is(p, small, li),
+body.page-home > footer.footer-pro :is(p, li, a, small),
+body.page-home > .mobile-nav small {
+  font-family: "Readex Pro", "Alexandria", sans-serif;
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+body.page-home main > #free-launch .launch-campaign-copy > p,
+body.page-home main > #free-launch ~ section .ab-head > p,
+body.page-home main > #free-launch ~ section .hw-head > p {
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+
+body.page-home main > #free-launch :is(.launch-benefits strong, .launch-benefits span),
+body.page-home main > #free-launch ~ section :is(.ab-party strong, .ab-value strong, .hw-step h3) {
+  line-height: 1.65;
+}
+
+body.page-home main > #free-launch ~ section :is(.ab-party p, .ab-value p, .hw-step p, .hw-trust p) {
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+body.page-home main > #free-launch ~ section .ab-cta p {
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+
+body.page-home > footer.footer-pro .fp-brand small {
+  line-height: 1.45;
+}
+
+body.page-home > footer.footer-pro .fp-col h2 {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+body.page-home > footer.footer-pro p.fp-desc,
+body.page-home > footer.footer-pro .fp-col li,
+body.page-home > footer.footer-pro .fp-col li a,
+body.page-home > footer.footer-pro .fp-linkbtn,
+body.page-home > footer.footer-pro .fp-contact a,
+body.page-home > footer.footer-pro .fp-note,
+body.page-home > footer.footer-pro .site-credit {
+  font-size: 11.5px;
+  line-height: 1.75;
+}
+
+body.page-home > .mobile-nav a,
+body.page-home > .mobile-nav button {
+  line-height: 1.35;
+}
+
+@media (max-width: 760px) {
+  body.page-home main > #free-launch,
+  body.page-home main > #free-launch ~ section {
+    scroll-margin-top: 72px;
+  }
+
+  body.page-home main > #free-launch :is(h2, .ab-head h2, .hw-head h2),
+  body.page-home main > #free-launch ~ section :is(h2, .ab-head h2, .hw-head h2) {
+    font-size: 19px;
+    line-height: 1.45;
+  }
+
+  body.page-home main > #free-launch :is(h3, .ab-title),
+  body.page-home main > #free-launch ~ section :is(h3, .ab-title) {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  body.page-home main > #free-launch :is(p, small, li),
+  body.page-home main > #free-launch ~ section :is(p, small, li) {
+    font-size: 11.5px;
+    line-height: 1.75;
+  }
+
+  body.page-home main > #free-launch .launch-campaign-copy > p,
+  body.page-home main > #free-launch ~ section :is(.ab-head > p, .hw-head > p, .ab-cta p) {
+    font-size: 12px;
+  }
+
+  body.page-home > footer.footer-pro .fp-col h2 {
+    font-size: 13px;
+  }
+
+  body.page-home > footer.footer-pro :is(p.fp-desc, .fp-col li, .fp-col li a, .fp-linkbtn, .fp-contact a, .fp-note, .site-credit) {
+    font-size: 11px;
+  }
+
+  body.page-home > .mobile-nav small {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  body.page-home main > #free-launch :is(h2, .ab-head h2, .hw-head h2),
+  body.page-home main > #free-launch ~ section :is(h2, .ab-head h2, .hw-head h2) {
+    font-size: 18px;
+  }
+
+  body.page-home main > #free-launch :is(p, small, li),
+  body.page-home main > #free-launch ~ section :is(p, small, li) {
+    font-size: 11px;
+  }
+}
