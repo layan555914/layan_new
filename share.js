@@ -64,8 +64,9 @@
     button.id = "asyutPageShare";
     button.type = "button";
     button.className = "asyut-share-button";
-    button.textContent = "مشاركة الصفحة";
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg>';
     button.setAttribute("aria-label", "مشاركة هذه الصفحة");
+    button.title = "مشاركة الصفحة";
     button.addEventListener("click", () => share(getTitle(document.querySelector("main") || document.body), window.location.href));
     document.body.appendChild(button);
   }
@@ -124,7 +125,8 @@
     style.id = "asyutShareStyles";
     style.textContent = `
       .asyut-share-button,.asyut-item-share{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 15px;border:1px solid #C8963E;border-radius:10px;background:#102746;color:#fff;font:700 14px Tahoma,Arial,sans-serif;cursor:pointer;touch-action:manipulation}
-      .asyut-share-button{position:fixed;z-index:40;left:16px;bottom:16px;box-shadow:0 5px 18px #10274635}
+      .asyut-share-button{position:fixed;z-index:40;left:12px;bottom:12px;display:grid;place-items:center;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border:1px solid #D8B77D;border-radius:50%;background:#fff;color:#8A5A2B;box-shadow:0 3px 12px rgba(43,33,27,.16)}
+      .asyut-share-button svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
       .asyut-item-share{margin:10px 12px 12px}
       .asyut-item-share.asyut-facebook-share{border-color:#1877F2;background:#fff;color:#1769d2}
       .asyut-item-share.asyut-facebook-share svg{width:17px;height:17px;flex:none}
@@ -139,7 +141,7 @@
       .company-directory-card,.offer-card,.directory-card,.marketplace-listing-card,.listing-card{position:relative}
       #asyutShareStatus{position:fixed;z-index:100;right:50%;bottom:72px;transform:translateX(50%);max-width:calc(100% - 24px);padding:10px 16px;border-radius:9px;background:#102746;color:#fff;font:14px Tahoma,Arial,sans-serif;box-shadow:0 5px 18px #10274635}
       #asyutShareStatus[hidden]{display:none}
-      @media(max-width:600px){.asyut-share-button{left:12px;bottom:12px;min-height:46px}.asyut-item-share{width:calc(100% - 24px);margin:8px 12px 12px}}
+      @media(max-width:600px){.asyut-share-button{left:10px;bottom:10px;width:38px;height:38px;min-width:38px;min-height:38px}.asyut-item-share{width:calc(100% - 24px);margin:8px 12px 12px}}
       /* Listing Facebook share: show the actual blue Facebook mark, not the generic share glyph. */
       body .asyut-item-share.asyut-facebook-share {
         display: grid !important;
