@@ -45,8 +45,8 @@ function officialEntityLogo(website){
 function entityBrandMarkup(name,rawLogo,entity){
  const logo=safeUrl(rawLogo)||ENTITY_LOGO_ASSETS[entity?.id]||officialEntityLogo(entity?.website_url),label=String(name||"جهة").trim(),initial=label.slice(0,1)||"؟";
  return '<span class="aq-entity-brand" role="img" aria-label="شعار '+esc(label)+'">'+
-  (logo?'<img src="'+esc(logo)+'" alt="" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false">':"")+
-  '<span class="aq-entity-brand__fallback"'+(logo?" hidden":"")+'><strong>'+esc(initial)+'</strong><small>الشعار غير متاح</small></span></span>';
+  '<span class="aq-entity-brand__fallback" aria-hidden="true"><strong>'+esc(initial)+'</strong></span>'+
+  (logo?'<img src="'+esc(logo)+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">':"")+'</span>';
 }
 async function staticData(){
  const r=await fetch("./directory-public.json",{cache:"no-cache"});
