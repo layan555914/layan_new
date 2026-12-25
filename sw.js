@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v222-exchange-options-20261225";
+const CACHE_NAME = "asyut-aqar-shell-v223-admin-placement-reindex-20261225";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -9,8 +9,9 @@ const APP_SHELL = [
   "./property.css",
   "./property.js?v=20261203-property-video-details-1",
   "./admin.html",
-  "./admin-content-placements.js?v=20261202-1",
-  "./admin-content-placements.css?v=20261202-1",
+  "./admin-content-placement-order.js?v=20261225-auto-reindex-1",
+  "./admin-content-placements.js?v=20261225-auto-reindex-1",
+  "./admin-content-placements.css?v=20261225-auto-reindex-1",
   "./admin-crm.css?v=20261121-1",
   "./admin-crm.js?v=20261121-1",
   "./admin-guest-intake.js?v=20261215-admin-guest-intake-live-counter-1",
@@ -40,7 +41,7 @@ const APP_SHELL = [
   "./assets/theme/directory-media.css?v=20261125-media-1",
   "./directory.css",
   "./directory.js?v=20261124-clean-public-copy-1",
-  "./content-placements.js?v=20261202-1",
+  "./content-placements.js?v=20261225-admin-order-stability-1",
   "./project.html",
   "./project.css?v=project-profile-v1-20261115",
   "./project.js?v=20261125-media-gallery-2",

@@ -11,6 +11,7 @@ const companyPlacementRead = read("supabase/migrations/20261202184500_admin_comp
 const helper = read("content-placements.js");
 const adminHtml = read("admin.html");
 const adminJs = read("admin-content-placements.js");
+const adminOrder = read("admin-content-placement-order.js");
 const adminCss = read("admin-content-placements.css");
 const workflow = read(".github/workflows/validate-static.yml");
 
@@ -57,8 +58,8 @@ assert.doesNotMatch(migration, /create table[^;]*(supplier_ads|platform_sponsors
 
 assert.ok(adminHtml.includes('id="secContentPlacements"'), "unified content workspace must be inside the admin published view");
 assert.ok(adminHtml.includes('id="contentPlacementsList"'), "admin content list must be wired");
-assert.ok(adminHtml.includes("admin-content-placements.js?v=20261202-2"), "admin content JS must be wired");
-assert.ok(adminHtml.includes("admin-content-placements.css?v=20261202-1"), "admin content CSS must be wired");
+assert.ok(adminHtml.includes("admin-content-placements.js?v=20261225-auto-reindex-1"), "admin content JS must be wired");
+assert.ok(adminHtml.includes("admin-content-placements.css?v=20261225-auto-reindex-1"), "admin content CSS must be wired");
 assert.ok(companyPlacementRead.includes("create or replace function private.layan_admin_company_profiles_for_placements"), "elevated company placement reader must stay in the private schema");
 assert.ok(companyPlacementRead.includes("create or replace function public.layan_admin_company_profiles_for_placements"), "company placement reads must expose a public RPC facade");
 assert.ok(companyPlacementRead.includes("security definer") && companyPlacementRead.includes("security invoker"), "private helper must be SECURITY DEFINER and public facade SECURITY INVOKER");
@@ -82,7 +83,7 @@ assert.ok(adminCss.includes("@media(max-width:520px)"), "admin workspace must ha
 assert.doesNotMatch(adminJs, /service_role|SUPABASE_SERVICE_ROLE/i, "admin browser code must not use service-role credentials");
 
 for (const page of ["index.html", "offers.html", "marketplace.html", "companies.html", "directory.html", "featured.html"]) {
-  assert.ok(read(page).includes("content-placements.js?v=20261202-1"), page + " must load public placement ordering");
+  assert.ok(read(page).includes("content-placements.js?v=20261225-admin-order-stability-1"), page + " must load public placement ordering");
 }
 const app = read("app.js");
 const marketplace = read("marketplace.js");
@@ -99,14 +100,18 @@ assert.ok(directory.includes('sortRows("directory_projects","directory_project",
 assert.ok(directory.includes('sortRows("directory_areas","directory_area",d.areas)'), "area order must be admin-controlled");
 assert.ok(directory.includes('sortRows("directory_opportunities","directory_opportunity",d.opportunities)'), "opportunity order must be admin-controlled");
 assert.ok(featuredPageSource.includes('featuredRows("featured_properties", "property_offer", candidates)'), "featured property page must use the dedicated placement");
+assert.ok(helper.includes("placementPositions") && helper.includes("placementIndex"),
+  "public placement consumers must use the same deterministic tie ordering as admin");
 assert.ok(featuredPageSource.includes('featuredRows("featured_services", "marketplace_listing", candidates)'), "featured services page must use the dedicated placement");
 assert.doesNotMatch(featuredPageSource, /SERVICE_CATEGORIES/, "all approved service categories must be eligible for admin featured placement");
 assert.ok(featuredHtml.includes("./featured.js?v=20261215-compact-badge-1"), "featured page must load the refreshed featured-card script after badge changes");
 const sw = read("sw.js");
-assert.ok(sw.includes("asyut-aqar-shell-v222-exchange-options-20261225") &&
+assert.ok(sw.includes("asyut-aqar-shell-v223-admin-placement-reindex-20261225") &&
   sw.includes("./admin-guest-intake.js?v=20261215-admin-guest-intake-live-counter-1"),
   "service worker cache must retain guest service intake assets in the refreshed PWA shell");
-assert.ok(sw.includes("content-placements.js?v=20261202-1"), "public placement helper must be cached");
+assert.ok(sw.includes("content-placements.js?v=20261225-admin-order-stability-1") &&
+  sw.includes("admin-content-placement-order.js?v=20261225-auto-reindex-1"),
+  "public and admin placement ordering helpers must be cached");
 
 const rowsBySlot = {
   home_properties: [
@@ -197,5 +202,48 @@ assert.ok(pwaSource.includes("install-app.css?v=20261221-install-left-1") &&
   sw.includes("app-install-nav.css?v=20261221-install-left-1") &&
   sw.includes("install-app.css?v=20261221-install-left-1"),
   "The refreshed install alignment styles must be loaded and included in the PWA shell.");
+
+
+const orderContext = { window: {} };
+vm.runInNewContext(adminOrder, orderContext, { timeout: 1000 });
+const orderApi = orderContext.window.AsyutContentPlacementOrder;
+assert.ok(orderApi, "admin placement order helper must expose its pure ordering API");
+const duplicateRanks = [
+  { property_offer_id: 101, sort_order: 0 },
+  { property_offer_id: 102, sort_order: 0 },
+  { property_offer_id: 103, sort_order: 4 }
+];
+assert.equal(orderApi.positionFor(duplicateRanks, "property_offer_id", 102), 2,
+  "duplicate stored ranks must be shown as unique stable one-based positions");
+const movedRanks = orderApi.moveToPosition(duplicateRanks, "property_offer_id", 103, 1);
+assert.deepEqual(Array.from(movedRanks, item => item.row.property_offer_id), [103, 101, 102],
+  "moving a property to position one must shift all other properties down");
+assert.deepEqual(Array.from(movedRanks, item => item.sort_order), [0, 1, 2],
+  "a moved placement slot must be resequenced without duplicate stored order values");
+const removedRanks = orderApi.removeAndReindex(duplicateRanks, "property_offer_id", 101);
+assert.deepEqual(Array.from(removedRanks, item => item.row.property_offer_id), [102, 103],
+  "removing a property from a slot must close the numbering gap");
+assert.deepEqual(Array.from(removedRanks, item => item.sort_order), [0, 1],
+  "remaining placements must be resequenced consecutively after removal");
+
+assert.ok(adminJs.includes("organicPlacementRows") &&
+  adminJs.includes("organic.some(item") &&
+  adminJs.includes(": (currentPosition || 1)"),
+  "the admin editor must ignore unpublished orphan rows and default newly selected slots to position one");
+
+assert.ok(adminJs.includes("buildOrganicSaveQueue") &&
+  adminJs.includes("placementOrder.moveToPosition") &&
+  adminJs.includes("placementOrder.removeAndReindex"),
+  "admin placement saves must automatically shift and reindex affected items");
+assert.ok(adminJs.includes("Promise.allSettled(batch.map") &&
+  adminJs.includes("data-cp-card-feedback") &&
+  adminJs.includes("تم الحفظ بنجاح"),
+  "admin placement saves must report progress and final result beside the edited card");
+assert.ok(adminHtml.includes("admin-content-placement-order.js?v=20261225-auto-reindex-1") &&
+  adminHtml.includes("admin-content-placements.js?v=20261225-auto-reindex-1"),
+  "admin page must load the ordered-position helper before the refreshed editor");
+assert.ok(adminCss.includes(".cp-card-feedback.is-success") &&
+  adminCss.includes(".cp-card-feedback.is-error"),
+  "inline save feedback must have visible success and error states");
 
 console.log("Unified content placement contracts passed.");

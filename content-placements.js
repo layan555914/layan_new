@@ -42,7 +42,7 @@
     const request = (async () => {
       const query = "content_placements?select=" + encodeURIComponent(SELECT) +
         "&placement_key=eq." + encodeURIComponent(slot) +
-        "&order=sort_order.asc";
+        "&order=sort_order.asc,property_offer_id.asc,marketplace_listing_id.asc,company_profile_id.asc,directory_entity_id.asc,directory_project_id.asc,directory_area_id.asc,directory_opportunity_id.asc";
       const response = await fetch(base + "/rest/v1/" + query, {
         headers: { apikey: key, Authorization: "Bearer " + key, Accept: "application/json" }
       });
@@ -97,13 +97,15 @@
     const placements = await load(placementKey);
     if (!placements) return rows;
     const map = new Map(placements.map(row => [placementIdentity(row), row]));
+    const placementPositions = new Map(placements.map((row, index) => [placementIdentity(row), index]));
     const original = new Map(rows.map((row, index) => [String(getId(row)), index]));
     return rows.map(row => {
-      const placement = map.get(identity(contentType, getId(row)));
-      return { row: decorate(row, placement, placementKey), placement, index: original.get(String(getId(row))) ?? 0 };
+      const itemIdentity = identity(contentType, getId(row));
+      const placement = map.get(itemIdentity);
+      return { row: decorate(row, placement, placementKey), placement, placementIndex: placementPositions.get(itemIdentity) ?? Number.MAX_SAFE_INTEGER, index: original.get(String(getId(row))) ?? 0 };
     }).filter(entry => !entry.placement || isCurrent(entry.placement))
       .sort((a, b) => {
-        if (a.placement && b.placement) return Number(a.placement.sort_order) - Number(b.placement.sort_order) || a.index - b.index;
+        if (a.placement && b.placement) return Number(a.placement.sort_order) - Number(b.placement.sort_order) || a.placementIndex - b.placementIndex || a.index - b.index;
         if (a.placement) return -1;
         if (b.placement) return 1;
         return a.index - b.index;
@@ -115,13 +117,15 @@
     const placements = await load(placementKey);
     if (!placements) return rows;
     const map = new Map(placements.map(row => [placementIdentity(row), row]));
+    const placementPositions = new Map(placements.map((row, index) => [placementIdentity(row), index]));
     return rows.map((row, index) => {
       const type = getType(row);
-      const placement = map.get(identity(type, getId(row)));
-      return { row: decorate(row, placement, placementKey), placement, index };
+      const itemIdentity = identity(type, getId(row));
+      const placement = map.get(itemIdentity);
+      return { row: decorate(row, placement, placementKey), placement, placementIndex: placementPositions.get(itemIdentity) ?? Number.MAX_SAFE_INTEGER, index };
     }).filter(entry => !entry.placement || isCurrent(entry.placement))
       .sort((a, b) => {
-        if (a.placement && b.placement) return Number(a.placement.sort_order) - Number(b.placement.sort_order) || a.index - b.index;
+        if (a.placement && b.placement) return Number(a.placement.sort_order) - Number(b.placement.sort_order) || a.placementIndex - b.placementIndex || a.index - b.index;
         if (a.placement) return -1;
         if (b.placement) return 1;
         return a.index - b.index;
@@ -133,12 +137,14 @@
     const placements = cacheValues.get(String(placementKey || "").trim());
     if (!Array.isArray(placements)) return rows;
     const map = new Map(placements.map(row => [placementIdentity(row), row]));
+    const placementPositions = new Map(placements.map((row, index) => [placementIdentity(row), index]));
     return rows.map((row, index) => {
-      const placement = map.get(identity(getType(row), getId(row)));
-      return { row: decorate(row, placement, placementKey), placement, index };
+      const itemIdentity = identity(getType(row), getId(row));
+      const placement = map.get(itemIdentity);
+      return { row: decorate(row, placement, placementKey), placement, placementIndex: placementPositions.get(itemIdentity) ?? Number.MAX_SAFE_INTEGER, index };
     }).filter(entry => !entry.placement || isCurrent(entry.placement))
       .sort((a, b) => {
-        if (a.placement && b.placement) return Number(a.placement.sort_order) - Number(b.placement.sort_order) || a.index - b.index;
+        if (a.placement && b.placement) return Number(a.placement.sort_order) - Number(b.placement.sort_order) || a.placementIndex - b.placementIndex || a.index - b.index;
         if (a.placement) return -1;
         if (b.placement) return 1;
         return a.index - b.index;
@@ -151,11 +157,13 @@
     if (!placements) return rows.filter(row => row.is_featured === true &&
       (!row.featured_until || Date.parse(row.featured_until) > Date.now()));
     const map = new Map(placements.map(row => [placementIdentity(row), row]));
+    const placementPositions = new Map(placements.map((row, index) => [placementIdentity(row), index]));
     return rows.map((row, index) => {
-      const placement = map.get(identity(contentType, getId(row)));
-      return { row, placement, index };
+      const itemIdentity = identity(contentType, getId(row));
+      const placement = map.get(itemIdentity);
+      return { row, placement, placementIndex: placementPositions.get(itemIdentity) ?? Number.MAX_SAFE_INTEGER, index };
     }).filter(entry => entry.placement && isCurrent(entry.placement))
-      .sort((a, b) => Number(a.placement.sort_order) - Number(b.placement.sort_order) || a.index - b.index)
+      .sort((a, b) => Number(a.placement.sort_order) - Number(b.placement.sort_order) || a.placementIndex - b.placementIndex || a.index - b.index)
       .map(entry => decorate(entry.row, entry.placement, placementKey));
   }
 
