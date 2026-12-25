@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 
 const read = path => readFile(new URL("../../" + path, import.meta.url), "utf8");
-const [migration, boardMigration, autoPublishMigration, consentMigration, buildingMigration, edge, client, app, buyer, offers, index, requests, buyerBoard, buyerBoardClient, admin, adminBoard, adminHtml, config, sw, serviceMigration, marketplaceScript, adminGuestCss] = await Promise.all([
+const [migration, boardMigration, autoPublishMigration, consentMigration, buildingMigration, edge, client, app, buyer, offers, index, requests, buyerBoard, buyerBoardClient, admin, adminBoard, adminHtml, config, sw, serviceMigration, marketplaceScript, adminGuestCss, listingForm] = await Promise.all([
   read("supabase/migrations/20261123130000_secure_guest_intake.sql"),
   read("supabase/migrations/20261129205655_public_buyer_requests_board.sql"),
   read("supabase/migrations/20261130130000_auto_publish_private_buyer_requests.sql"),
@@ -26,6 +26,7 @@ const [migration, boardMigration, autoPublishMigration, consentMigration, buildi
   read("supabase/migrations/20261207134900_guest_service_intake.sql"),
   read("marketplace.js"),
   read("admin-guest-intake.css"),
+  read("listing-form.js"),
 ]);
 
 assert.ok(edge.includes('["بيع", "إيجار", "تنازل", "استبدال"].includes(String(p.listing_purpose))'),
@@ -187,6 +188,18 @@ assert.ok(offers.includes("gubabase.js?v=20261203-property-video-details-1") &&
   sw.includes("./buyer.js?v=20261203-building-tower-1") &&
   sw.includes("./buyer.js?v=20261223-exchange-purpose-2"),
   "Each active property page script version must also be present in the PWA offline shell.");
+assert.ok(index.includes('<option value="استبدال">استبدال</option>') &&
+  offers.includes('<option value="استبدال">استبدال</option>') &&
+  listingForm.includes('selected === "استبدال" ? exchangeFields') &&
+  index.includes("listing-form.js?v=20261225-exchange-options-1") &&
+  offers.includes("listing-form.js?v=20261225-exchange-options-1") &&
+  sw.includes("./listing-form.js?v=20261225-exchange-options-1"),
+  "The owner listing flow must expose exchange and load its refreshed form controller in both public entry points and the PWA shell.");
+assert.ok(buyer.includes('<option value="استبدال">استبدال</option>') &&
+  buyer.includes('wantedPurpose==="استبدال"') &&
+  offers.includes("buyer.js?v=20261223-exchange-purpose-2") &&
+  requests.includes("buyer.js?v=20261223-exchange-purpose-2"),
+  "The buyer request flow must expose exchange and filter matching offers by exchange purpose.");
 
 
 const [pwa, marketplace, area, featured, priceGuide, propertyTemplate, installPages] = await Promise.all([
