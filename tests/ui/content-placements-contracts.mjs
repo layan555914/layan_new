@@ -58,8 +58,8 @@ assert.doesNotMatch(migration, /create table[^;]*(supplier_ads|platform_sponsors
 
 assert.ok(adminHtml.includes('id="secContentPlacements"'), "unified content workspace must be inside the admin published view");
 assert.ok(adminHtml.includes('id="contentPlacementsList"'), "admin content list must be wired");
-assert.ok(adminHtml.includes("admin-content-placements.js?v=20261202-2"), "admin content JS must be wired");
-assert.ok(adminHtml.includes("admin-content-placements.css?v=20261202-1"), "admin content CSS must be wired");
+assert.ok(adminHtml.includes("admin-content-placements.js?v=20261225-auto-reindex-1"), "admin content JS must be wired");
+assert.ok(adminHtml.includes("admin-content-placements.css?v=20261225-auto-reindex-1"), "admin content CSS must be wired");
 assert.ok(companyPlacementRead.includes("create or replace function private.layan_admin_company_profiles_for_placements"), "elevated company placement reader must stay in the private schema");
 assert.ok(companyPlacementRead.includes("create or replace function public.layan_admin_company_profiles_for_placements"), "company placement reads must expose a public RPC facade");
 assert.ok(companyPlacementRead.includes("security definer") && companyPlacementRead.includes("security invoker"), "private helper must be SECURITY DEFINER and public facade SECURITY INVOKER");
