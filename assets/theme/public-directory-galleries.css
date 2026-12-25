@@ -1,0 +1,137 @@
+/* ASYUT AQAR — Public company and project photo galleries */
+.company-profile-page .company-gallery,
+.project-profile-page .directory-media-gallery .directory-media-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 14px;
+  margin-top: 15px;
+}
+.company-profile-page .company-gallery > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  padding: 6px;
+  border: 1px solid #eadfD2;
+  border-radius: 13px;
+  background: #f8f4ee;
+  box-shadow: 0 4px 14px rgba(72, 48, 31, .06);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.company-profile-page .directory-media-gallery {
+  padding: clamp(16px, 2.5vw, 23px);
+  border: 1px solid #eadfD2;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fff 0%, #fffdf9 100%);
+  box-shadow: 0 5px 18px rgba(72, 48, 31, .045);
+}
+.company-profile-page .directory-media-gallery h2 {
+  margin: 0 0 8px;
+  color: #493426;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.65;
+}
+.company-profile-page .directory-media-gallery .company-gallery {
+  margin-top: 13px;
+}
+.project-profile-page .directory-media-gallery {
+  overflow: hidden;
+}
+.project-profile-page .directory-media-gallery .directory-media-grid {
+  margin-top: 14px;
+}
+.project-profile-page .directory-media-gallery .directory-media-grid figure {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #eadfD2;
+  border-radius: 13px;
+  background: #fffdf9;
+  box-shadow: 0 4px 14px rgba(72, 48, 31, .055);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.project-profile-page .directory-media-gallery .directory-media-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  padding: 6px;
+  border-radius: 0;
+  background: #f8f4ee;
+}
+.project-profile-page .directory-media-gallery .directory-media-grid figcaption {
+  min-height: 42px;
+  padding: 9px 11px;
+  border-top: 1px solid #efe5d9;
+  color: #756452;
+  font-size: 11px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.company-profile-page .company-gallery > img:focus-visible,
+.project-profile-page .directory-media-gallery .directory-media-grid figure:focus-within {
+  outline: 3px solid rgba(184, 132, 74, .3);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .company-profile-page .company-gallery > img:hover,
+  .project-profile-page .directory-media-gallery .directory-media-grid figure:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(72, 48, 31, .1);
+  }
+}
+@media (max-width: 800px) {
+  .company-profile-page .company-gallery,
+  .project-profile-page .directory-media-gallery .directory-media-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+}
+@media (max-width: 560px) {
+  .company-profile-page .company-gallery,
+  .project-profile-page .directory-media-gallery .directory-media-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 11px;
+  }
+  .company-profile-page .company-gallery > img,
+  .project-profile-page .directory-media-gallery .directory-media-grid img {
+    padding: 4px;
+    border-radius: 10px;
+  }
+  .company-profile-page .directory-media-gallery {
+    padding: 14px;
+    border-radius: 13px;
+  }
+  .company-profile-page .directory-media-gallery h2 {
+    font-size: 16px;
+  }
+  .project-profile-page .directory-media-gallery .directory-media-grid figure {
+    border-radius: 10px;
+  }
+  .project-profile-page .directory-media-gallery .directory-media-grid figcaption {
+    min-height: 38px;
+    padding: 7px 8px;
+    font-size: 10px;
+  }
+}
+@media (max-width: 360px) {
+  .company-profile-page .company-gallery,
+  .project-profile-page .directory-media-gallery .directory-media-grid {
+    gap: 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .company-profile-page .company-gallery > img,
+  .project-profile-page .directory-media-gallery .directory-media-grid figure {
+    transition: none;
+  }
+}
