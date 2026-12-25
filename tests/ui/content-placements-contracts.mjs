@@ -226,6 +226,11 @@ assert.deepEqual(Array.from(removedRanks, item => item.row.property_offer_id), [
 assert.deepEqual(Array.from(removedRanks, item => item.sort_order), [0, 1],
   "remaining placements must be resequenced consecutively after removal");
 
+assert.ok(adminJs.includes("organicPlacementRows") &&
+  adminJs.includes("organic.some(item") &&
+  adminJs.includes(": (currentPosition || 1)"),
+  "the admin editor must ignore unpublished orphan rows and default newly selected slots to position one");
+
 assert.ok(adminJs.includes("buildOrganicSaveQueue") &&
   adminJs.includes("placementOrder.moveToPosition") &&
   adminJs.includes("placementOrder.removeAndReindex"),
