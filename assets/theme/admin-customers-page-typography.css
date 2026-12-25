@@ -1,0 +1,83 @@
+/* ASYUT AQAR — customer accounts admin typography
+   Scoped to the customer/accounts view; no workflow or data changes. */
+.adm-view[data-view-panel="customers"] .adm-view-head h1 {
+  font-size: clamp(22px, 2.2vw, 28px);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.adm-view[data-view-panel="customers"] .adm-view-head p,
+.adm-view[data-view-panel="customers"] .admin-empty {
+  font-size: 13px;
+  line-height: 1.9;
+}
+.adm-view[data-view-panel="customers"] .adm-card summary {
+  font-size: 15px;
+  line-height: 1.7;
+}
+.adm-view[data-view-panel="customers"] .admin-tabpanel {
+  font-size: 13px;
+  line-height: 1.75;
+}
+.adm-view[data-view-panel="customers"] .admin-tabpanel input,
+.adm-view[data-view-panel="customers"] .admin-tabpanel select {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.adm-view[data-view-panel="customers"] .admin-tabpanel .btn,
+.adm-view[data-view-panel="customers"] .admin-tabpanel button {
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.adm-view[data-view-panel="customers"] .admin-tabpanel .admin-pill {
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.adm-view[data-view-panel="customers"] .admin-table {
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.adm-view[data-view-panel="customers"] .admin-table th {
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.adm-view[data-view-panel="customers"] .admin-table td {
+  line-height: 1.75;
+}
+.adm-view[data-view-panel="customers"] .admin-actions-cell button {
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.adm-view[data-view-panel="customers"] .admin-profile {
+  font-size: 12.5px;
+  line-height: 1.85;
+}
+.adm-view[data-view-panel="customers"] .admin-profile h3 {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.adm-view[data-view-panel="customers"] .admin-profile .admin-kpis strong {
+  font-size: 20px;
+  line-height: 1.4;
+}
+.adm-view[data-view-panel="customers"] .admin-profile .admin-kpis span,
+.adm-view[data-view-panel="customers"] .admin-profile .admin-list {
+  font-size: 12px;
+  line-height: 1.8;
+}
+.adm-view[data-view-panel="customers"] #adminUsers table {
+  font-size: 12.5px !important;
+  line-height: 1.75;
+}
+.adm-view[data-view-panel="customers"] #adminUsers th {
+  font-size: 12px;
+  line-height: 1.6;
+}
+@media (max-width: 640px) {
+  .adm-view[data-view-panel="customers"] .adm-view-head h1 { font-size: 22px; }
+  .adm-view[data-view-panel="customers"] .adm-view-head p { font-size: 12.5px; }
+  .adm-view[data-view-panel="customers"] .admin-table { font-size: 12px; }
+  .adm-view[data-view-panel="customers"] .admin-table th { font-size: 11.5px; }
+  .adm-view[data-view-panel="customers"] .admin-profile h3 { font-size: 15px; }
+  .adm-view[data-view-panel="customers"] .admin-profile .admin-kpis strong { font-size: 18px; }
+}
