@@ -242,3 +242,26 @@ body.directory-page .directory-card > .asyut-item-share > svg {
   stroke-linecap: round !important;
   stroke-linejoin: round !important;
 }
+
+
+/* Smaller directory company monograms: keep the company name as the focal point. */
+body.directory-page .directory-card-head .aq-entity-brand {
+  flex: 0 0 57px;
+  width: 57px;
+  height: 57px;
+  min-width: 57px;
+}
+body.directory-page .directory-card-head .aq-entity-brand__fallback strong {
+  font-size: 23px;
+}
+body.directory-page .directory-card-head .aq-entity-brand > img {
+  padding: 6px;
+}
+@media (max-width: 520px) {
+  body.directory-page .directory-card-head .aq-entity-brand {
+    flex-basis: 54px;
+    width: 54px;
+    height: 54px;
+    min-width: 54px;
+  }
+}
