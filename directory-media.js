@@ -374,9 +374,9 @@
       if (!Array.isArray(entityRows) || !Array.isArray(projectRows)) throw new Error("Invalid approved media response");
       const rowsByKey = new Map(missing.map(record => [record.kind + ":" + record.id, []]));
       [...entityRows, ...projectRows].forEach(row => {
-        const cacheKey = row.directory_entity_id
-          ? "entities:" + String(row.directory_entity_id)
-          : "projects:" + String(row.project_id || "");
+        const cacheKey = row.project_id
+          ? "projects:" + String(row.project_id)
+          : "entities:" + String(row.directory_entity_id || "");
         if (rowsByKey.has(cacheKey) && row.storage_path) rowsByKey.get(cacheKey).push(row);
       });
       const tasks = [];
