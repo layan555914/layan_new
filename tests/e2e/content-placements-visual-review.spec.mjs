@@ -6,7 +6,7 @@ const SUPABASE = "https://wisnmlbefdrkcbbqvdlg.supabase.co";
 const ADMIN_ID = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
 
 async function mockAdminContent(page) {
-  const mockState = { companyRpcReads: 0, directCompanyReads: 0 };
+  const mockState = { companyRpcReads: 0, directCompanyReads: 0, saveCalls: [] };
   const referenceNow = await page.evaluate(() => Date.now());
   const oneDay = 24 * 60 * 60 * 1000;
   const company = [{
@@ -25,11 +25,18 @@ async function mockAdminContent(page) {
     contentType: "application/json",
     body: JSON.stringify(body)
   });
-  const property = [{
-    id: 1101, title: "شقة للبيع في الهلالي – أسيوط", city: "مدينة أسيوط",
-    area: "الهلالي", status: "available", created_at: "2026-11-30T10:00:00Z",
-    is_featured: false, featured_until: null
-  }];
+  const property = [
+    {
+      id: 1101, title: "شقة للبيع في الهلالي – أسيوط", city: "مدينة أسيوط",
+      area: "الهلالي", status: "available", created_at: "2026-11-30T10:00:00Z",
+      is_featured: false, featured_until: null
+    },
+    {
+      id: 1102, title: "شقة للبيع في الجمهورية – أسيوط", city: "مدينة أسيوط",
+      area: "الجمهورية", status: "available", created_at: "2026-11-29T10:00:00Z",
+      is_featured: false, featured_until: null
+    }
+  ];
   const service = [{
     id: 2101, title: "خدمات تشطيب ودهانات", category: "تشطيبات",
     city: "أسيوط", area: "الهلالي", status: "approved",
@@ -37,8 +44,10 @@ async function mockAdminContent(page) {
   }];
   const placements = [
     { placement_key: "home_properties", property_offer_id: 1101, sort_order: 1, is_active: true, starts_at: null, ends_at: null, is_highlighted: false, highlight_until: null },
+    { placement_key: "home_properties", property_offer_id: 1102, sort_order: 1, is_active: true, starts_at: null, ends_at: null, is_highlighted: false, highlight_until: null },
     { placement_key: "featured_properties", property_offer_id: 1101, sort_order: 1, is_active: true, starts_at: null, ends_at: new Date(referenceNow - oneDay).toISOString(), is_highlighted: true, highlight_until: null },
-    { placement_key: "offers", property_offer_id: 1101, sort_order: 2, is_active: true, starts_at: new Date(referenceNow + oneDay).toISOString(), ends_at: null, is_highlighted: false, highlight_until: null },
+    { placement_key: "offers", property_offer_id: 1101, sort_order: 2, is_active: true, starts_at: new Date(referenceNow + oneDay).toISOString(), ends_at: new Date(referenceNow + oneDay * 2).toISOString(), is_highlighted: false, highlight_until: null },
+    { placement_key: "offers", property_offer_id: 1102, sort_order: 10, is_active: true, starts_at: null, ends_at: null, is_highlighted: false, highlight_until: null },
     { placement_key: "marketplace", marketplace_listing_id: 2101, sort_order: 2, is_active: true, starts_at: null, ends_at: null, is_highlighted: false, highlight_until: null },
     { placement_key: "featured_services", marketplace_listing_id: 2101, sort_order: 1, is_active: true, starts_at: null, ends_at: null, is_highlighted: true, highlight_until: null },
     { placement_key: "company_directory", company_profile_id: "company-1", sort_order: 1, is_active: true, starts_at: null, ends_at: null, is_highlighted: false, highlight_until: null },
@@ -72,6 +81,31 @@ async function mockAdminContent(page) {
       if (rpc === "layan_admin_company_profiles_for_placements") {
         mockState.companyRpcReads += 1;
         return reply(route, company);
+      }
+      if (rpc === "admin_save_content_placements") {
+        const payload = req.postDataJSON();
+        const field = {
+          property_offer: "property_offer_id",
+          marketplace_listing: "marketplace_listing_id",
+          company_profile: "company_profile_id",
+          directory_entity: "directory_entity_id",
+          directory_project: "directory_project_id",
+          directory_area: "directory_area_id",
+          directory_opportunity: "directory_opportunity_id"
+        }[payload.p_content_type];
+        mockState.saveCalls.push(payload);
+        placements.forEach(row => {
+          if (String(row[field]) === String(payload.p_content_id)) row.is_active = false;
+        });
+        for (const item of payload.p_placements) {
+          let row = placements.find(candidate =>
+            String(candidate[field]) === String(payload.p_content_id) &&
+            candidate.placement_key === item.placement_key
+          );
+          if (row) Object.assign(row, item);
+          else placements.push({ [field]: payload.p_content_id, ...item });
+        }
+        return reply(route, 1);
       }
       return reply(route, []);
     }
@@ -123,12 +157,30 @@ test("capture unified content-control admin screen for visual review", async ({ 
   await page.locator("[data-view='published']").click();
   await expect(page.locator("#secContentPlacements")).toBeVisible();
   await expect(page.locator("#contentPlacementsStatus")).toContainText("تم تحميل المحتوى المنشور");
-  await expect(page.locator("#contentPlacementsList [data-cp-card]")).toHaveCount(7);
+  await expect(page.locator("#contentPlacementsList [data-cp-card]")).toHaveCount(8);
   await expect(page.locator("#contentPlacementsList [data-cp-supplier]")).toHaveCount(1);
   await expect(page.locator("#contentPlacementsList [data-cp-sponsor]")).toHaveCount(1);
   await expect.poll(() => mockState.companyRpcReads).toBeGreaterThan(0);
   expect(mockState.directCompanyReads).toBe(0);
-  await expect(page.locator("#contentPlacementsSummary > div").nth(3).locator("strong")).toHaveText("5");
+  await expect(page.locator("#contentPlacementsSummary > div").nth(3).locator("strong")).toHaveText("7");
+
+  const homeOrder1101 = page.locator('[data-cp-card][data-id="1101"] [data-cp-slot="home_properties"] [data-cp-order]');
+  const homeOrder1102 = page.locator('[data-cp-card][data-id="1102"] [data-cp-slot="home_properties"] [data-cp-order]');
+  const offersOrder1101 = page.locator('[data-cp-card][data-id="1101"] [data-cp-slot="offers"] [data-cp-order]');
+  const offersOrder1102 = page.locator('[data-cp-card][data-id="1102"] [data-cp-slot="offers"] [data-cp-order]');
+  await expect(homeOrder1101).toHaveValue("1");
+  await expect(homeOrder1102).toHaveValue("2");
+  await expect(offersOrder1101).toHaveValue("1");
+  await expect(offersOrder1102).toHaveValue("2");
+
+  await homeOrder1102.fill("1");
+  await page.locator('[data-cp-card][data-id="1102"] [data-cp-save]').click();
+  await expect.poll(() => mockState.saveCalls.length).toBe(2);
+  await expect(page.locator('[data-cp-card][data-id="1102"] [data-cp-card-feedback]')).toContainText("تم الحفظ بنجاح");
+  await expect(page.locator('[data-cp-card][data-id="1102"] [data-cp-slot="home_properties"] [data-cp-order]')).toHaveValue("1");
+  await expect(page.locator('[data-cp-card][data-id="1101"] [data-cp-slot="home_properties"] [data-cp-order]')).toHaveValue("2");
+  await expect(page.locator('[data-cp-card][data-id="1101"] [data-cp-slot="offers"] [data-cp-order]')).toHaveValue("1");
+  await expect(page.locator('[data-cp-card][data-id="1102"] [data-cp-slot="offers"] [data-cp-order]')).toHaveValue("2");
 
   const output = path.join(process.cwd(), "test-results", "visual-review");
   await fs.mkdir(output, { recursive: true });
