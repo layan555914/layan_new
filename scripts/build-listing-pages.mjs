@@ -193,7 +193,7 @@ function areaPage(template, [slug, name, intro], rows) {
   swap(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(description)}">`);
   swap(/<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${esc(title)} | أسيوط عقار">`);
   swap(/<title>[^<]*<\/title>/, `<title>${esc(title)} | أسيوط عقار</title>`);
-  swap(/<span class="eyebrow">العقارات · محافظة أسيوط<\/span>/, `<span class="eyebrow">العقارات · ${esc(name)}</span>`);
+  swap(/<span class="eyebrow">العقارات · [^<]*<\/span>/, `<span class="eyebrow">العقارات · ${esc(name)}</span>`);
   swap(/<h1 id="offersPageTitle">[\s\S]*?<\/h1>/, `<h1 id="offersPageTitle">عقارات ${esc(name)} <span>للبيع والإيجار والتنازل</span></h1>`);
   swap(/(<h1 id="offersPageTitle">[\s\S]*?<\/h1>\s*<p>)[^<]*(<\/p>)/, `$1${esc(intro)}$2`);
   const local = rows.filter(row => String(row.city || "").trim() === name);
