@@ -1,0 +1,294 @@
+/* ASYUT AQAR — government opportunities and sources admin typography
+   Presentation only. Existing review, source-link, archive, and publication flows remain unchanged. */
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"],
+#dirAdminRecords .dir-admin-card[data-kind="sources"]{
+  display:grid;
+  gap:13px;
+  min-width:0;
+  padding:clamp(14px,1.8vw,19px);
+  border:1px solid #e8ddcf;
+  border-radius:15px;
+  background:linear-gradient(180deg,#fff 0%,#fffdfa 100%);
+  box-shadow:0 5px 18px rgba(73,52,34,.045);
+}
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"]>h3,
+#dirAdminRecords .dir-admin-card[data-kind="sources"]>h3{
+  margin:0;
+  color:#493629;
+  font-size:clamp(16px,1.55vw,19px);
+  line-height:1.65;
+  font-weight:800;
+  overflow-wrap:anywhere;
+}
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"]>p,
+#dirAdminRecords .dir-admin-card[data-kind="sources"]>p{
+  margin:0;
+  padding:9px 11px;
+  border:1px solid #efe4d8;
+  border-radius:9px;
+  background:#faf5ef;
+  color:#735b47;
+  font-size:12px;
+  line-height:1.9;
+  overflow-wrap:anywhere;
+}
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"] .dir-admin-meta,
+#dirAdminRecords .dir-admin-card[data-kind="sources"] .dir-admin-meta{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:7px;
+}
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"] .dir-admin-fields,
+#dirAdminRecords .dir-admin-card[data-kind="sources"] .dir-admin-fields{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px;
+}
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"] .dir-admin-fields>label,
+#dirAdminRecords .dir-admin-card[data-kind="sources"] .dir-admin-fields>label{
+  display:grid;
+  min-width:0;
+  gap:6px;
+  color:#685443;
+  font-size:12px;
+  line-height:1.75;
+  font-weight:700;
+}
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"] .dir-admin-fields input,
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"] .dir-admin-fields select,
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"] .dir-admin-fields textarea,
+#dirAdminRecords .dir-admin-card[data-kind="sources"] .dir-admin-fields input,
+#dirAdminRecords .dir-admin-card[data-kind="sources"] .dir-admin-fields select,
+#dirAdminRecords .dir-admin-card[data-kind="sources"] .dir-admin-fields textarea{
+  width:100%;
+  min-width:0;
+  min-height:42px;
+  padding:9px 11px;
+  border:1px solid #e9ded2;
+  border-radius:9px;
+  color:#382d25;
+  background:#fff;
+  font-size:12px;
+  line-height:1.8;
+}
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"] .dir-admin-fields textarea,
+#dirAdminRecords .dir-admin-card[data-kind="sources"] .dir-admin-fields textarea{
+  min-height:92px;
+}
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"] .dir-admin-fields input:focus,
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"] .dir-admin-fields select:focus,
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"] .dir-admin-fields textarea:focus,
+#dirAdminRecords .dir-admin-card[data-kind="sources"] .dir-admin-fields input:focus,
+#dirAdminRecords .dir-admin-card[data-kind="sources"] .dir-admin-fields select:focus,
+#dirAdminRecords .dir-admin-card[data-kind="sources"] .dir-admin-fields textarea:focus{
+  outline:2px solid rgba(181,112,66,.2);
+  border-color:#b8794f;
+  outline-offset:1px;
+}
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"] .dir-admin-fields .wide,
+#dirAdminRecords .dir-admin-card[data-kind="sources"] .dir-admin-fields .wide{
+  grid-column:1/-1;
+}
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"] .dir-admin-check,
+#dirAdminRecords .dir-admin-card[data-kind="sources"] .dir-admin-check{
+  padding:10px 12px;
+  border:1px solid #eadfd3;
+  border-radius:10px;
+  background:#fbf7f2;
+  color:#614b39;
+  font-size:12px;
+  line-height:1.85;
+}
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"] [data-reason]{
+  min-height:42px;
+  font-size:12px;
+}
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"] .dir-admin-actions,
+#dirAdminRecords .dir-admin-card[data-kind="sources"] .dir-admin-actions{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"] .dir-admin-actions button,
+#dirAdminRecords .dir-admin-card[data-kind="sources"] .dir-admin-actions button{
+  min-width:0;
+  min-height:42px;
+  padding:9px 10px;
+  border-radius:9px;
+  font-size:12px;
+  line-height:1.65;
+  font-weight:800;
+}
+#dirAdminRecords .dir-admin-card[data-kind="sources"]>a,
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"]>a{
+  display:inline-flex;
+  align-items:center;
+  justify-self:start;
+  max-width:100%;
+  padding:9px 12px;
+  border:1px solid #e7d6c4;
+  border-radius:9px;
+  background:#fffaf4;
+  color:#87572f;
+  font-size:12px;
+  line-height:1.75;
+  font-weight:800;
+  overflow-wrap:anywhere;
+}
+#dirAdminRecords .dir-admin-card[data-kind="sources"]>a:hover,
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"]>a:hover{
+  border-color:#c99b70;
+  background:#fbf1e6;
+}
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"] .dir-admin-sources{
+  padding:13px;
+  border:1px solid #e9ddcf;
+  border-radius:11px;
+  background:#fbf7f2;
+}
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"] .dir-admin-sources>strong{
+  display:block;
+  margin-bottom:8px;
+  color:#694b34;
+  font-size:12px;
+  line-height:1.8;
+  font-weight:800;
+}
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"] .dir-admin-source-row{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  padding:10px 0;
+  border-bottom:1px solid #eee3d8;
+  color:#5d4a39;
+  font-size:12px;
+  line-height:1.85;
+}
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"] .dir-admin-source-row:last-of-type{
+  border-bottom:0;
+}
+#dirAdminRecords .dir-admin-card[data-kind="opportunities"] .dir-admin-source-row a{
+  flex:0 0 auto;
+  color:#87572f;
+  font-weight:800;
+}
+#dirAdminSourcesPanel{
+  margin-top:14px;
+  padding:clamp(15px,2vw,22px);
+  border:1px solid #e7d7c6;
+  border-radius:15px;
+  background:linear-gradient(145deg,#fffdfa 0%,#faf5ee 100%);
+}
+#dirAdminSourcesPanel>h3{
+  margin:0 0 7px;
+  color:#493629;
+  font-size:clamp(16px,1.6vw,19px);
+  line-height:1.65;
+  font-weight:800;
+}
+#dirAdminSourcesPanel>p{
+  margin:0 0 13px;
+  color:#725b47;
+  font-size:12px;
+  line-height:1.95;
+}
+#dirAdminSourceForm{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px;
+}
+#dirAdminSourceForm label{
+  display:grid;
+  min-width:0;
+  gap:6px;
+  color:#624a38;
+  font-size:12px;
+  line-height:1.75;
+  font-weight:700;
+}
+#dirAdminSourceForm input,
+#dirAdminSourceForm select,
+#dirAdminSourceForm textarea{
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  padding:10px 12px;
+  border:1px solid #e6d7c8;
+  border-radius:10px;
+  background:#fff;
+  color:#382b22;
+  font-size:13px;
+  line-height:1.75;
+}
+#dirAdminSourceForm textarea{min-height:92px}
+#dirAdminSourceForm input:focus,
+#dirAdminSourceForm select:focus,
+#dirAdminSourceForm textarea:focus{
+  outline:2px solid rgba(181,112,66,.2);
+  border-color:#b8794f;
+  outline-offset:1px;
+}
+#dirAdminSourceForm .wide,
+#dirAdminSourceForm label.check{
+  grid-column:1/-1;
+}
+#dirAdminSourceForm label.check{
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  padding:10px 12px;
+  border:1px solid #eadfd3;
+  border-radius:10px;
+  background:#fff;
+  color:#614b39;
+  font-size:12px;
+  line-height:1.85;
+}
+#dirAdminSourceForm label.check input{
+  flex:0 0 auto;
+  width:18px;
+  min-height:18px;
+  margin-top:2px;
+}
+#dirAdminSourceForm>button{
+  justify-self:start;
+  min-height:44px;
+  padding:10px 18px;
+  border-radius:10px;
+  font-size:13px;
+  font-weight:800;
+}
+@media(max-width:760px){
+  #dirAdminRecords .dir-admin-card[data-kind="opportunities"],
+  #dirAdminRecords .dir-admin-card[data-kind="sources"]{padding:14px}
+  #dirAdminSourcesPanel{padding:14px}
+}
+@media(max-width:480px){
+  #dirAdminRecords .dir-admin-card[data-kind="opportunities"] .dir-admin-fields,
+  #dirAdminRecords .dir-admin-card[data-kind="sources"] .dir-admin-fields,
+  #dirAdminSourceForm{
+    grid-template-columns:minmax(0,1fr);
+  }
+  #dirAdminRecords .dir-admin-card[data-kind="opportunities"] .dir-admin-fields .wide,
+  #dirAdminRecords .dir-admin-card[data-kind="sources"] .dir-admin-fields .wide,
+  #dirAdminSourceForm .wide,
+  #dirAdminSourceForm label.check{
+    grid-column:auto;
+  }
+  #dirAdminRecords .dir-admin-card[data-kind="opportunities"] .dir-admin-actions,
+  #dirAdminRecords .dir-admin-card[data-kind="sources"] .dir-admin-actions{
+    grid-template-columns:minmax(0,1fr);
+  }
+  #dirAdminRecords .dir-admin-card[data-kind="opportunities"] .dir-admin-actions button,
+  #dirAdminRecords .dir-admin-card[data-kind="sources"] .dir-admin-actions button,
+  #dirAdminSourceForm>button{width:100%}
+  #dirAdminRecords .dir-admin-card[data-kind="opportunities"]>h3,
+  #dirAdminRecords .dir-admin-card[data-kind="sources"]>h3{font-size:16px}
+  #dirAdminRecords .dir-admin-card[data-kind="opportunities"] .dir-admin-source-row{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:5px;
+  }
+}
