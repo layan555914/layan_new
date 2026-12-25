@@ -19,7 +19,7 @@
   <meta property="og:description" content="عقارات مركز أبو تيج جنوب المحافظة: شقق وبيوت وأراضٍ ومحلات للبيع والإيجار. تصفح العروض المنشورة في أبو تيج على أسيوط عقار وتواصل مباشرة مع المعلن.">
   <meta property="og:locale" content="ar_EG">
   <meta name="twitter:title" content="عقارات أبو تيج للبيع والإيجار والتنازل | أسيوط عقار">
-  <meta name="twitter:description" content="اكتشف عقارات للبيع والإيجار والتنازل والاستبدال في أسيوط، وقارن العروض وتواصل مباشرة مع المعلنين.">
+  <meta name="twitter:description" content="اكتشف عقارات أسيوط وفرصًا استثمارية مختارة في باقي محافظات مصر.">
   <title>عقارات أبو تيج للبيع والإيجار والتنازل | أسيوط عقار</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,6 +41,7 @@
   <link rel="stylesheet" href="./assets/theme/sponsors-premium.css?v=20261215-compact-badge-1">
   <link rel="stylesheet" href="./assets/theme/mobile-app.css?v=20261111-1">
   <link rel="stylesheet" href="./assets/theme/transaction-separation.css?v=20261120-separate-transaction-prices-1">
+  <link rel="stylesheet" href="./assets/theme/offers-page-typography.css?v=20261225-1">
   <script>window.ASYUT_PRESET_FILTERS = {"city":"أبو تيج"};</script>
 </head>
 <body class="page-offers">
@@ -111,6 +112,12 @@
       </div>
       <div class="filters" id="propertySearchFilters">
         <div class="filters-primary">
+          <label>نطاق البحث
+            <select id="regionFilter" aria-label="اختيار نطاق العقارات">
+              <option value="assiut">عقارات أسيوط</option>
+              <option value="outside">فرص في باقي محافظات مصر</option>
+            </select>
+          </label>
           <label class="filter-search-field">ابحث عن عقار أو منطقة أو مشروع
             <input id="searchInput" type="search" placeholder="مثال: شقة في الهضبة أو محل تجاري" aria-label="ابحث عن عقار أو منطقة أو مشروع">
           </label>
@@ -194,7 +201,9 @@
       <div class="results-toolbar">
         <p id="resultsSummary" class="results-summary" role="status" aria-live="polite"></p>
         <button id="resetFiltersBtn" class="reset-filters-btn" type="button" hidden>مسح الفلاتر</button>
-      </div>      <div id="statusMessage" role="status" aria-live="polite"></div>
+      </div>
+      <p class="filters-hint" id="regionScopeNotice" role="status" aria-live="polite" hidden>أنت تتصفح فرصًا استثمارية خارج محافظة أسيوط. راجع المدينة والمنطقة الموضحتين في كل إعلان.</p>
+      <div id="statusMessage" role="status" aria-live="polite"></div>
 
       <div class="property-map-toolbar"><div><strong>العقارات على الخريطة</strong><span id="propertyMapCount" role="status" aria-live="polite">المواقع المسجلة فقط</span></div><button id="togglePropertyMap" class="btn btn-outline-dark" type="button" aria-expanded="false" aria-controls="propertyMapPanel">عرض الخريطة</button></div><section id="propertyMapPanel" class="property-map-panel" hidden aria-label="خريطة العقارات المنشورة"><p id="propertyMapStatus" class="property-map-status" role="status" aria-live="polite">افتح الخريطة لعرض العقارات التي أضيفت لها إحداثيات صحيحة.</p><div id="propertyMap" role="application" aria-label="خريطة تفاعلية لعقارات أسيوط"></div><p class="property-map-attribution">الخريطة © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">الإبلاغ عن مشكلة بالخريطة</a></p></section>
 
@@ -616,12 +625,12 @@
   </dialog>
 
   <script src="config.js?v=20261105-7"></script>
-  <script src="./content-placements.js?v=20261202-1"></script>
+  <script src="./content-placements.js?v=20261225-admin-order-stability-1"></script>
   <script src="./assets/js/property-text-fields.js?v=20261204-same-number-field-1"></script>
   <script src="gubabase.js?v=20261203-property-video-details-1"></script>
   <script src="app.js?v=20261208-unified-header-install-1"></script>
   <script src="map.js?v=20261105-7"></script>
-  <script src="buyer.js?v=20261203-building-tower-1"></script>
+  <script src="buyer.js?v=20261223-exchange-purpose-2"></script>
   <script src="./sponsored-ads.js?v=20261215-compact-badge-1"></script>
   <script src="sponsor.js?v=20261120-placement-order-1"></script>
   <script src="ai.js?v=20261105-8"></script>
@@ -631,7 +640,7 @@
   <script src="./assistant.js?v=20261108-2" defer></script>
   <script src="./mascot.js?v=20261110-1" defer></script>
   <script src="./camera.js?v=20261108-1" defer></script>
-  <script src="./listing-form.js?v=20261204-submit-feedback-1" defer></script>
+  <script src="./listing-form.js?v=20261225-exchange-options-1" defer></script>
   <script src="./tracking.js?v=20261213-region-bot-filter-1" defer></script>
   <script src="./app-shell.js?v=20261117-persistent-auth-session-1" defer></script>
 <script src="./site-nav.js?v=20261117-persistent-auth-session-1" defer></script>
