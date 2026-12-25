@@ -87,6 +87,17 @@
     return field ? placements.filter(row => String(row[field]) === String(id)) : [];
   }
 
+  function organicPlacementRows(key) {
+    return placements.filter(row => {
+      if (row.placement_key !== key) return false;
+      const type = rowType(row);
+      const field = TYPE_FIELD[type];
+      return !!field && organic.some(item =>
+        item.type === type && String(item.id) === String(row[field])
+      );
+    });
+  }
+
   function isPlacementCurrent(row) {
     const now = Date.now();
     if (row?.is_active !== true) return false;
@@ -135,7 +146,7 @@
     const row = placementsFor(item.type, item.id).find(p => p.placement_key === key);
     const selected = !!row;
     const active = row ? row.is_active === true : true;
-    const slotRows = placements.filter(item => item.placement_key === key);
+    const slotRows = organicPlacementRows(key);
     const order = row
       ? (placementOrder.positionFor(slotRows, TYPE_FIELD[item.type], item.id) || 1)
       : 1;
@@ -372,7 +383,7 @@
       const selectionChanged = selected !== !!current;
       const orderInput = slot.querySelector("[data-cp-order]");
       const orderTouched = orderInput?.dataset.cpOrderTouched === "true";
-      const slotRows = placements.filter(row => row.placement_key === key);
+      const slotRows = organicPlacementRows(key);
       const currentPosition = current ? placementOrder.positionFor(slotRows, field, id) : null;
       const enteredPosition = Number(orderInput?.value);
       const orderChanged = orderTouched && enteredPosition !== currentPosition;
@@ -386,7 +397,7 @@
       if (selected) {
         const desiredPosition = orderTouched && Number.isInteger(enteredPosition) && enteredPosition >= 1
           ? enteredPosition
-          : currentPosition || slotRows.length + 1;
+          : (currentPosition || 1);
         const targetRow = current || { [field]: id, sort_order: 0 };
         assignments = placementOrder.moveToPosition(slotRows, field, id, desiredPosition, targetRow);
       } else {
