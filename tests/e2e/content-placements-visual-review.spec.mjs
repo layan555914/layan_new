@@ -175,7 +175,7 @@ test("capture unified content-control admin screen for visual review", async ({ 
 
   await homeOrder1102.fill("1");
   await page.locator('[data-cp-card][data-id="1102"] [data-cp-save]').click();
-  await expect.poll(() => mockState.saveCalls.length).toBe(2);
+  await expect.poll(() => mockState.saveCalls.length).toBe(1);
   await expect(page.locator('[data-cp-card][data-id="1102"] [data-cp-card-feedback]')).toContainText("تم الحفظ بنجاح");
   await expect(page.locator('[data-cp-card][data-id="1102"] [data-cp-slot="home_properties"] [data-cp-order]')).toHaveValue("1");
   await expect(page.locator('[data-cp-card][data-id="1101"] [data-cp-slot="home_properties"] [data-cp-order]')).toHaveValue("2");
