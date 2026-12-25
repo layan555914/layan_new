@@ -479,6 +479,13 @@
         : "تم الحفظ بنجاح. لم يتم تغيير ترتيب المساحات.";
       saveFeedback.set(placementId(targetPayload.p_content_type, targetPayload.p_content_id), { message, isError: false });
       await loadAll();
+      if (loadErrors.length) {
+        const refreshMessage = "تم حفظ الإعدادات، لكن تعذر تحديث القائمة: " + loadErrors.join(" — ");
+        saveFeedback.set(placementId(targetPayload.p_content_type, targetPayload.p_content_id), { message: refreshMessage, isError: true });
+        render();
+        setStatus(refreshMessage, true);
+        return;
+      }
       setStatus(message);
     } catch (error) {
       const message = error.message || "تعذر حفظ أماكن الظهور والترتيب.";
