@@ -119,12 +119,14 @@ const rowsBySlot = {
     { placement_key: "home_properties", property_offer_id: 2, sort_order: 10, is_active: true },
     { placement_key: "home_properties", property_offer_id: 3, sort_order: 0, is_active: false },
     { placement_key: "home_properties", property_offer_id: 4, sort_order: -1, is_active: true, starts_at: "2999-01-01T00:00:00Z" },
-    { placement_key: "home_properties", property_offer_id: 5, sort_order: -2, is_active: true, ends_at: "2000-01-01T00:00:00Z", is_highlighted: true, highlight_until: "2999-01-01T00:00:00Z" }
+    { placement_key: "home_properties", property_offer_id: 5, sort_order: -2, is_active: true, ends_at: "2000-01-01T00:00:00Z", is_highlighted: true, highlight_until: "2999-01-01T00:00:00Z" },
+    { placement_key: "home_properties", property_offer_id: 6, sort_order: -3, is_active: true, ends_at: "2999-01-01T00:00:00Z", is_highlighted: true, highlight_until: "2000-01-01T00:00:00Z" }
   ],
   featured_properties: [
     { placement_key: "featured_properties", property_offer_id: 3, sort_order: 0, is_active: true, is_highlighted: true },
     { placement_key: "featured_properties", property_offer_id: 2, sort_order: 1, is_active: true, is_highlighted: true },
-    { placement_key: "featured_properties", property_offer_id: 1, sort_order: 2, is_active: false, is_highlighted: true }
+    { placement_key: "featured_properties", property_offer_id: 1, sort_order: 2, is_active: false, is_highlighted: true },
+    { placement_key: "featured_properties", property_offer_id: 4, sort_order: 3, is_active: true, ends_at: "2999-01-01T00:00:00Z", is_highlighted: true, highlight_until: "2000-01-01T00:00:00Z" }
   ],
   featured_services: [
     { placement_key: "featured_services", marketplace_listing_id: "service-b", sort_order: 4, is_active: true, is_highlighted: true },
@@ -171,6 +173,8 @@ assert.equal(ordered.find(row => row.id === 5).is_featured, false,
   "an expired placement must remove its featured badge even when the source row still carries a stale featured flag");
 assert.equal(ordered.find(row => row.id === 5).featured_until, null,
   "an expired placement must clear stale featured expiry metadata");
+assert.equal(ordered.find(row => row.id === 6).is_featured, false,
+  "when the highlight-only end date passes, the listing must return to ordinary ordering even if its visibility window is still open");
 
 const formerlyHidden = await api.sortRows("home_properties", "property_offer", [
   { id: 3, is_featured: true, featured_until: "2999-01-01T00:00:00Z" }
@@ -180,8 +184,9 @@ assert.deepEqual(Array.from(formerlyHidden, row => row.id), [3],
 assert.equal(formerlyHidden[0].is_featured, false,
   "disabled placements must not leave stale featured badges on ordinary listing cards");
 
-const featured = await api.featuredRows("featured_properties", "property_offer", [{ id: 1 }, { id: 2 }, { id: 3 }]);
-assert.deepEqual(Array.from(featured, row => row.id), [3, 2], "featured page must follow administrator sort order and active featured placement slots only");
+const featured = await api.featuredRows("featured_properties", "property_offer", [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }]);
+assert.deepEqual(Array.from(featured, row => row.id), [3, 2],
+  "featured page must exclude a placement after its highlight end date, even while its broader visibility window remains open");
 assert.equal(featured[0].is_featured, true, "featured placement must decorate the public card");
 const featuredServices = await api.featuredRows("featured_services", "marketplace_listing", [{ id: "service-b" }, { id: "service-a" }]);
 assert.deepEqual(Array.from(featuredServices, row => row.id), ["service-a", "service-b"], "featured services must follow the administrator's order too");
