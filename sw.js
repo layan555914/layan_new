@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v224-placement-expiry-fallback-20261229";
+const CACHE_NAME = "asyut-aqar-shell-v225-placement-expiry-fallback-20261229";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -41,7 +41,7 @@ const APP_SHELL = [
   "./assets/theme/directory-media.css?v=20261125-media-1",
   "./directory.css",
   "./directory.js?v=20261124-clean-public-copy-1",
-  "./content-placements.js?v=20261229-expiry-fallback-1",
+  "./content-placements.js?v=20261229-expiry-fallback-2",
   "./project.html",
   "./project.css?v=project-profile-v1-20261115",
   "./project.js?v=20261125-media-gallery-2",
