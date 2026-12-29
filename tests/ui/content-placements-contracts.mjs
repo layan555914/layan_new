@@ -83,7 +83,7 @@ assert.ok(adminCss.includes("@media(max-width:520px)"), "admin workspace must ha
 assert.doesNotMatch(adminJs, /service_role|SUPABASE_SERVICE_ROLE/i, "admin browser code must not use service-role credentials");
 
 for (const page of ["index.html", "offers.html", "marketplace.html", "companies.html", "directory.html", "featured.html"]) {
-  assert.ok(read(page).includes("content-placements.js?v=20261225-admin-order-stability-1"), page + " must load public placement ordering");
+  assert.ok(read(page).includes("content-placements.js?v=20261229-expiry-fallback-2"), page + " must load public placement ordering");
 }
 const app = read("app.js");
 const marketplace = read("marketplace.js");
@@ -106,10 +106,10 @@ assert.ok(featuredPageSource.includes('featuredRows("featured_services", "market
 assert.doesNotMatch(featuredPageSource, /SERVICE_CATEGORIES/, "all approved service categories must be eligible for admin featured placement");
 assert.ok(featuredHtml.includes("./featured.js?v=20261215-compact-badge-1"), "featured page must load the refreshed featured-card script after badge changes");
 const sw = read("sw.js");
-assert.ok(sw.includes("asyut-aqar-shell-v223-admin-placement-reindex-20261225") &&
+assert.ok(sw.includes("asyut-aqar-shell-v225-placement-expiry-fallback-20261229") &&
   sw.includes("./admin-guest-intake.js?v=20261215-admin-guest-intake-live-counter-1"),
   "service worker cache must retain guest service intake assets in the refreshed PWA shell");
-assert.ok(sw.includes("content-placements.js?v=20261225-admin-order-stability-1") &&
+assert.ok(sw.includes("content-placements.js?v=20261229-expiry-fallback-2") &&
   sw.includes("admin-content-placement-order.js?v=20261225-auto-reindex-1"),
   "public and admin placement ordering helpers must be cached");
 
@@ -119,12 +119,14 @@ const rowsBySlot = {
     { placement_key: "home_properties", property_offer_id: 2, sort_order: 10, is_active: true },
     { placement_key: "home_properties", property_offer_id: 3, sort_order: 0, is_active: false },
     { placement_key: "home_properties", property_offer_id: 4, sort_order: -1, is_active: true, starts_at: "2999-01-01T00:00:00Z" },
-    { placement_key: "home_properties", property_offer_id: 5, sort_order: -2, is_active: true, ends_at: "2000-01-01T00:00:00Z" }
+    { placement_key: "home_properties", property_offer_id: 5, sort_order: -2, is_active: true, ends_at: "2000-01-01T00:00:00Z", is_highlighted: true, highlight_until: "2999-01-01T00:00:00Z" },
+    { placement_key: "home_properties", property_offer_id: 6, sort_order: -3, is_active: true, ends_at: "2999-01-01T00:00:00Z", is_highlighted: true, highlight_until: "2000-01-01T00:00:00Z" }
   ],
   featured_properties: [
     { placement_key: "featured_properties", property_offer_id: 3, sort_order: 0, is_active: true, is_highlighted: true },
     { placement_key: "featured_properties", property_offer_id: 2, sort_order: 1, is_active: true, is_highlighted: true },
-    { placement_key: "featured_properties", property_offer_id: 1, sort_order: 2, is_active: false, is_highlighted: true }
+    { placement_key: "featured_properties", property_offer_id: 1, sort_order: 2, is_active: false, is_highlighted: true },
+    { placement_key: "featured_properties", property_offer_id: 4, sort_order: 3, is_active: true, ends_at: "2999-01-01T00:00:00Z", is_highlighted: true, highlight_until: "2000-01-01T00:00:00Z" }
   ],
   featured_services: [
     { placement_key: "featured_services", marketplace_listing_id: "service-b", sort_order: 4, is_active: true, is_highlighted: true },
@@ -132,7 +134,8 @@ const rowsBySlot = {
   ],
   company_directory: [
     { placement_key: "company_directory", company_profile_id: "company-b", sort_order: 1, is_active: true },
-    { placement_key: "company_directory", directory_entity_id: "entity-a", sort_order: 0, is_active: true }
+    { placement_key: "company_directory", directory_entity_id: "entity-a", sort_order: 0, is_active: true },
+    { placement_key: "company_directory", company_profile_id: "company-expired", sort_order: -1, is_active: true, ends_at: "2000-01-01T00:00:00Z", is_highlighted: true, highlight_until: "2999-01-01T00:00:00Z" }
   ]
 };
 const requestedUrls = [];
@@ -160,27 +163,60 @@ const api = context.window.AsyutContentPlacements;
 assert.ok(api, "public placement helper must expose its API");
 
 const ordered = await api.sortRows("home_properties", "property_offer", [
-  { id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }, { id: 5 }, { id: 6 }
+  { id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }, { id: 5, is_featured: true, featured_until: "2999-01-01T00:00:00Z" }, { id: 6 }
 ]);
-assert.deepEqual(Array.from(ordered, row => row.id), [2, 1, 6], "active slots sort by admin order; inactive, scheduled and expired content is hidden; unplaced content retains fallback position");
-assert.deepEqual(Array.from(ordered, row => row.__content_placement_rank), [0, 1, 2], "sorted items must carry their administrator display rank through later filtering");
+assert.deepEqual(Array.from(ordered, row => row.id), [2, 1, 3, 4, 5, 6],
+  "only active placements may reorder listings; inactive, scheduled and expired placements must fall back to ordinary order without hiding content");
+assert.deepEqual(Array.from(ordered, row => row.__content_placement_rank), [0, 1, 2, 3, 4, 5],
+  "all retained items must carry a stable display rank after placement fallback");
+assert.equal(ordered.find(row => row.id === 5).is_featured, false,
+  "an expired placement must remove its featured badge even when the source row still carries a stale featured flag");
+assert.equal(ordered.find(row => row.id === 5).featured_until, null,
+  "an expired placement must clear stale featured expiry metadata");
+assert.equal(ordered.find(row => row.id === 6).is_featured, false,
+  "when the highlight-only end date passes, the listing must return to ordinary ordering even if its visibility window is still open");
+const expiredFeaturedSlot = await api.sortRows("featured_properties", "property_offer", [
+  { id: 4, is_featured: true, featured_until: "2999-01-01T00:00:00Z" }
+]);
+assert.deepEqual(Array.from(expiredFeaturedSlot, row => row.id), [4],
+  "an expired featured slot must not hide its underlying listing");
+assert.equal(expiredFeaturedSlot[0].is_featured, false,
+  "an expired featured slot must never force a stale featured badge from the slot name");
 
-const onlyHidden = await api.sortRows("home_properties", "property_offer", [{ id: 3 }]);
-assert.equal(onlyHidden.length, 0, "a single hidden item must also be removed");
+const formerlyHidden = await api.sortRows("home_properties", "property_offer", [
+  { id: 3, is_featured: true, featured_until: "2999-01-01T00:00:00Z" }
+]);
+assert.deepEqual(Array.from(formerlyHidden, row => row.id), [3],
+  "a listing with a disabled placement must remain visible in the ordinary listing feed");
+assert.equal(formerlyHidden[0].is_featured, false,
+  "disabled placements must not leave stale featured badges on ordinary listing cards");
 
-const featured = await api.featuredRows("featured_properties", "property_offer", [{ id: 1 }, { id: 2 }, { id: 3 }]);
-assert.deepEqual(Array.from(featured, row => row.id), [3, 2], "featured page must follow administrator sort order and active featured placement slots only");
+const featured = await api.featuredRows("featured_properties", "property_offer", [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }]);
+assert.deepEqual(Array.from(featured, row => row.id), [3, 2],
+  "featured page must exclude a placement after its highlight end date, even while its broader visibility window remains open");
 assert.equal(featured[0].is_featured, true, "featured placement must decorate the public card");
 const featuredServices = await api.featuredRows("featured_services", "marketplace_listing", [{ id: "service-b" }, { id: "service-a" }]);
 assert.deepEqual(Array.from(featuredServices, row => row.id), ["service-a", "service-b"], "featured services must follow the administrator's order too");
 
 await api.load("company_directory");
-const mixed = api.sortMixedCached("company_directory", [
+const mixedRows = [
+  { id: "company-expired", sourceType: "company_profile", is_featured: true, featured_until: "2999-01-01T00:00:00Z" },
   { id: "company-b", sourceType: "company_profile" },
   { id: "entity-a", sourceType: "directory_entity" },
   { id: "company-c", sourceType: "company_profile" }
-], row => row.sourceType, row => row.id);
-assert.deepEqual(Array.from(mixed, row => row.id), ["entity-a", "company-b", "company-c"], "mixed company sources must share the same admin order");
+];
+const mixed = api.sortMixedCached("company_directory", mixedRows,
+  row => row.sourceType, row => row.id);
+assert.deepEqual(Array.from(mixed, row => row.id),
+  ["entity-a", "company-b", "company-expired", "company-c"],
+  "mixed company sources must retain expired-slot rows and return them to their original order");
+assert.equal(mixed.find(row => row.id === "company-expired").is_featured, false,
+  "an expired mixed placement must clear its featured state");
+const mixedAsync = await api.sortMixed("company_directory", mixedRows,
+  row => row.sourceType, row => row.id);
+assert.deepEqual(Array.from(mixedAsync, row => row.id),
+  ["entity-a", "company-b", "company-expired", "company-c"],
+  "the asynchronous mixed sorter must also retain expired-slot rows");
 assert.ok(requestedUrls.every(url => !/created_by|owner_id|service_role/i.test(url)), "public helper requests must not fetch actor IDs or private fields");
 
 

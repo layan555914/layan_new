@@ -30,8 +30,18 @@
     if (row?.is_active !== true) return false;
     const start = row.starts_at ? Date.parse(row.starts_at) : NaN;
     const end = row.ends_at ? Date.parse(row.ends_at) : NaN;
+    const highlightEnd = row.highlight_until ? Date.parse(row.highlight_until) : NaN;
+    const highlightExpired = row.is_highlighted === true &&
+      Number.isFinite(highlightEnd) && highlightEnd <= now;
     return (!Number.isFinite(start) || start <= now) &&
-      (!Number.isFinite(end) || end > now);
+      (!Number.isFinite(end) || end > now) &&
+      !highlightExpired;
+  }
+
+  // A placement controls ordering/highlighting only while its schedule is active.
+  // Disabled, future and expired placements must never hide the underlying listing.
+  function activePlacement(row) {
+    return isCurrent(row) ? row : null;
   }
 
   async function load(placementKey, force = false) {
@@ -84,11 +94,10 @@
   function decorate(item, placement, placementKey) {
     if (!placement) return item;
     const highlightEnd = placement.highlight_until ? Date.parse(placement.highlight_until) : NaN;
-    const highlighted = placement.is_highlighted === true &&
+    const highlighted = isCurrent(placement) && placement.is_highlighted === true &&
       (!Number.isFinite(highlightEnd) || highlightEnd > Date.now());
     const next = { ...item, is_featured: highlighted };
-    if (highlighted) next.featured_until = placement.highlight_until || null;
-    if (placementKey && placementKey.startsWith("featured_")) next.is_featured = true;
+    next.featured_until = highlighted ? (placement.highlight_until || null) : null;
     return next;
   }
 
@@ -101,10 +110,15 @@
     const original = new Map(rows.map((row, index) => [String(getId(row)), index]));
     return rows.map(row => {
       const itemIdentity = identity(contentType, getId(row));
-      const placement = map.get(itemIdentity);
-      return { row: decorate(row, placement, placementKey), placement, placementIndex: placementPositions.get(itemIdentity) ?? Number.MAX_SAFE_INTEGER, index: original.get(String(getId(row))) ?? 0 };
-    }).filter(entry => !entry.placement || isCurrent(entry.placement))
-      .sort((a, b) => {
+      const storedPlacement = map.get(itemIdentity);
+      const placement = activePlacement(storedPlacement);
+      return {
+        row: decorate(row, storedPlacement, placementKey),
+        placement,
+        placementIndex: placement ? placementPositions.get(itemIdentity) ?? Number.MAX_SAFE_INTEGER : Number.MAX_SAFE_INTEGER,
+        index: original.get(String(getId(row))) ?? 0
+      };
+    }).sort((a, b) => {
         if (a.placement && b.placement) return Number(a.placement.sort_order) - Number(b.placement.sort_order) || a.placementIndex - b.placementIndex || a.index - b.index;
         if (a.placement) return -1;
         if (b.placement) return 1;
@@ -121,10 +135,15 @@
     return rows.map((row, index) => {
       const type = getType(row);
       const itemIdentity = identity(type, getId(row));
-      const placement = map.get(itemIdentity);
-      return { row: decorate(row, placement, placementKey), placement, placementIndex: placementPositions.get(itemIdentity) ?? Number.MAX_SAFE_INTEGER, index };
-    }).filter(entry => !entry.placement || isCurrent(entry.placement))
-      .sort((a, b) => {
+      const storedPlacement = map.get(itemIdentity);
+      const placement = activePlacement(storedPlacement);
+      return {
+        row: decorate(row, storedPlacement, placementKey),
+        placement,
+        placementIndex: placement ? placementPositions.get(itemIdentity) ?? Number.MAX_SAFE_INTEGER : Number.MAX_SAFE_INTEGER,
+        index
+      };
+    }).sort((a, b) => {
         if (a.placement && b.placement) return Number(a.placement.sort_order) - Number(b.placement.sort_order) || a.placementIndex - b.placementIndex || a.index - b.index;
         if (a.placement) return -1;
         if (b.placement) return 1;
@@ -140,10 +159,15 @@
     const placementPositions = new Map(placements.map((row, index) => [placementIdentity(row), index]));
     return rows.map((row, index) => {
       const itemIdentity = identity(getType(row), getId(row));
-      const placement = map.get(itemIdentity);
-      return { row: decorate(row, placement, placementKey), placement, placementIndex: placementPositions.get(itemIdentity) ?? Number.MAX_SAFE_INTEGER, index };
-    }).filter(entry => !entry.placement || isCurrent(entry.placement))
-      .sort((a, b) => {
+      const storedPlacement = map.get(itemIdentity);
+      const placement = activePlacement(storedPlacement);
+      return {
+        row: decorate(row, storedPlacement, placementKey),
+        placement,
+        placementIndex: placement ? placementPositions.get(itemIdentity) ?? Number.MAX_SAFE_INTEGER : Number.MAX_SAFE_INTEGER,
+        index
+      };
+    }).sort((a, b) => {
         if (a.placement && b.placement) return Number(a.placement.sort_order) - Number(b.placement.sort_order) || a.placementIndex - b.placementIndex || a.index - b.index;
         if (a.placement) return -1;
         if (b.placement) return 1;
