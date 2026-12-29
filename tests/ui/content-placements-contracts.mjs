@@ -83,7 +83,7 @@ assert.ok(adminCss.includes("@media(max-width:520px)"), "admin workspace must ha
 assert.doesNotMatch(adminJs, /service_role|SUPABASE_SERVICE_ROLE/i, "admin browser code must not use service-role credentials");
 
 for (const page of ["index.html", "offers.html", "marketplace.html", "companies.html", "directory.html", "featured.html"]) {
-  assert.ok(read(page).includes("content-placements.js?v=20261229-expiry-fallback-1"), page + " must load public placement ordering");
+  assert.ok(read(page).includes("content-placements.js?v=20261229-expiry-fallback-2"), page + " must load public placement ordering");
 }
 const app = read("app.js");
 const marketplace = read("marketplace.js");
@@ -106,10 +106,10 @@ assert.ok(featuredPageSource.includes('featuredRows("featured_services", "market
 assert.doesNotMatch(featuredPageSource, /SERVICE_CATEGORIES/, "all approved service categories must be eligible for admin featured placement");
 assert.ok(featuredHtml.includes("./featured.js?v=20261215-compact-badge-1"), "featured page must load the refreshed featured-card script after badge changes");
 const sw = read("sw.js");
-assert.ok(sw.includes("asyut-aqar-shell-v224-placement-expiry-fallback-20261229") &&
+assert.ok(sw.includes("asyut-aqar-shell-v225-placement-expiry-fallback-20261229") &&
   sw.includes("./admin-guest-intake.js?v=20261215-admin-guest-intake-live-counter-1"),
   "service worker cache must retain guest service intake assets in the refreshed PWA shell");
-assert.ok(sw.includes("content-placements.js?v=20261229-expiry-fallback-1") &&
+assert.ok(sw.includes("content-placements.js?v=20261229-expiry-fallback-2") &&
   sw.includes("admin-content-placement-order.js?v=20261225-auto-reindex-1"),
   "public and admin placement ordering helpers must be cached");
 
@@ -175,6 +175,13 @@ assert.equal(ordered.find(row => row.id === 5).featured_until, null,
   "an expired placement must clear stale featured expiry metadata");
 assert.equal(ordered.find(row => row.id === 6).is_featured, false,
   "when the highlight-only end date passes, the listing must return to ordinary ordering even if its visibility window is still open");
+const expiredFeaturedSlot = await api.sortRows("featured_properties", "property_offer", [
+  { id: 4, is_featured: true, featured_until: "2999-01-01T00:00:00Z" }
+]);
+assert.deepEqual(Array.from(expiredFeaturedSlot, row => row.id), [4],
+  "an expired featured slot must not hide its underlying listing");
+assert.equal(expiredFeaturedSlot[0].is_featured, false,
+  "an expired featured slot must never force a stale featured badge from the slot name");
 
 const formerlyHidden = await api.sortRows("home_properties", "property_offer", [
   { id: 3, is_featured: true, featured_until: "2999-01-01T00:00:00Z" }
