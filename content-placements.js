@@ -30,8 +30,12 @@
     if (row?.is_active !== true) return false;
     const start = row.starts_at ? Date.parse(row.starts_at) : NaN;
     const end = row.ends_at ? Date.parse(row.ends_at) : NaN;
+    const highlightEnd = row.highlight_until ? Date.parse(row.highlight_until) : NaN;
+    const highlightExpired = row.is_highlighted === true &&
+      Number.isFinite(highlightEnd) && highlightEnd <= now;
     return (!Number.isFinite(start) || start <= now) &&
-      (!Number.isFinite(end) || end > now);
+      (!Number.isFinite(end) || end > now) &&
+      !highlightExpired;
   }
 
   // A placement controls ordering/highlighting only while its schedule is active.
