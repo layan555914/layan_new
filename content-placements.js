@@ -98,7 +98,6 @@
       (!Number.isFinite(highlightEnd) || highlightEnd > Date.now());
     const next = { ...item, is_featured: highlighted };
     next.featured_until = highlighted ? (placement.highlight_until || null) : null;
-    if (placementKey && placementKey.startsWith("featured_")) next.is_featured = true;
     return next;
   }
 
