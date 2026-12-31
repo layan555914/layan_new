@@ -1,0 +1,404 @@
+/* ASYUT AQAR — buyer property request page typography polish (2026-12-24)
+   Typography-only. Request matching, privacy, consent, notifications, and submission
+   behavior remain unchanged. The buyer form is mounted dynamically by buyer.js. */
+
+body.page-requests > header.topbar .brand {
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+body.page-requests > header.topbar .brand small {
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+body.page-requests > header.topbar nav a {
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+body.page-requests > header.topbar .top-actions .btn {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+body.page-requests main > .page-hero .eyebrow {
+  font-size: 12px;
+  line-height: 1.6;
+  letter-spacing: 0;
+  font-weight: 700;
+}
+
+body.page-requests main > .page-hero h1 {
+  font-size: clamp(27px, 3.3vw, 37px);
+  line-height: 1.45;
+  letter-spacing: -.2px;
+  text-wrap: balance;
+}
+
+body.page-requests main > .page-hero h1 span {
+  font-size: .92em;
+  line-height: inherit;
+}
+
+body.page-requests main > .page-hero p {
+  font-size: 14px;
+  line-height: 1.95;
+}
+
+body.page-requests main > .page-hero .btn {
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+body.page-requests main > .design-benefits > div strong {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+body.page-requests main > .design-benefits > div small {
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+body.page-requests main > .design-benefits > div > span {
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+body.page-requests main > .section-heading .eyebrow {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+body.page-requests main > .section-heading h2 {
+  font-size: clamp(20px, 2.2vw, 25px);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+body.page-requests main > .section-heading p {
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+body.page-requests main > .section-heading .btn {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+body.page-requests .buyer-match-section .section-heading .eyebrow {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+body.page-requests .buyer-match-section .section-heading h2 {
+  font-size: clamp(20px, 2.2vw, 25px);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+body.page-requests .buyer-match-section .section-heading p {
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+body.page-requests .buyer-preference-form {
+  gap: 13px;
+}
+
+body.page-requests .buyer-preference-form > label,
+body.page-requests .buyer-guest-contact label {
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+body.page-requests .buyer-preference-form input,
+body.page-requests .buyer-preference-form select,
+body.page-requests .buyer-preference-form textarea {
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+body.page-requests .buyer-preference-form input::placeholder,
+body.page-requests .buyer-preference-form textarea::placeholder {
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+body.page-requests .buyer-login-note,
+body.page-requests .buyer-guest-contact small,
+body.page-requests .buyer-privacy-note {
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+body.page-requests .buyer-public-consent {
+  font-size: 12.5px;
+  line-height: 1.85;
+}
+
+body.page-requests .buyer-notify-choice label {
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+body.page-requests .buyer-notify-choice small,
+body.page-requests .buyer-push-help {
+  font-size: 11.5px;
+  line-height: 1.8;
+}
+
+body.page-requests .buyer-preference-form .btn {
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+body.page-requests .buyer-preference-form #buyerMatchStatus {
+  font-size: 12px;
+  line-height: 1.85;
+}
+
+body.page-requests .buyer-results-heading h3,
+body.page-requests .buyer-alerts-heading h3 {
+  font-size: 17px;
+  line-height: 1.55;
+  text-wrap: balance;
+}
+
+body.page-requests #buyerMatchCount,
+body.page-requests .buyer-match-type {
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+body.page-requests .buyer-empty {
+  font-size: 12.5px;
+  line-height: 1.9;
+}
+
+body.page-requests .buyer-match-card h4 {
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+body.page-requests .buyer-match-card p {
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+
+body.page-requests .buyer-match-price {
+  font-size: 11.75px;
+  line-height: 1.7;
+}
+
+body.page-requests .buyer-match-price strong {
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+body.page-requests .buyer-match-card > .btn {
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+body.page-requests .buyer-alerts-count {
+  font-size: 11.75px;
+  line-height: 1.8;
+}
+
+body.page-requests .buyer-alerts-heading .link-btn {
+  font-size: 11.75px;
+  line-height: 1.6;
+}
+
+body.page-requests .buyer-alert-item strong {
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+body.page-requests .buyer-alert-item span,
+body.page-requests .buyer-alert-item small {
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+body.page-requests .buyer-privacy-note {
+  margin-top: 16px;
+}
+
+body.page-requests > footer.site-footer {
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+body.page-requests > footer.site-footer p {
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+body.page-requests > footer.site-footer a {
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+@media (max-width: 800px) {
+  body.page-requests main > .page-hero h1 {
+    font-size: 26px;
+  }
+
+  body.page-requests main > .section-heading h2,
+  body.page-requests .buyer-match-section .section-heading h2 {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 560px) {
+  body.page-requests > header.topbar .brand {
+    font-size: 16px;
+  }
+
+  body.page-requests > header.topbar nav a {
+    font-size: 12px;
+  }
+
+  body.page-requests > header.topbar .top-actions .btn {
+    font-size: 12.5px;
+  }
+
+  body.page-requests main > .page-hero h1 {
+    font-size: 24px !important;
+    line-height: 1.48 !important;
+  }
+
+  body.page-requests main > .page-hero h1 span {
+    font-size: .9em !important;
+  }
+
+  body.page-requests main > .page-hero p {
+    font-size: 13px;
+    line-height: 1.9;
+  }
+
+  body.page-requests main > .page-hero .btn,
+  body.page-requests main > .section-heading .btn {
+    font-size: 12.5px;
+  }
+
+  body.page-requests main > .design-benefits > div strong {
+    font-size: 13px;
+  }
+
+  body.page-requests main > .design-benefits > div small {
+    font-size: 11.5px;
+  }
+
+  body.page-requests main > .section-heading h2,
+  body.page-requests .buyer-match-section .section-heading h2 {
+    font-size: 19px !important;
+    line-height: 1.5 !important;
+  }
+
+  body.page-requests main > .section-heading p,
+  body.page-requests .buyer-match-section .section-heading p {
+    font-size: 12.5px;
+  }
+
+  body.page-requests .buyer-preference-form > label,
+  body.page-requests .buyer-guest-contact label {
+    font-size: 12.5px;
+  }
+
+  body.page-requests .buyer-preference-form input,
+  body.page-requests .buyer-preference-form select,
+  body.page-requests .buyer-preference-form textarea {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  body.page-requests .buyer-preference-form input::placeholder,
+  body.page-requests .buyer-preference-form textarea::placeholder {
+    font-size: 12px;
+  }
+
+  body.page-requests .buyer-login-note,
+  body.page-requests .buyer-guest-contact small,
+  body.page-requests .buyer-privacy-note,
+  body.page-requests .buyer-public-consent {
+    font-size: 11.75px;
+    line-height: 1.9;
+  }
+
+  body.page-requests .buyer-notify-choice label {
+    font-size: 11.75px;
+  }
+
+  body.page-requests .buyer-notify-choice small,
+  body.page-requests .buyer-push-help {
+    font-size: 11px;
+  }
+
+  body.page-requests .buyer-preference-form .btn {
+    font-size: 12.5px;
+  }
+
+  body.page-requests .buyer-results-heading h3,
+  body.page-requests .buyer-alerts-heading h3 {
+    font-size: 16px;
+  }
+
+  body.page-requests .buyer-match-card h4 {
+    font-size: 15px;
+  }
+
+  body.page-requests .buyer-match-card p,
+  body.page-requests .buyer-empty {
+    font-size: 12px;
+  }
+
+  body.page-requests .buyer-match-price {
+    font-size: 11.25px;
+  }
+
+  body.page-requests .buyer-match-price strong {
+    font-size: 12px;
+  }
+
+  body.page-requests .buyer-match-card > .btn {
+    font-size: 12px;
+  }
+
+  body.page-requests .buyer-alert-item strong {
+    font-size: 12.5px;
+  }
+
+  body.page-requests .buyer-alert-item span,
+  body.page-requests .buyer-alert-item small {
+    font-size: 11px;
+  }
+
+  body.page-requests > footer.site-footer,
+  body.page-requests > footer.site-footer a {
+    font-size: 11.5px;
+  }
+
+  body.page-requests > footer.site-footer p {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  body.page-requests main > .page-hero h1 {
+    font-size: 22px !important;
+  }
+
+  body.page-requests main > .section-heading h2,
+  body.page-requests .buyer-match-section .section-heading h2 {
+    font-size: 18px !important;
+  }
+
+  body.page-requests .buyer-results-heading h3,
+  body.page-requests .buyer-alerts-heading h3 {
+    font-size: 15px;
+  }
+}
