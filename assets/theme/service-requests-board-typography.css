@@ -1,0 +1,174 @@
+/* ASYUT AQAR — public service-request board typography polish (2026-12-24)
+   Display-only overrides. Public summaries, privacy rules, and data source stay unchanged. */
+
+body.page-service-requests-board > header.topbar .brand {
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+body.page-service-requests-board > header.topbar .brand small {
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+body.page-service-requests-board > header.topbar nav a {
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+body.page-service-requests-board > header.topbar .top-actions .btn {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+body.page-service-requests-board main.board-wrap > .board-hero .eyebrow {
+  font-size: 12px;
+  line-height: 1.6;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+body.page-service-requests-board main.board-wrap > .board-hero h1 {
+  font-size: clamp(28px, 3.4vw, 37px) !important;
+  line-height: 1.4 !important;
+  letter-spacing: -.2px;
+  text-wrap: balance;
+}
+
+body.page-service-requests-board main.board-wrap > .board-hero p {
+  font-size: 14px;
+  line-height: 1.95;
+}
+
+body.page-service-requests-board .board-actions a {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+body.page-service-requests-board .board-card {
+  min-width: 0;
+}
+
+body.page-service-requests-board .board-meta {
+  font-size: 11.75px;
+  line-height: 1.7;
+}
+
+body.page-service-requests-board .board-card h2 {
+  font-size: 17px !important;
+  line-height: 1.55 !important;
+  text-wrap: balance;
+}
+
+body.page-service-requests-board .board-card p {
+  font-size: 13px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+body.page-service-requests-board .board-state {
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+body.page-service-requests-board .board-empty {
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+body.page-service-requests-board > footer.site-footer {
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+body.page-service-requests-board > footer.site-footer p {
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+body.page-service-requests-board > footer.site-footer a {
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+@media (max-width: 800px) {
+  body.page-service-requests-board main.board-wrap > .board-hero h1 {
+    font-size: 26px !important;
+  }
+
+  body.page-service-requests-board .board-card h2 {
+    font-size: 16.5px !important;
+  }
+}
+
+@media (max-width: 560px) {
+  body.page-service-requests-board > header.topbar .brand {
+    font-size: 16px;
+  }
+
+  body.page-service-requests-board > header.topbar nav a {
+    font-size: 12px;
+  }
+
+  body.page-service-requests-board > header.topbar .top-actions .btn {
+    font-size: 12.5px;
+  }
+
+  body.page-service-requests-board main.board-wrap > .board-hero h1 {
+    font-size: 24px !important;
+    line-height: 1.45 !important;
+  }
+
+  body.page-service-requests-board main.board-wrap > .board-hero p {
+    font-size: 13px;
+    line-height: 1.9;
+  }
+
+  body.page-service-requests-board .board-actions a {
+    font-size: 12.5px;
+  }
+
+  body.page-service-requests-board .board-card {
+    padding: 15px;
+  }
+
+  body.page-service-requests-board .board-meta {
+    font-size: 11px;
+  }
+
+  body.page-service-requests-board .board-card h2 {
+    font-size: 16px !important;
+    line-height: 1.55 !important;
+  }
+
+  body.page-service-requests-board .board-card p {
+    font-size: 12.5px;
+  }
+
+  body.page-service-requests-board .board-state {
+    font-size: 11px;
+  }
+
+  body.page-service-requests-board .board-empty {
+    font-size: 12.5px;
+  }
+
+  body.page-service-requests-board > footer.site-footer,
+  body.page-service-requests-board > footer.site-footer a {
+    font-size: 11.5px;
+  }
+
+  body.page-service-requests-board > footer.site-footer p {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  body.page-service-requests-board main.board-wrap > .board-hero h1 {
+    font-size: 22px !important;
+  }
+
+  body.page-service-requests-board .board-card h2 {
+    font-size: 15px !important;
+  }
+}
