@@ -383,6 +383,7 @@
     card.querySelectorAll("[data-cp-slot]").forEach(slot => {
       const key = slot.dataset.cpSlot;
       const selected = !!slot.querySelector("[data-cp-selected]")?.checked;
+      const date = selector => slot.querySelector(selector)?.value || "";
       const current = placementsFor(type, id).find(row => row.placement_key === key);
       const selectionChanged = selected !== !!current;
       const orderInput = slot.querySelector("[data-cp-order]");
