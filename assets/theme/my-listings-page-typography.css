@@ -1,0 +1,238 @@
+/* ASYUT AQAR | My Listings page typography
+   Scoped to this page only. Typography and legibility; no layout or behavior changes. */
+body.page-my-listings {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+body.page-my-listings .my-listings-hero > span {
+  display: inline-block;
+  margin-bottom: 3px;
+  color: #ebd9c8;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+body.page-my-listings .my-listings-hero h1 {
+  margin: 5px 0 9px;
+  font-family: Alexandria, "Readex Pro", Tahoma, Arial, sans-serif;
+  font-size: clamp(25px, 3vw, 31px);
+  font-weight: 800;
+  line-height: 1.38;
+}
+body.page-my-listings .my-listings-hero p {
+  max-width: 760px;
+  margin: 0 0 15px;
+  font-size: 14px;
+  line-height: 1.9;
+}
+body.page-my-listings .my-listings-hero .btn {
+  font-size: 13px;
+  font-weight: 700;
+}
+body.page-my-listings .my-listings-company-note strong {
+  font-size: 15px;
+  line-height: 1.55;
+}
+body.page-my-listings .my-listings-company-note p {
+  font-size: 13px;
+  line-height: 1.85;
+}
+body.page-my-listings .my-listings-company-note a {
+  font-size: 13px;
+}
+body.page-my-listings #myListingsStatus {
+  font-size: 13px;
+  line-height: 1.85;
+}
+body.page-my-listings .my-listings-section-title {
+  margin: 27px 0 12px;
+  font-family: Alexandria, "Readex Pro", Tahoma, Arial, sans-serif;
+  font-size: clamp(18px, 2vw, 21px);
+  font-weight: 800;
+  line-height: 1.5;
+}
+body.page-my-listings .my-listing-top small {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.65;
+}
+body.page-my-listings .my-listing-status {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.65;
+}
+body.page-my-listings .my-listing-card h2 {
+  margin: 9px 0 10px;
+  font-family: Alexandria, "Readex Pro", Tahoma, Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.55;
+}
+body.page-my-listings .my-listing-card h3 {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.6;
+}
+body.page-my-listings .my-listing-card p {
+  margin: 8px 0;
+  font-size: 13px;
+  line-height: 1.85;
+}
+body.page-my-listings .my-listing-card p strong {
+  font-weight: 800;
+}
+body.page-my-listings .my-listing-note {
+  font-size: 12.5px;
+  line-height: 1.85;
+}
+body.page-my-listings .my-listing-flag,
+body.page-my-listings .my-listing-hint {
+  font-size: 12px;
+  line-height: 1.8;
+}
+body.page-my-listings .my-listing-detail-chips span {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+body.page-my-listings .my-listing-actions .btn {
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+body.page-my-listings .my-logo-copy h2 {
+  font-size: 17px;
+  line-height: 1.55;
+}
+body.page-my-listings .my-logo-copy p {
+  font-size: 13px;
+  line-height: 1.85;
+}
+body.page-my-listings .my-logo-row strong,
+body.page-my-listings .my-logo-row b {
+  font-size: 13px;
+  line-height: 1.6;
+}
+body.page-my-listings .my-logo-row small,
+body.page-my-listings .my-logo-empty {
+  font-size: 11.5px;
+  line-height: 1.75;
+}
+body.page-my-listings .my-project-unit-kicker {
+  font-size: 11px;
+  line-height: 1.6;
+}
+body.page-my-listings .my-project-unit-link-panel h2 {
+  font-size: 17px;
+  line-height: 1.55;
+}
+body.page-my-listings .my-project-unit-link-panel > div > p,
+body.page-my-listings .my-project-unit-feedback,
+body.page-my-listings .my-project-unit-muted {
+  font-size: 12.5px;
+  line-height: 1.85;
+}
+body.page-my-listings .my-project-unit-link-form label {
+  font-size: 12px;
+  line-height: 1.6;
+}
+body.page-my-listings .my-project-unit-link-form input,
+body.page-my-listings .my-project-unit-link-form select,
+body.page-my-listings .my-project-unit-link-form textarea {
+  font-size: 13px;
+}
+body.page-my-listings .my-project-unit-request-head strong {
+  font-size: 12px;
+  line-height: 1.6;
+}
+body.page-my-listings .my-project-unit-status {
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+body.page-my-listings .my-project-unit-request p {
+  font-size: 12px;
+  line-height: 1.8;
+}
+body.page-my-listings .my-edit-form h2 {
+  font-size: 19px;
+  line-height: 1.5;
+}
+body.page-my-listings .my-edit-intro {
+  font-size: 12.5px;
+  line-height: 1.85;
+}
+body.page-my-listings .my-edit-fields label {
+  font-size: 12px;
+  line-height: 1.65;
+  font-weight: 700;
+}
+body.page-my-listings .my-edit-fields input,
+body.page-my-listings .my-edit-fields select,
+body.page-my-listings .my-edit-fields textarea {
+  font-size: 14px;
+  line-height: 1.6;
+}
+body.page-my-listings .my-edit-cover,
+body.page-my-listings .my-edit-cover-tag {
+  font-size: 12px;
+  line-height: 1.5;
+}
+body.page-my-listings .my-edit-new {
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+@media (max-width: 700px) {
+  body.page-my-listings .my-listings-hero h1 {
+    font-size: clamp(23px, 6.2vw, 27px);
+    line-height: 1.45;
+  }
+  body.page-my-listings .my-listings-hero p {
+    font-size: 13px;
+    line-height: 1.85;
+  }
+  body.page-my-listings .my-listings-section-title {
+    margin: 22px 0 10px;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  body.page-my-listings .my-listing-card h2 {
+    font-size: 16.5px;
+    line-height: 1.6;
+  }
+  body.page-my-listings .my-listing-card p {
+    font-size: 12.5px;
+    line-height: 1.85;
+  }
+  body.page-my-listings .my-listing-top small {
+    font-size: 11.5px;
+  }
+  body.page-my-listings .my-listing-actions .btn {
+    font-size: 12px;
+    padding-inline: 11px;
+  }
+  body.page-my-listings .my-logo-copy h2,
+  body.page-my-listings .my-project-unit-link-panel h2 {
+    font-size: 16px;
+  }
+  body.page-my-listings .my-logo-copy p,
+  body.page-my-listings .my-project-unit-link-panel > div > p {
+    font-size: 12.5px;
+  }
+  body.page-my-listings .my-edit-form h2 {
+    font-size: 17px;
+  }
+}
+@media (max-width: 380px) {
+  body.page-my-listings .my-listings-hero h1 {
+    font-size: 22px;
+  }
+  body.page-my-listings .my-listing-card h2 {
+    font-size: 16px;
+  }
+  body.page-my-listings .my-listing-card p {
+    font-size: 12px;
+  }
+  body.page-my-listings .my-listings-section-title {
+    font-size: 17px;
+  }
+}
