@@ -9,7 +9,7 @@ const APP_SHELL = [
   "./property.css",
   "./property.js?v=20261203-property-video-details-1",
   "./admin.html",
-  "./admin-content-placement-order.js?v=20261231-expiry-aware-order-1",
+  "./admin-content-placement-order.js?v=20261225-auto-reindex-1",
   "./admin-content-placements.js?v=20261231-expiry-aware-order-1",
   "./admin-content-placements.css?v=20261225-auto-reindex-1",
   "./admin-crm.css?v=20261121-1",
