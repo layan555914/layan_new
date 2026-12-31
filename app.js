@@ -989,9 +989,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       const bFeatured = b.is_featured && (!b.featured_until || new Date(b.featured_until) > new Date());
       const featuredOrder = Number(bFeatured) - Number(aFeatured);
 
-      // Default order: currently featured offers first in the administrator's
-      // manual order; all remaining offers newest first. Unfeatured rows also
-      // receive a placement rank, so rank must never override their date order.
+      // The admin-managed placement sequence controls the default visitor order.
+      // The featured flag decorates a card; it does not move it ahead of its saved position.
       if (sort === "newest") {
         // The active admin placement rank is the public default order for every
         // listing in this page, not only the listings carrying a featured badge.
