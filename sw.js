@@ -1,4 +1,4 @@
-const CACHE_NAME = "asyut-aqar-shell-v225-placement-expiry-fallback-20261229";
+const CACHE_NAME = "asyut-aqar-shell-v226-admin-order-sync-20261231";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -10,7 +10,7 @@ const APP_SHELL = [
   "./property.js?v=20261203-property-video-details-1",
   "./admin.html",
   "./admin-content-placement-order.js?v=20261225-auto-reindex-1",
-  "./admin-content-placements.js?v=20261225-auto-reindex-1",
+  "./admin-content-placements.js?v=20261231-expiry-aware-order-1",
   "./admin-content-placements.css?v=20261225-auto-reindex-1",
   "./admin-crm.css?v=20261121-1",
   "./admin-crm.js?v=20261121-1",
@@ -82,8 +82,7 @@ const APP_SHELL = [
   "./config.js",
   "./gubabase.js?v=20261207-guest-service-intake-1",
   "./gubabase.js?v=20261203-property-video-details-1",
-  "./app.js?v=20261208-unified-header-install-1",
-  "./app.js?v=20261217-email-code-dialog-2",
+  "./app.js?v=20261231-admin-order-sync-1",
   "./assets/theme/property-video-details.css?v=20261203-1",
   "./assets/theme/offer-submit-feedback.css?v=20261204-1",
   "./map.js",

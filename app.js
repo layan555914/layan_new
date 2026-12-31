@@ -989,18 +989,19 @@ document.addEventListener("DOMContentLoaded", async () => {
       const bFeatured = b.is_featured && (!b.featured_until || new Date(b.featured_until) > new Date());
       const featuredOrder = Number(bFeatured) - Number(aFeatured);
 
-      // Default order: currently featured offers first in the administrator's
-      // manual order; all remaining offers newest first. Unfeatured rows also
-      // receive a placement rank, so rank must never override their date order.
+      // The admin-managed placement sequence controls the default visitor order.
+      // The featured flag decorates a card; it does not move it ahead of its saved position.
       if (sort === "newest") {
-        if (featuredOrder) return featuredOrder;
-        if (aFeatured && bFeatured) {
-          const aAdminRank = Number(a.__content_placement_rank);
-          const bAdminRank = Number(b.__content_placement_rank);
-          if (Number.isFinite(aAdminRank) && Number.isFinite(bAdminRank) && aAdminRank !== bAdminRank) {
-            return aAdminRank - bAdminRank;
-          }
+        // The active admin placement rank is the public default order for every
+        // listing in this page, not only the listings carrying a featured badge.
+        // Unplaced/expired rows already follow active placements in newest-first order.
+        const aAdminRank = Number(a.__content_placement_rank);
+        const bAdminRank = Number(b.__content_placement_rank);
+        if (Number.isFinite(aAdminRank) && Number.isFinite(bAdminRank) && aAdminRank !== bAdminRank) {
+          return aAdminRank - bAdminRank;
         }
+        // Compatibility fallback for environments where the placement helper is unavailable.
+        if (featuredOrder) return featuredOrder;
         return new Date(b.created_at || 0) - new Date(a.created_at || 0);
       }
 

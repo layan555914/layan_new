@@ -172,7 +172,7 @@ test("capture unified content-control admin screen for visual review", async ({ 
   await expect(homeOrder1101).toHaveValue("1");
   await expect(homeOrder1102).toHaveValue("2");
   await expect(offersOrder1101).toHaveValue("1");
-  await expect(offersOrder1102).toHaveValue("2");
+  await expect(offersOrder1102).toHaveValue("1"); // future-scheduled placements do not consume an active position
 
   await homeOrder1102.fill("1");
   await page.locator('[data-cp-card][data-id="1102"] [data-cp-save]').click();
@@ -184,7 +184,7 @@ test("capture unified content-control admin screen for visual review", async ({ 
   await expect(page.locator('[data-cp-card][data-id="1102"] [data-cp-slot="home_properties"] [data-cp-order]')).toHaveValue("1");
   await expect(page.locator('[data-cp-card][data-id="1101"] [data-cp-slot="home_properties"] [data-cp-order]')).toHaveValue("2");
   await expect(page.locator('[data-cp-card][data-id="1101"] [data-cp-slot="offers"] [data-cp-order]')).toHaveValue("1");
-  await expect(page.locator('[data-cp-card][data-id="1102"] [data-cp-slot="offers"] [data-cp-order]')).toHaveValue("2");
+  await expect(page.locator('[data-cp-card][data-id="1102"] [data-cp-slot="offers"] [data-cp-order]')).toHaveValue("1");
 
   const output = path.join(process.cwd(), "test-results", "visual-review");
   await fs.mkdir(output, { recursive: true });

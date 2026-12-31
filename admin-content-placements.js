@@ -89,7 +89,7 @@
 
   function organicPlacementRows(key) {
     return placements.filter(row => {
-      if (row.placement_key !== key) return false;
+      if (row.placement_key !== key || !isPlacementCurrent(row)) return false;
       const type = rowType(row);
       const field = TYPE_FIELD[type];
       return !!field && organic.some(item =>
@@ -103,8 +103,12 @@
     if (row?.is_active !== true) return false;
     const start = row.starts_at ? Date.parse(row.starts_at) : NaN;
     const end = row.ends_at ? Date.parse(row.ends_at) : NaN;
+    const highlightEnd = row.highlight_until ? Date.parse(row.highlight_until) : NaN;
+    const highlightExpired = row.is_highlighted === true &&
+      Number.isFinite(highlightEnd) && highlightEnd <= now;
     return (!Number.isFinite(start) || start <= now) &&
-      (!Number.isFinite(end) || end > now);
+      (!Number.isFinite(end) || end > now) &&
+      !highlightExpired;
   }
 
   function allowedSlots(item) {
@@ -379,6 +383,7 @@
     card.querySelectorAll("[data-cp-slot]").forEach(slot => {
       const key = slot.dataset.cpSlot;
       const selected = !!slot.querySelector("[data-cp-selected]")?.checked;
+      const date = selector => slot.querySelector(selector)?.value || "";
       const current = placementsFor(type, id).find(row => row.placement_key === key);
       const selectionChanged = selected !== !!current;
       const orderInput = slot.querySelector("[data-cp-order]");
@@ -387,21 +392,35 @@
       const currentPosition = current ? placementOrder.positionFor(slotRows, field, id) : null;
       const enteredPosition = Number(orderInput?.value);
       const orderChanged = orderTouched && enteredPosition !== currentPosition;
+      const selectedIsCurrent = selected && isPlacementCurrent({
+        is_active: !!slot.querySelector("[data-cp-active]")?.checked,
+        starts_at: dateStart(date("[data-cp-start]")),
+        ends_at: dateEnd(date("[data-cp-end]")),
+        is_highlighted: key.startsWith("featured_") || !!slot.querySelector("[data-cp-highlight]")?.checked,
+        highlight_until: dateEnd(date("[data-cp-highlight-end]"))
+      });
+      const currentWasCurrent = current ? isPlacementCurrent(current) : false;
+      const activityChanged = selectedIsCurrent !== currentWasCurrent;
 
-      if (!selectionChanged && !orderChanged) return;
+      if (!selectionChanged && !orderChanged && !activityChanged) return;
       if (selected && orderTouched && (!Number.isInteger(enteredPosition) || enteredPosition < 1)) {
         throw new Error("اكتب رقم ترتيب صحيحًا يبدأ من 1.");
       }
 
-      let assignments;
-      if (selected) {
+      let assignments = [];
+      if (selected && selectedIsCurrent) {
         const desiredPosition = orderTouched && Number.isInteger(enteredPosition) && enteredPosition >= 1
           ? enteredPosition
           : (currentPosition || 1);
         const targetRow = current || { [field]: id, sort_order: 0 };
         assignments = placementOrder.moveToPosition(slotRows, field, id, desiredPosition, targetRow);
-      } else {
+      } else if (currentWasCurrent) {
         assignments = placementOrder.removeAndReindex(slotRows, field, id);
+      } else {
+        // Scheduled, disabled and expired placements are saved but never consume
+        // a position in the active public sequence.
+        changedSlots.push(key);
+        return;
       }
 
       for (const assignment of assignments) {
