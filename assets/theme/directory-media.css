@@ -28,3 +28,31 @@
 .media-admin-actions button{flex:1;min-width:110px}
 .media-admin-status{padding:12px;background:#f2f5f8;border-radius:9px;min-height:42px;line-height:1.7;margin:12px 0}
 @media(max-width:520px){.media-admin-embedded-head{align-items:stretch}.media-admin-embedded-head button{width:100%}}
+
+
+/* ASYUT AQAR — directory media administration typography */
+.media-admin-embedded{padding:clamp(14px,2vw,20px);border-color:#ead9c8;background:#fff}
+.media-admin-embedded .media-admin-embedded-head h2{font-size:clamp(17px,1.8vw,20px);line-height:1.55;font-weight:800;color:#49372b}
+.media-admin-embedded .media-admin-embedded-head p{font-size:12px;line-height:1.9;color:#78695d}
+.media-admin-embedded .media-admin-embedded-head button,
+.media-admin-embedded #mediaAdminLoadMore{font-size:12px;font-weight:700}
+.media-admin-embedded .media-admin-status{font-size:12px;line-height:1.9;color:#665548;background:#faf6f1}
+.media-admin-embedded .media-admin-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.media-admin-embedded .media-admin-card{padding:13px;border-color:#eee3d7;border-radius:13px;gap:10px}
+.media-admin-embedded .media-admin-card h3{font-size:14px;line-height:1.65;font-weight:800;color:#49372b}
+.media-admin-embedded .media-admin-card p{font-size:12px;line-height:1.85;color:#78695d}
+.media-admin-embedded .media-admin-card label{display:grid;gap:6px;font-size:12px;line-height:1.65;font-weight:700;color:#655344}
+.media-admin-embedded .media-admin-card textarea{font-size:12px;line-height:1.8;border-color:#e8ddd2;border-radius:9px}
+.media-admin-embedded .media-admin-actions button{font-size:12px;font-weight:700;line-height:1.5}
+#dirAdminUploadPanel .dir-admin-source-form label{font-size:12px;line-height:1.7}
+#dirAdminUploadPanel .dir-admin-source-form input,
+#dirAdminUploadPanel .dir-admin-source-form select{font-size:13px;line-height:1.65;min-height:42px}
+#dirAdminUploadPanel .dir-admin-status,
+#dirAdminProviderLinksPanel .dir-admin-status{font-size:12px;line-height:1.9}
+@media(max-width:560px){
+ .media-admin-embedded .media-admin-embedded-head{align-items:stretch}
+ .media-admin-embedded .media-admin-embedded-head h2{font-size:17px}
+ .media-admin-embedded .media-admin-card h3{font-size:14px}
+ .media-admin-embedded .media-admin-actions{display:grid;grid-template-columns:1fr}
+ .media-admin-embedded .media-admin-actions button{width:100%}
+}
