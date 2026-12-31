@@ -391,21 +391,35 @@
       const currentPosition = current ? placementOrder.positionFor(slotRows, field, id) : null;
       const enteredPosition = Number(orderInput?.value);
       const orderChanged = orderTouched && enteredPosition !== currentPosition;
+      const selectedIsCurrent = selected && isPlacementCurrent({
+        is_active: !!slot.querySelector("[data-cp-active]")?.checked,
+        starts_at: dateStart(date("[data-cp-start]")),
+        ends_at: dateEnd(date("[data-cp-end]")),
+        is_highlighted: key.startsWith("featured_") || !!slot.querySelector("[data-cp-highlight]")?.checked,
+        highlight_until: dateEnd(date("[data-cp-highlight-end]"))
+      });
+      const currentWasCurrent = current ? isPlacementCurrent(current) : false;
+      const activityChanged = selectedIsCurrent !== currentWasCurrent;
 
-      if (!selectionChanged && !orderChanged) return;
+      if (!selectionChanged && !orderChanged && !activityChanged) return;
       if (selected && orderTouched && (!Number.isInteger(enteredPosition) || enteredPosition < 1)) {
         throw new Error("اكتب رقم ترتيب صحيحًا يبدأ من 1.");
       }
 
-      let assignments;
-      if (selected) {
+      let assignments = [];
+      if (selected && selectedIsCurrent) {
         const desiredPosition = orderTouched && Number.isInteger(enteredPosition) && enteredPosition >= 1
           ? enteredPosition
           : (currentPosition || 1);
         const targetRow = current || { [field]: id, sort_order: 0 };
         assignments = placementOrder.moveToPosition(slotRows, field, id, desiredPosition, targetRow);
-      } else {
+      } else if (currentWasCurrent) {
         assignments = placementOrder.removeAndReindex(slotRows, field, id);
+      } else {
+        // Scheduled, disabled and expired placements are saved but never consume
+        // a position in the active public sequence.
+        changedSlots.push(key);
+        return;
       }
 
       for (const assignment of assignments) {
