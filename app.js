@@ -993,14 +993,16 @@ document.addEventListener("DOMContentLoaded", async () => {
       // manual order; all remaining offers newest first. Unfeatured rows also
       // receive a placement rank, so rank must never override their date order.
       if (sort === "newest") {
-        if (featuredOrder) return featuredOrder;
-        if (aFeatured && bFeatured) {
-          const aAdminRank = Number(a.__content_placement_rank);
-          const bAdminRank = Number(b.__content_placement_rank);
-          if (Number.isFinite(aAdminRank) && Number.isFinite(bAdminRank) && aAdminRank !== bAdminRank) {
-            return aAdminRank - bAdminRank;
-          }
+        // The active admin placement rank is the public default order for every
+        // listing in this page, not only the listings carrying a featured badge.
+        // Unplaced/expired rows already follow active placements in newest-first order.
+        const aAdminRank = Number(a.__content_placement_rank);
+        const bAdminRank = Number(b.__content_placement_rank);
+        if (Number.isFinite(aAdminRank) && Number.isFinite(bAdminRank) && aAdminRank !== bAdminRank) {
+          return aAdminRank - bAdminRank;
         }
+        // Compatibility fallback for environments where the placement helper is unavailable.
+        if (featuredOrder) return featuredOrder;
         return new Date(b.created_at || 0) - new Date(a.created_at || 0);
       }
 
