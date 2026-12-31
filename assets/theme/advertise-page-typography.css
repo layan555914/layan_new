@@ -1,0 +1,36 @@
+/* ASYUT AQAR — Advertise page typography polish
+   Scoped to the public advertise page; visual-only rules. */
+body.page-advertise .info-main{width:min(1120px,calc(100% - 40px));margin-inline:auto}
+body.page-advertise .info-hero{padding:clamp(30px,5vw,58px) clamp(18px,4vw,42px)}
+body.page-advertise .info-eyebrow{font-size:clamp(12px,1.2vw,14px);line-height:1.8;font-weight:700}
+body.page-advertise .info-hero h1{font-size:clamp(23px,3vw,34px);line-height:1.5;letter-spacing:-.025em;margin:8px 0 14px}
+body.page-advertise .info-hero p{max-width:820px;font-size:clamp(13px,1.35vw,15px);line-height:2}
+body.page-advertise .info-grid{gap:clamp(12px,2vw,20px);margin-block:clamp(20px,3vw,30px)}
+body.page-advertise .info-grid article{padding:clamp(16px,2.2vw,24px);min-width:0}
+body.page-advertise .info-grid article h2{font-size:clamp(16px,1.7vw,20px);line-height:1.65;margin:0 0 9px}
+body.page-advertise .info-grid article p{font-size:clamp(12px,1.2vw,14px);line-height:1.95;margin:0}
+body.page-advertise .info-card{padding:clamp(18px,3vw,30px);margin-block:clamp(20px,3vw,30px)}
+body.page-advertise .info-card h2{font-size:clamp(19px,2vw,24px);line-height:1.6;margin:0 0 10px}
+body.page-advertise .info-card>p{font-size:clamp(13px,1.25vw,15px);line-height:2}
+body.page-advertise .info-actions{gap:10px;flex-wrap:wrap;margin-top:16px}
+body.page-advertise .info-actions .btn{font-size:13px;line-height:1.6;min-height:44px;padding:10px 18px}
+body.page-advertise .info-footer{gap:12px}
+body.page-advertise .info-footer nav{gap:8px 16px}
+body.page-advertise .info-footer nav a,
+body.page-advertise .info-footer p{font-size:12px;line-height:1.9}
+body.page-advertise .info-copy,
+body.page-advertise .site-credit{font-size:11px;line-height:1.8}
+@media(max-width:640px){
+ body.page-advertise .info-main{width:calc(100% - 24px)}
+ body.page-advertise .info-hero{padding:26px 16px}
+ body.page-advertise .info-hero h1{font-size:clamp(21px,6vw,27px);line-height:1.55}
+ body.page-advertise .info-hero p{font-size:13px;line-height:1.95}
+ body.page-advertise .info-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ body.page-advertise .info-grid article{padding:16px}
+ body.page-advertise .info-grid article h2{font-size:16px}
+ body.page-advertise .info-grid article p{font-size:12px}
+ body.page-advertise .info-card{padding:18px 16px}
+ body.page-advertise .info-actions{display:grid;grid-template-columns:1fr}
+ body.page-advertise .info-actions .btn{width:100%}
+ body.page-advertise .info-footer nav{gap:7px 12px}
+}
