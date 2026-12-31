@@ -985,17 +985,25 @@ document.addEventListener("DOMContentLoaded", async () => {
     window.dispatchEvent(new CustomEvent("layan-offers-rendered", { detail: { offers: filtered } }));
 
     filtered.sort((a, b) => {
-      // Manual administrator ordering is the default public order. Explicit visitor sort choices still take priority.
-      if (sort === "newest") {
-        const aAdminRank = Number(a.__content_placement_rank);
-        const bAdminRank = Number(b.__content_placement_rank);
-        if (Number.isFinite(aAdminRank) && Number.isFinite(bAdminRank) && aAdminRank !== bAdminRank) {
-          return aAdminRank - bAdminRank;
-        }
-      }
       const aFeatured = a.is_featured && (!a.featured_until || new Date(a.featured_until) > new Date());
       const bFeatured = b.is_featured && (!b.featured_until || new Date(b.featured_until) > new Date());
       const featuredOrder = Number(bFeatured) - Number(aFeatured);
+
+      // Default order: currently featured offers first in the administrator's
+      // manual order; all remaining offers newest first. Unfeatured rows also
+      // receive a placement rank, so rank must never override their date order.
+      if (sort === "newest") {
+        if (featuredOrder) return featuredOrder;
+        if (aFeatured && bFeatured) {
+          const aAdminRank = Number(a.__content_placement_rank);
+          const bAdminRank = Number(b.__content_placement_rank);
+          if (Number.isFinite(aAdminRank) && Number.isFinite(bAdminRank) && aAdminRank !== bAdminRank) {
+            return aAdminRank - bAdminRank;
+          }
+        }
+        return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+      }
+
       if (featuredOrder) return featuredOrder;
       if (sort === "price-asc" || sort === "price-desc") {
         const aUnknownPrice = a.price_on_request || num(a.total_price) <= 1;
