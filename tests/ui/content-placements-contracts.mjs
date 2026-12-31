@@ -58,7 +58,7 @@ assert.doesNotMatch(migration, /create table[^;]*(supplier_ads|platform_sponsors
 
 assert.ok(adminHtml.includes('id="secContentPlacements"'), "unified content workspace must be inside the admin published view");
 assert.ok(adminHtml.includes('id="contentPlacementsList"'), "admin content list must be wired");
-assert.ok(adminHtml.includes("admin-content-placements.js?v=20261225-auto-reindex-1"), "admin content JS must be wired");
+assert.ok(adminHtml.includes("admin-content-placements.js?v=20261231-expiry-aware-order-1"), "admin content JS must be wired");
 assert.ok(adminHtml.includes("admin-content-placements.css?v=20261225-auto-reindex-1"), "admin content CSS must be wired");
 assert.ok(companyPlacementRead.includes("create or replace function private.layan_admin_company_profiles_for_placements"), "elevated company placement reader must stay in the private schema");
 assert.ok(companyPlacementRead.includes("create or replace function public.layan_admin_company_profiles_for_placements"), "company placement reads must expose a public RPC facade");
@@ -93,6 +93,14 @@ const featuredPageSource = read("featured.js");
 const featuredHtml = read("featured.html");
 assert.ok(app.includes('sortRows(placementKey, "property_offer", offers)'), "home and offers must use independent placement keys");
 assert.ok(app.includes("__content_placement_rank"), "default property rendering must preserve administrator order after filtering");
+const defaultSortBlock = app.slice(app.indexOf('if (sort === "newest")'), app.indexOf('if (sort === "price-asc"'));
+assert.ok(defaultSortBlock.indexOf("aAdminRank") >= 0 &&
+  defaultSortBlock.indexOf("aAdminRank") < defaultSortBlock.indexOf("featuredOrder"),
+  "the saved admin sequence must decide the default order for ordinary and featured properties alike");
+assert.ok(adminJs.includes('row.placement_key !== key || !isPlacementCurrent(row)') &&
+  adminJs.includes("highlightExpired") &&
+  adminJs.includes("selectedIsCurrent"),
+  "the admin editor must count only active, non-expired placements and reindex when a slot enters or leaves the active sequence");
 assert.ok(marketplace.includes('sortRows("marketplace","marketplace_listing",listings)'), "marketplace listing order must be admin-controlled");
 assert.ok(marketplace.includes('sortRows("marketplace_profiles","directory_entity",rows)'), "service provider profile order must be admin-controlled");
 assert.ok(companies.includes('sortMixedCached("company_directory"'), "owner and directory company profiles must share one ordered sequence");
@@ -106,7 +114,7 @@ assert.ok(featuredPageSource.includes('featuredRows("featured_services", "market
 assert.doesNotMatch(featuredPageSource, /SERVICE_CATEGORIES/, "all approved service categories must be eligible for admin featured placement");
 assert.ok(featuredHtml.includes("./featured.js?v=20261215-compact-badge-1"), "featured page must load the refreshed featured-card script after badge changes");
 const sw = read("sw.js");
-assert.ok(sw.includes("asyut-aqar-shell-v225-placement-expiry-fallback-20261229") &&
+assert.ok(sw.includes("asyut-aqar-shell-v226-admin-order-sync-20261231") &&
   sw.includes("./admin-guest-intake.js?v=20261215-admin-guest-intake-live-counter-1"),
   "service worker cache must retain guest service intake assets in the refreshed PWA shell");
 assert.ok(sw.includes("content-placements.js?v=20261229-expiry-fallback-2") &&
@@ -276,7 +284,7 @@ assert.ok(adminJs.includes("Promise.allSettled(batch.map") &&
   adminJs.includes("تم الحفظ بنجاح"),
   "admin placement saves must report progress and final result beside the edited card");
 assert.ok(adminHtml.includes("admin-content-placement-order.js?v=20261225-auto-reindex-1") &&
-  adminHtml.includes("admin-content-placements.js?v=20261225-auto-reindex-1"),
+  adminHtml.includes("admin-content-placements.js?v=20261231-expiry-aware-order-1"),
   "admin page must load the ordered-position helper before the refreshed editor");
 assert.ok(adminCss.includes(".cp-card-feedback.is-success") &&
   adminCss.includes(".cp-card-feedback.is-error"),
