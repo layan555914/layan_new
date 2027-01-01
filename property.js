@@ -93,13 +93,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     const imagesRaw = Array.isArray(row.image_urls) ? row.image_urls : [];
     const images = imagesRaw.map(safeURL).filter(Boolean).slice(0, 20);
     const isProjectListing = Boolean(String(row.project_name || "").trim());
+    const normalizedContactPhone = String(row.contact_phone || "").replace(/\D/g, "").replace(/^20(?=10)/, "");
+    const isGardenListing = normalizedContactPhone === "01005550164";
+    const isPlatformContactListing = isProjectListing || isGardenListing;
     const platformPhones = ["01024334156","01007044265"];
-    const contactPhones = isProjectListing
+    const contactPhones = isPlatformContactListing
       ? platformPhones
       : [String(row.contact_phone || "").trim()].filter(Boolean);
     const phone = contactPhones[0] || "";
     const tel = phone.replace(/[^0-9+]/g, "");
-    const whatsapp = isProjectListing ? "" : phoneForWhatsApp(phone);
+    const whatsapp = isPlatformContactListing ? "" : phoneForWhatsApp(phone);
     // Each listing has its own static page (ads/<id>.html) so shared links show the listing photo and price.
     const shareURL = new URL("./ads/" + encodeURIComponent(String(row.id)) + ".html", document.baseURI);
     const shareHref = cleanShareUrl(shareURL.href);
@@ -174,7 +177,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       ? '<div class="property-contact-actions">' + contactPhones.map((contactPhone,index) => {
           const contactTel = contactPhone.replace(/[^0-9+]/g, "");
           return '<a class="property-action ' + (index === 0 ? 'property-action-gold' : '') + '" href="tel:' + escapeHTML(contactTel) + '">' +
-            (isProjectListing ? 'اتصال بأسيوط عقار ' + (index + 1) : 'اتصال بصاحب الإعلان') + '</a>';
+            (isPlatformContactListing ? 'اتصال بأسيوط عقار ' + (index + 1) : 'اتصال بصاحب الإعلان') + '</a>';
         }).join("") +
         (whatsapp ? '<a class="property-action" href="https://wa.me/' + escapeHTML(whatsapp) + '?text=' + encodeURIComponent("مرحبًا، أنا مهتم بإعلانك: " + title + " — كود " + offerCode(row) + " من منصة أسيوط عقار. " + shareHref) + '" target="_blank" rel="noopener noreferrer">واتساب صاحب الإعلان</a>' : '') +
         '</div>' : '<p class="property-contact-note">لم يضف صاحب الإعلان رقم تواصل متاحًا حتى الآن.</p>';
