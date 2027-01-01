@@ -93,7 +93,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const imagesRaw = Array.isArray(row.image_urls) ? row.image_urls : [];
     const images = imagesRaw.map(safeURL).filter(Boolean).slice(0, 20);
     const isProjectListing = Boolean(String(row.project_name || "").trim());
-    const normalizedContactPhone = String(row.contact_phone || "").replace(/\D/g, "").replace(/^20(?=10)/, "");
+    const normalizedContactPhone = String(row.contact_phone || "").replace(/\D/g, "").replace(/^20(?=10)/, "0");
     const isGardenListing = normalizedContactPhone === "01005550164";
     const isPlatformContactListing = isProjectListing || isGardenListing;
     const platformPhones = ["01024334156","01007044265"];
