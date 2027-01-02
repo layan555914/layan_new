@@ -58,7 +58,7 @@ assert.doesNotMatch(migration, /create table[^;]*(supplier_ads|platform_sponsors
 
 assert.ok(adminHtml.includes('id="secContentPlacements"'), "unified content workspace must be inside the admin published view");
 assert.ok(adminHtml.includes('id="contentPlacementsList"'), "admin content list must be wired");
-assert.ok(adminHtml.includes("admin-content-placements.js?v=20261231-expiry-aware-order-1"), "admin content JS must be wired");
+assert.ok(adminHtml.includes("admin-content-placements.js?v=20270102-serial-order-save-1"), "admin content JS must be wired");
 assert.ok(adminHtml.includes("admin-content-placements.css?v=20261225-auto-reindex-1"), "admin content CSS must be wired");
 assert.ok(companyPlacementRead.includes("create or replace function private.layan_admin_company_profiles_for_placements"), "elevated company placement reader must stay in the private schema");
 assert.ok(companyPlacementRead.includes("create or replace function public.layan_admin_company_profiles_for_placements"), "company placement reads must expose a public RPC facade");
@@ -287,7 +287,7 @@ assert.ok(organicSaveBlock.includes("for (const payload of queue.payloads)") &&
   adminJs.includes("تم الحفظ بنجاح"),
   "admin placement saves must serialize affected-item RPCs and report the final result beside the edited card");
 assert.ok(adminHtml.includes("admin-content-placement-order.js?v=20261225-auto-reindex-1") &&
-  adminHtml.includes("admin-content-placements.js?v=20261231-expiry-aware-order-1"),
+  adminHtml.includes("admin-content-placements.js?v=20270102-serial-order-save-1"),
   "admin page must load the ordered-position helper before the refreshed editor");
 assert.ok(adminCss.includes(".cp-card-feedback.is-success") &&
   adminCss.includes(".cp-card-feedback.is-error"),
