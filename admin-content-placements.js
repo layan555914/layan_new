@@ -489,17 +489,19 @@
     setCardFeedback(card, "جارٍ حفظ الإعدادات وإعادة ترقيم المساحات التي تغيرت...");
     setStatus("جارٍ حفظ «" + titleOf(item) + "» وتحديث ترتيب العناصر المتأثرة...");
     try {
-      for (let offset = 0; offset < queue.payloads.length; offset += 5) {
-        const batch = queue.payloads.slice(offset, offset + 5);
-        const results = await Promise.allSettled(batch.map(payload => request("rpc/admin_save_content_placements", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Prefer: "return=representation" },
-          body: JSON.stringify(payload)
-        })));
-        savedCount += results.filter(result => result.status === "fulfilled").length;
-        const failed = results.find(result => result.status === "rejected");
-        if (failed) {
-          const reason = failed.reason?.message || "تعذر حفظ أحد السجلات.";
+      // Each RPC deactivates and rewrites every placement for one item. Keep
+      // these transactions sequential so overlapping reorder saves cannot race
+      // and overwrite each other's sort_order values.
+      for (const payload of queue.payloads) {
+        try {
+          await request("rpc/admin_save_content_placements", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+            body: JSON.stringify(payload)
+          });
+          savedCount += 1;
+        } catch (error) {
+          const reason = error?.message || "تعذر حفظ أحد السجلات.";
           throw new Error("تم حفظ " + savedCount + " من " + total + " سجلًا فقط. " + reason + " اضغط تحديث لإظهار الترتيب الحالي ثم أعد المحاولة.");
         }
       }
