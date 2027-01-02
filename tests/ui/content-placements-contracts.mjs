@@ -279,10 +279,13 @@ assert.ok(adminJs.includes("buildOrganicSaveQueue") &&
   adminJs.includes("placementOrder.moveToPosition") &&
   adminJs.includes("placementOrder.removeAndReindex"),
   "admin placement saves must automatically shift and reindex affected items");
-assert.ok(adminJs.includes("Promise.allSettled(batch.map") &&
+const organicSaveBlock = adminJs.slice(adminJs.indexOf("async function saveOrganic"), adminJs.indexOf("async function saveSupplier"));
+assert.ok(organicSaveBlock.includes("for (const payload of queue.payloads)") &&
+  !organicSaveBlock.includes("Promise.allSettled") &&
+  organicSaveBlock.includes("savedCount += 1") &&
   adminJs.includes("data-cp-card-feedback") &&
   adminJs.includes("تم الحفظ بنجاح"),
-  "admin placement saves must report progress and final result beside the edited card");
+  "admin placement saves must serialize affected-item RPCs and report the final result beside the edited card");
 assert.ok(adminHtml.includes("admin-content-placement-order.js?v=20261225-auto-reindex-1") &&
   adminHtml.includes("admin-content-placements.js?v=20261231-expiry-aware-order-1"),
   "admin page must load the ordered-position helper before the refreshed editor");
